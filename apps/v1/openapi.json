@@ -4769,7 +4769,8 @@
                         "kind",
                         "pocketCapMinor",
                         "nextKind",
-                        "nextKindOn"
+                        "nextKindOn",
+                        "nextWeekStarts"
                       ],
                       "additionalProperties": false
                     },

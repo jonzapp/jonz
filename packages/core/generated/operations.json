@@ -4278,7 +4278,8 @@
               "kind",
               "pocketCapMinor",
               "nextKind",
-              "nextKindOn"
+              "nextKindOn",
+              "nextWeekStarts"
             ]
           },
           "members": {
