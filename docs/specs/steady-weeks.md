@@ -60,11 +60,27 @@ built as one pull request with one migration).
 The deal is `@app/core` `steady.ts`, pure and deterministic; its header has
 every rule. In short:
 
-- **Order.** Missed Johns coming back first, then Johns that keep their day
-  or are done together, then Johns that have waited two weeks, then the rest
+- **Order.** Missed Johns coming back or handed on first, then Johns that
+  keep their day or are done together, then Johns that have waited two weeks, then the rest
   by how late they are for their own schedule. Fair-shares balances (#24,
   #26) still come from what is dealt, so a waiting John lowers everyone's
   share alike.
+- **Missed.** A missed John comes back once to whoever missed it, in the
+  first deal after the miss is final. Missed again, it goes on to someone
+  else home who shares it (its "Why?" says who missed it twice). Missed
+  after that, or with nobody else to take it, it waits for its usual turn.
+  So one turn is missed three times at most, and a John nobody does stops
+  coming back week after week (Glyn, 2026-11-29: "Back once, then the next
+  person"). A miss still counts for nobody, so whoever missed it is behind
+  and is handed more. The rule is `repeat.ts` `afterMiss`; `steady-deal.ts`
+  `lastTurns` reads which miss is still to be answered, so a John due on
+  the week's last day, not yet missed when the next week is dealt, comes
+  back the week after like any other.
+- **Behind or ahead** is measured against the average balance of the people
+  home that week. Someone away for weeks falls behind at the make-up rate,
+  and counting them would make the people at home look ahead and be handed
+  less, or a week off (Glyn, 2026-11-29: "Compare only people at home").
+  They catch up once back, as before.
 - **Smart** gives everyone a target (the budget, up to half again for someone
   behind, half less for someone ahead), lets whoever is furthest behind
   choose first, and never hands the same John twice running unless they'd
@@ -83,6 +99,12 @@ every rule. In short:
   balance; someone who leaves a group takes their balance there into their
   whole-house balance; someone who joins starts at 0 in the group's pool.
   Tests: `steady-pools.test.ts` (Glyn's main-floor bathroom example).
+- **Over months.** `steady-long-run.test.ts` runs a year of someone who
+  never does a John, a John nobody does, and a three-month trip
+  (`steady-houses.ts`: "Ada never cleans the oven", "An oven nobody cleans",
+  "Away for three months"), and checks what the house gets done, not only
+  each week's rules. They came out of the game logic review of 29 November
+  2026, which found every weekly rule holding while the house did far less.
 - Research behind it (implementation intentions, fresh starts, choice, small
   wins) is in the Lighter weeks design, `johns-load/lighter-weeks.html`.
 

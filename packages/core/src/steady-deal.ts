@@ -16,8 +16,9 @@ import type { AwayPeriod } from "./away";
 import { awayOn, homeForWeek } from "./away";
 import { weekShares } from "./deal";
 import type { IsoDow } from "./domain";
-import type { Repeat } from "./repeat";
-import { COMES_BACK_DAYS, landsInWeek } from "./repeat";
+import { readDealt } from "./board";
+import type { MissedTurn, Repeat } from "./repeat";
+import { afterMiss, landsInWeek } from "./repeat";
 import type { DealMode } from "./domain";
 import type { SteadyJohn, SteadyPlace, SteadyResult } from "./steady-types";
 import { steadyWeek } from "./steady";
@@ -50,8 +51,59 @@ export interface SteadyLastTurn {
   startsOn: string;
   /** Who had it (everyone with a place, for a John done together). */
   userIds: readonly string[];
-  /** It was one person's, missed, and when it was due. */
-  missed?: { userId: string; dueAt: Date };
+  /** Its newest miss, if no deal has answered it yet: whose, when it was due, and which turn it was (repeat.ts afterMiss). */
+  missed?: { userId: string; dueAt: Date; turn?: MissedTurn };
+}
+
+/** One of a John's turns before this week, as the engine reads it back (an assignment). */
+export interface SteadyPastTurn {
+  johnId: string;
+  userId: string;
+  /** The local start date of the week it was dealt in. */
+  startsOn: string;
+  dueAt: Date;
+  /** When it was dealt. */
+  dealtAt: Date;
+  outcome: string | null;
+  /** When its outcome became final; null while it's open. */
+  settledAt: Date | null;
+  /** One place of a John done together. */
+  together: boolean;
+  /** Why it went where it did (assignments.dealt). */
+  dealt: Json | null;
+}
+
+/** Which turn a missed one was: handed on from someone, back with whoever missed it, or (left out) its usual turn. */
+function missedTurn(t: SteadyPastTurn): MissedTurn | undefined {
+  const why = readDealt(t.dealt);
+  if (why?.passedFrom) return "passed";
+  return why?.by === "back" && why.to === t.userId ? "back" : undefined;
+}
+
+/**
+ * Each John's last turn, from its turns before this week, newest first: who
+ * had it (everyone with a place, for a John done together), and its newest
+ * miss if it was one person's and no deal has answered it. A deal answers a
+ * miss by dealing the John again once the miss is final. So a John due on the
+ * week's last day, still open to do late when the next week is dealt, comes
+ * back the week after like any other, even if someone else has had a turn.
+ */
+export function lastTurns(turns: readonly SteadyPastTurn[]): Map<string, SteadyLastTurn> {
+  const last = new Map<string, SteadyLastTurn & { userIds: string[] }>();
+  const dealtSince = new Map<string, number>();
+  const read = new Set<string>();
+  for (const t of turns) {
+    const turn = last.get(t.johnId) ?? { startsOn: t.startsOn, userIds: [] };
+    last.set(t.johnId, turn);
+    if (!turn.userIds.length || (turn.startsOn === t.startsOn && t.together && !turn.userIds.includes(t.userId))) turn.userIds.push(t.userId);
+    const since = dealtSince.get(t.johnId);
+    dealtSince.set(t.johnId, Math.max(since ?? 0, t.dealtAt.getTime()));
+    if (t.outcome !== "missed" || t.together || read.has(t.johnId)) continue;
+    read.add(t.johnId);
+    const answered = since !== undefined && (!t.settledAt || since >= t.settledAt.getTime());
+    if (!answered) turn.missed = { userId: t.userId, dueAt: t.dueAt, ...(missedTurn(t) ? { turn: missedTurn(t) } : {}) };
+  }
+  return last;
 }
 
 export interface SteadyDealMember {
@@ -185,11 +237,12 @@ function dealing(args: SteadyDealArgs): Dealing {
   return { args, ids, midWeek, dateOf, open, homeDays };
 }
 
-/** Who a John comes back to: whoever missed it lately, if they still share it. */
-function comesBackTo(j: SteadyDealArgs["johns"][number], sharers: readonly string[], { args, ids }: Dealing): string | null {
+/** Where a John missed lately goes, while whoever missed it still shares it: back to them, or on to someone else. */
+function missedJohn(j: SteadyDealArgs["johns"][number], sharers: readonly string[], { args, ids }: Dealing): Pick<SteadyJohn, "back" | "passed"> {
   const missed = args.last.get(j.id)?.missed;
-  if (j.kind === "on_call" || j.crew !== 1 || !missed || !ids.includes(missed.userId) || !sharers.includes(missed.userId)) return null;
-  return args.week.startsAt.getTime() - missed.dueAt.getTime() <= COMES_BACK_DAYS * 86_400_000 ? missed.userId : null;
+  const theirs = j.kind !== "on_call" && j.crew === 1 && missed && ids.includes(missed.userId) && sharers.includes(missed.userId);
+  const next = theirs ? afterMiss(missed, args.week.startsAt) : null;
+  return { back: next === "back" ? missed!.userId : null, passed: next === "on" ? missed!.userId : null };
 }
 
 /**
@@ -227,7 +280,7 @@ function steadyJohn(j: SteadyDealArgs["johns"][number], at: Dealing): SteadyJohn
     home,
     due: onCall || landsInWeek(j.repeat, week.startsOn, weekStarts),
     waited,
-    back: comesBackTo(j, sharers, at),
+    ...missedJohn(j, sharers, at),
     lastBy: last ? last.userIds.filter((id) => ids.includes(id)) : [],
     since: last ? weekIndex(week.startsOn) - weekIndex(last.startsOn) : period + waited,
     ahead: Array.from({ length: PLAN_WEEKS }, (_, k) => onCall || landsInWeek(j.repeat, addDaysTo(week.startsOn, 7 * k), weekStarts)),

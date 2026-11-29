@@ -459,7 +459,7 @@ const MOVED: ReadonlySet<string> = new Set(["taken", "suits", "away", "gone"]);
 /** A stored DealWhy, or null when there is none or it isn't one (a shape this build doesn't know). */
 export function readDealt(json: Json | null | undefined): DealWhy | null {
   if (!json || typeof json !== "object" || Array.isArray(json)) return null;
-  const { to, by, weighed, away, mode, budget, waited, stretched, again, moved } = json;
+  const { to, by, weighed, away, mode, budget, waited, stretched, again, moved, passedFrom } = json;
   if (typeof to !== "string" || typeof by !== "string" || !DEALT_BY.has(by)) return null;
   if (!Array.isArray(weighed) || !Array.isArray(away)) return null;
   const people: DealWhy["weighed"] = [];
@@ -485,6 +485,7 @@ export function readDealt(json: Json | null | undefined): DealWhy | null {
     ...(typeof waited === "number" && waited > 0 ? { waited } : {}),
     ...(stretched === true ? { stretched: true as const } : {}),
     ...(again === true ? { again: true as const } : {}),
+    ...(typeof passedFrom === "string" ? { passedFrom } : {}),
     ...(typeof moved === "string" && MOVED.has(moved) ? { moved: moved as DealWhy["moved"] } : {}),
   };
 }

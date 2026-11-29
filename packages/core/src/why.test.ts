@@ -258,6 +258,13 @@ describe("johnWhy: Steady weeks", () => {
     expect(why(item(budget({ by: "back", weighed: [] }))).answer).toBe(words('john.why.back', { who: "You", you: true }));
   });
 
+  it("says first when a John was handed on from whoever missed it twice running", () => {
+    const answer = (from: string) => why(item(readDealt({ ...budget({}), passedFrom: from })!)).answer;
+    expect(answer("priya")).toBe(`${words('john.why.passed', { who: "Priya", you: false })} ${words('john.why.mostRoom', { who: "you" })}`);
+    expect(answer("priya")).toMatch(/^Priya missed it twice running, so it went on to someone else\./);
+    expect(answer(ME)).toMatch(/^You missed it twice running/);
+  });
+
   it("says how long it waited, and when it went over a budget or back to last time's holder", () => {
     expect(why(item(budget({ waited: 2, stretched: true }))).answer).toBe(
       `${words('john.why.mostRoom', { who: "you" })} ${words('john.why.waited', { weeks: 2 })} ${words('john.why.stretched', { whose: "your" })}`,
@@ -298,6 +305,8 @@ describe("johnWhy: Steady weeks", () => {
   });
 
   it("reads a dealt record back, keeping only what it knows", () => {
+    expect(readDealt({ ...budget({}), passedFrom: "priya" })).toMatchObject({ passedFrom: "priya" });
+    expect(readDealt({ ...budget({}), passedFrom: 7 })).not.toHaveProperty("passedFrom");
     const back = readDealt({ ...budget({ waited: 1, moved: "gone", stretched: true }), moved: "gone" });
     expect(back).toMatchObject({ by: "mostRoom", mode: "smart", budget: 4, waited: 1, stretched: true, moved: "gone" });
     expect(readDealt({ ...budget({}), moved: "elsewhere", waited: 0 })).not.toHaveProperty("moved");

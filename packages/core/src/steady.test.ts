@@ -100,11 +100,11 @@ describe("one story each", () => {
     expect(Math.abs(end.bal.you + end.bal.ada + end.missedTotal)).toBeLessThan(1e-9);
   });
 
-  test("missed twice: it keeps coming back until it is done", () => {
+  test("missed twice: it comes back once, then goes to someone else", () => {
     const { weeks } = run(house("misstwice"), "smart", 4, 6);
-    expect(names(weeks[2], "ada")).toContain("Deep clean");
-    expect(names(weeks[3], "ada")).toContain("Deep clean");
     expect(weeks[2].got.ada.find((x) => x.name === "Deep clean")!.back).toBe(true);
+    expect(names(weeks[3], "ada")).not.toContain("Deep clean");
+    expect(weeks[3].got.you.find((x) => x.name === "Deep clean")!.passed).toBe(true);
   });
 
   test("done together: a place for everyone home, or for two", () => {

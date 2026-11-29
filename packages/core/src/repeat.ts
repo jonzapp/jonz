@@ -25,7 +25,7 @@ export const MAX_EVERY_MONTHS = 60;
 export const LAST_OF_MONTH = 5;
 /** How far ahead Week's "Coming up" looks, in weeks after this one. */
 export const COMING_UP_WEEKS = 4;
-/** How long after a missed long John's due time it still comes back: two weeks covers one due on a Sunday and settled on the Monday. */
+/** How long after a missed John's due time it still comes back: two weeks covers one due on a Sunday and settled on the Monday. */
 export const COMES_BACK_DAYS = 14;
 
 /** A John's timing, as the list holds it (`johns`). */
@@ -129,15 +129,24 @@ export function isLong(repeat: Pick<Repeat, "everyWeeks" | "everyMonths">): bool
   return repeat.everyMonths !== null || repeat.everyWeeks >= 4;
 }
 
+/** Which turn a missed John was, when it wasn't its usual one: the one that came back to whoever missed it, or the one handed on to someone else. */
+export type MissedTurn = "back" | "passed";
+
 /**
- * Whether a long John goes back into this week's deal: its last assignment
- * before the week was missed (not covered, not excused) and was due within
- * the last COMES_BACK_DAYS. Each time it comes back is an assignment of its
- * own, so it keeps coming back each week until someone does it.
+ * Where a John goes after it was missed (not covered, not excused). Missed
+ * on its usual turn, it comes "back" once to whoever missed it. Missed again,
+ * it goes "on" to someone else. Missed after that, it waits for its usual
+ * turn (null). Each time is an assignment of its own, so one turn can be
+ * missed three times at most: it never keeps coming back week after week.
  */
-export function comesBack(last: { outcome: string | null; dueAt: Date } | undefined, weekStartsAt: Date): boolean {
-  if (!last || last.outcome !== "missed") return false;
-  return weekStartsAt.getTime() - last.dueAt.getTime() <= COMES_BACK_DAYS * 86_400_000;
+export function turnAfterMiss(turn: MissedTurn | undefined): "back" | "on" | null {
+  return turn === "passed" ? null : turn === "back" ? "on" : "back";
+}
+
+/** The same in the first deal after the miss, if it was due within the last COMES_BACK_DAYS. */
+export function afterMiss(missed: { dueAt: Date; turn?: MissedTurn } | undefined, weekStartsAt: Date): "back" | "on" | null {
+  if (!missed || weekStartsAt.getTime() - missed.dueAt.getTime() > COMES_BACK_DAYS * 86_400_000) return null;
+  return turnAfterMiss(missed.turn);
 }
 
 /** How many times a year a John comes round. */

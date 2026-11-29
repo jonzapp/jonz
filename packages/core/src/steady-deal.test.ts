@@ -7,6 +7,7 @@ import { MONTH_WEEKS } from "./steady-run";
 import {
   dealtMembers,
   dowOfPlace,
+  lastTurns,
   onCallUsual,
   periodWeeks,
   placeOfDow,
@@ -15,6 +16,7 @@ import {
   weekStateOf,
   type SteadyDealArgs,
   type SteadyListJohn,
+  type SteadyPastTurn,
 } from "./steady-deal";
 import type { IsoDow } from "./domain";
 
@@ -218,6 +220,20 @@ describe("steadyDeal", () => {
     expect(placesOf(steadyDeal(args({ johns, last: missed(20) })), "bath")[0].why.by).not.toBe("back");
   });
 
+  it("hands a John missed twice running on to someone else, and lets one missed after that wait", () => {
+    const missed = (turn: "back" | "passed") =>
+      new Map([["bath", { startsOn: "2026-10-05", userIds: ["ben"], missed: { userId: "ben", dueAt: new Date(WEEK.startsAt.getTime() - DAY), turn } }]]);
+    // Not due this week (every 4 weeks), so only the miss brings it out.
+    const johns = [john("bath", { points: 4, ...due(7, { everyWeeks: 4, anchorWeek: 1 }) })];
+    const on = placesOf(steadyDeal(args({ johns, last: missed("back") })), "bath");
+    expect(on).toMatchObject([{ userId: "ava", why: { by: "only", passedFrom: "ben" } }]);
+    expect(on[0].back).toBeUndefined();
+    expect(placesOf(steadyDeal(args({ johns, last: missed("passed") })), "bath")).toEqual([]);
+    // Nobody else to take it: it isn't handed on, and doesn't come back to Ben a third time.
+    const alone = { members: [{ userId: "ben", balance: 0, suits: [], rather: {} }], johns: [john("bath", { ...johns[0], sharers: ["ben"] })] };
+    expect(placesOf(steadyDeal(args({ ...alone, last: missed("back") })), "bath")).toEqual([]);
+  });
+
   it("leaves Johns waiting past the budget, and says how long they'll have waited", () => {
     const johns = ["a", "b", "c", "d", "e"].map((id) => john(id));
     const r = steadyDeal(args({ budget: 2, johns }));
@@ -366,5 +382,65 @@ describe("pools: a group's Johns are balanced within the group", () => {
     const bath = [placesOf(r, "bath")[0].userId, ...ahead.map((w) => w.johns.bath[0])];
     expect(bath.every((id) => id !== "cal")).toBe(true);
     expect(new Set(bath.slice(0, 2)).size).toBe(2);
+  });
+});
+
+describe("lastTurns", () => {
+  const at = (iso: string) => new Date(iso);
+  const turn = (userId: string, startsOn: string, over: Partial<SteadyPastTurn> = {}): SteadyPastTurn => ({
+    johnId: "bath",
+    userId,
+    startsOn,
+    dueAt: at(`${startsOn}T21:00:00Z`),
+    dealtAt: at(`${startsOn}T00:00:00Z`),
+    outcome: "done",
+    settledAt: at(`${startsOn}T23:00:00Z`),
+    together: false,
+    dealt: null,
+    ...over,
+  });
+  const why = (over: object) => ({ to: "ben", by: "mostRoom", weighed: [], away: [], ...over });
+  const missedOn = (startsOn: string, over: Partial<SteadyPastTurn> = {}) => turn("ben", startsOn, { outcome: "missed", ...over });
+
+  it("reads who had each John last, everyone with a place for one done together", () => {
+    const last = lastTurns([
+      turn("ava", "2026-10-05", { johnId: "clear out", together: true }),
+      turn("ben", "2026-10-05", { johnId: "clear out", together: true }),
+      turn("ava", "2026-10-05"),
+      turn("ben", "2026-09-28"),
+      turn("ben", "2026-09-28", { johnId: "clear out", together: true }),
+    ]);
+    expect(last.get("clear out")).toEqual({ startsOn: "2026-10-05", userIds: ["ava", "ben"] });
+    expect(last.get("bath")).toEqual({ startsOn: "2026-10-05", userIds: ["ava"] });
+    expect(lastTurns([]).size).toBe(0);
+  });
+
+  it("keeps a miss when it was the last turn, with which turn it was", () => {
+    const dueAt = at("2026-10-05T21:00:00Z");
+    expect(lastTurns([missedOn("2026-10-05")]).get("bath")!.missed).toEqual({ userId: "ben", dueAt });
+    expect(lastTurns([missedOn("2026-10-05", { dealt: why({ by: "back" }) })]).get("bath")!.missed).toEqual({ userId: "ben", dueAt, turn: "back" });
+    expect(lastTurns([missedOn("2026-10-05", { dealt: why({ passedFrom: "ava" }) })]).get("bath")!.missed).toEqual({ userId: "ben", dueAt, turn: "passed" });
+    // Back with Ava, then it came to Ben while she was away: for him it's a first miss.
+    expect(lastTurns([missedOn("2026-10-05", { dealt: why({ to: "ava", by: "back" }) })]).get("bath")!.missed).toEqual({ userId: "ben", dueAt });
+    expect(lastTurns([missedOn("2026-10-05", { together: true })]).get("bath")!.missed).toBeUndefined();
+  });
+
+  it("keeps a miss that became final after the next week was dealt: due on the week's last day, it still comes back", () => {
+    // Due Sunday 11 October, final on Monday evening; the week of 12 October was dealt that Monday morning, to Ava.
+    const sunday = missedOn("2026-10-05", { dueAt: at("2026-10-11T21:00:00Z"), settledAt: at("2026-10-12T21:00:00Z") });
+    const last = lastTurns([turn("ava", "2026-10-12"), sunday]).get("bath")!;
+    expect(last).toEqual({ startsOn: "2026-10-12", userIds: ["ava"], missed: { userId: "ben", dueAt: at("2026-10-11T21:00:00Z") } });
+  });
+
+  it("drops a miss once a deal has answered it, and only ever reads the newest", () => {
+    // Missed on Wednesday, back with Ben the next Monday (done): the old miss is answered.
+    const wednesday = missedOn("2026-10-05", { dueAt: at("2026-10-07T21:00:00Z"), settledAt: at("2026-10-08T21:00:00Z") });
+    expect(lastTurns([turn("ben", "2026-10-12", { dealt: why({ by: "back" }) }), wednesday]).get("bath")!.missed).toBeUndefined();
+    // Handed on to Ava and done: Ben's two misses before it don't bring it out again.
+    const handedOn = turn("ava", "2026-10-19", { dealt: why({ to: "ava", passedFrom: "ben" }) });
+    const again = missedOn("2026-10-12", { dealt: why({ by: "back" }), dueAt: at("2026-10-14T21:00:00Z"), settledAt: at("2026-10-15T21:00:00Z") });
+    expect(lastTurns([handedOn, again, wednesday]).get("bath")!.missed).toBeUndefined();
+    // Still open (not final yet) is not a miss.
+    expect(lastTurns([turn("ben", "2026-10-12", { outcome: null, settledAt: null }), wednesday]).get("bath")!.missed).toBeUndefined();
   });
 });

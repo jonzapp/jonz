@@ -145,7 +145,7 @@ export type DealWhy = {
    * Each sharer home that day, as the deal weighed them, furthest behind
    * first: their balance plus this week's Johns dealt before this one, minus
    * their share of this week (to a tenth of a point); in Steady weeks with a
-   * budget, against the house's average balance. `last` did it last time;
+   * budget, against the average balance of everyone home. `last` did it last time;
    * `full` had already been handed as much extra as a week catches up;
    * `room` is budget left before this John; `place` is Classic's place in line.
    */
@@ -161,6 +161,8 @@ export type DealWhy = {
   stretched?: true;
   /** It went back to whoever did it last time, having waited two weeks. */
   again?: true;
+  /** Steady weeks: handed on from whoever missed it twice running. */
+  passedFrom?: string;
   /** It's on another day than its own, and why. */
   moved?: "taken" | "suits" | "away" | "gone";
 };

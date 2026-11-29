@@ -126,6 +126,7 @@ const TOPICS: Record<HowTopic, (at: Telling) => string> = {
         ? words("door.guide.page.late.countsStake", { late: money(rules.lateForfeitMinor), missed: money(rules.missedForfeitMinor) })
         : words("door.guide.page.late.counts"),
       words("door.guide.page.late.cover", { hours: rules.coverGraceHours }),
+      words("door.guide.page.late.back"),
     ),
   covering: ({ rules, words, staked }) =>
     lines(

@@ -118,6 +118,8 @@ export interface RunItem {
   /** Weeks it had waited before this. */
   waited: number;
   back?: true;
+  /** Handed on from whoever missed it twice running. */
+  passed?: true;
   /** ISO weekday it's on, 0 for on call. */
   day: number;
   /** Its own day. */
