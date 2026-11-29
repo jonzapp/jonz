@@ -41,8 +41,10 @@ separate feature.
   taken down by an admin. Added 30 October 2026.
 - A flag never swaps and never hands over. It is **missed** at twice its
   window, or at the week's end if it's already overdue then. A missed flag is
-  its holder's miss, and a fresh flag opens for whoever is on call now, with
-  a push.
+  its holder's miss, and it closes there: it never opens again by itself.
+  If it still needs doing, a housemate taps Needs doing again. (Until 29
+  November 2026 a missed flag opened again every time, so an unticked bin
+  came back daily, each one another miss.)
 - If whoever is on call is away today, the flag goes to the fairest sharer
   who is home.
 - **Week** shows who is on call for what in each housemate's group.
@@ -82,4 +84,4 @@ path.
 - [ ] The deal puts someone on call, shown on Today and Week.
 - [ ] Anyone can flag it; whoever is on call gets it on Today with a push.
 - [ ] Whoever is on call can say Done it without a flag.
-- [ ] A flag left too long is missed on its holder and opens again.
+- [ ] A flag left too long is missed on its holder and doesn't open again.

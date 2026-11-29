@@ -200,8 +200,12 @@ jobs:
               echo "Installed $(ls "$debs"/*.deb | wc -l) cached packages."
               exit 0
             fi
-            tail -20 /tmp/dpkg.log
+            grep -B2 -A8 -iE "^dpkg: error|trying to overwrite|corrupt|conflict" /tmp/dpkg.log | head -60 || tail -20 /tmp/dpkg.log
             echo "::warning title=Cached libraries::dpkg could not install the cache; fetching from the mirror"
+            # A half-installed cache leaves dpkg broken, and apt then refuses
+            # everything; let apt finish or undo it from the mirror first.
+            sudo DEBIAN_FRONTEND=noninteractive apt-get update -q
+            sudo DEBIAN_FRONTEND=noninteractive apt-get -f install -y -q
           fi
           # Keep every package apt downloads, in a folder the cache can save.
           mkdir -p "$debs/partial"

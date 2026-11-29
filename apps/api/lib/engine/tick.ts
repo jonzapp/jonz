@@ -38,7 +38,7 @@ export async function tickHouse(
     summary.dealt = await ensureCurrentWeek(db, house, members, now, notify);
   }
   summary.disputes = await decideDisputes(db, house, members, now);
-  summary.settled = await settleDue(db, house, now, notify);
+  summary.settled = await settleDue(db, house, now);
   if (notify && house.kind === "family") await askParents(db, house, members, now, notify);
   summary.weeksClosed = await closeWeeks(db, house, members, now);
   summary.monthsClosed = await closeMonths(db, house, members, now);

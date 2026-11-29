@@ -10,7 +10,8 @@ import { fromNow, rightNow } from "@/tests/support/clock";
 /**
  * On-call Johns: the deal puts someone on call, any housemate flags it, and
  * each flag is an ordinary assignment for whoever is on call, due a set time
- * later. A missed flag stays its holder's miss and opens again.
+ * later. A missed flag stays its holder's miss and closes: it never opens
+ * again by itself.
  */
 
 const HOUR = 3_600_000;
@@ -241,8 +242,8 @@ describe("remove_flag", () => {
 });
 
 describe("the clock and flags", () => {
-  it("misses a flag at twice its window, on whoever had it, and opens it again", async () => {
-    const { house, bins, holder, weekId } = await onCallHouse(["Ava", "Ben"], 1);
+  it("misses a flag at twice its window, on whoever had it, and doesn't open it again", async () => {
+    const { house, bins, holder } = await onCallHouse(["Ava", "Ben"], 1);
     const { data: flagId } = await someoneElse(house, holder.userId).db.rpc("raise_flag", { p_john: bins.id });
     const { data: flag } = await db.from("assignments").select("flagged_at").eq("id", flagId!).single();
     const later = new Date(Date.parse(flag!.flagged_at!) + 2 * HOUR + 60_000);
@@ -253,15 +254,10 @@ describe("the clock and flags", () => {
     const { data: forfeit } = await db.from("ledger_entries").select("user_id, kind").eq("assignment_id", flagId!);
     expect(forfeit).toEqual([{ user_id: holder.userId, kind: "forfeit" }]);
 
-    // Opened again only while this week still runs at `later` (not late on a Sunday).
-    const { data: week } = await db.from("weeks").select("ends_at").eq("id", weekId).single();
-    const { data: open } = await db
-      .from("assignments")
-      .select("id, flagged_by")
-      .eq("john_id", bins.id)
-      .is("outcome", null)
-      .is("done_at", null);
-    if (later < new Date(week!.ends_at)) expect(open).toEqual([{ id: expect.any(String), flagged_by: null }]);
+    // Nothing opens in its place, however long the clock keeps ticking.
+    await tickHouse(db, house.id, new Date(later.getTime() + 3 * HOUR));
+    const { data: flags } = await db.from("assignments").select("id").eq("john_id", bins.id);
+    expect(flags).toEqual([{ id: flagId }]);
   });
 });
 
