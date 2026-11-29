@@ -6620,6 +6620,18 @@
                           },
                           "credited": {
                             "type": "number"
+                          },
+                          "startBalance": {
+                            "type": [
+                              "number",
+                              "null"
+                            ]
+                          },
+                          "standing": {
+                            "type": [
+                              "number",
+                              "null"
+                            ]
                           }
                         },
                         "required": [
@@ -6650,7 +6662,7 @@
     "/v1/houses/{houseId}/balances": {
       "get": {
         "operationId": "house_balances",
-        "summary": "Each person's points owed and done over every week before one",
+        "summary": "Each person's points owed and done over every week before one, where they started, and their standing against the people at home (below zero is behind)",
         "tags": [
           "house"
         ],
@@ -6706,6 +6718,18 @@
                       },
                       "credited": {
                         "type": "number"
+                      },
+                      "startBalance": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "standing": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
                       }
                     },
                     "required": [
