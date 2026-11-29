@@ -219,28 +219,42 @@ const readBalances = (at: Reading): HouseReads["balances"] => async () => {
     caller.db.rpc("house_group_balances", { p_house: houseId, p_before: before }),
     caller.db.from("groups").select("id, name, group_members(user_id)").eq("house_id", houseId).order("name"),
   ]);
-  const standing = (owed: number, credited: number) => {
-    const behind = owed - credited;
-    return `given ${Math.round(owed)} pts, done ${Math.round(credited)} pts, ${behind > 0.5 ? `${Math.round(behind)} behind` : behind < -0.5 ? `${Math.round(-behind)} ahead` : "even"}`;
+  // Behind or ahead is against the house, as the deal reads it: the database's own standing for all Johns
+  // (house_balances), and within a pool against the average of the people in it.
+  const said = (owed: number, credited: number, off: number) =>
+    `given ${Math.round(owed)} pts, done ${Math.round(credited)} pts, ${off < -0.5 ? `${Math.round(-off)} behind` : off > 0.5 ? `${Math.round(off)} ahead` : "level"}`;
+  const pool = <T extends { user_id: string }>(rows: readonly T[], sums: (r: T) => { owed: number; credited: number; start?: number }) => {
+    const each = rows.map((r) => ({ r, ...sums(r) })).map((x) => ({ ...x, raw: (x.start ?? 0) + x.credited - x.owed }));
+    const average = each.length ? each.reduce((t, x) => t + x.raw, 0) / each.length : 0;
+    return each.map((x) => `${nameOf(x.r.user_id)}: ${said(x.owed, x.credited, x.raw - average)}`);
   };
-  const lines = (data ?? []).map((b) => `${nameOf(b.user_id)}: ${standing(Number(b.owed), Number(b.credited))}`);
-  if (!groups?.length) return ["Fair shares since each person joined (points they were given vs points of work they did):", ...lines].join("\n");
+  // Someone who has left has no standing; someone new has one of 0 until their first deal.
+  const here = (data ?? []).filter((b) => b.standing !== null);
+  const lines = here.map((b) => {
+    const start = Number(b.start_balance ?? 0);
+    const from = Math.abs(start) > 0.5 ? `, started at ${Math.round(start)} to join level` : "";
+    return `${nameOf(b.user_id)}: ${said(Number(b.owed), Number(b.credited), Number(b.standing ?? Number(b.credited) - Number(b.owed)))}${from}`;
+  });
+  const head = "Fair shares since each person joined (points they were given vs points of work they did; behind or ahead is against the average of the people at home, and someone new starts level)";
+  if (!groups?.length) return [`${head}:`, ...lines].join("\n");
   // The deal keeps each group's Johns apart: a standing per group someone
   // is in now, and the rest of the house's (their whole balance less those).
   const inGroup = new Map(groups.map((g) => [g.id, new Set((g.group_members ?? []).map((m) => m.user_id))]));
   const rows = (pooled ?? []).filter((r) => inGroup.get(r.group_id)?.has(r.user_id));
-  const rest = (data ?? []).map((b) => {
+  const rest = pool(here, (b) => {
     const mine = rows.filter((r) => r.user_id === b.user_id);
-    const owed = Number(b.owed) - mine.reduce((t, r) => t + Number(r.owed), 0);
-    const credited = Number(b.credited) - mine.reduce((t, r) => t + Number(r.credited), 0);
-    return `${nameOf(b.user_id)}: ${standing(owed, credited)}`;
+    return {
+      owed: Number(b.owed) - mine.reduce((t, r) => t + Number(r.owed), 0),
+      credited: Number(b.credited) - mine.reduce((t, r) => t + Number(r.credited), 0),
+      start: Number(b.start_balance ?? 0),
+    };
   });
   const perGroup = groups.flatMap((g) => {
     const of = rows.filter((r) => r.group_id === g.id);
-    return of.length ? [`Group ${g.name}'s Johns, kept apart from the rest:`, ...of.map((r) => `${nameOf(r.user_id)}: ${standing(Number(r.owed), Number(r.credited))}`)] : [];
+    return of.length ? [`Group ${g.name}'s Johns, kept apart from the rest (behind or ahead of the others in the group):`, ...pool(of, (r) => ({ owed: Number(r.owed), credited: Number(r.credited) }))] : [];
   });
   return [
-    "Fair shares since each person joined (points they were given vs points of work they did), all Johns:",
+    `${head}, all Johns:`,
     ...lines,
     "The deal evens out each group's Johns within the group, apart from the rest of the house's. The rest of the house's Johns:",
     ...rest,

@@ -9,8 +9,8 @@
  * Fresh starts: a week dealt part-way through (the house's first deal, or an
  * admin's re-deal) only uses the days still to come, today included, and a
  * John that keeps its day whose day has gone sits this week out; someone who
- * moved in after the week was first dealt starts the next Monday, at a
- * balance of 0 (dealtMembers).
+ * moved in after the week was first dealt starts the next Monday, level
+ * with the people at home (dealtMembers; deal.ts levelStart).
  */
 import type { AwayPeriod } from "./away";
 import { awayOn, homeForWeek } from "./away";
@@ -205,7 +205,8 @@ export function periodWeeks(john: Pick<SteadyListJohn, "kind" | "repeat">): numb
  * Who the week is dealt to: everyone who moved in before it was first dealt
  * (`dealtAt`, the week's own row; null when it's being dealt now). A re-deal
  * part-way through keeps it that way: someone who joined since starts the
- * next Monday, at a balance of 0, rather than owe a week already under way.
+ * next Monday, level with the people at home, rather than owe a week
+ * already under way.
  */
 export function dealtMembers<T extends { joinedAt: Date }>(members: readonly T[], dealtAt: Date | null, now: Date): T[] {
   const from = (dealtAt ?? now).getTime();

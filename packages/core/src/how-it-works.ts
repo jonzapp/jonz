@@ -101,6 +101,7 @@ const TOPICS: Record<HowTopic, (at: Telling) => string> = {
       words("door.guide.page.fair.done"),
       words("door.guide.page.fair.missed"),
       words("door.guide.page.fair.standing"),
+      words("door.guide.page.fair.newcomer"),
       words("door.guide.page.fair.deal"),
       words("door.guide.page.fair.groups"),
       words(`door.guide.page.fair.away.${awayMakeup >= 100 ? "full" : awayMakeup > 0 ? "half" : "none"}`, { makeup }),

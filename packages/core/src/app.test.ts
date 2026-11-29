@@ -121,12 +121,12 @@ describe("the Table’s words", () => {
     expect(recordLine({ done: 0, late: 1, missed: 2 }, words)).toBe("0 done, 1 late, 2 missed");
   });
 
-  it("says where you stand against your share", () => {
+  it("says where you stand against the average", () => {
     expect(shareStanding(-4, 1, words)).toMatch(/for about 1 week\.$/);
-    expect(shareStanding(-0.5, 3, words)).toMatch(/^Points behind your share.*about 3 weeks\.$/);
-    expect(shareStanding(0.5, 0, words)).toBe("Points ahead of your share, so the next weeks go a little easier on you.");
-    expect(shareStanding(0.49, 0, words)).toBe("You’ve done your share.");
-    expect(shareStanding(-0.49, 0, words)).toBe("You’ve done your share.");
+    expect(shareStanding(-0.5, 3, words)).toMatch(/^Points behind the average.*about 3 weeks\.$/);
+    expect(shareStanding(0.5, 0, words)).toBe("Points ahead of the average, so the next weeks go a little easier on you.");
+    expect(shareStanding(0.49, 0, words)).toBe("You’re level with the average.");
+    expect(shareStanding(-0.49, 0, words)).toBe("You’re level with the average.");
   });
 
   it("names the rules’ numbers from the rules", () => {

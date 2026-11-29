@@ -14,6 +14,15 @@ import { loadBalances } from "@/lib/engine/deal-week";
 
 const db = adminClient();
 
+/** Work done less share for each of `ids`, before any average is taken off. */
+async function short(houseId: string, before: string, ids: readonly string[]): Promise<number[]> {
+  const { data } = await db.rpc("house_balances", { p_house: houseId, p_before: before });
+  return ids.map((id) => {
+    const row = data!.find((r) => r.user_id === id)!;
+    return Number(row.credited) - Number(row.owed);
+  });
+}
+
 async function oneJohnLastWeek() {
   const house = await makeHouse(["Ava", "Ben"]);
   const week = weeksAgo(1);
@@ -21,17 +30,19 @@ async function oneJohnLastWeek() {
   const { assignments } = await deal(house.id, week, week.startsAt);
   const a = assignments[0];
   const other = house.everyone.find((x) => x.userId !== a.user_id)!;
-  const balances = async () =>
-    (await loadBalances(db, house.id, nextWeek(week, ZONE, 1).startsOn, house.everyone.map((x) => x.userId))).balances;
-  return { house, a, other, balances };
+  const before = nextWeek(week, ZONE, 1).startsOn;
+  const balances = async () => (await loadBalances(db, house.id, before, house.everyone.map((x) => x.userId))).balances;
+  return { house, a, other, balances, before };
 }
 
 describe("balances count work done", () => {
   it("leaves a missed John with whoever missed it", async () => {
-    const { a, other, balances } = await oneJohnLastWeek();
+    const { house, a, other, balances, before } = await oneJohnLastWeek();
     await db.from("assignments").update({ outcome: "missed", settled_at: rightNow().toISOString() }).eq("id", a.id);
+    // Nobody did it: each is 2 short of their share, so neither is ahead of the other.
+    expect(await short(house.id, before, [a.user_id, other.userId])).toEqual([-2, -2]);
     const b = await balances();
-    expect([b.get(a.user_id), b.get(other.userId)]).toEqual([-2, -2]);
+    expect([b.get(a.user_id), b.get(other.userId)]).toEqual([0, 0]);
   });
 
   it("counts a cover for whoever covered it", async () => {
@@ -63,8 +74,9 @@ describe("balances remember every week", () => {
     const a = assignments[0];
     const other = someoneElse(house, a.user_id);
     await db.from("assignments").update({ outcome: "missed", settled_at: rightNow().toISOString() }).eq("id", a.id);
+    expect(await short(house.id, thisWeek().startsOn, [a.user_id, other.userId])).toEqual([-2, -2]);
     const { balances } = await loadBalances(db, house.id, thisWeek().startsOn, house.everyone.map((x) => x.userId));
-    expect([balances.get(a.user_id), balances.get(other.userId)]).toEqual([-2, -2]);
+    expect([balances.get(a.user_id), balances.get(other.userId)]).toEqual([0, 0]);
   });
 
   it("is read by housemates through their own session, and by nobody else", async () => {

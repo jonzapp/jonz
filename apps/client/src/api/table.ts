@@ -31,7 +31,7 @@ export async function loadTable(
   }));
   const { balances, usualShare } = recentBalances(
     {
-      totals: read.totals.map((t) => ({ user_id: t.userId, owed: t.owed, credited: t.credited })),
+      totals: read.totals.map((t) => ({ user_id: t.userId, owed: t.owed, credited: t.credited, standing: t.standing })),
       recentShares: read.recentShares.map((r) => ({ user_id: r.userId, share: r.share })),
     },
     memberIds,

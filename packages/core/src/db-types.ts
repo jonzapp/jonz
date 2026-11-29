@@ -1301,6 +1301,7 @@ export type Database = {
           rather: Json
           role: string
           signs_in: boolean
+          start_balance: number | null
           streak: number
           suits_days: number[]
           swap_tokens: number
@@ -1316,6 +1317,7 @@ export type Database = {
           rather?: Json
           role?: string
           signs_in?: boolean
+          start_balance?: number | null
           streak?: number
           suits_days?: number[]
           swap_tokens?: number
@@ -1331,6 +1333,7 @@ export type Database = {
           rather?: Json
           role?: string
           signs_in?: boolean
+          start_balance?: number | null
           streak?: number
           suits_days?: number[]
           swap_tokens?: number
@@ -2958,6 +2961,8 @@ export type Database = {
         Returns: {
           credited: number
           owed: number
+          standing: number | null
+          start_balance: number | null
           user_id: string
         }[]
       }
@@ -3005,6 +3010,7 @@ export type Database = {
       house_has_paid_pass: { Args: { p_house: string }; Returns: boolean }
       is_owner: { Args: never; Returns: boolean }
       join_house: { Args: { p_code: string }; Returns: string }
+      level_newcomers: { Args: { p_before: string; p_house: string; p_users: string[] }; Returns: number }
       keep_account: { Args: never; Returns: undefined }
       leave_pass: { Args: never; Returns: undefined }
       mark_done: {

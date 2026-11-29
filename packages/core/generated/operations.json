@@ -5899,6 +5899,18 @@
                 },
                 "credited": {
                   "type": "number"
+                },
+                "startBalance": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "standing": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
                 }
               },
               "required": [
@@ -5918,7 +5930,7 @@
     },
     {
       "name": "house_balances",
-      "about": "Each person's points owed and done over every week before one",
+      "about": "Each person's points owed and done over every week before one, where they started, and their standing against the people at home (below zero is behind)",
       "scope": "house",
       "effect": "read",
       "guard": {
@@ -5975,6 +5987,18 @@
             },
             "credited": {
               "type": "number"
+            },
+            "startBalance": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "standing": {
+              "type": [
+                "number",
+                "null"
+              ]
             }
           },
           "required": [

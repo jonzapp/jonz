@@ -302,8 +302,8 @@ export function keptOfWeek(totalShares: number, excusedPoints: number): number {
 /**
  * Each current housemate's balance: the work they did in the weeks given
  * (creditedTo) minus their share of those weeks, less any excused Johns'
- * part (keptOfWeek). Someone who joins part-way
- * starts at zero, since they had no share of the weeks before them.
+ * part (keptOfWeek). Someone who joins part-way has no share of the weeks
+ * before them; where they start is levelStart's to say.
  */
 export function carryOver(weeks: readonly PastWeek[], currentMemberIds: readonly string[]): Map<string, number> {
   const balance = new Map(currentMemberIds.map((id) => [id, 0]));
@@ -329,14 +329,31 @@ export function carryOver(weeks: readonly PastWeek[], currentMemberIds: readonly
  * creditedTo counts), and the shares of the last USUAL_WEEKS weeks.
  */
 export interface PastRows {
-  totals: readonly { user_id: string; owed: number | string; credited: number | string }[];
+  /**
+   * `standing` is the balance the database has already set against the house (house_balances): where they started
+   * plus work done less share, against the average of the people home that week. A database from before it gave
+   * one has none, and the balance is then work done less share, as it was.
+   */
+  totals: readonly { user_id: string; owed: number | string; credited: number | string; standing?: number | string | null }[];
   recentShares: readonly { user_id: string; share: number | string }[];
 }
 
 /**
- * Each current housemate's balance over every week so far (what carryOver
- * gives for all of them), and their usual week's share: the average of the
- * recent weeks they had one, for saying how long catching up takes.
+ * The balance someone who has just joined starts from, so that they join level: the average of the people already
+ * there (`settled`: each one's start plus work done less share), less anything they did or owed here before
+ * (`own`: someone who left and came back). With nobody settled, a house's first deal, it is zero less their own.
+ * The database does the same at a newcomer's first deal (level_newcomers).
+ */
+export function levelStart(settled: readonly number[], own = 0): number {
+  const average = settled.length ? settled.reduce((a, b) => a + b, 0) / settled.length : 0;
+  return average - own;
+}
+
+/**
+ * Each current housemate's balance over every week so far, set against the
+ * house: their standing as the database gives it (PastRows), level for
+ * anyone it has no row for. And their usual week's share: the average of
+ * the recent weeks they had one, for saying how long catching up takes.
  */
 export function recentBalances(
   rows: PastRows,
@@ -344,7 +361,7 @@ export function recentBalances(
 ): { balances: Map<string, number>; usualShare: Map<string, number> } {
   const balances = new Map(memberIds.map((id) => [id, 0]));
   for (const t of rows.totals) {
-    if (balances.has(t.user_id)) balances.set(t.user_id, Number(t.credited) - Number(t.owed));
+    if (balances.has(t.user_id)) balances.set(t.user_id, t.standing === undefined ? Number(t.credited) - Number(t.owed) : Number(t.standing ?? 0));
   }
   const usualShare = new Map<string, number>();
   for (const id of memberIds) {

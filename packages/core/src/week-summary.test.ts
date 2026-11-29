@@ -376,9 +376,9 @@ describe("weekShareRows", () => {
   });
 
   it("says how the house makes up time away, in full by default", () => {
-    expect(weekShareRows([], [], "sam", 50, words).key).toBe("Below zero is behind, above is ahead. Time away is made up: half.");
-    expect(weekShareRows([], [], "sam", 0, words).key).toBe("Below zero is behind, above is ahead. Time away is made up: not at all.");
-    expect(weekShareRows([], [], "sam", 75, words).key).toBe("Below zero is behind, above is ahead. Time away is made up: in full.");
+    expect(weekShareRows([], [], "sam", 50, words).key).toBe("Against the average of everyone at home: below zero is behind, above is ahead. Time away is made up: half.");
+    expect(weekShareRows([], [], "sam", 0, words).key).toBe("Against the average of everyone at home: below zero is behind, above is ahead. Time away is made up: not at all.");
+    expect(weekShareRows([], [], "sam", 75, words).key).toBe("Against the average of everyone at home: below zero is behind, above is ahead. Time away is made up: in full.");
   });
 });
 
@@ -393,15 +393,15 @@ describe("weekWho", () => {
 describe("weekFairness", () => {
   const four = (balances: number[]) => balances.map((balance, i) => ({ userId: ["sam", "priya", "tom", "megan"][i], balance }));
 
-  it("is even when everyone is within half a point of their share", () => {
-    expect(weekFairness(four([0, 0.25, -0.4, 0]), [2, 2], "sam", nameOf, words)).toBe("The deal is even: everyone’s on their share.");
-    expect(weekFairness(four([0, 0, 0, 0]), [], "sam", nameOf, words)).toBe("The deal is even: everyone’s on their share.");
+  it("is even when everyone is within half a point of level", () => {
+    expect(weekFairness(four([0, 0.25, -0.4, 0]), [2, 2], "sam", nameOf, words)).toBe("The deal is even: everyone’s level.");
+    expect(weekFairness(four([0, 0, 0, 0]), [], "sam", nameOf, words)).toBe("The deal is even: everyone’s level.");
   });
 
   it("is still even when nobody is more than half this week's average John off", () => {
     // Johns of 2 and 4 points average 3, so half a John is 1.5.
     expect(weekFairness(four([1.5, -1, 0, -0.5]), [2, 4], "sam", nameOf, words)).toBe(
-      "The deal is even: nobody’s more than half a John off their share.",
+      "The deal is even: nobody’s more than half a John off the average.",
     );
   });
 
