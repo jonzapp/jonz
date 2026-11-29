@@ -45,6 +45,7 @@ const BREAKS = [
   ["leaver-stays", "Someone who moved out keeps getting Johns", "steady-run.ts", [["const present = P.filter((p) => livesThere(p, w));", "const present = P.filter((p) => p.stints[0][0] <= w);"]]],
   ["joiner-early", "Someone new gets Johns the week before they move in", "steady-run.ts", [["const present = P.filter((p) => livesThere(p, w));", "const present = P.filter((p) => livesThere(p, w) || livesThere(p, w + 1));"]]],
   ["joiner-balance", "Someone new starts behind", "steady-run.ts", [["    prevIds = ids;\n", "    prevIds = ids;\n    for (const id of joined) bal[id] = -2;\n"]]],
+  ["joiner-zero", "Someone new starts at 0 however far behind everyone else has drifted", "steady-run.ts", [["  for (const id of joined) at.bal[id] = start;", "  for (const id of joined) at.bal[id] = start * 0;"]]],
   ["together-one", "A John done together gets one place", "steady.ts", [["(togetherOf(j) ? (j.crew === 0 ? n : Math.min(j.crew, n)) : 1);", "(n > 0 ? 1 : 1);"]]],
   ["together-all", "“Done by two” goes to everyone", "steady.ts", [["(j.crew === 0 ? n : Math.min(j.crew, n))", "(j.crew >= 0 ? n : Math.min(j.crew, n))"]]],
   ["classic-stuck", "Classic doesn’t move on to the next person", "steady.ts", [["      q.splice(q.indexOf(to), 1);\n      q.push(to);\n      give(to", "      give(to"]]],

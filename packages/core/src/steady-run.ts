@@ -13,7 +13,7 @@
  * or every N months on a weekday of the month. Weeks are counted from 1, the
  * week that starts on `startsOn`.
  */
-import { weekShares } from "./deal";
+import { levelStart, weekShares } from "./deal";
 import type { Repeat } from "./repeat";
 import { LAST_OF_MONTH, landsInWeek, startMonths, turnAfterMiss } from "./repeat";
 import type { SteadyJohn, SteadyMember, SteadyPlace } from "./steady-types";
@@ -149,6 +149,19 @@ const owedJohn = (o: Owed | undefined) => ({ back: o?.next === "back" ? o.pid : 
 /** How a place reached its holder after a miss: back with them, or handed on to them. */
 const afterMissOf = (p: SteadyPlace) => ({ ...(p.back ? { back: true as const } : {}), ...(p.why.passedFrom ? { passed: true as const } : {}) });
 
+/**
+ * Whoever moved in this week starts level with the people already there who are home (everyone already there when
+ * nobody is), as the clock starts them (level_newcomers): `bal` is given their start. Returns who joined.
+ */
+function startLevel(ids: readonly string[], prevIds: readonly string[], at: { home: ReadonlySet<string>; bal: Record<string, number> }): string[] {
+  const joined = ids.filter((x) => !prevIds.includes(x));
+  const settled = ids.filter((x) => prevIds.includes(x));
+  const atHome = settled.filter((id) => at.home.has(id));
+  const start = levelStart((atHome.length ? atHome : settled).map((id) => at.bal[id]));
+  for (const id of joined) at.bal[id] = start;
+  return joined;
+}
+
 /** Run a house forward, one deal a week. */
 export function steadyRun(house: RunHouse, opts: RunOptions): { prepared: RunPrepared; weeks: RunWeek[] } {
   const W = opts.weeks;
@@ -210,7 +223,7 @@ export function steadyRun(house: RunHouse, opts: RunOptions): { prepared: RunPre
       }
       for (const n of Object.keys(last)) if (last[n].includes(id)) last[n] = last[n].filter((x) => x !== id);
     }
-    const joined = w === 1 ? [] : ids.filter((x) => !prevIds.includes(x));
+    const joined = w === 1 ? [] : startLevel(ids, prevIds, { home: homeSet, bal });
     prevIds = ids;
 
     const active = S.johns.filter((j) => j.from <= w && w <= j.until);

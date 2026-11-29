@@ -450,24 +450,24 @@ describe("a housemate's page", () => {
   it("says where they stand against their share, rounded to the half point", () => {
     expect(shareLine({ userId: "tom", balance: -3.4, weeksToEven: 2 }, false, words)).toEqual({
       key: "share",
-      title: "3.5 points behind their share",
+      title: "3.5 points behind the average",
       meta: [{ text: words('people.person.catchingUp', { weeks: 2 }) }],
       value: "−3.5",
     });
     expect(shareLine({ userId: "sam", balance: 1.1, weeksToEven: 0 }, true, words)).toMatchObject({
-      title: "1 point ahead of your share",
+      title: "1 point ahead of the average",
       value: "+1",
     });
     expect(shareLine({ userId: "sam", balance: 0.2, weeksToEven: 0 }, true, words)).toEqual({
       key: "share",
-      title: "Level with your share",
+      title: "Level with the average",
       meta: [{ text: words('people.person.sinceJoining') }],
     });
     expect(shareLine({ userId: "tom", balance: -0.6, weeksToEven: 0 }, false, words).meta).toEqual([{ text: words('people.person.sinceJoining') }]);
     // Nobody has dealt them anything lately (they've just joined): level.
     expect(shareLine(undefined, false, words)).toEqual({
       key: "share",
-      title: "Level with their share",
+      title: "Level with the average",
       meta: [{ text: words('people.person.sinceJoining') }],
     });
   });

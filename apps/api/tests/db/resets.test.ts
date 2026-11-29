@@ -142,7 +142,9 @@ describe("skipping a week", () => {
     expect((await reread("weeks", weekId)).skipped_at).not.toBeNull();
     expect(await reread("assignments", a.id)).toMatchObject({ outcome: "excused", excused: true });
     const { data: balances } = await db.rpc("house_balances", { p_house: house.id, p_before: "2999-01-01" });
-    expect(balances).toEqual([]);
+    // Nothing given and nothing done: everyone reads level.
+    expect(balances!.length).toBeGreaterThan(0);
+    for (const b of balances!) expect(b).toMatchObject({ owed: 0, credited: 0, standing: 0 });
 
     await undoLatestReset(house.admin, house.id);
     expect((await reread("weeks", weekId)).skipped_at).toBeNull();

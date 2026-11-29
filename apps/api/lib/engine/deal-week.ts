@@ -7,9 +7,10 @@ import { must, type Db, type HouseRow, type MemberRow, type Notify, type PushLin
 // --- Dealing ---------------------------------------------------------------
 
 /**
- * Each housemate's balance going into a week: everything they did minus
- * everything they owed, over every week before it (@app/core deal.ts),
- * summed by the database (house_balances), and their usual share from the
+ * Each housemate's balance going into a week: where they started plus
+ * everything they did minus everything they owed, over every week before
+ * it, set against the people at home (@app/core deal.ts), as the database
+ * gives it (house_balances), and their usual share from the
  * last few weeks. Reads through whatever client it is given, so a screen can
  * show the same number the deal used.
  */
@@ -36,6 +37,18 @@ export async function loadBalances(
     ? must(await db.from("week_shares").select("user_id, share").in("week_id", ids), "shares")
     : [];
   return recentBalances({ totals, recentShares }, memberIds);
+}
+
+/**
+ * Anyone about to be dealt their first week starts level with the people at
+ * home (level_newcomers, as core's levelStart): where they start is kept
+ * with them, so the balances read next already have it. A database from
+ * before the function has nobody to level.
+ */
+async function levelNewcomers(db: Db, houseId: string, week: { startsOn: string; memberIds: readonly string[] }): Promise<void> {
+  const levelled = await db.rpc("level_newcomers", { p_house: houseId, p_before: week.startsOn, p_users: [...week.memberIds] });
+  if (levelled.error && ["PGRST202", "42883"].includes(levelled.error.code)) return;
+  must(levelled, "levelling newcomers");
 }
 
 /**
@@ -380,6 +393,7 @@ export async function dealWeek(
   ];
   const bornYear = new Map(members.map((m) => [m.user_id, m.born_year]));
   const sharersOf = sharersBy(around.groups, { memberIds, bornYear, startsOn: week.startsOn });
+  await levelNewcomers(db, house.id, { startsOn: week.startsOn, memberIds });
   const [{ balances }, groupBalances] = await Promise.all([loadBalances(db, house.id, week.startsOn, memberIds), loadGroupBalances(db, house.id, week.startsOn)]);
   const poolGroups = [...new Set(list.map((j) => sharersOf(j).groupId).filter((g): g is string => !!g))];
   const pools = poolGroups.length ? poolSplit(around.groups, poolGroups, groupBalances) : null;

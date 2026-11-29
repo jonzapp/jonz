@@ -83,7 +83,7 @@ export const HOUSES: RunHouse[] = [
   },
   {
     id: "join", group: "Houses", name: "Three of you, someone joins",
-    blurb: "Two housemates for four weeks, then Sam moves in and starts on Monday of week 5 at a balance of 0.",
+    blurb: "Two housemates for four weeks, then Sam moves in and starts on Monday of week 5, level with the two of you.",
     people: [
       { id: "you", name: "You", days: [1, 3, 6], prefs: { Bathroom: -1 } },
       { id: "ada", name: "Ada", days: [2, 4, 7], prefs: { Bathroom: 1 } },
@@ -370,6 +370,13 @@ export const HOUSES: RunHouse[] = [
     people: THREE,
     johns: OVEN_HOUSE,
     miss: (W) => range(1, W).flatMap((w) => THREE.map((p): [number, string, string] => [w, p.id, "Oven clean"])),
+  },
+  {
+    id: "latecomer", group: "Mechanisms", name: "A year in, someone moves in",
+    blurb: "One of the three misses a John every other week for a year, so all three sit well behind their share. Dee moves in at week 53 and starts level with them: a usual week from her first Monday, not a light one.",
+    people: [...THREE, { id: "dee", name: "Dee", from: 53 }],
+    johns: OVEN_HOUSE,
+    miss: (W) => on(2, 2, W, (w): [number, string] => [w, THREE[(w / 2) % 3].id]),
   },
   {
     id: "longtrip", group: "Mechanisms", name: "Away for three months",

@@ -243,6 +243,7 @@ export const TABLE_ROWS = {
     movingOutOn: day.nullable(),
     signsIn: bool,
     bornYear: int.nullable(),
+    startBalance: num.nullable(),
   }),
   month_closes: z.object({
     houseId: id,

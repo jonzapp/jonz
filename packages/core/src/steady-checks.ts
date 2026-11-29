@@ -43,11 +43,11 @@ const CHECKS: Check[] = [
   { id: "together", short: "Done together", label: "A John done together has one place per person: everyone home for “everyone”, otherwise as many as it needs" },
   { id: "oncall", short: "On call", label: "Only one person is on call for a John each week" },
   { id: "waits", short: "No idle waits", label: "A John never waits two weeks running while someone who shares it is home with nothing that week (apart from a week off for someone well ahead)" },
-  { id: "adds", short: "Adds up", label: "Points add up: every balance together, plus every missed point, is zero" },
+  { id: "adds", short: "Adds up", label: "Points add up: every balance together, plus every missed point, less what level starts gave, is zero" },
   { id: "points", short: "Points from scratch", label: "Each balance moves by what that person did minus their share, worked out again from scratch: a miss counts for nobody, a cover counts for whoever covered, a swap moves the points, and someone away owes their part at the make-up rate" },
   { id: "turns", short: "Classic takes turns", label: "Classic takes turns: nobody does the same John twice running while someone else in its line was home with room for it", classic: true },
   { id: "stuck", short: "Nothing stuck", label: "Nothing waits more than 4 weeks running while someone who shares it is home, if the list fits the budget those weeks. If it doesn’t fit, a John can wait longer, but never more than 4 weeks plus 8 for every time the list is over the budget" },
-  { id: "fresh", short: "Fresh starts", label: "Someone new starts at a balance of 0, and gets nothing before their first week" },
+  { id: "fresh", short: "Fresh starts", label: "Someone new starts level with the people at home, and gets nothing before their first week" },
   { id: "round", short: "Comes round", label: "Every John comes round in proportion: none gets less than half the share of its turns a typical John gets (less for a group’s John, in line with how many can do it)", long: true },
   { id: "even", short: "Stays even", label: "Balances stay close: after any calm 12 weeks (no misses, covers, time away, moves or changes), they’re within twice the biggest John (plus half the budget) of each other, or closer than they started", smart: true },
 ];
@@ -67,6 +67,8 @@ interface Watch {
   /** John → its last miss: the week, who, and which miss in a row of that turn it was (1 its usual turn, 2 its come-back, 3 handed on). */
   missed: Record<string, { w: number; pid: string; n: number }>;
   seenBefore: Set<string>;
+  /** The points level starts have given so far (checkAdds). */
+  levelled: number;
   turnOf: Record<string, { w: number; pid: string }>;
   streak: Record<string, { from: number; n: number; due: number; room: number }>;
   classicFrom: number | null;
@@ -251,7 +253,9 @@ function checkPoints(c: Seen) {
   const { done, share } = weekPoints(c);
   const before: Record<string, number> = prevWk ? prevWk.bal : {};
   for (const id of wk.present) {
-    const want = (before[id] || 0) + done[id] - share[id];
+    // Someone who has just moved in starts where their level start put them; everyone else, where last week left them.
+    const joiner = wk.people.find((p) => p.id === id && p.joined);
+    const want = (joiner ? joiner.bal : before[id] || 0) + done[id] - share[id];
     if (Math.abs(wk.bal[id] - want) > 1e-6) { bad(c, "points", `${id} ended at ${wk.bal[id].toFixed(2)}, should be ${want.toFixed(2)} (did ${done[id]}, share ${share[id].toFixed(2)})`); break; }
   }
 }
@@ -305,9 +309,11 @@ function checkStuck(c: Seen) {
 
 // adds up
 function checkAdds(c: Seen) {
-  const { wk } = c;
+  const { wk, prevWk } = c;
+  // A level start gives someone moving in the house's average: that much comes from nobody's work or share.
+  for (const p of wk.people) if (p.joined) c.all.levelled += p.bal - (prevWk?.bal[p.id] ?? 0);
   const sum = Object.values(wk.bal).reduce((a, b) => a + b, 0);
-  if (Math.abs(sum + wk.missedTotal) > 1e-6) bad(c, "adds", `balances sum to ${sum.toFixed(3)}, missed ${wk.missedTotal}`);
+  if (Math.abs(sum + wk.missedTotal - c.all.levelled) > 1e-6) bad(c, "adds", `balances sum to ${sum.toFixed(3)}, missed ${wk.missedTotal}, level starts gave ${c.all.levelled.toFixed(3)}`);
 }
 
 // fresh starts
@@ -317,7 +323,7 @@ function checkFresh(c: Seen) {
   for (const id of wk.present) if (!seenBefore.has(id)) {
     seenBefore.add(id);
     const tp = wk.people.find((p) => p.id === id);
-    if (tp && Math.abs(tp.bal) > 1e-9) bad(c, "fresh", `${id} started at ${tp.bal}`);
+    if (tp && Math.abs(tp.rel) > 1e-6) bad(c, "fresh", `${id} started ${tp.rel.toFixed(2)} off the people at home`);
   }
   for (const id of Object.keys(wk.got)) if (!wk.present.includes(id) && wk.got[id].length) bad(c, "fresh", `${id} got Johns before moving in`);
 }
@@ -416,6 +422,7 @@ export function check(res: { prepared: RunPrepared; weeks: RunWeek[] }): CheckRe
     lastWho: {},
     missed: {},
     seenBefore: new Set(),
+    levelled: 0,
     turnOf: {},
     streak: {},
     classicFrom: null,

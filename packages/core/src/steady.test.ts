@@ -75,10 +75,12 @@ describe("one story each", () => {
     }
   });
 
-  test("someone joins: nothing before their first Monday, then a balance of 0", () => {
+  test("someone joins: nothing before their first Monday, then level with the people already there", () => {
     const { weeks } = run(house("join"), "smart", 4, 12);
     for (const wk of weeks.slice(0, 4)) expect(wk.got.sam).toBeUndefined();
-    expect(weeks[4].people.find((p) => p.id === "sam")!.bal).toBe(0);
+    const sam = weeks[4].people.find((p) => p.id === "sam")!;
+    expect(sam.bal).toBeCloseTo((weeks[3].bal.you + weeks[3].bal.ada) / 2, 9);
+    expect(sam.rel).toBeCloseTo(0, 9);
     expect(weeks[4].got.sam.length).toBeGreaterThanOrEqual(1);
   });
 

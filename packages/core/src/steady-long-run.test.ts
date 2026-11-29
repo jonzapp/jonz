@@ -141,6 +141,52 @@ const john = (johnId: string, over: Partial<SteadyJohn> = {}): SteadyJohn => ({
 const member = (userId: string, over: Partial<SteadyMember> = {}): SteadyMember => ({ userId, balance: 0, homeDays: [1, 2, 3, 4, 5, 6, 7], suits: [], rather: {}, ...over });
 const week = (over: Partial<SteadyInput>): SteadyInput => ({ mode: "smart", budget: 4, johns: [], members: ["a", "b", "c"].map((id) => member(id)), turns: null, seed: "h:2026-11-30", makeup: 1, ...over });
 
+describe("someone moves in a year on", () => {
+  // One of the three misses a John every other week, so all three drift far behind their share; Dee moves in at week 53.
+  const lived = (mode: (typeof MODES)[number], budget: number) => steadyRun(house("latecomer"), { mode, budget, weeks: 78 }).weeks;
+  const THREE = ["you", "ada", "sam"];
+  const mean = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / xs.length;
+
+  test("the three who were there all along are far behind their share, and close to each other", () => {
+    each((mode, budget) => {
+      const before = lived(mode, budget)[51].bal;
+      for (const id of THREE) expect(before[id], `${mode} ${budget} ${id}`).toBeLessThan(-4);
+      const average = mean(THREE.map((id) => before[id]));
+      // Against the house they read as they are: within a John or two of level, not a year's misses behind.
+      for (const id of THREE) expect(Math.abs(before[id] - average), `${mode} ${budget} ${id}`).toBeLessThan(8);
+    });
+  });
+
+  test("she starts level with them, not at 0 and far ahead", () => {
+    each((mode, budget) => {
+      const weeks = lived(mode, budget);
+      const dee = weeks[52].people.find((p) => p.id === "dee")!;
+      expect(dee.joined, `${mode} ${budget}`).toBe(true);
+      expect(dee.bal, `${mode} ${budget}`).toBeCloseTo(mean(THREE.map((id) => weeks[51].bal[id])), 9);
+      expect(dee.rel, `${mode} ${budget}`).toBeCloseTo(0, 9);
+    });
+  });
+
+  test("so Smart deals her a usual week from her first Monday: no weeks off, and about what the others get", () => {
+    // Started at 0 she was 17 points ahead of them, and Smart dealt her about a point a week for two months, with
+    // most weeks off. (Classic goes by turns, so it dealt her the same either way.)
+    each((mode, budget) => {
+      const first = lived(mode, budget).slice(52, 60);
+      const dealt = (id: string) => mean(first.map((wk) => wk.dealt[id] ?? 0));
+      const others = mean(THREE.map(dealt));
+      if (mode === "smart") expect(dealt("dee"), `${mode} ${budget}: dee ${dealt("dee")}, others ${others}`).toBeGreaterThan(others * 0.9);
+      for (const wk of first) expect(wk.weekOff, `${mode} ${budget} week ${wk.w}`).not.toContain("dee");
+    });
+  });
+
+  test("every weekly rule holds through the move", () => {
+    each((mode, budget) => {
+      const { fails } = check(steadyRun(house("latecomer"), { mode, budget, weeks: 78 }));
+      expect(Object.fromEntries(Object.entries(fails).map(([k, f]) => [k, `week ${f.w}: ${f.why}`])), `${mode} ${budget}`).toEqual({});
+    });
+  });
+});
+
 describe("a John missed twice running, in one week's deal", () => {
   test("goes to someone else ahead of everything, even with whoever missed it furthest behind, and says who it came from", () => {
     each((mode, budget) => {

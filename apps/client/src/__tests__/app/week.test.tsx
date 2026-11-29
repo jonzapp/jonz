@@ -495,7 +495,7 @@ describe('the fairness footer', () => {
     expect(await screen.findByText(words('week.summary.fairLevel'))).toBeOnTheScreen();
   });
 
-  it('names whoever is furthest off their share', async () => {
+  it('names whoever is furthest off the average', async () => {
     (loadTable as jest.Mock).mockResolvedValue({
       month: '2026-10',
       monthTable: [],
@@ -530,7 +530,7 @@ describe('the fairness footer', () => {
     expect(within(chart).getByText(words('house.table.behind'))).toBeOnTheScreen();
     expect(within(chart).getByText(words('house.table.ahead'))).toBeOnTheScreen();
     expect(within(chart).getAllByTestId('fair-shares-chart-bar')).toHaveLength(2);
-    expect(within(sheet).getByText('Below zero is behind, above is ahead. Time away is made up: in full.')).toBeOnTheScreen();
+    expect(within(sheet).getByText('Against the average of everyone at home: below zero is behind, above is ahead. Time away is made up: in full.')).toBeOnTheScreen();
   });
 });
 

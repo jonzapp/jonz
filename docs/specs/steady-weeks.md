@@ -35,7 +35,8 @@ built as one pull request with one migration).
 - **Fresh starts.** A week dealt part-way through (the first deal, an admin's
   re-deal) only uses the days still to come; a John that keeps its day whose
   day has gone sits the week out. Someone who joins mid-week starts the next
-  Monday at a balance of 0 instead of owing a week already under way.
+  Monday, level with the people at home (their balance starts at the
+  average of those people's), instead of owing a week already under way.
 - **Preferences** (House, You, Preferences), all optional: days that suit
   me, my best time (morning, afternoon or evening), and for each John Rather
   do, No preference or Rather not. They change when you get a John and the

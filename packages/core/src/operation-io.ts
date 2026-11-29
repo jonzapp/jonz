@@ -318,7 +318,12 @@ const historyRow = z.object({
 // The rows the table operations answer with (table-rows.ts is each table as the database has it).
 const crew = z.array(T.crew_members.pick({ userId: true, helper: true, points: true }));
 const awayRow = T.away_periods.pick({ id: true, userId: true, startsOn: true, endsOn: true, note: true });
-const balanceRow = z.object({ userId: id, owed: z.number(), credited: z.number() });
+/**
+ * Someone's share and work over every week before one. `startBalance` is where they started (null until their first
+ * deal after joining), and `standing` is start plus work less share against the average of the people home that week:
+ * below zero is behind. Null for someone who has left; both missing from a database not yet giving them.
+ */
+const balanceRow = z.object({ userId: id, owed: z.number(), credited: z.number(), startBalance: z.number().nullable().optional(), standing: z.number().nullable().optional() });
 const groupBalanceRow = z.object({ userId: id, groupId: id, owed: z.number(), credited: z.number() });
 const chatSummary = z.object({ id, title: text, updatedAt: at });
 const savedChat = z.object({ id, title: text, turns: z.array(SavedTurn) });
