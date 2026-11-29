@@ -35,8 +35,6 @@
     "apps/api/lib/engine/remind.ts#sendReminders": 4,
     "apps/api/lib/engine/settle.ts#askParents": 5,
     "apps/api/lib/engine/settle.ts#decideDisputes": 4,
-    "apps/api/lib/engine/settle.ts#reopenFlag": 5,
-    "apps/api/lib/engine/settle.ts#settleDue": 4,
     "apps/api/lib/engine/tell.ts#tellHouse": 5,
     "apps/api/lib/engine/tick.ts#tickHouse": 4,
     "apps/api/lib/files.ts#newPath": 4,
