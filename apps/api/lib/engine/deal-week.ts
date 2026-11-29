@@ -1,4 +1,4 @@
-import { addDaysTo, AHEAD_WEEKS, dealtMembers, lastTurns, localDate, movingOutAway, ON_CALL_WEEKS, onCallUsual, recentBalances, rulesOf, houseKind, steadyAhead, steadyDeal, stillHere, USUAL_WEEKS, weekStateOf, weekWindow, oldEnough, type AwayPeriod, type IsoDow, type Json, type SteadyDealArgs, type SteadyLastTurn, type WeekWindow, type Words } from "@app/core";
+import { addDaysTo, AHEAD_WEEKS, dealtMembers, lastTurns, localDate, movingOutAway, ON_CALL_WEEKS, onCallUsual, recentBalances, rulesOf, houseKind, steadyAhead, steadyDeal, stillHere, USUAL_WEEKS, weekStateOf, weekTurn, weekWindow, oldEnough, type AwayPeriod, type IsoDow, type Json, type SteadyDealArgs, type SteadyLastTurn, type WeekWindow, type Words } from "@app/core";
 
 import { must, type Db, type HouseRow, type MemberRow, type Notify, type PushLine } from "./shared";
 
@@ -401,6 +401,36 @@ function ratherOf(json: Json): Record<string, number> {
   return Object.fromEntries(Object.entries(json).filter((e): e is [string, number] => e[1] === 1 || e[1] === -1));
 }
 
+/** When the house's last week ends or ended; null before its first. */
+async function lastWeek(db: Db, houseId: string): Promise<{ endsAt: Date } | null> {
+  const last = must(
+    await db.from("weeks").select("ends_at").eq("house_id", houseId).order("ends_at", { ascending: false }).limit(1).maybeSingle(),
+    "last week",
+  );
+  return last && { endsAt: new Date(last.ends_at) };
+}
+
+/** The house's week start as core's weekTurn reads it. */
+const weekStartOf = (house: HouseRow) => ({ zone: house.timezone, weekStarts: house.week_starts as IsoDow, next: (house.next_week_starts ?? null) as IsoDow | null });
+
+/**
+ * The house with a new week start taken up, if one is waiting and its time
+ * has come (migration 20270120090000, core weekTurn): the week in hand has
+ * ended and the week the new day makes can be dealt. Until then the house
+ * keeps the day its last week began on, and nothing new is dealt. An admin
+ * dealing `byHand` in those quiet days takes it up there and then: the new
+ * day's week, on the days still to come.
+ */
+export async function takeUpWeekStart(db: Db, house: HouseRow, { now, byHand = false }: { now: Date; byHand?: boolean }): Promise<HouseRow> {
+  const next = house.next_week_starts;
+  if (!next) return house;
+  const last = await lastWeek(db, house.id);
+  const ended = !last || last.endsAt.getTime() <= now.getTime();
+  if (!(byHand ? ended : weekTurn(now, weekStartOf(house), last).weekStarts === next)) return house;
+  must(await db.from("houses").update({ week_starts: next, next_week_starts: null }).eq("id", house.id), "week start");
+  return { ...house, week_starts: next, next_week_starts: null };
+}
+
 export async function ensureCurrentWeek(
   db: Db,
   house: HouseRow,
@@ -414,6 +444,8 @@ export async function ensureCurrentWeek(
     "current week",
   );
   if (existing) return null;
+  // A new week start is waiting, or this week began too long before the last one ended: nothing is dealt over a week.
+  if (!weekTurn(now, weekStartOf(house), await lastWeek(db, house.id)).deals) return null;
   const { weekId, byUser } = await dealWeek(db, house, members, week, now, false);
   if (weekId && notify) {
     for (const [userId, names] of byUser) {

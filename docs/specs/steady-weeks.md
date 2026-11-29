@@ -108,6 +108,42 @@ every rule. In short:
 - Research behind it (implementation intentions, fresh starts, choice, small
   wins) is in the Lighter weeks design, `johns-load/lighter-weeks.html`.
 
+### Changing the day the week starts on
+
+An admin can change the day the week starts on in House rules at any time.
+Until 29 November 2026 the new day took hold at once: the clock looked for a
+week starting on the new day, found none, and dealt a second week over the
+one still running, so everyone got a second lot of Johns (the game logic
+review of that day, finding 4). Now:
+
+- **The week in hand runs to its end as it is.** The house keeps its day
+  while a week is running, so that week, its days and everything read
+  against it stay put. The day asked for waits. Rules says so under the
+  picker ("This week runs to its end as it is. After that, weeks start on
+  Thursday.") and on its own row ("After this week: Thursday").
+- **The next week starts on the new day nearest to that end.** If the new
+  day fell in the last three days of the old week, its week is dealt the
+  moment the old week ends, on the days still to come, like any week dealt
+  part-way: Monday to Sunday gives one week a day short. Otherwise the house
+  waits for the new day to come round, at most three days with nothing dealt:
+  Monday to Thursday gives three quiet days, and Today and Week say "The
+  next week starts on Thursday." From then on every week begins as the one
+  before it ends.
+- **Picking the day it already is drops a change that was waiting.** The
+  form opens on the day that was asked for, so saving another rule keeps it,
+  and Ask Jonz's card does the same.
+- **With no week running the new day is the house's day at once**: before
+  the first deal, or after a week has ended with nothing dealt since.
+- **Moving to another time zone waits for nothing.** The week in hand is
+  never dealt again, and the next is dealt when the new zone's day begins,
+  up to about half a day early or late, once.
+
+A John on every other week (or every third) counts its weeks by the calendar,
+so at the change it may come a week early or a week late, once. An admin who
+deals by hand in the quiet days (the API's `deal_week`; the app shows no
+button for it) gets the new day's week there and then, on the days still to
+come.
+
 ## Inputs and outputs
 
 - Migration `20261103090000_steady_weeks.sql`:
@@ -134,6 +170,14 @@ every rule. In short:
   operation (`GET /v1/houses/{houseId}/group-balances`, and so an MCP tool).
   Only the server writes group shares. The guide, the rules sheet, Ask Jonz's
   fair shares read and the MCP server's instructions all explain the pools.
+- Migration `20270120090000_week_start_waits.sql`: `houses.next_week_starts`
+  (1 to 7, never the day the house is on; null when nothing waits), kept by
+  the `hold_week_start` trigger on every change of `week_starts`, so Rules'
+  form, the API and the column itself all wait the same way. Nobody is
+  granted the column. The clock takes it up in `takeUpWeekStart`
+  (`lib/engine/deal-week.ts`) by core's `weekTurn`, which also says whether
+  a week may be dealt at all (`dealsNow`: never one that began more than
+  three and a half days before the last one ended).
 - `offer_swap on /v1` with `SwapAskRequest {mine, theirs}` answers
   `SwapAskResponse {ok, offerId}` and pushes the housemate asked. A bad body is
   400 "Say which two Johns to swap."; refusals are 409 in words.
@@ -157,6 +201,8 @@ every rule. In short:
   zone.
 - Switching modes takes effect at the next deal; Classic plans its orders
   then.
+- Changing the week's start day waits for the week in hand; see "Changing the
+  day the week starts on".
 
 ## Platforms
 
@@ -173,5 +219,7 @@ notifications off it only shows on Today.
 - [ ] Preferences save as they're picked and move days and turns.
 - [ ] Plan it is one tap, with Undo, and the reminder comes at the planned time.
 - [ ] Week shows whose turn is next (Smart) or the next two weeks (Classic).
+- [ ] Changing the week's start day mid-week deals nothing over the week in
+  hand, and the next week starts on the new day.
 - [ ] A swap ask reaches the housemate, Swap swaps the Johns, and No thanks or
   the end of the day leaves them be.

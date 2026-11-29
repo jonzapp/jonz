@@ -15,6 +15,7 @@
   "today.page.seeWeek": "Voir la semaine",
   "today.notDealt.nothingThisWeek": "Cette semaine n’a pas encore été distribuée.",
   "today.notDealt.nothingThisWeekBody": "Chaque John de la liste revient toutes les deux semaines ou moins souvent, ou la liste est vide.",
+  "today.notDealt.startsOn": "La prochaine semaine commence {day}.",
   "today.nextUp.label": "À faire",
   "today.nextUp.photo": "Photo",
   "today.nextUp.takePhoto": "Prendre une photo",

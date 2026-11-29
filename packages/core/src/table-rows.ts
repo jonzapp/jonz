@@ -180,6 +180,8 @@ export const TABLE_ROWS = {
     pocketCapMinor: int,
     nextKind: text.nullable(),
     nextKindOn: day.nullable(),
+    // Absent until the column is there (migration 20270120090000): the API can go out before it.
+    nextWeekStarts: int.nullable().optional(),
   }),
   john_kinds: z.object({
     id,

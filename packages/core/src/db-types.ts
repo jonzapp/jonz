@@ -993,6 +993,7 @@ export type Database = {
           name: string
           next_kind: string | null
           next_kind_on: string | null
+          next_week_starts: number | null
           pass_bought_by: string | null
           pass_ends_at: string | null
           pass_plan: string
@@ -1022,6 +1023,7 @@ export type Database = {
           name: string
           next_kind?: string | null
           next_kind_on?: string | null
+          next_week_starts?: number | null
           pass_bought_by?: string | null
           pass_ends_at?: string | null
           pass_plan?: string
@@ -1051,6 +1053,7 @@ export type Database = {
           name?: string
           next_kind?: string | null
           next_kind_on?: string | null
+          next_week_starts?: number | null
           pass_bought_by?: string | null
           pass_ends_at?: string | null
           pass_plan?: string

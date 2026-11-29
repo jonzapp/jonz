@@ -192,6 +192,11 @@ describe("nextUpState", () => {
     expect(state(board([], { week: null }), [])).toEqual({ kind: "undealt" });
   });
 
+  it("says which day the next week starts on, between a week and a new day for weeks to start on", () => {
+    const between = nextUpState({ board: board([], { week: null }), mine: [], userId: ME, members: PEOPLE, awayUntil: null, nextWeekStarts: 4 });
+    expect(between).toEqual({ kind: "undealt", startsOn: 4 });
+  });
+
   it("is time away, even over a John that's still to do", () => {
     expect(state(board([]), [item("a")], { awayUntil: "2026-10-16" })).toEqual({ kind: "away", until: "2026-10-16" });
   });

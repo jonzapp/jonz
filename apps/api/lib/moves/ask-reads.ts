@@ -254,7 +254,7 @@ const readRules = (at: Reading): HouseReads["rules"] => async () => {
   const money = (minor: number) => formatMoney(minor, r.currency, wordsFor("en", houseKind(ctx.house.kind)));
   return [
     `House: ${ctx.house.name} (${ctx.house.kind === "family" ? "a family" : "housemates"}), time zone ${r.timezone}.`,
-    `The week starts on ${DOW_LABEL[r.weekStarts]}.`,
+    `The week starts on ${DOW_LABEL[r.weekStarts]}.${r.weekStartsNext ? ` Once this week ends it starts on ${DOW_LABEL[r.weekStartsNext]}: an admin changed it, and a change waits for the week in hand. Saving the rules with ${DOW_LABEL[r.weekStarts]} as the week start drops that change.` : ""}`,
     `Stake each month: ${money(r.stakeMinor)}; a late John costs ${money(r.lateForfeitMinor)}, a missed one ${money(r.missedForfeitMinor)}.`,
     `A tick can be questioned for ${r.disputeHours} hours. A John is late after its due time and missed ${r.lateHours} hours after; others may cover it ${r.coverGraceHours} hours after it's due.`,
     `The deal is ${r.dealMode}${r.dealBudget ? `, about ${r.dealBudget} pts a person a week` : ", with no weekly limit"}.`,

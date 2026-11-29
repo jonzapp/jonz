@@ -15,6 +15,7 @@
   "today.page.seeWeek": "See the week",
   "today.notDealt.nothingThisWeek": "This week hasn’t been dealt yet.",
   "today.notDealt.nothingThisWeekBody": "Every John on the list is on a fortnightly or longer cycle, or the list is empty.",
+  "today.notDealt.startsOn": "The next week starts on {day}.",
   "today.nextUp.label": "Next up",
   "today.nextUp.photo": "Photo",
   "today.nextUp.takePhoto": "Take a photo",

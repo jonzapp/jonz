@@ -1,4 +1,4 @@
-import { AWAY_MAKEUP, checkRules, makeupHint, type Words, familyHides, CURRENCIES, COVER_GRACE_HOURS, LATE_HOURS, CURRENCY_SYMBOL, DISPUTE_HOURS, dayChoices, MAKEUP_LABEL, rulesChanged, rulesDraft, rulesRefusalField, SETTLE_IN, DEAL_MODES, type Currency, type HouseKind, type HouseRules, type RulesDraft, type RulesField, type SettleIn } from '@app/core';
+import { AWAY_MAKEUP, checkRules, makeupHint, type Words, familyHides, CURRENCIES, COVER_GRACE_HOURS, LATE_HOURS, CURRENCY_SYMBOL, DISPUTE_HOURS, dayChoices, MAKEUP_LABEL, rulesChanged, rulesDraft, rulesRefusalField, SETTLE_IN, weekdayName, DEAL_MODES, type Currency, type HouseKind, type HouseRules, type RulesDraft, type RulesField, type SettleIn } from '@app/core';
 import { useState } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 
@@ -46,6 +46,8 @@ export interface RulesValues {
   kind?: HouseKind;
   /** In a family: the most each kid can earn in a month. */
   pocketCapMinor?: number;
+  /** A week is running: a new day for the week to start on waits for it to end. */
+  weekRunning?: boolean;
 }
 
 /**
@@ -96,7 +98,7 @@ export function useRulesForm(houseId: string, values: RulesValues, onSaved: () =
     else setProblems({ [rulesRefusalField(refusal)]: refusal });
   }
 
-  return { draft, set, problems, pending: move.pending, changed: rulesChanged(draft, start), save, houseId, memberIds: values.memberIds, kind: values.kind ?? 'housemates' };
+  return { draft, set, problems, pending: move.pending, changed: rulesChanged(draft, start), save, houseId, memberIds: values.memberIds, kind: values.kind ?? 'housemates', weekNow: values.rules.weekStarts, weekRunning: values.weekRunning ?? false };
 }
 
 export type RulesFormState = ReturnType<typeof useRulesForm>;
@@ -283,6 +285,8 @@ function FairnessRules({ form }: { form: RulesFormState }) {
 function HouseFields({ form }: { form: RulesFormState }) {
   const words = useWords();
   const { draft: v, set, problems, pending } = form;
+  // The week in hand keeps its days: a new start day is for the weeks after it.
+  const waits = form.weekRunning && v.weekStarts !== form.weekNow;
   return (
     <View style={styles.noted}>
       <Section label={words('house.setup.house')} testID="rules-house">
@@ -309,6 +313,7 @@ function HouseFields({ form }: { form: RulesFormState }) {
         <ZoneField value={v.timezone} onChange={(timezone) => set({ timezone })} disabled={pending} problem={problems.timezone} />
       </Section>
       <Meta style={styles.note}>{words('house.rules.timezoneHint')}</Meta>
+      {waits ? <Meta style={styles.note} testID="week-start-waits">{words('house.rules.weekStartsWaits', { day: weekdayName(v.weekStarts, words) })}</Meta> : null}
     </View>
   );
 }

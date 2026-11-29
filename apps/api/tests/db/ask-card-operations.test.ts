@@ -1,10 +1,10 @@
-import { askRef, ChatMove, OPERATION_IO, type ChatMove as Move } from "@app/core";
+import { askRef, ChatMove, nextWeek, OPERATION_IO, type ChatMove as Move } from "@app/core";
 import { describe, expect, it } from "vitest";
 
 import type { DraftAnswer, DraftContext, JonzTools } from "@/lib/ai/house-draft";
 import { chatTurn } from "@/lib/moves/draft";
 import { adminClient } from "@/tests/support/clients";
-import { addJohns, makeHouse, thisWeek } from "@/tests/support/factories";
+import { addJohns, deal, makeHouse, thisWeek, ZONE } from "@/tests/support/factories";
 import { rightNow } from "@/tests/support/clock";
 
 /**
@@ -58,6 +58,28 @@ describe("the card's house writes", () => {
     expect(after).toEqual(before);
     const { data: still } = await db.from("members").select("role").eq("house_id", house.id).eq("user_id", ben.userId).single();
     expect(still!.role).toBe("member");
+  });
+
+  it("keeps a new week start that is waiting, unless the card itself changes the day", async () => {
+    const house = await makeHouse(["Ava", "Ben"]);
+    // Next week is running whenever this runs, so a new day waits (migration 20270120090000).
+    const week = nextWeek(thisWeek(), ZONE, 1);
+    await addJohns(house.id, [{ name: "Bins out" }], week);
+    await deal(house.id, week, week.startsAt);
+    await house.admin.db.from("houses").update({ week_starts: 4 }).eq("id", house.id);
+    const { data: held } = await db.from("houses").select("week_starts, next_week_starts").eq("id", house.id).single();
+    expect(held).toEqual({ week_starts: 1, next_week_starts: 4 });
+
+    const [stake] = (await turn(house.admin, house.id, async (tools) => {
+      expect((await tools.offerOperation("save_house_rules", { stakeMinor: 700, say: "Stake £7" })).ok).toBe(true);
+    })) as Extract<Move, { kind: "operation" }>[];
+    // Saved as it is, the card sends Thursday again, as Rules' own form does.
+    expect(stake.input).toMatchObject({ stakeMinor: 700, weekStarts: 4 });
+
+    const [monday] = (await turn(house.admin, house.id, async (tools) => {
+      expect((await tools.offerOperation("save_house_rules", { weekStarts: 1, say: "Keep Monday" })).ok).toBe(true);
+    })) as Extract<Move, { kind: "operation" }>[];
+    expect(monday.input).toMatchObject({ weekStarts: 1 });
   });
 
   it("refuses a ref that isn't one, isn't in this house, or isn't what the person may do", async () => {

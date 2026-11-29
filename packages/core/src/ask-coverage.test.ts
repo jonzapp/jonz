@@ -57,7 +57,7 @@ describe("the card's operations", () => {
     for (const [n, keep] of Object.entries(ASK_KEEP_CURRENT)) {
       const columns = Object.keys((TABLE_ROWS as Record<string, { shape: object }>)[keep!.table].shape);
       const camel = (c: string) => c.replace(/_([a-z])/g, (_, ch: string) => ch.toUpperCase());
-      for (const column of Object.keys(keep!.where)) expect(columns, `${n} where ${column}`).toContain(camel(column));
+      for (const column of [...Object.keys(keep!.where), ...Object.values(keep!.waiting ?? {})]) expect(columns, `${n} where ${column}`).toContain(camel(column));
       for (const key of Object.keys(OPERATION_IO[n as keyof typeof OPERATION_IO].input.shape)) {
         if (ASK_FILLED_KEYS.includes(key as never)) continue;
         expect(columns, `${n}.${key}`).toContain(camel(keptColumn(keep!, key)));
