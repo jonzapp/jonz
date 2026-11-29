@@ -160,6 +160,48 @@ describe("a missed John", () => {
       expect(readDealt(assignments[0].dealt)!.by).toBe("back");
     }
   });
+
+  const miss = async (id: string, settledAt: Date) =>
+    expectOk(await db.from("assignments").update({ outcome: "missed", settled_at: settledAt.toISOString() }).eq("id", id));
+
+  it("missed again, goes to someone else; missed after that, is dealt as usual", async () => {
+    const house = await makeHouse(["Ava", "Ben"]);
+    const weeks = [weeksAgo(3), weeksAgo(2), weeksAgo(1), thisWeek()];
+    await addJohns(house.id, [{ name: "Bathroom", points: 4 }], weeks[0]);
+    const dealt = async (i: number) => (await deal(house.id, weeks[i], weeks[i].startsAt)).assignments[0];
+
+    const first = await dealt(0);
+    await miss(first.id, weeks[1].startsAt);
+    const back = await dealt(1);
+    expect(back.user_id).toBe(first.user_id);
+    await miss(back.id, weeks[2].startsAt);
+
+    const on = await dealt(2);
+    expect(on.user_id).not.toBe(first.user_id);
+    expect(readDealt(on.dealt)).toMatchObject({ passedFrom: first.user_id });
+    await miss(on.id, weeks[3].startsAt);
+
+    const usual = readDealt((await dealt(3)).dealt)!;
+    expect(usual.by).not.toBe("back");
+    expect(usual).not.toHaveProperty("passedFrom");
+  });
+
+  it("comes back even if it only turned missed after the next week was dealt (due on the week's last day)", async () => {
+    const house = await makeHouse(["Ava", "Ben"]);
+    const weeks = [weeksAgo(2), weeksAgo(1), thisWeek()];
+    await addJohns(house.id, [{ name: "Bathroom", points: 4 }], weeks[0]);
+    const dealt = async (i: number) => (await deal(house.id, weeks[i], weeks[i].startsAt)).assignments[0];
+
+    // Still open to do late when the next week is dealt, so that deal can't bring it back.
+    const first = await dealt(0);
+    const second = await dealt(1);
+    expect(readDealt(second.dealt)!.by).not.toBe("back");
+    await miss(first.id, new Date(new Date(second.created_at).getTime() + 1000));
+
+    const third = await dealt(2);
+    expect(third.user_id).toBe(first.user_id);
+    expect(readDealt(third.dealt)!.by).toBe("back");
+  });
 });
 
 describe("fresh starts", () => {

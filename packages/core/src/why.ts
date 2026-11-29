@@ -174,6 +174,7 @@ function whyLines(item: BoardItem, why: DealWhy, asking: WhyAsking): string[] {
   const names = (ids: readonly string[]) => andNames(ids.map((id, i) => (i === 0 ? say.Who(id) : say.who(id))), words);
   /** One of them, and not you: "was", "is". */
   const one = (ids: readonly string[]) => ids.length === 1 && ids[0] !== viewerId;
+  if (why.passedFrom) lines.unshift(words('john.why.passed', { who: say.Who(why.passedFrom), you: why.passedFrom === viewerId }));
   if (why.waited) lines.push(words('john.why.waited', { weeks: why.waited }));
   if (why.stretched) lines.push(words('john.why.stretched', { whose: say.whose(to) }));
   if (why.again) lines.push(words('john.why.againWaited'));

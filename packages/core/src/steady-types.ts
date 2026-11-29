@@ -33,6 +33,8 @@ export interface SteadyJohn {
   waited: number;
   /** Whoever missed it last time, when it comes back to them. */
   back: string | null;
+  /** Whoever missed it twice running, when it goes on to someone else. Left out, nobody. */
+  passed?: string | null;
   /** Who did it last time (everyone with a place, for a John done together). */
   lastBy: readonly string[];
   /** Weeks since its last turn. For a John never dealt, weeks since it first fell due, plus its period. */
@@ -98,7 +100,7 @@ export type SteadyBy =
 
 export interface SteadyWeighed {
   userId: string;
-  /** Against the house average (budget) or their share (no limit), to a tenth of a point: below zero is behind. */
+  /** Against the average of everyone home that week (budget) or their share (no limit), to a tenth of a point: below zero is behind. */
   standing: number;
   /** Target left before this John (with a budget). */
   room?: number;
@@ -122,6 +124,8 @@ export interface SteadyWhy {
   stretched?: true;
   /** It went back to whoever did it last time, having waited two weeks. */
   again?: true;
+  /** Handed on from whoever missed it twice running. */
+  passedFrom?: string;
   /** Their day: moved off the John's own day, and why ("gone": the week was dealt after its day). */
   moved?: "taken" | "suits" | "away" | "gone";
 }
@@ -140,7 +144,7 @@ export interface SteadyPlace {
 
 export interface SteadyPerson {
   userId: string;
-  /** Balance minus the house average. */
+  /** Balance minus the average of everyone home that week. */
   rel: number;
   /** Points this week before anything over (Infinity with no limit). */
   target: number;

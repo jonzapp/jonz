@@ -21,6 +21,17 @@ const on = <T>(step: number, from: number, W: number, fn: (w: number) => T): T[]
   return r;
 };
 
+const THREE: RunPerson[] = [{ id: "you", name: "You" }, { id: "ada", name: "Ada" }, { id: "sam", name: "Sam" }];
+/** A week of ordinary Johns and a monthly oven clean, for the houses about missing and long trips. */
+const OVEN_HOUSE: RunHouse["johns"] = [
+  { name: "Oven clean", pts: 5, day: 6, sched: mo(1, 1) },
+  { name: "Kitchen", pts: 3, day: 2, sched: wk(1) },
+  { name: "Bathroom", pts: 3, day: 3, sched: wk(1) },
+  { name: "Floors", pts: 3, day: 5, sched: wk(1) },
+  { name: "Hoovering", pts: 2, day: 4, sched: wk(1) },
+  { name: "Bins", pts: 1, day: 1, sched: wk(1), fixed: true },
+];
+
 export const HOUSES: RunHouse[] = [
   {
     id: "sample", group: "Houses", name: "Two of you, mixed schedules",
@@ -336,7 +347,7 @@ export const HOUSES: RunHouse[] = [
   },
   {
     id: "misstwice", group: "Mechanisms", name: "Missed, and missed again",
-    blurb: "Ada misses the deep clean in week 2, then misses it again when it comes back in week 3. It keeps coming back to her until it’s done.",
+    blurb: "Ada misses the deep clean in week 2, then misses it again when it comes back in week 3. In week 4 it goes to you instead.",
     people: [{ id: "you", name: "You" }, { id: "ada", name: "Ada" }],
     johns: [
       { name: "Kitchen", pts: 2, day: 2, sched: wk(1) },
@@ -345,6 +356,27 @@ export const HOUSES: RunHouse[] = [
       { name: "Bathroom", pts: 3, day: 3, sched: wk(1) },
     ],
     miss: [[2, "ada", "Deep clean"], [3, "ada", "Deep clean"]],
+  },
+  {
+    id: "neverdoes", group: "Mechanisms", name: "Ada never cleans the oven",
+    blurb: "Ada misses the monthly oven clean every time she has it. It comes back to her once, then goes to someone else, who does it.",
+    people: THREE,
+    johns: OVEN_HOUSE,
+    miss: (W) => range(1, W).map((w) => [w, "ada", "Oven clean"]),
+  },
+  {
+    id: "nobodydoes", group: "Mechanisms", name: "An oven nobody cleans",
+    blurb: "Everyone misses the monthly oven clean. Each month it’s missed three times at most (its turn, back once, then handed on) and then waits for next month.",
+    people: THREE,
+    johns: OVEN_HOUSE,
+    miss: (W) => range(1, W).flatMap((w) => THREE.map((p): [number, string, string] => [w, p.id, "Oven clean"])),
+  },
+  {
+    id: "longtrip", group: "Mechanisms", name: "Away for three months",
+    blurb: "Ada is away weeks 5 to 16. You’re dealt your usual week while she’s gone, not less; she comes back behind and catches up.",
+    people: [{ id: "you", name: "You" }, { id: "ada", name: "Ada" }],
+    johns: OVEN_HOUSE,
+    trips: [["ada", 5, 16]],
   },
 ];
 

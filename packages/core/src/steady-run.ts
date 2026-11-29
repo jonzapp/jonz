@@ -15,7 +15,7 @@
  */
 import { weekShares } from "./deal";
 import type { Repeat } from "./repeat";
-import { LAST_OF_MONTH, landsInWeek, startMonths } from "./repeat";
+import { LAST_OF_MONTH, landsInWeek, startMonths, turnAfterMiss } from "./repeat";
 import type { SteadyJohn, SteadyMember, SteadyPlace } from "./steady-types";
 import { steadyWeek } from "./steady";
 import { placeDays } from "./steady-days";
@@ -139,6 +139,16 @@ const byWeek = <T extends [number, ...unknown[]]>(list: T[] | undefined): Record
 
 const ALL_DAYS = [1, 2, 3, 4, 5, 6, 7];
 
+/** A John someone missed, and where it goes in the next deal: back to them, or on to someone else. */
+type Owed = { pid: string; next: "back" | "on" };
+const owedAfter = (it: RunItem, pid: string): Owed | undefined => {
+  const next = turnAfterMiss(it.passed ? "passed" : it.back ? "back" : undefined);
+  return next ? { pid, next } : undefined;
+};
+const owedJohn = (o: Owed | undefined) => ({ back: o?.next === "back" ? o.pid : null, passed: o?.next === "on" ? o.pid : null });
+/** How a place reached its holder after a miss: back with them, or handed on to them. */
+const afterMissOf = (p: SteadyPlace) => ({ ...(p.back ? { back: true as const } : {}), ...(p.why.passedFrom ? { passed: true as const } : {}) });
+
 /** Run a house forward, one deal a week. */
 export function steadyRun(house: RunHouse, opts: RunOptions): { prepared: RunPrepared; weeks: RunWeek[] } {
   const W = opts.weeks;
@@ -159,7 +169,7 @@ export function steadyRun(house: RunHouse, opts: RunOptions): { prepared: RunPre
   const last: Record<string, string[]> = {};
   const lastDealt: Record<string, number> = {};
   const firstDue: Record<string, number> = {};
-  let back: Record<string, string> = {};
+  let owed: Record<string, Owed | undefined> = {};
   let waited: Record<string, number> = {};
   let turns: Record<string, string[]> | null = null;
   let mode = opts.mode;
@@ -192,9 +202,9 @@ export function steadyRun(house: RunHouse, opts: RunOptions): { prepared: RunPre
     // Someone who moved out: a missed John of theirs goes back on the list, and they're nobody's last time.
     const left = prevIds.filter((x) => !ids.includes(x));
     for (const id of left) {
-      for (const n of Object.keys(back)) {
-        if (back[n] === id) {
-          delete back[n];
+      for (const n of Object.keys(owed)) {
+        if (owed[n]?.pid === id) {
+          delete owed[n];
           waited[n] = Math.max(waited[n] ?? 0, 1);
         }
       }
@@ -206,11 +216,11 @@ export function steadyRun(house: RunHouse, opts: RunOptions): { prepared: RunPre
     const active = S.johns.filter((j) => j.from <= w && w <= j.until);
     const onList = new Set(active.map((j) => j.name));
     for (const n of Object.keys(waited)) if (!onList.has(n)) delete waited[n];
-    for (const n of Object.keys(back)) if (!onList.has(n)) delete back[n];
+    for (const n of Object.keys(owed)) if (!onList.has(n)) delete owed[n];
     if (mode !== "classic") turns = null;
 
     const sharersOf = (j: RunPreparedJohn) => ids.filter((id) => inGroup(j, id, w));
-    for (const j of active) if ((j.due.has(w) || waited[j.name] || back[j.name]) && !(j.name in firstDue)) firstDue[j.name] = w;
+    for (const j of active) if ((j.due.has(w) || waited[j.name] || owed[j.name]) && !(j.name in firstDue)) firstDue[j.name] = w;
     const johns: SteadyJohn[] = active.map((j) => {
       const per = j.periodAt[w];
       const lw = lastDealt[j.name];
@@ -227,7 +237,7 @@ export function steadyRun(house: RunHouse, opts: RunOptions): { prepared: RunPre
         home: sharersOf(j).filter((id) => homeSet.has(id)),
         due: j.due.has(w),
         waited: waited[j.name] ?? 0,
-        back: back[j.name] ?? null,
+        ...owedJohn(owed[j.name]),
         lastBy: last[j.name] ?? [],
         since: lw ? w - lw : j.name in firstDue ? w - firstDue[j.name] + per : 0,
         ahead: range(w, w + 11).map((x) => j.due.has(x)),
@@ -252,7 +262,7 @@ export function steadyRun(house: RunHouse, opts: RunOptions): { prepared: RunPre
     const result = steadyWeek({ mode, budget: B, johns, members, turns: mode === "classic" ? turns : null, seed: String(w), makeup: S.makeup });
     turns = result.turns;
     waited = result.waiting;
-    back = {};
+    owed = {};
 
     const johnByName = S.johnByName;
     const got: Record<string, RunItem[]> = Object.fromEntries(ids.map((id) => [id, []]));
@@ -266,7 +276,7 @@ export function steadyRun(house: RunHouse, opts: RunOptions): { prepared: RunPre
         onCall: !!j.onCall,
         sharers: sharersOf(j),
         waited: p.why.waited ?? 0,
-        ...(p.back ? { back: true as const } : {}),
+        ...afterMissOf(p),
         day: p.day,
         home: j.dayAt[w],
         place: p,
@@ -283,7 +293,7 @@ export function steadyRun(house: RunHouse, opts: RunOptions): { prepared: RunPre
     const swapNotes: string[] = [];
     const swappedPlaces = new Set<SteadyPlace>();
     for (const [, a, b] of swaps[w] ?? []) {
-      const mine = (id: string) => result.places.find((p) => p.userId === id && !johnByName[p.johnId].pinned && !p.back);
+      const mine = (id: string) => result.places.find((p) => p.userId === id && !johnByName[p.johnId].pinned && !p.back && !p.why.passedFrom);
       const x = mine(a);
       const y = mine(b);
       if (!x || !y || x.johnId === y.johnId || !homeSet.has(a) || !homeSet.has(b)) continue;
@@ -310,7 +320,7 @@ export function steadyRun(house: RunHouse, opts: RunOptions): { prepared: RunPre
       got[p.userId].push(it);
     }
 
-    // The week's outcomes: a miss counts for nobody and comes back; a cover counts for whoever covered; excused
+    // The week's outcomes: a miss counts for nobody and comes back once, then goes on to someone else; a cover counts for whoever covered; excused
     // counts for its holder.
     const done: Record<string, number> = { ...dealt };
     const weekMisses: RunWeek["misses"] = [];
@@ -324,7 +334,7 @@ export function steadyRun(house: RunHouse, opts: RunOptions): { prepared: RunPre
       it.missed = true;
       done[pid] -= it.pts;
       missedTotal += it.pts;
-      back[it.name] = pid;
+      owed[it.name] = owedAfter(it, pid);
       weekMisses.push({ pid, name: it.name, pts: it.pts });
     }
     for (const [, pid, by, nm] of covers[w] ?? []) {

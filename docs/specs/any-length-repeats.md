@@ -33,7 +33,11 @@ with a roll call) are a separate change.
   quarterly job isn't lost for three months. One due early in the week is
   missed before the week ends and comes back the next week; one due at the
   weekend can still be done late on the Monday, so it comes back the week
-  after. It keeps coming back each week it's missed, until someone does it.
+  after. It comes back once to whoever missed it; missed again, it goes to
+  someone else, and missed after that it waits for its next turn (every
+  John, long or not: `steady-weeks.md`, "Missed"). Until 29 November 2026 it
+  kept coming back each week it was missed, which had a monthly oven clean
+  missed 43 weeks running in a year-long run.
 - **Week** has a **Coming up** section: the long Johns landing in the next
   four weeks, with their date and how often ("Sat 7 Nov · every 3 months").
   Nobody's name is on them until the deal hands each out in its week.
@@ -60,7 +64,7 @@ with a roll call) are a separate change.
 - `@app/core` `repeat.ts`: `landsInWeek`, `nextLandings`, `startMonths`,
   `repeatColumns` (what to write: a new John in months is anchored on the
   first month it lands in from next week; an edit keeps its anchor),
-  `comesBack`, `comingUp`, and the words for each.
+  `afterMiss`, `comingUp`, and the words for each.
 - `JohnDraft` takes `everyMonths`, `weekOfMonth` and `anchorMonth` (null for
   a John in weeks).
 

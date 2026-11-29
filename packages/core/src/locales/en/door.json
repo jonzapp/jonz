@@ -206,6 +206,7 @@
   "door.guide.page.late.counts": "Late still counts as done for fair shares. Missed counts for nobody.",
   "door.guide.page.late.countsStake": "Late still counts as done for fair shares, but costs {late} from the Stake. Missed counts for nobody and costs {missed}.",
   "door.guide.page.late.cover": "{hours, plural, one {# hour} other {# hours}} after it’s due, someone else can cover it instead.",
+  "door.guide.page.late.back": "A missed John comes back once to whoever missed it. Missed again, it goes to someone else; missed after that, it waits for its usual turn.",
   "door.guide.page.covering.lead": "For {hours, plural, one {# hour} other {# hours}} after its due time a John is only its holder’s. After that anyone in the house can do it for them: that’s covering.",
   "door.guide.page.covering.counts": "A covered John counts as the coverer’s work in fair shares, not the holder’s.",
   "door.guide.page.covering.forfeit": "The holder’s forfeit for it goes whole to whoever covered it, instead of being shared round the house.",

@@ -48,6 +48,7 @@ describe("howItWorks", () => {
     const late = howItWorks("late_and_missed", { ...facts, rules: own }, words);
     expect(late).toContain("12 hours");
     expect(late).toContain("2 hours");
+    expect(late).toContain("comes back once to whoever missed it");
   });
 
   it("says there is nothing to pay in a house with no Stake", () => {

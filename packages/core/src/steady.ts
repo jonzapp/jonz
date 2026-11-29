@@ -13,17 +13,21 @@
  * The rules (docs/specs/steady-weeks.md has them with the reasons):
  *
  * Shared by both modes:
- *   - Order. Missed Johns coming back go first, then Johns that keep their day
- *     or are done together, then Johns that have waited FRONT_WEEKS (longest
- *     first), then the rest by how late they are for their own schedule:
- *     weeks since their last turn ÷ how often they come round. With no limit
- *     everything due goes out, so the rest go biggest first, as fairShares
- *     always has.
+ *   - Order. Missed Johns coming back or handed on go first, then Johns that
+ *     keep their day or are done together, then Johns that have waited
+ *     FRONT_WEEKS (longest first), then the rest by how late they are for
+ *     their own schedule: weeks since their last turn ÷ how often they come
+ *     round. With no limit everything due goes out, so the rest go biggest
+ *     first, as fairShares always has.
  *   - The budget. Everyone home is owed one John of their own, even one
  *     bigger than their budget. After that a John goes to someone only if it
  *     fits. Johns that keep their day, and Johns done together, always go out
  *     and count toward the budget, but don't use up anyone's one John; a
- *     missed John coming back does.
+ *     missed John coming back, or handed on, does.
+ *   - Missed. A missed John comes back once to whoever missed it. Missed
+ *     again, it goes on to someone else home who shares it (`passed`), chosen
+ *     as a John that has to go out is. With nobody else to take it, or missed
+ *     after that, it waits for its usual turn (repeat.ts afterMiss).
  *   - Waiting. A John that doesn't fit waits for next week. It merges with
  *     its next turn, so it never doubles up, and it's never skipped.
  *   - Days. A John that keeps its day stays on it, on call is all week, and
@@ -32,8 +36,10 @@
  *
  * Smart:
  *   - A target each: the budget, plus up to half again for someone behind
- *     the house's average balance, or minus up to half for someone ahead.
- *     More than a week's budget ahead is a week off.
+ *     the average balance of everyone home this week, or minus up to half
+ *     for someone ahead. More than a week's budget ahead is a week off.
+ *     Someone away isn't in that average: they come back behind, and until
+ *     then nobody at home is handed less because of it.
  *   - Pools. A group's Johns are balanced within the group, and the whole
  *     house's Johns across everyone: who gets a John goes by how far behind
  *     they are in its own pool, so a group's Johns never move anyone's share
@@ -84,6 +90,31 @@ interface Row {
   roomy: boolean;
 }
 
+/**
+ * Who balances are compared among: everyone home this week. Someone away for weeks owes their make-up and falls
+ * behind, which would make the people at home look ahead and be handed less; so they're left out until they're back.
+ */
+function comparedOf(members: readonly SteadyMember[]): readonly SteadyMember[] {
+  const home = members.filter((m) => m.homeDays.length > 0);
+  return home.length ? home : members;
+}
+
+/** Each pool's average balance among `compared` (one pool, "", when nobody has pools). */
+function poolAverages(compared: readonly SteadyMember[]): Map<string, number> {
+  const sum = new Map<string, [number, number]>();
+  for (const m of compared)
+    for (const [k, v] of Object.entries(m.pools ?? { "": m.balance })) {
+      const [a, n] = sum.get(k) ?? [0, 0];
+      sum.set(k, [a + v, n + 1]);
+    }
+  return new Map([...sum].map(([k, [a, n]]) => [k, a / n]));
+}
+
+/** A John handed on only counts as that while someone else home can take it; otherwise it waits for its usual turn. */
+function handedOn(johns: readonly SteadyJohn[], homeSet: ReadonlySet<string>): readonly SteadyJohn[] {
+  return johns.map((j) => (j.passed && !j.home.some((id) => id !== j.passed && homeSet.has(id)) ? { ...j, passed: null } : j));
+}
+
 /** One week's deal. */
 export function steadyWeek(input: SteadyInput): SteadyResult {
   const { mode, makeup, seed } = input;
@@ -92,7 +123,7 @@ export function steadyWeek(input: SteadyInput): SteadyResult {
   const ids = members.map((m) => m.userId);
   const byId = new Map(members.map((m) => [m.userId, m]));
   const homeSet = new Set(members.filter((m) => m.homeDays.length > 0).map((m) => m.userId));
-  const active = input.johns;
+  const active = handedOn(input.johns, homeSet);
 
   // Classic's orders of turns: kept from last week, leavers taken off, new Johns planned, newcomers at the back.
   let order: Record<string, string[]> | null = null;
@@ -108,7 +139,8 @@ export function steadyWeek(input: SteadyInput): SteadyResult {
     for (const j of active) for (const id of ids) if (j.sharers.includes(id) && !order[j.johnId].includes(id)) order[j.johnId].push(id);
   }
 
-  // Behind or ahead is against the house's average balance.
+  // Behind or ahead is against the average balance of everyone home this week.
+  const compared = comparedOf(members);
   const rel = new Map<string, number>();
   const target = new Map<string, number>();
   const dealt = new Map<string, number>();
@@ -120,22 +152,13 @@ export function steadyWeek(input: SteadyInput): SteadyResult {
   // Johns; behind or ahead overall still sets how much they're handed in all (their target, a week off).
   const usePools = members.some((m) => m.pools);
   const poolsOf = (m: SteadyMember): Readonly<Record<string, number>> => m.pools ?? { "": m.balance };
-  const poolAvg = new Map<string, number>();
-  {
-    const sum = new Map<string, [number, number]>();
-    for (const m of members)
-      for (const [k, v] of Object.entries(poolsOf(m))) {
-        const [a, n] = sum.get(k) ?? [0, 0];
-        sum.set(k, [a + v, n + 1]);
-      }
-    for (const [k, [a, n]] of sum) poolAvg.set(k, a / n);
-  }
+  const poolAvg = poolAverages(compared);
   const poolRel = (pid: string, pool: string) => {
     const v = poolsOf(byId.get(pid)!)[pool];
-    return v === undefined ? 0 : v - poolAvg.get(pool)!;
+    return v === undefined ? 0 : v - (poolAvg.get(pool) ?? v);
   };
   const poolKey = (j: SteadyJohn) => (usePools ? (j.pool ?? "") : "");
-  const avg = members.length ? members.reduce((s, m) => s + m.balance, 0) / members.length : 0;
+  const avg = compared.length ? compared.reduce((s, m) => s + m.balance, 0) / compared.length : 0;
   for (const m of members) {
     const r = m.balance - avg;
     rel.set(m.userId, r);
@@ -147,16 +170,17 @@ export function steadyWeek(input: SteadyInput): SteadyResult {
     pinnedDays.set(m.userId, new Set());
   }
 
-  const due = active.filter((j) => j.due || j.waited > 0 || j.back);
+  const due = active.filter((j) => j.due || j.waited > 0 || j.back || j.passed);
   const late = (j: SteadyJohn) => j.since / j.period;
   const front = (j: SteadyJohn) => (j.waited >= FRONT_WEEKS ? 1e3 + j.waited : 0);
   const rank = (j: SteadyJohn) =>
-    (j.back ? 3e3 : pinnedOf(j) ? 2e3 : front(j)) + (B || mode === "classic" ? late(j) : j.points * 10 + late(j) / 100);
+    (j.back || j.passed ? 3e3 : pinnedOf(j) ? 2e3 : front(j)) + (B || mode === "classic" ? late(j) : j.points * 10 + late(j) / 100);
   const rk = new Map(due.map((j) => [j, rank(j)]));
   const ordered = [...due].sort(
     (a, b) => rk.get(b)! - rk.get(a)! || b.points - a.points || (a.johnId < b.johnId ? -1 : 1),
   );
   const homeOf = (j: SteadyJohn) => j.home.filter((id) => homeSet.has(id) && byId.has(id));
+  const takersOf = (j: SteadyJohn) => homeOf(j).filter((id) => id !== j.passed);
   const placesOf = (j: SteadyJohn, n: number) => (togetherOf(j) ? (j.crew === 0 ? n : Math.min(j.crew, n)) : 1);
 
   // With no limit, Smart weighs each person against their share of everything due (deal.ts).
@@ -248,6 +272,7 @@ export function steadyWeek(input: SteadyInput): SteadyResult {
         budget: B,
         away: awayOf(j),
         ...(j.waited ? { waited: j.waited } : {}),
+        ...(j.passed ? { passedFrom: j.passed } : {}),
         ...why,
       },
     });
@@ -256,8 +281,8 @@ export function steadyWeek(input: SteadyInput): SteadyResult {
     nextWaited[j.johnId] = j.waited + 1;
   };
 
-  // 1. Johns that have to go out: a missed John coming back to whoever missed it, then Johns that keep their day
-  //    or are done together. (On call can wait like any other: its flags then go to whoever at home has been
+  // 1. Johns that have to go out: a missed John coming back to whoever missed it or handed on to someone else,
+  //    then Johns that keep their day or are done together. (On call can wait like any other: its flags then go to whoever at home has been
   //    handed least that week, as open_flag does when whoever is on call is away.)
   for (const j of ordered) {
     if (j.back) {
@@ -268,9 +293,9 @@ export function steadyWeek(input: SteadyInput): SteadyResult {
         continue;
       }
     }
-    if (!pinnedOf(j)) continue;
+    if (!pinnedOf(j) && !j.passed) continue;
     decided.add(j);
-    const cands = homeOf(j);
+    const cands = takersOf(j);
     if (!cands.length) {
       wait(j);
       continue;

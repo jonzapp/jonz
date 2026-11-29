@@ -34,12 +34,12 @@ const range = (a: number, b: number) => Array.from({ length: Math.max(0, b - a +
 
 const CHECKS: Check[] = [
   { id: "home", short: "Right people", label: "Johns only go to people who live there, are home that week, and share the John" },
-  { id: "budget", short: "Budget", label: "Leaving out Johns that have to go out (keep their day, done together, coming back), nobody gets more than their target, apart from their first John (half the budget over is allowed: in Smart once a John has waited, in Classic for whoever's turn it is)", budgeted: true },
+  { id: "budget", short: "Budget", label: "Leaving out Johns that have to go out (keep their day, done together, coming back or handed on after a miss), nobody gets more than their target, apart from their first John (half the budget over is allowed: in Smart once a John has waited, in Classic for whoever's turn it is)", budgeted: true },
   { id: "oneday", short: "One a day", label: "Nobody gets two Johns on one day while they have a free day, unless both keep that day" },
   { id: "day", short: "Keeps its day", label: "A John that keeps its day (or is done together) is on its own day, and on call is all week" },
   { id: "suits", short: "Days that suit", label: "A John goes on a day that suits the person whenever one of those days is free" },
   { id: "repeat", short: "Never twice running", label: "Nobody gets the same John twice running while someone else who shares it is home, unless they’d rather do it, it waited two weeks, came back after a miss, keeps its day, or they’re half the budget or more behind", smart: true, budgeted: true },
-  { id: "back", short: "Comes back", label: "A missed John goes back to whoever missed it the next week, if they’re home" },
+  { id: "back", short: "Comes back", label: "A missed John goes back to whoever missed it the next week, if they’re home. Missed again, it goes to someone else who shares it, if anyone else is home; missed after that, it waits for its usual turn" },
   { id: "together", short: "Done together", label: "A John done together has one place per person: everyone home for “everyone”, otherwise as many as it needs" },
   { id: "oncall", short: "On call", label: "Only one person is on call for a John each week" },
   { id: "waits", short: "No idle waits", label: "A John never waits two weeks running while someone who shares it is home with nothing that week (apart from a week off for someone well ahead)" },
@@ -64,8 +64,8 @@ interface Watch {
   fails: CheckResult["fails"];
   lastWeek: Record<string, number>;
   lastWho: Record<string, string>;
-  /** John → week it was last missed. */
-  missedAt: Record<string, number>;
+  /** John → its last miss: the week, who, and which miss in a row of that turn it was (1 its usual turn, 2 its come-back, 3 handed on). */
+  missed: Record<string, { w: number; pid: string; n: number }>;
   seenBefore: Set<string>;
   turnOf: Record<string, { w: number; pid: string }>;
   streak: Record<string, { from: number; n: number; due: number; room: number }>;
@@ -103,8 +103,8 @@ function checkBudget(pid: string, g: RunItem[], c: Seen) {
   const { mode, B } = c.wk;
   if (!B || !applies(CHECKS[1], mode, B)) return;
   const tgt = c.wk.target[pid];
-  const must = g.filter((it) => it.pinned || it.back || it.together);
-  const rest = g.filter((it) => !(it.pinned || it.back || it.together) && !it.swapped);
+  const must = g.filter((it) => it.pinned || it.back || it.passed || it.together);
+  const rest = g.filter((it) => !(it.pinned || it.back || it.passed || it.together) && !it.swapped);
   const total = g.filter((it) => !it.swapped).reduce((s, it) => s + it.pts, 0);
   // Smart may go half the budget over once a John has waited; Classic for whoever's turn it is.
   const stretch = B / 2;
@@ -144,7 +144,7 @@ function checkOneDay(pid: string, g: RunItem[], c: Seen) {
 
 // How many weeks a John waited before going to the same person again; null when the repeat is allowed anyway.
 function repeatWait(it: RunItem, by: { pid: string; g: RunItem[] }, c: Seen): number | null {
-  const { S, J, lastWho, lastWeek, missedAt } = c.all;
+  const { S, J, lastWho, lastWeek, missed } = c.all;
   const { wk } = c;
   const { w, B } = wk;
   const { pid, g } = by;
@@ -152,7 +152,7 @@ function repeatWait(it: RunItem, by: { pid: string; g: RunItem[] }, c: Seen): nu
   if (it.pinned || it.together || it.back || it.swapped || lastWho[it.name] !== pid || S.byId[pid].prefs[it.name] > 0) return null;
   if (sharersHome(c, j).length < 2) return null;
   const prev = lastWeek[it.name];
-  if (missedAt[it.name] >= prev) return null;
+  if ((missed[it.name]?.w ?? 0) >= prev) return null;
   let dueW = prev + 1;
   for (let x = prev + 1; x <= w; x++) if (j.due.has(x)) { dueW = x; break; }
   // Allowed as someone"s only John when nothing else they share was left waiting.
@@ -177,16 +177,28 @@ function checkRepeat(pid: string, g: RunItem[], c: Seen) {
 // What one person was handed, in the order the rules are listed.
 const PERSON_CHECKS = [checkHome, checkBudget, checkDay, checkSuits, checkOneDay, checkRepeat];
 
-// back: last week"s misses
+// back: last week"s misses. Worked out from who missed what, week by week, never from how the deal marked a John.
 function checkBack(c: Seen) {
-  const { J } = c.all;
-  const { wk, prevWk } = c;
+  const { J, missed } = c.all;
+  const { wk } = c;
   const { w } = wk;
-  if (!prevWk) return;
-  for (const m of prevWk.misses) {
-    if (!c.homeSet.has(m.pid) || !(J[m.name].from <= w && w <= J[m.name].until)) continue;
-    if (!(wk.got[m.pid] || []).some((it) => it.name === m.name)) bad(c, "back", `${m.pid} missed ${m.name} and didn"t get it back`);
+  for (const [name, m] of Object.entries(missed)) {
+    if (m.w !== w - 1 || !(J[name].from <= w && w <= J[name].until)) continue;
+    const holds = (id: string) => (wk.got[id] || []).some((it) => it.name === name);
+    const others = sharersHome(c, J[name]).filter((id) => id !== m.pid);
+    if (m.n === 1 && c.homeSet.has(m.pid) && !holds(m.pid)) bad(c, "back", `${m.pid} missed ${name} and didn"t get it back`);
+    if (m.n === 2 && others.length && holds(m.pid)) bad(c, "back", `${m.pid} missed ${name} twice running and got it again`);
+    if (m.n === 2 && others.length && wk.present.includes(m.pid) && !others.some(holds)) bad(c, "back", `${m.pid} missed ${name} twice running and nobody else got it`);
+    if (m.n === 3 && !J[name].due.has(w) && wk.present.some(holds)) bad(c, "back", `${name} was missed three times running and still came back`);
   }
+}
+
+// Which miss in a row this one is: 2 when whoever missed it last week missed its come-back, 3 when it was then handed
+// on and missed by someone else, otherwise 1 (its usual turn, or a new start).
+function missNo(m: { pid: string }, prev: { w: number; pid: string; n: number } | undefined, w: number): number {
+  if (!prev || prev.w !== w - 1) return 1;
+  if (prev.n === 1 && prev.pid === m.pid) return 2;
+  return prev.n === 2 && prev.pid !== m.pid ? 3 : 1;
 }
 
 // together and on call
@@ -321,7 +333,8 @@ function checkEven(c: Seen) {
   const calm = win.every((x) => x.mode === "smart" && !x.misses.length && !x.covers.length && !x.away.length && !x.joined.length && !x.left.length && !x.changes.length);
   if (!calm) return;
   const spread = (x: RunWeek) => { const v = x.present.map((id) => x.bal[id]); return Math.max(...v) - Math.min(...v); };
-  const start = spread(weeks[w - 13]), now = spread(wk);
+  // Johns that take turns week about swing the gap up and down, so where it ends is the lower of the last two weeks.
+  const start = spread(weeks[w - 13]), now = Math.min(spread(wk), spread(weeks[w - 2]));
   const bound = 2 * bigJohn + (wk.B ? wk.B / 2 : 0);
   if (now > Math.max(bound, start - 1) + 1e-9) bad(c, "even", `spread ${now.toFixed(1)} after a calm 12 weeks that started at ${start.toFixed(1)}`);
 }
@@ -340,7 +353,7 @@ function checkWeek(wk: RunWeek, all: Watch) {
   checkStuck(c);
   checkAdds(c);
   checkFresh(c);
-  for (const m of wk.misses) all.missedAt[m.name] = w;
+  for (const m of wk.misses) all.missed[m.name] = { w, pid: m.pid, n: missNo(m, all.missed[m.name], w) };
   checkEven(c);
   for (const [pid, g] of Object.entries(wk.got)) for (const it of g) { all.lastWeek[it.name] = w; all.lastWho[it.name] = pid; }
 }
@@ -350,11 +363,11 @@ function turnsOver({ S, J, weeks }: Watch) {
   const set: Record<string, number> = {};
   const came: Record<string, number> = {};
   for (const j of S.johns) set[j.name] = [...j.due].filter((x) => x <= weeks.length).length;
-  // A turn came round when it was dealt (a comeback is the same turn again; a John done together counts once).
+  // A turn came round when it was dealt (a comeback or a John handed on is the same turn again; a John done together counts once).
   for (const wk of weeks) {
     const seen = new Set<string>();
     for (const g of Object.values(wk.got)) for (const it of g) {
-      if (it.back || seen.has(it.name)) continue;
+      if (it.back || it.passed || seen.has(it.name)) continue;
       if (J[it.name].together) seen.add(it.name);
       came[it.name] = (came[it.name] || 0) + 1;
     }
@@ -401,7 +414,7 @@ export function check(res: { prepared: RunPrepared; weeks: RunWeek[] }): CheckRe
     fails: {},
     lastWeek: {},
     lastWho: {},
-    missedAt: {},
+    missed: {},
     seenBefore: new Set(),
     turnOf: {},
     streak: {},

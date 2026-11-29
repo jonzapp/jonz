@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
-  comesBack,
+  afterMiss,
   comingUp,
   dateInWeek,
   isLong,
@@ -158,14 +158,21 @@ describe("long Johns", () => {
     expect(isLong({ everyWeeks: 1, everyMonths: 1 })).toBe(true);
   });
 
-  it("brings one back only after a recent miss", () => {
+  it("brings a missed John back once, hands it on once, then lets it wait", () => {
     const week = new Date("2026-11-09T00:00:00Z");
-    expect(comesBack({ outcome: "missed", dueAt: new Date("2026-11-07T21:00:00Z") }, week)).toBe(true);
-    expect(comesBack({ outcome: "missed", dueAt: new Date("2026-10-26T21:00:00Z") }, week)).toBe(true);
-    expect(comesBack({ outcome: "missed", dueAt: new Date("2026-10-20T21:00:00Z") }, week)).toBe(false);
-    expect(comesBack({ outcome: "covered", dueAt: new Date("2026-11-07T21:00:00Z") }, week)).toBe(false);
-    expect(comesBack({ outcome: null, dueAt: new Date("2026-11-07T21:00:00Z") }, week)).toBe(false);
-    expect(comesBack(undefined, week)).toBe(false);
+    const dueAt = new Date("2026-11-07T21:00:00Z");
+    expect(afterMiss({ dueAt }, week)).toBe("back");
+    expect(afterMiss({ dueAt, turn: "back" }, week)).toBe("on");
+    expect(afterMiss({ dueAt, turn: "passed" }, week)).toBeNull();
+    expect(afterMiss(undefined, week)).toBeNull();
+  });
+
+  it("only after a recent miss", () => {
+    const week = new Date("2026-11-09T00:00:00Z");
+    expect(afterMiss({ dueAt: new Date("2026-10-26T21:00:00Z") }, week)).toBe("back");
+    expect(afterMiss({ dueAt: new Date("2026-10-26T00:00:00Z"), turn: "back" }, week)).toBe("on");
+    expect(afterMiss({ dueAt: new Date("2026-10-20T21:00:00Z") }, week)).toBeNull();
+    expect(afterMiss({ dueAt: new Date("2026-10-20T21:00:00Z"), turn: "back" }, week)).toBeNull();
   });
 });
 

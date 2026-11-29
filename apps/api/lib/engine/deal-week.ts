@@ -1,4 +1,4 @@
-import { addDaysTo, AHEAD_WEEKS, dealtMembers, localDate, movingOutAway, ON_CALL_WEEKS, onCallUsual, recentBalances, rulesOf, houseKind, steadyAhead, steadyDeal, stillHere, USUAL_WEEKS, weekStateOf, weekWindow, oldEnough, type AwayPeriod, type IsoDow, type Json, type SteadyDealArgs, type SteadyLastTurn, type WeekWindow, type Words } from "@app/core";
+import { addDaysTo, AHEAD_WEEKS, dealtMembers, lastTurns, localDate, movingOutAway, ON_CALL_WEEKS, onCallUsual, recentBalances, rulesOf, houseKind, steadyAhead, steadyDeal, stillHere, USUAL_WEEKS, weekStateOf, weekWindow, oldEnough, type AwayPeriod, type IsoDow, type Json, type SteadyDealArgs, type SteadyLastTurn, type WeekWindow, type Words } from "@app/core";
 
 import { must, type Db, type HouseRow, type MemberRow, type Notify, type PushLine } from "./shared";
 
@@ -84,7 +84,7 @@ async function readAround(db: Db, house: HouseRow, span: { johnIds: string[]; fr
       .gte("ends_on", span.from),
     db
       .from("assignments")
-      .select("john_id, user_id, due_at, outcome, job_id, flagged_at, weeks!inner(starts_on)")
+      .select("john_id, user_id, due_at, outcome, settled_at, created_at, dealt, job_id, flagged_at, weeks!inner(starts_on)")
       .in("john_id", span.johnIds)
       .is("flagged_at", null)
       .lt("weeks.starts_on", span.from)
@@ -109,26 +109,27 @@ async function readAround(db: Db, house: HouseRow, span: { johnIds: string[]; fr
 type JohnRow = Awaited<ReturnType<typeof readList>>["list"][number];
 type Around = Awaited<ReturnType<typeof readAround>>;
 
-/**
- * Each John's last turn before this week: who had it (everyone with a place,
- * for a John done together), and whether its one holder missed it.
- */
-function lastTurns({ recent, onCallRows }: Pick<Around, "recent" | "onCallRows">): Map<string, SteadyLastTurn> {
-  const last = new Map<string, SteadyLastTurn>();
-  for (const r of recent) {
-    if (!r.john_id) continue;
-    const startsOn = r.weeks!.starts_on;
-    const turn = last.get(r.john_id);
-    if (!turn) {
-      last.set(r.john_id, {
-        startsOn,
-        userIds: [r.user_id],
-        ...(r.outcome === "missed" && !r.job_id ? { missed: { userId: r.user_id, dueAt: new Date(r.due_at) } } : {}),
-      });
-    } else if (turn.startsOn === startsOn && r.job_id && !turn.userIds.includes(r.user_id)) {
-      (turn.userIds as string[]).push(r.user_id);
-    }
-  }
+/** Each John's last turn before this week (steady-deal.ts lastTurns); on call, whoever held it last. */
+function lastTurnsOf({ recent, onCallRows }: Pick<Around, "recent" | "onCallRows">): Map<string, SteadyLastTurn> {
+  const last = lastTurns(
+    recent.flatMap((r) =>
+      r.john_id
+        ? [
+            {
+              johnId: r.john_id,
+              userId: r.user_id,
+              startsOn: r.weeks!.starts_on,
+              dueAt: new Date(r.due_at),
+              dealtAt: new Date(r.created_at),
+              outcome: r.outcome,
+              settledAt: r.settled_at ? new Date(r.settled_at) : null,
+              together: !!r.job_id,
+              dealt: r.dealt,
+            },
+          ]
+        : [],
+    ),
+  );
   for (const r of onCallRows) if (!last.has(r.john_id)) last.set(r.john_id, { startsOn: r.weeks!.starts_on, userIds: [r.user_id] });
   return last;
 }
@@ -382,7 +383,7 @@ export async function dealWeek(
   const [{ balances }, groupBalances] = await Promise.all([loadBalances(db, house.id, week.startsOn, memberIds), loadGroupBalances(db, house.id, week.startsOn)]);
   const poolGroups = [...new Set(list.map((j) => sharersOf(j).groupId).filter((g): g is string => !!g))];
   const pools = poolGroups.length ? poolSplit(around.groups, poolGroups, groupBalances) : null;
-  const read = { away, last: lastTurns(around), previous: previous ? weekStateOf(previous) : null, onCallPoints };
+  const read = { away, last: lastTurnsOf(around), previous: previous ? weekStateOf(previous) : null, onCallPoints };
   const args = dealArgs({ house, week, now, dealt, list, sharersOf, balances, pools, ...read });
   const plan = steadyDeal(args);
 
