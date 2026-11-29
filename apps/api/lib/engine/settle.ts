@@ -1,4 +1,4 @@
-import { dueInLine, firstName, forfeitFor, monthOf, passOf, hasPass, rulesOf, houseKind, settleOutcome, verdict, votersOn, type Outcome } from "@app/core";
+import { firstName, forfeitFor, monthOf, passOf, hasPass, rulesOf, houseKind, settleOutcome, verdict, votersOn, type Outcome } from "@app/core";
 
 import { must, type Db, type HouseRow, type MemberRow, type Notify } from "./shared";
 
@@ -98,7 +98,7 @@ export async function askParents(db: Db, house: HouseRow, members: readonly Memb
 
 // --- Settling outcomes -----------------------------------------------------------
 
-export async function settleDue(db: Db, house: HouseRow, now: Date, notify?: Notify) {
+export async function settleDue(db: Db, house: HouseRow, now: Date) {
   const rules = rulesOf(house);
   // The Stake is a House Pass extra: without it, a late or missed John costs nothing.
   const staked = hasPass(passOf(house), now);
@@ -149,34 +149,8 @@ export async function settleDue(db: Db, house: HouseRow, now: Date, notify?: Not
   if (items.length === 0) return 0;
   const settled = must(await db.rpc("settle_assignments", { p_items: items }), "settle");
 
-  // A missed flag still needs doing: it opens again for whoever is on call
-  // now. The miss stays with whoever had it. open_flag hands back a flag
-  // that's already open, so two ticks racing open one.
-  const missedFlags = new Set(
-    open.filter((a) => a.flagged_at && a.john_id && items.some((i) => i.id === a.id && i.outcome === "missed")).map((a) => a.john_id!),
-  );
-  for (const johnId of missedFlags) await reopenFlag(db, house, johnId, now, notify);
+  // A missed flag is its holder's miss and closes there: it never opens
+  // again by itself. If it still needs doing, a housemate flags it again.
   return settled;
 }
 
-/** Flag an on-call John again after a miss, and tell whoever it went to. Nobody home, or no week dealt, leaves it. */
-async function reopenFlag(db: Db, house: HouseRow, johnId: string, now: Date, notify?: Notify) {
-  const { data: flagId, error } = await db.rpc("open_flag", { p_john: johnId, p_at: now.toISOString() });
-  if (error || !flagId) return;
-  const flag = must(
-    await db.from("assignments").select("user_id, name, due_at, needs_photo, flagged_by, flagged_at").eq("id", flagId).single(),
-    "reopened flag",
-  );
-  // An older flag already open, from a housemate, was told about when it was raised.
-  if (!notify || flag.flagged_by !== null || !flag.flagged_at || Date.parse(flag.flagged_at) !== now.getTime()) return;
-  await notify([flag.user_id], {
-    title: (w) => w('today.onCall.pushTitle', { john: flag.name }),
-    body: (w, clock) => w('today.onCall.pushAgainBody', { due: dueInLine(new Date(flag.due_at), now, clock, w) }),
-    houseKind: houseKind(house.kind),
-    url: "/today",
-    kind: "flags",
-    zone: rulesOf(house).timezone,
-    ...(flag.needs_photo ? {} : { act: { assignmentId: flagId } }),
-    tag: `john:${flagId}`,
-  });
-}

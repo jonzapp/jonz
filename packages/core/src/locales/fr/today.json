@@ -101,7 +101,6 @@
   "today.onCall.dealtAs": "{john} (de garde)",
   "today.onCall.pushTitle": "{john} est à faire",
   "today.onCall.pushBody": "{by} l’a signalé. Pour {due}.",
-  "today.onCall.pushAgainBody": "C’est toujours à faire. Pour {due}.",
   "today.parentOk.needsYourOk": "Attend ta validation",
   "today.parentOk.rowTitle": "{kid} a fait {john}",
   "today.parentOk.rowMeta": "Coché {ago}",

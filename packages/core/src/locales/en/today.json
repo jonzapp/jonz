@@ -101,7 +101,6 @@
   "today.onCall.dealtAs": "{john} (on call)",
   "today.onCall.pushTitle": "{john} needs doing",
   "today.onCall.pushBody": "{by} flagged it. Due {due}.",
-  "today.onCall.pushAgainBody": "It still needs doing. Due {due}.",
   "today.parentOk.needsYourOk": "Needs your OK",
   "today.parentOk.rowTitle": "{kid} did {john}",
   "today.parentOk.rowMeta": "Ticked {ago}",
