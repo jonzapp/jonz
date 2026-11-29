@@ -18,6 +18,7 @@ const files = readdirSync(DIR).filter((f) => f.endsWith(".sql")).sort();
 const HOUSE_RULES: Record<string, string> = {
   finish_account_deletion: "a house always keeps an admin: one is handed admin when the last leaves",
   remove_member: "the last admin can't be removed",
+  move_out_due: "a house always keeps an admin: one is handed admin when the only one's moving-out date passes",
   set_member_role: "the last admin can't step down, and a role must be admin or member",
   pocket_earn: "parents don't earn pocket money",
   undo_action: "undoing a role change puts the old role back",

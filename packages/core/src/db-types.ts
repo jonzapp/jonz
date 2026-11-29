@@ -3011,7 +3011,12 @@ export type Database = {
         Args: { p_assignment: string; p_photo_path?: string }
         Returns: undefined
       }
+      member_leaves: {
+        Args: { p_at: string; p_by: string; p_house: string; p_user: string }
+        Returns: undefined
+      }
       month_open: { Args: { p_at: string; p_house: string }; Returns: boolean }
+      move_out_due: { Args: { p_at: string; p_house: string }; Returns: number }
       moving_on: {
         Args: never
         Returns: {
@@ -3405,6 +3410,10 @@ export type Database = {
       owner_stop_deletion: {
         Args: { p_reason?: string; p_user: string }
         Returns: undefined
+      }
+      pass_on_johns: {
+        Args: { p_at: string; p_house: string; p_user: string }
+        Returns: Json
       }
       plan_john: {
         Args: { p_assignment: string; p_at: string }

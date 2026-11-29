@@ -306,7 +306,13 @@ const movingOut: Teller = ({ words, who, text }) => {
 const movedOut: Teller = ({ event, scene, words, who, text }) => {
   const was = text("who");
   const subject = event.userId === scene.me || !was ? who.subject : firstName(was);
-  return { title: words('house.moving.movedOut', { who: subject }), bold: [subject], detail: words('house.moving.movingDetail') };
+  // Their Johns not yet due went to whoever stays, or were skipped with nobody to take them (pass_on_johns).
+  const passed = [
+    ...(Number(event.data.handed ?? 0) > 0 ? [words('house.moving.passedOn', { n: Number(event.data.handed) })] : []),
+    ...(Number(event.data.excused ?? 0) > 0 ? [words('house.moving.johnsSkipped', { n: Number(event.data.excused) })] : []),
+  ];
+  const detail = passed.length ? words('house.moving.movingDetailWith', { what: passed.reduce((first, second) => words('common.join.comma', { first, second })) }) : words('house.moving.movingDetail');
+  return { title: words('house.moving.movedOut', { who: subject }), bold: [subject], detail };
 };
 
 /** An admin reset the house; the owner's own reset names nobody. */
