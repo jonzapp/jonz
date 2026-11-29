@@ -49,6 +49,7 @@
   "wall.feed.clean": "{weeks} {weeks, plural, =1 {semaine parfaite} other {semaines parfaites}} d’affilée",
   "wall.feed.swapEarned": "Échange gagné",
   "wall.feed.immunityUsed": "Joker utilisé",
+  "wall.feed.immunityPassed": "Joker utilisé, donc c’est passé à {whom}",
   "wall.feed.swap": "Échange",
   "wall.feed.timeAway": "Absence",
   "wall.feed.awayMoved": "Absence. {due}",

@@ -49,6 +49,7 @@
   "wall.feed.clean": "{weeks} clean {weeks, plural, =1 {week} other {weeks}} in a row",
   "wall.feed.swapEarned": "Earned a swap",
   "wall.feed.immunityUsed": "Skip used",
+  "wall.feed.immunityPassed": "Skip used, so it went to {whom}",
   "wall.feed.swap": "Swap",
   "wall.feed.timeAway": "Time away",
   "wall.feed.awayMoved": "Time away. {due}",

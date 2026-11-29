@@ -389,9 +389,10 @@ const TELL: Record<string, Teller> = {
     title: words('wall.feed.toppedWeek', { who: who.subject, you: who.you }),
     detail: words('wall.feed.swapEarned'),
   }),
-  immunity_used: ({ words, who, johnName }) => ({
+  // A skipped flag still needs doing, so it went to someone else (use_immunity).
+  immunity_used: ({ words, who, johnName, text, name }) => ({
     title: words('wall.feed.skipped', { who: who.subject, you: who.you, john: johnName }),
-    detail: words('wall.feed.immunityUsed'),
+    detail: text("to") ? words('wall.feed.immunityPassed', { whom: name(text("to")).object }) : words('wall.feed.immunityUsed'),
   }),
   swap_used: swapUsed,
   away,

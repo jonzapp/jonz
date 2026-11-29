@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { CURRENCIES } from "./domain";
 import { CURRENCY_SYMBOL, currencyForCountry, formatMoney, formatSigned, moneyInput, parseMoney } from "./money";
-import { balances, buildStake, forfeitFor, HISTORY_LENGTH, settleMonth, settleUp, type LedgerEntry, type LedgerRow } from "./stake";
+import { balances, buildStake, forfeitFor, HISTORY_LENGTH, monthSharers, settleMonth, settleUp, type LedgerEntry, type LedgerRow } from "./stake";
 import { wordsFor } from "./words-for";
 
 const words = wordsFor("en", "housemates");
@@ -152,6 +152,48 @@ describe("settleMonth", () => {
     expect(s.received.sam + s.received.alex + s.received.jo).toBe(400);
     expect(s.received.alex + s.received.jo).toBeGreaterThanOrEqual(300 + 66);
     expect([...bal.values()].reduce((x, y) => x + y, 0)).toBe(0);
+  });
+});
+
+describe("monthSharers", () => {
+  // October 2026 in London ends at midnight on the 31st, which is 00:00 UTC on 1 November.
+  const ends = new Date("2026-11-01T00:00:00Z");
+  const at = (iso: string) => new Date(iso);
+
+  it("is everyone who lived there on the month's last day, in the order given", () => {
+    const members = [
+      { userId: "ava", joinedAt: at("2026-01-10T09:00:00Z") },
+      { userId: "ben", joinedAt: at("2026-10-31T23:59:00Z") },
+      { userId: "cal", joinedAt: at("2026-11-01T00:00:00Z") },
+      { userId: "dee", joinedAt: at("2026-11-02T08:00:00Z") },
+    ];
+    expect(monthSharers(members, ends)).toEqual(["ava", "ben"]);
+  });
+
+  it("gives someone who moved in since no cut of a month they weren't there for, over a year of months", () => {
+    // Ava and Ben all year, Cal from 15 June. Ava misses a £3 John each month; each month closes on the 2nd of the next.
+    const members = [
+      { userId: "ava", joinedAt: at("2025-12-01T00:00:00Z") },
+      { userId: "ben", joinedAt: at("2025-12-01T00:00:00Z") },
+      { userId: "cal", joinedAt: at("2026-06-15T12:00:00Z") },
+    ];
+    let cal = 0;
+    for (let m = 1; m <= 12; m++) {
+      const month = `2026-${String(m).padStart(2, "0")}`;
+      const monthEnds = new Date(Date.UTC(2026, m, 1));
+      const here = monthSharers(members, monthEnds);
+      expect(here.includes("cal"), month).toBe(m >= 6);
+      const closed = settleMonth(here, 2000, [{ userId: "ava", amount: 300 }], month);
+      expect(closed.entries.reduce((s, e) => s + e.amount, 0) - 300, month).toBe(0);
+      cal += closed.received.cal ?? 0;
+    }
+    // Seven months of half of £3 (June to December), and nothing from January to May.
+    expect(cal).toBe(7 * 150);
+  });
+
+  it("with nobody there on the last day, a forfeit comes back to whoever paid it", () => {
+    const closed = settleMonth(monthSharers([{ userId: "dee", joinedAt: at("2026-11-02T08:00:00Z") }], ends), 2000, [{ userId: "ava", amount: 300 }], "2026-10");
+    expect(closed.entries).toEqual([{ userId: "ava", kind: "cap_refund", amount: 300 }]);
   });
 });
 

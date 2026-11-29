@@ -830,6 +830,20 @@ describe('an open flag', () => {
     await waitFor(() => expect(screen.queryByTestId('john-sheet-body')).toBeNull());
   });
 
+  it('says a skip on a flag passes it on', async () => {
+    await show(house([binsOut({ ...flag, flagged_by: 'sam' })], priyaWith({ immunityTokens: 1 })));
+    const body = within(await openOn('Open a1'));
+    await fireEvent.press(body.getByTestId('skip-row'));
+    expect(body.getByTestId('skip-flag-note')).toHaveTextContent(words('john.sheet.skipFlagNote'));
+  });
+
+  it('keeps the note off a skip on a day John', async () => {
+    await show(house([binsOut()], priyaWith({ immunityTokens: 1 })));
+    const body = within(await openOn('Open a1'));
+    await fireEvent.press(body.getByTestId('skip-row'));
+    expect(body.queryByTestId('skip-flag-note')).toBeNull();
+  });
+
   it('tells whoever has a housemate’s flag who can take it down, with no way to do it themselves', async () => {
     await show(house([binsOut({ ...flag, flagged_by: 'sam' })], priyaWith({ role: 'member' })));
     const body = within(await openOn('Open a1'));

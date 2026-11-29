@@ -141,10 +141,23 @@ describe("flags (on-call Johns)", () => {
     expect(closesAt({ ...flag, closesAt: at("2026-10-09T10:00:00Z") }).toISOString()).toBe("2026-10-09T20:00:00.000Z");
   });
 
-  it("misses an overdue flag when its week ends first", () => {
-    // Raised Sunday 4am, due 4pm; the week ends 11pm, before 4am Monday.
+  it("gives a flag raised late in the week its full time, past the week's end", () => {
+    // Raised Sunday 4am, due 4pm; the week ends 11pm, and it is missed at 4am Monday like any other.
     const late = { ...base, flaggedAt: at("2026-10-11T04:00:00Z"), dueAt: at("2026-10-11T16:00:00Z") };
-    expect(closesAt(late)).toEqual(weekEnds);
+    expect(closesAt(late).toISOString()).toBe("2026-10-12T04:00:00.000Z");
+    expect(settleOutcome(late, weekEnds, 24)).toBeNull();
+    expect(settleOutcome(late, at("2026-10-12T04:00:00Z"), 24)).toBe("missed");
+  });
+
+  it("gives every flag the same time, whatever hour of the week it is raised", () => {
+    // Every hour of the week, with 12 hours to do it: due 12 hours on, missed 24 hours on, never sooner.
+    const HOUR = 3_600_000;
+    const weekStarts = weekEnds.getTime() - 7 * 24 * HOUR;
+    for (let h = 0; h < 7 * 24; h++) {
+      const raised = new Date(weekStarts + h * HOUR);
+      const f = { ...base, flaggedAt: raised, dueAt: new Date(raised.getTime() + 12 * HOUR) };
+      expect(closesAt(f).getTime() - raised.getTime(), `raised ${raised.toISOString()}`).toBe(24 * HOUR);
+    }
   });
 
   it("keeps a flag open past its week's end while it is still in time", () => {

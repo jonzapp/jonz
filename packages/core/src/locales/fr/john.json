@@ -36,6 +36,7 @@
   "john.sheet.skip": "Utiliser un joker",
   "john.sheet.skipMeta": "Pas de pénalité, tu as {skips}",
   "john.sheet.skipSentence": "{left, plural, =0 {Utiliser un joker sur {john} cette semaine ? Pas de pénalité, et c’est ton dernier joker.} one {Utiliser un joker sur {john} cette semaine ? Pas de pénalité, et il t’en restera #.} other {Utiliser un joker sur {john} cette semaine ? Pas de pénalité, et il t’en restera #.}}",
+  "john.sheet.skipFlagNote": "Il reste à faire, donc il passe à quelqu’un d’autre qui est à la maison. Une fois passé, ça ne peut plus être annulé.",
   "john.sheet.skipIt": "Utiliser le joker",
   "john.sheet.skipping": "Utilisation du joker…",
   "john.sheet.swap": "Échanger ce John",

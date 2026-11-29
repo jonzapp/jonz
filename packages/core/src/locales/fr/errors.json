@@ -36,6 +36,8 @@
   "errors.no_swap": "Tu n’as pas d’échange.",
   "errors.not_swappable": "Seuls deux Johns ouverts de la même semaine peuvent être échangés.",
   "errors.swap_due": "Seuls les Johns qui ne sont pas encore à faire peuvent être échangés, les tiens comme les siens.",
+  "errors.swap_away": "L’un de vous est absent le jour où le John de l’autre est à faire : ces deux-là ne peuvent pas être échangés.",
+  "errors.swap_group": "L’un de ces Johns appartient à un groupe dont l’autre personne ne fait pas partie : ils ne peuvent pas être échangés.",
   "errors.cover_held": "Cette personne a dit qu’elle s’en occupe. Tu pourras la remplacer quand son temps sera écoulé.",
   "errors.cover_held_once": "Tu as déjà dit que tu t’en occupes.",
   "errors.more_than_owed": "C’est plus que ce qui est dû.",

@@ -14,6 +14,7 @@ import { Row, RowIcon } from '@/components/row';
 import { Section } from '@/components/section';
 import { SheetAnchor } from '@/components/sheet';
 import { StatusMark } from '@/components/status-mark';
+import { useToastIfAny } from '@/components/toast';
 import { Body } from '@/components/text';
 import { useMove } from '@/hooks/use-move';
 import { PhotoTick } from '@/components/john-sheet/photo-tick';
@@ -164,6 +165,7 @@ function IfYouCant({
   const words = useWords();
   const move = useMove(context.houseId);
   const offer = useUndoOffer(context.houseId);
+  const toast = useToastIfAny();
   const [skipping, setSkipping] = useState(skipFirst);
   // Opened at "If you can't" with more above it than fits, the sheet starts scrolled here.
   const anchor: JohnSheetFocus = 'cant';
@@ -175,6 +177,8 @@ function IfYouCant({
             skipping ? (
               <GroupItem testID="skip-confirm">
                 <Body>{words('john.sheet.skipSentence', { john: item.name, left: cant.immunity - 1 })}</Body>
+                {/* A flag still needs doing: the skip passes it on, which can't be taken back. */}
+                {item.flaggedAt ? <Body muted testID="skip-flag-note">{words('john.sheet.skipFlagNote')}</Body> : null}
                 <ButtonRow>
                   <Button
                     variant="outline"
@@ -184,7 +188,9 @@ function IfYouCant({
                     busyLabel={words('john.sheet.skipping')}
                     onPress={() =>
                       void move.run(() => spendImmunity(item.id)).then((done) => {
-                        if (done) offer(words('wall.history.immunity'), 'immunity', item.id);
+                        if (!done) return;
+                        if (item.flaggedAt) toast?.show(words('wall.history.immunity'));
+                        else offer(words('wall.history.immunity'), 'immunity', item.id);
                       })
                     }
                     testID="skip-it"

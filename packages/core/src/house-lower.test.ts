@@ -205,7 +205,11 @@ describe("wallFeedRow", () => {
     expect(row({ kind: "immunity_earned", data: { streak: 4 } }).title).toBe("Megan earned a skip");
     expect(row({ kind: "immunity_earned", data: { streak: 4 } }).detail).toBe("4 clean weeks in a row");
     expect(row({ kind: "swap_earned", data: {} }).title).toBe("Megan topped the week");
-    expect(row({ kind: "immunity_used", data: { name: "Bins" } }).title).toBe("Megan skipped Bins");
+    expect(row({ kind: "immunity_used", data: { name: "Bins" } })).toMatchObject({ title: "Megan skipped Bins", detail: "Skip used" });
+    // A skipped flag still needs doing, so the post says who has it now.
+    expect(row({ kind: "immunity_used", data: { name: "Bins", to: "tom" } }).detail).toBe("Skip used, so it went to Tom");
+    expect(row({ kind: "immunity_used", data: { name: "Bins", to: "sam" } }).detail).toBe("Skip used, so it went to you");
+    expect(wallFeedRow(event({ kind: "immunity_used", data: { name: "Bins", to: "tom" } }), scene(), wordsFor("fr", "housemates")).detail).toBe("Joker utilisé, donc c’est passé à Tom");
     expect(row({ kind: "swap_used", data: { gave: "Bins", took: "Hoover", with: "sam" } }).title).toBe(
       "Megan swapped Bins for your Hoover",
     );

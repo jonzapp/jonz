@@ -173,6 +173,15 @@ export function settleMonth(
   return { forfeited, received, entries };
 }
 
+/**
+ * Who shares in a month's forfeits when it closes, a day or two into the
+ * next: the people who lived there on its last day, so someone who moved in
+ * since gets no cut of a month they weren't there for. In the order given.
+ */
+export function monthSharers(members: readonly { userId: string; joinedAt: Date }[], monthEndsAt: Date): string[] {
+  return members.filter((m) => m.joinedAt.getTime() < monthEndsAt.getTime()).map((m) => m.userId);
+}
+
 /** Months since year 0 for "2026-10", so each month starts the odd pennies one place on. */
 function monthNumber(month: string): number {
   const [year, m] = month.split("-").map(Number);

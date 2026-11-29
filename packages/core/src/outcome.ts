@@ -48,15 +48,16 @@ const HOUR = 3_600_000;
  * window after it was due (a day, by default), whatever day of the week that
  * is, so a Monday John and a Sunday John get the same time to be done late.
  * A flag: at twice its window (raised at 8pm with 12 hours, missed at 8pm the
- * next day), or when its week ends if it is overdue by then. A flag never
- * passes to whoever is on call next week: it stays missed or done by whoever
- * had it. A flag struck by the house gets at least closesAt (12 hours from
- * the strike) to be done again. The database's closes_at says the same.
+ * next day), whenever in the week it was raised: one raised on the week's
+ * last morning gets the same time as any other, into the next week. A flag
+ * never passes to whoever is on call next week: it stays missed or done by
+ * whoever had it. A flag struck by the house gets at least closesAt (12
+ * hours from the strike) to be done again. The database's closes_at says
+ * the same.
  */
 export function closesAt(a: Pick<AssignmentFacts, "dueAt" | "weekEndsAt" | "flaggedAt" | "closesAt">): Date {
   if (!a.flaggedAt) return a.closesAt ?? a.weekEndsAt;
-  const missAt = new Date(a.dueAt.getTime() * 2 - a.flaggedAt.getTime());
-  const own = a.dueAt < a.weekEndsAt && missAt >= a.weekEndsAt ? a.weekEndsAt : missAt;
+  const own = new Date(a.dueAt.getTime() * 2 - a.flaggedAt.getTime());
   // A flag has no closes_at of its own: one set is a struck tick's time to redo it.
   return a.closesAt && a.closesAt > own ? a.closesAt : own;
 }

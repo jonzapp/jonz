@@ -1,4 +1,4 @@
-import { crewByJob, earnsImmunity, isCleanWeek, monthOf, monthWindow, passOf, hasPass, rulesOf, settleMonth, standings, tableInputs, weekWinners, type Outcome } from "@app/core";
+import { crewByJob, earnsImmunity, isCleanWeek, monthOf, monthSharers, monthWindow, passOf, hasPass, rulesOf, settleMonth, standings, tableInputs, weekWinners, type Outcome } from "@app/core";
 
 import { must, type Db, type HouseRow, type MemberRow } from "./shared";
 
@@ -132,7 +132,7 @@ export async function closeMonths(db: Db, house: HouseRow, members: readonly Mem
     if ((count ?? 0) > 0) break;
 
     const settlement = settleMonth(
-      members.map((m) => m.user_id),
+      monthSharers(members.map((m) => ({ userId: m.user_id, joinedAt: new Date(m.joined_at) })), window.endsAt),
       rules.stakeMinor,
       forfeitRows
         .filter((r) => r.month === month && r.kind === "forfeit")

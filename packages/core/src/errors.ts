@@ -44,6 +44,8 @@ const CODES = [
   "no_swap",
   "not_swappable",
   "swap_due",
+  "swap_away",
+  "swap_group",
   "cover_held",
   "cover_held_once",
   "more_than_owed",
