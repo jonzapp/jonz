@@ -7,7 +7,7 @@ import type { HouseRules } from "./domain";
 import { dateIn, dueInLine, firstName, pointsLabel, relative, sinceLabel, statusLabel, STATUS_MARK } from "./format";
 import { johnKind } from "./john-row";
 import { formatMoney } from "./money";
-import { canCover, coverOpensAt } from "./outcome";
+import { canCover, coverOpensAt, OK_WAIT_HOURS, okStandsAt } from "./outcome";
 import { oftenWords } from "./repeat";
 import { called, firstNameIn, forfeits, overdueCost, SETTLED, tickerOf, type Person } from "./today-parts";
 import type { Viewing } from "./viewing";
@@ -65,7 +65,7 @@ export function okWho(
     .sort((a, b) => (a === viewerId ? -1 : b === viewerId ? 1 : 0))
     .map((id) => (id === viewerId ? words('john.sheet.you') : called(people, id, words)));
   const parents = names.length <= 1 ? (names[0] ?? "") : `${names.slice(0, -1).join(", ")} or ${names[names.length - 1]}`;
-  return words('today.parentOk.who', { parents, kid: called(people, tickerOf(item), words) });
+  return words('today.parentOk.who', { parents, kid: called(people, tickerOf(item), words), days: OK_WAIT_HOURS / 24 });
 }
 
 /** What the John sheet offers, from whose John it is and where it has got to. */
@@ -195,6 +195,10 @@ function tickedAt(at: Date, now: Date, zone: string, words: Words): string {
   return words('john.sheet.onAt', { day: dateIn(at, days < 7 ? "weekday" : "weekdayDayMonth", zone, words), time });
 }
 
+/** With no answer it counts as OK: "stands in 2d", as a housemate's tick says of its own check. */
+const okStandsLine = (at: Date, now: Date, words: Words) =>
+  at.getTime() > now.getTime() ? words('john.sheet.standsIn', { when: relative(at, now, words) }) : words('john.sheet.standsSoon');
+
 /**
  * A tick being checked: "Megan ticked this at 14:10, stands in 21h" ("You
  * ticked…" for yours); a cover, "Glyn covered this at 23:04, …".
@@ -209,7 +213,7 @@ export function tickedLine(item: BoardItem, { people, viewerId, now, zone, words
       ? words('john.crew.without', { who, when: tickedAt(item.absentAt, now, zone, words), whom })
       : null;
   const stands = item.awaitsOk
-    ? words('today.parentOk.waiting')
+    ? [words('today.parentOk.waiting'), item.doneAt && okStandsLine(okStandsAt(item.doneAt), now, words)].filter(Boolean).join(", ")
     : item.standsAt === null
       ? null
       : item.standsAt.getTime() > now.getTime()

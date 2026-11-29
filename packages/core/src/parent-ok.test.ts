@@ -4,7 +4,7 @@ import { todayView } from "./board-views";
 import { buildWeekBoard, type AssignmentRow, type BoardItem, type WeekBoard } from "./board";
 import { DEFAULT_RULES } from "./domain";
 import { familyHides } from "./family";
-import { settleOutcome } from "./outcome";
+import { OK_WAIT_HOURS, okStandsAt, settleOutcome } from "./outcome";
 import { rulesRows } from "./setup";
 import { okMeta, okTitle, okWho, tickedLine } from "./john-sheet";
 import { wallFeedRow } from "./house-lower";
@@ -62,16 +62,33 @@ function boardOf(rows: AssignmentRow[]): WeekBoard {
 }
 
 describe("a tick waiting for an OK", () => {
-  it("never settles by itself, and settles as usual once answered", () => {
-    const facts = { dueAt: at(9), doneAt: at(-2), excused: false, disputeOpen: false, weekEndsAt: at(100) };
-    expect(settleOutcome({ ...facts, awaitsOk: true }, at(1000), 0)).toBeNull();
+  const facts = { dueAt: at(9), doneAt: at(-2), excused: false, disputeOpen: false, weekEndsAt: at(100) };
+
+  it("settles as usual once answered", () => {
+    expect(settleOutcome({ ...facts, awaitsOk: true }, now, 0)).toBeNull();
     expect(settleOutcome({ ...facts, awaitsOk: false }, now, 0)).toBe("done");
   });
 
-  it("is being checked, with no time it stands", () => {
+  it("never settles by itself: the clock lets it stand, three days after the tick and no sooner", () => {
+    expect(OK_WAIT_HOURS).toBe(72);
+    // Ticked two hours ago. Every hour for a fortnight: held while it waits, and the clock's turn from the 72nd hour after the tick.
+    for (let h = -2; h <= 14 * 24; h++) {
+      expect(settleOutcome({ ...facts, awaitsOk: true }, at(h), 0), `${h}h`).toBeNull();
+      expect(okStandsAt(at(-2)) <= at(h), `${h}h`).toBe(h >= -2 + OK_WAIT_HOURS);
+    }
+    // Once the clock has let it stand it settles as any tick does: on time, late, or a cover.
+    expect(settleOutcome({ ...facts, awaitsOk: false }, at(70), 0)).toBe("done");
+    expect(settleOutcome({ ...facts, doneAt: at(10), awaitsOk: false }, at(82), 0)).toBe("late");
+    expect(settleOutcome({ ...facts, coveredBy: "maya", awaitsOk: false }, at(70), 0)).toBe("covered");
+  });
+
+  it("is being checked, and says when it stands with no answer", () => {
     const item = boardOf([row("Feed the fish", { done_at: at(-2).toISOString(), awaits_ok: true })]).items[0];
     expect(item).toMatchObject({ status: "checking", awaitsOk: true, standsAt: null });
-    expect(tickedLine(item, { people: PEOPLE, viewerId: "sam", rules: RULES, now, zone: RULES.timezone, words })).toBe(`Leo ticked this at 10:00, ${words('today.parentOk.waiting')}`);
+    const viewing = { people: PEOPLE, viewerId: "sam", rules: RULES, zone: RULES.timezone, words };
+    expect(tickedLine(item, { ...viewing, now })).toBe("Leo ticked this at 10:00, waiting for a parent’s OK, stands in 3 days");
+    // Past the three days, until the clock's next tick lets it stand.
+    expect(tickedLine(item, { ...viewing, now: at(71) })).toContain(`waiting for a parent’s OK, ${words('john.sheet.standsSoon')}`);
   });
 });
 
@@ -95,8 +112,8 @@ describe("Needs your OK", () => {
     const fish = board.items.find((i) => i.name === "Feed the fish") as BoardItem;
     expect(okTitle(fish, PEOPLE, words)).toBe("Leo did Feed the fish");
     expect(okMeta(fish, now, words)).toBe("Ticked 2h ago");
-    expect(okWho(fish, PEOPLE, ["sam", "alex"], "alex", words)).toBe("You or Sam can OK it. Not yet sends it back to Leo.");
-    expect(okWho(fish, PEOPLE, ["sam"], "maya", words)).toBe("Sam can OK it. Not yet sends it back to Leo.");
+    expect(okWho(fish, PEOPLE, ["sam", "alex"], "alex", words)).toBe("You or Sam can OK it. Not yet sends it back to Leo. With no answer in 3 days, it counts as OK.");
+    expect(okWho(fish, PEOPLE, ["sam"], "maya", words)).toBe("Sam can OK it. Not yet sends it back to Leo. With no answer in 3 days, it counts as OK.");
   });
 });
 
@@ -118,6 +135,17 @@ describe("a family's rules and words", () => {
       );
     expect(post("okayed").title).toBe("Sam OK’d Leo’s Feed the fish");
     expect(post("not_yet")).toMatchObject({ title: "Sam sent Leo’s Feed the fish back", detail: "Open again", family: "trouble" });
+  });
+
+  it("says on the Wall when a tick stood with no answer", () => {
+    const post = (lang: "en" | "fr") =>
+      wallFeedRow(
+        wallEvents([{ id: "e1", kind: "okayed", user_id: null, assignment_id: "a1", data: { name: "Feed the fish", against: "leo", unanswered: true }, created_at: now.toISOString(), assignments: null, reactions: [] }], "maya")[0],
+        { me: "maya", members: PEOPLE.map((p) => ({ userId: p.userId, name: p.name })), currency: "GBP", zone: "Europe/London", now },
+        wordsFor(lang, "family"),
+      );
+    expect(post("en")).toMatchObject({ title: "Leo’s Feed the fish stands", detail: "No answer in 3 days, so it counts as OK" });
+    expect(post("fr").detail).toBe("Sans réponse en 3 jours, il est donc validé");
   });
 
   it("speaks the Today tab's badge as OKs in a family", () => {

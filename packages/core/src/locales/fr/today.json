@@ -106,7 +106,7 @@
   "today.parentOk.rowTitle": "{kid} a fait {john}",
   "today.parentOk.rowMeta": "Coché {ago}",
   "today.parentOk.waiting": "attend la validation d’un parent",
-  "today.parentOk.who": "{parents} peuvent le valider. « Pas encore » le renvoie à {kid}.",
+  "today.parentOk.who": "{parents} peuvent le valider. « Pas encore » le renvoie à {kid}. Sans réponse sous {days, plural, one {# jour} other {# jours}}, il est validé.",
   "today.parentOk.ok": "Valider",
   "today.parentOk.notYet": "Pas encore",
   "today.parentOk.okayed": "Validé",

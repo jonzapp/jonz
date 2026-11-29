@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { beforeAll, describe, expect, test } from "vitest";
 
 import { rulesOf } from "./board";
 import type { IsoDow } from "./domain";
@@ -57,9 +57,13 @@ function run(zone: string, from: IsoDow, to: IsoDow, after: number) {
 
 const dowOf = (startsOn: string) => (new Date(`${startsOn}T12:00:00Z`).getUTCDay() || 7) as IsoDow;
 // Every zone, every pair of days, and the change made early, mid-week, at a week's edge and weeks in: run once, read by each test.
-let runs: ReturnType<typeof run>[] | null = null;
+let runs: ReturnType<typeof run>[] = [];
+// Made before the tests, with room for a slow machine: 630 runs of nine weeks each, which no one test should carry.
+beforeAll(() => {
+  runs = ZONES.flatMap((zone) => DAYS.flatMap((from) => DAYS.filter((to) => to !== from).flatMap((to) => [12, 60, 108, 156, 324].map((after) => run(zone, from, to, after)))));
+}, 120_000);
 const each = (fn: (r: ReturnType<typeof run>) => void) => {
-  runs ??= ZONES.flatMap((zone) => DAYS.flatMap((from) => DAYS.filter((to) => to !== from).flatMap((to) => [12, 60, 108, 156, 324].map((after) => run(zone, from, to, after)))));
+  expect(runs).toHaveLength(630);
   runs.forEach(fn);
 };
 

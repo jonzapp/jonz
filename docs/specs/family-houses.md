@@ -55,8 +55,10 @@ nobody puts money in or forfeits it.
 
 In a family nobody votes on a tick (the mockups' "Saying OK"). A kid's tick
 waits for a parent to say **OK it** (it stands) or **Not yet** (the John goes
-back to the kid, open again), with no closing time. A parent's own tick, or
-one a parent makes for a kid, needs no OK and stands at once.
+back to the kid, open again). With no answer in three days it counts as OK:
+one open John holds its week from closing, and every week and month after
+it, so a tick can't wait for ever. A parent's own tick, or one a parent
+makes for a kid, needs no OK and stands at once.
 
 - `houses_family_no_window`: a family's `dispute_hours` is always 0, so
   there is no window to dispute in (`raise_dispute` refuses with
@@ -74,10 +76,21 @@ one a parent makes for a kid, needs no OK and stands at once.
   Each tick of the clock tells the parents once about a new one ("Leo did
   Feed the fish", `ok_asked_at`). `answer_tick on /v1` answers, tells the kid
   on Not yet, and ticks the house so an OK'd John settles at once.
+- Three days after the tick (core's `OK_WAIT_HOURS` and `okStandsAt`) the
+  clock lets it stand: the engine's `okUnanswered` picks the ticks and
+  `ok_unanswered(p_house, p_at, p_ids)` clears the wait, with `okayed_at` and
+  no `okayed_by`, and posts `okayed` with no name on it (`data.unanswered`).
+  The Wall says "Leo's Feed the fish stands", "No answer in 3 days, so it
+  counts as OK". It settles on the same tick of the clock, as done, late or
+  covered by when it was ticked, and earns its pocket money like any OK'd
+  John. A Not yet inside the three days sends it back as before, and the
+  next tick starts three days of its own.
 - Today: a parent's **Needs your OK** lists the kids' waiting ticks, oldest
   first, and the Today tab's badge counts them. The John sheet shows a
   parent who can answer and OK it / Not yet; a kid sees that it waits, with
-  Undo on their own.
+  Undo on their own. Both see when it stands with no answer ("waiting for a
+  parent's OK, stands in 2 days"), and the parent's line ends "With no
+  answer in 3 days, it counts as OK."
 
 ## Step 3: pocket money and Pay day
 
@@ -197,7 +210,7 @@ storage as the session (localStorage on the web, SQLite-backed on phones).
 - [x] Start a house asks who lives here when a family is asked for, and sends the kind.
 - [x] Parents and kids are named as such on Rules, a person's page and You.
 - [x] A family's House, person pages and Rules show no money.
-- [x] A kid's tick waits for a parent's OK with no closing time; Not yet sends it back (tests/db/parent-ok.test.ts).
+- [x] A kid's tick waits for a parent's OK; Not yet sends it back; with no answer in three days it counts as OK, so every week still closes (tests/db/parent-ok.test.ts).
 - [x] Nobody can dispute in a family, and a family can't be given a window.
 - [x] A parent's Today lists Needs your OK, and the sheet answers it.
 - [x] A kid's OK'd John earns what it says, up to the monthly cap; a parent's earns nothing (tests/db/pocket-money.test.ts).

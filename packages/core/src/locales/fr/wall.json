@@ -119,6 +119,7 @@
   "wall.tell.rule.coverWait": "l’attente avant de remplacer de {from, plural, one {# heure} other {# heures}} à {to, plural, one {# heure} other {# heures}}",
   "wall.tell.rule.none": "les règles de la maison",
   "wall.feed.okayed": "{you, select, true {Tu as validé {john} {whose}} other {{who} a validé {john} {whose}}}",
+  "wall.feed.okUnanswered": "Sans réponse en {days, plural, one {# jour} other {# jours}}, il est donc validé",
   "wall.feed.notYet": "{you, select, true {Tu as renvoyé {john} {whose}} other {{who} a renvoyé {john} {whose}}}",
   "wall.feed.openAgain": "Rouvert",
   "wall.feed.pocketPaid": "{you, select, true {Tu as payé {amount} à {whom} pour {month}} other {{who} a payé {amount} à {whom} pour {month}}}",

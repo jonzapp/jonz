@@ -71,7 +71,7 @@ beforeEach(() => {
 describe("a kid's tick in the John sheet", () => {
   it('offers a parent OK it and Not yet, never a dispute', async () => {
     await openAs('priya');
-    expect(await screen.findByTestId('ok-who')).toHaveTextContent('You can OK it. Not yet sends it back to Sam.');
+    expect(await screen.findByTestId('ok-who')).toHaveTextContent('You can OK it. Not yet sends it back to Sam. With no answer in 3 days, it counts as OK.');
     expect(screen.getByTestId('ticked-line')).toHaveTextContent(words('today.parentOk.waiting'), { exact: false });
     expect(screen.queryByRole('button', { name: words('john.dispute.open') })).toBeNull();
     await fireEvent.press(screen.getByRole('button', { name: words('today.parentOk.ok') }));

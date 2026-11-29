@@ -235,7 +235,7 @@
   "door.guide.page.history.list": "Most moves can be undone for a while: tap the move on the Wall, or its John, and press Undo.",
   "door.guide.page.history.resets": "{kind, select, family {Parents} other {Admins}} can put mistakes right with resets: change a John’s result, open someone’s week again, re-deal or skip a week, or let off a month’s forfeits.",
   "door.guide.page.family.parents": "In a family, the people who run the house are parents, and everyone else is a kid.",
-  "door.guide.page.family.ok": "A kid’s tick waits for a parent’s OK before it counts.",
+  "door.guide.page.family.ok": "A kid’s tick waits for a parent’s OK before it counts. With no answer in 3 days, it counts as OK.",
   "door.guide.page.family.money": "Johns can earn pocket money, up to a monthly cap a parent sets.",
   "door.guide.page.family.not": "This house is housemates, not a family.",
   "door.guide.askAbout": "Ask Jonz about this",

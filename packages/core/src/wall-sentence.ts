@@ -3,7 +3,7 @@ import type { Currency } from "./domain";
 import { monthWord } from "./house-page";
 import { undoneWhat } from "./history";
 import { formatMoney } from "./money";
-import type { LiveStatus } from "./outcome";
+import { OK_WAIT_HOURS, type LiveStatus } from "./outcome";
 import { pocketMoney } from "./pocket";
 import { resetWhat } from "./resets";
 import { wordsFor, type Words } from "./words-for";
@@ -271,6 +271,15 @@ const parentAnswer: Teller = ({ event, words, who, johnName, text, name }) => {
   const owner = text("against") || null;
   const kid = name(owner);
   const okayed = event.kind === "okayed";
+  // Nobody answered in time, so the clock let it stand (ok_unanswered).
+  if (okayed && !event.userId) {
+    return {
+      title: words('wall.feed.stands', { whose: upperFirst(kid.possessive), john: johnName }),
+      bold: [johnName, kid.subject],
+      detail: words('wall.feed.okUnanswered', { days: OK_WAIT_HOURS / 24 }),
+      owner,
+    };
+  }
   return {
     title: words(okayed ? "wall.feed.okayed" : "wall.feed.notYet", { who: who.subject, you: who.you, whose: kid.possessive, john: johnName }),
     bold: [who.subject, johnName, kid.subject],
