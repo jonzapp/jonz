@@ -1,7 +1,7 @@
 
 import { tellHouse } from "./tell";
 import { closeMonths, closeWeeks } from "./close";
-import { ensureCurrentWeek } from "./deal-week";
+import { ensureCurrentWeek, takeUpWeekStart } from "./deal-week";
 import { remindMovers, sendReminders } from "./remind";
 import { askParents, decideDisputes, settleDue } from "./settle";
 import { loadHouse, must, type Db, type Notify, type TickSummary } from "./shared";
@@ -24,7 +24,10 @@ export async function tickHouse(
   houseId: string,
   now: Date, notify?: Notify,
 ): Promise<TickSummary> {
-  const { house, members } = await loadHouse(db, houseId);
+  const loaded = await loadHouse(db, houseId);
+  const { members } = loaded;
+  // A new day for the week to start on waits for the week in hand to end.
+  const house = await takeUpWeekStart(db, loaded.house, { now });
   const summary: TickSummary = {
     dealt: null,
     disputes: 0,

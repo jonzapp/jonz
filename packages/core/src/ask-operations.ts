@@ -84,21 +84,28 @@ export const ASK_REFS: Record<string, { table: TableName; column: string; label:
  * row is the one in `table` whose columns in `where` are the house's and
  * the person's; each key is read from its snake_case column, or the one
  * `columns` names. A record keyed by refs (ASK_REF_RECORDS) is added to the
- * row's, not put in its place.
+ * row's, not put in its place. A key in `waiting` has a second column that
+ * holds a new value not yet taken up (a week start that waits for the week
+ * in hand to end): the card keeps that one when it holds something, as the
+ * app's own form does, so saving something else doesn't drop it.
  */
 export type KeepCurrent = {
   table: TableName;
   where: Record<string, "house" | "me">;
   columns?: Record<string, string>;
+  waiting?: Record<string, string>;
 };
 
 export const ASK_KEEP_CURRENT: Partial<Record<AskCardOperation, KeepCurrent>> = {
-  save_house_rules: { table: "houses", where: { id: "house" } },
+  save_house_rules: { table: "houses", where: { id: "house" }, waiting: { weekStarts: "next_week_starts" } },
   save_prefs: { table: "members", where: { house_id: "house", user_id: "me" }, columns: { days: "suits_days" } },
 };
 
 /** The column a kept key is read from. */
 export const keptColumn = (keep: KeepCurrent, key: string) => keep.columns?.[key] ?? columnOf(key);
+
+/** Every column a kept key is read from, the one that waits first. */
+export const keptColumns = (keep: KeepCurrent, key: string) => [...(keep.waiting?.[key] ? [keep.waiting[key]] : []), keptColumn(keep, key)];
 
 /** A camelCase input key's snake_case column. */
 export const columnOf = (key: string) => key.replace(/[A-Z]/g, (c) => `_${c.toLowerCase()}`);

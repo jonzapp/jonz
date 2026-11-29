@@ -4,6 +4,7 @@ import {
   dateRange,
   nextUpMeta,
   plannable,
+  weekdayName,
   type BestTime,
   type BoardItem,
   type HouseRules,
@@ -102,7 +103,12 @@ export function NextUp({
     case 'waiting':
       return <NextUpCard lead={words('today.nextUp.waiting', { admin: state.admin ?? words('today.nextUp.anAdmin') })} />;
     case 'undealt':
-      return <NextUpCard lead={words('today.notDealt.nothingThisWeek')} body={words('today.notDealt.nothingThisWeekBody')} />;
+      return (
+        <NextUpCard
+          lead={words('today.notDealt.nothingThisWeek')}
+          body={state.startsOn ? words('today.notDealt.startsOn', { day: weekdayName(state.startsOn, words) }) : words('today.notDealt.nothingThisWeekBody')}
+        />
+      );
   }
 }
 

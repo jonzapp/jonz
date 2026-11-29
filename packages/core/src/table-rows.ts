@@ -180,6 +180,7 @@ export const TABLE_ROWS = {
     pocketCapMinor: int,
     nextKind: text.nullable(),
     nextKindOn: day.nullable(),
+    nextWeekStarts: int.nullable(),
   }),
   john_kinds: z.object({
     id,

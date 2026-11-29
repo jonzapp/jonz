@@ -6,7 +6,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 
 import type { Caller, Refusal } from "./disputes";
 import { permitted } from "./permitted";
-import { dealWeek } from "@/lib/engine/deal-week";
+import { dealWeek, takeUpWeekStart } from "@/lib/engine/deal-week";
 import { loadHouse } from "@/lib/engine/shared";
 
 /**
@@ -15,14 +15,17 @@ import { loadHouse } from "@/lib/engine/shared";
  * in it has been ticked (someone new moved in, a John was added). deal_week
  * is the engine's, so who may ask is checked here, through the caller's own
  * session: only an admin of the house. The web's action and deal_week on /v1
- * both call this.
+ * both call this. A new day for the week to start on that is still waiting
+ * once the week in hand has ended is taken up here: this deal is that day's
+ * week (docs/specs/steady-weeks.md, "Changing the day the week starts on").
  */
 export async function dealThisWeek(caller: Caller, houseId: string, now: Date): Promise<Refusal | null> {
   const refused = await permitted(caller, houseId, "weeks:write");
   if (refused) return refused;
 
   const admin = createAdminClient();
-  const { house, members } = await loadHouse(admin, houseId);
+  const { house: row, members } = await loadHouse(admin, houseId);
+  const house = await takeUpWeekStart(admin, row, { now, byHand: true });
   const rules = rulesOf(house);
   const week = weekWindow(now, rules.timezone, rules.weekStarts);
   try {

@@ -668,6 +668,12 @@ describe('before the deal', () => {
     expect(screen.getByRole('header', { name: words('today.notDealt.nothingThisWeek') })).toBeOnTheScreen();
     expect(screen.queryByTestId('deal-week')).toBeNull();
   });
+
+  it('says which day the next week starts on while a new start day waits to come round', async () => {
+    read.mockResolvedValue(snapshot({ week: null, assignments: [], rules: { ...snapshot().rules, weekStartsNext: 4 } }));
+    await open();
+    expect(within(screen.getByTestId('week-empty')).getByText(words('today.notDealt.startsOn', { day: 'Thursday' }))).toBeOnTheScreen();
+  });
 });
 
 describe('the ••• menu', () => {

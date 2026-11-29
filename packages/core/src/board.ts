@@ -155,12 +155,13 @@ export function rulesOf(
     | "late_hours"
     | "deal_mode"
     | "deal_budget"
-  >,
+  > & { next_week_starts?: number | null },
 ): HouseRules {
   return {
     timezone: house.timezone,
     currency: house.currency as Currency,
     weekStarts: house.week_starts as IsoDow,
+    ...(house.next_week_starts ? { weekStartsNext: house.next_week_starts as IsoDow } : {}),
     stakeMinor: house.stake_minor,
     lateForfeitMinor: house.late_forfeit_minor,
     missedForfeitMinor: house.missed_forfeit_minor,

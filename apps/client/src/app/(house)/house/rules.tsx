@@ -61,6 +61,7 @@ function RulesFor({ houseId, userId }: { houseId: string; userId: string }) {
       memberIds: snapshot.members.map((m) => m.userId),
       kind: snapshot.house.kind,
       pocketCapMinor: snapshot.house.pocketCapMinor,
+      weekRunning: snapshot.week !== null,
     };
     return (
       <RulesEditing

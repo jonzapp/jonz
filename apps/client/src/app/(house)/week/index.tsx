@@ -157,6 +157,7 @@ function Board({
         adminName={whoDeals(members) ?? words('today.nextUp.anAdmin')}
         johns={johns}
         memberCount={members.length}
+        nextStarts={board.week ? null : rules.weekStartsNext}
       />
     );
   }

@@ -4,7 +4,7 @@ import { differenceInCalendarDays } from "date-fns";
 import { currentOrNext, type AwayPeriod } from "./away";
 import { byDoneLatest, isOpen, TODAY_ORDER } from "./board-views";
 import { type BoardItem, type WeekBoard } from "./board";
-import type { Currency, HouseRules } from "./domain";
+import type { Currency, HouseRules, IsoDow } from "./domain";
 import { dateIn, dateRange, dueInLine, firstName, sinceLabel } from "./format";
 import { monthWord } from "./house-page";
 import { johnKind } from "./john-row";
@@ -95,8 +95,8 @@ export type NextUpState =
   | { kind: "setup" }
   /** Nothing has ever been dealt, and someone else deals: who. */
   | { kind: "waiting"; admin: string | null }
-  /** The house has started, but this week isn't out yet. */
-  | { kind: "undealt" }
+  /** The house has started, but this week isn't out yet. `startsOn`: the day the next one starts on, when the house is between a week and a new day for its weeks to start on. */
+  | { kind: "undealt"; startsOn?: IsoDow }
   /** You're away today, until this local date (the last day away). */
   | { kind: "away"; until: string }
   | { kind: "john"; item: BoardItem }
@@ -124,13 +124,15 @@ export function nextUpState(input: {
   members: readonly (Person & { role: string })[];
   /** From awayTodayUntil: null at home, or while time away isn't read yet. */
   awayUntil: string | null;
+  /** A new day for the week to start on that is still waiting (houses.next_week_starts). */
+  nextWeekStarts?: IsoDow | null;
 }): NextUpState {
   const { board, mine, members } = input;
   if (board.notStarted) {
     if (members.some((m) => m.userId === input.userId && can(m.role as HouseRole, "weeks:write"))) return { kind: "setup" };
     return { kind: "waiting", admin: whoDeals(members) };
   }
-  if (!board.week) return { kind: "undealt" };
+  if (!board.week) return input.nextWeekStarts ? { kind: "undealt", startsOn: input.nextWeekStarts } : { kind: "undealt" };
   if (input.awayUntil) return { kind: "away", until: input.awayUntil };
   const item = nextUp(mine);
   if (item) return { kind: "john", item };
@@ -316,6 +318,7 @@ export function todayPage(input: {
     userId,
     members: input.members,
     awayUntil: away ? awayTodayUntil(away.periods, userId, away.today) : null,
+    nextWeekStarts: rules.weekStartsNext,
   });
   const shown = state.kind === "john" ? state.item : null;
   const cant = shown ? cantOptions(shown, board, input.me) : null;

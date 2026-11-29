@@ -233,6 +233,43 @@ describe('an admin', () => {
     expect(updateHouse).toHaveBeenCalledWith('h1', expect.objectContaining({ dealMode: 'classic', dealBudget: 2 }), expect.any(Function));
   });
 
+  it('says a new day for the week to start on waits for the week in hand, and saves it', async () => {
+    await edit();
+    expect(screen.queryByTestId('week-start-waits')).toBeNull();
+    await pick(words('house.rules.weekStarts'), 'Thursday');
+    expect(screen.getByTestId('week-start-waits')).toHaveTextContent(words('house.rules.weekStartsWaits', { day: 'Thursday' }));
+    // Back to the day it is: nothing would wait.
+    await pick(words('house.rules.weekStarts'), 'Monday');
+    expect(screen.queryByTestId('week-start-waits')).toBeNull();
+    await pick(words('house.rules.weekStarts'), 'Thursday');
+    await fireEvent.press(screen.getByTestId('save-rules'));
+    expect(updateHouse).toHaveBeenCalledWith('h1', expect.objectContaining({ weekStarts: 4 }), expect.any(Function));
+  });
+
+  it('reads a day that waits out after the day the house is on, and opens the form on it', async () => {
+    (loadHouse as jest.Mock).mockResolvedValue(snapshot({ rules: { ...snapshot().rules, weekStartsNext: 4 } }));
+    await open();
+    const rules = within(screen.getByTestId('rules-panel')).getAllByTestId('rule');
+    expect(rules.at(-2)).toHaveTextContent(`${words('house.setup.weekStarts')}Monday, London time`);
+    expect(rules.at(-1)).toHaveTextContent(`${words('house.setup.weekStartsNext')}Thursday`);
+    await fireEvent.press(screen.getByRole('button', { name: words('house.setup.edit') }));
+    // Saving another rule sends Thursday again, so it keeps waiting.
+    expect(screen.getByRole('button', { name: new RegExp(`^${words('house.rules.weekStarts')}, Thursday`) })).toBeOnTheScreen();
+    expect(screen.getByTestId('week-start-waits')).toBeOnTheScreen();
+    // Picking the day it already is drops the change.
+    await pick(words('house.rules.weekStarts'), 'Monday');
+    expect(screen.queryByTestId('week-start-waits')).toBeNull();
+    await fireEvent.press(screen.getByTestId('save-rules'));
+    expect(updateHouse).toHaveBeenCalledWith('h1', expect.objectContaining({ weekStarts: 1 }), expect.any(Function));
+  });
+
+  it('says nothing about waiting when no week is running: the new day is the house\'s day at once', async () => {
+    (loadHouse as jest.Mock).mockResolvedValue(snapshot({ week: null, assignments: [] }));
+    await edit();
+    await pick(words('house.rules.weekStarts'), 'Thursday');
+    expect(screen.queryByTestId('week-start-waits')).toBeNull();
+  });
+
   it('puts the form away unsaved with Cancel', async () => {
     await edit();
     await fireEvent.changeText(screen.getByTestId('house-stake'), '99');

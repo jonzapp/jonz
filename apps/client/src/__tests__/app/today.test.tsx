@@ -431,6 +431,12 @@ describe('what takes Next up’s place', () => {
     expect(within(card).getByText(words('today.notDealt.nothingThisWeek'))).toBeOnTheScreen();
     expect(screen.queryByTestId('standing-line')).toBeNull();
   });
+
+  it("says which day the next week starts on while a new start day waits to come round", async () => {
+    read.mockResolvedValue(snapshot({ week: null, assignments: [], rules: { ...snapshot().rules, weekStartsNext: 4 } }));
+    const card = await open();
+    expect(within(card).getByText(words('today.notDealt.startsOn', { day: 'Thursday' }))).toBeOnTheScreen();
+  });
 });
 
 describe('swapping a John you’d rather not', () => {

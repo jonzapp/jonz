@@ -1,4 +1,4 @@
-import { setupChecklist } from '@app/core';
+import { setupChecklist, weekdayName, type IsoDow } from '@app/core';
 import { CalendarDaysIcon, ListTodoIcon, ShuffleIcon } from 'lucide-react-native';
 
 import { Button } from '@/components/button';
@@ -23,6 +23,7 @@ export function WeekEmpty({
   adminName,
   johns,
   memberCount,
+  nextStarts,
 }: {
   houseId: string;
   /** Nothing has ever been dealt in this house. */
@@ -33,6 +34,8 @@ export function WeekEmpty({
   /** The John list, for an admin before the first deal; null while it's being read. */
   johns: readonly unknown[] | null;
   memberCount: number;
+  /** The day the next week starts on, while a new start day waits for it to come round (houses.next_week_starts). */
+  nextStarts?: IsoDow | null;
 }) {
   const words = useWords();
   if (!notStarted) {
@@ -40,7 +43,7 @@ export function WeekEmpty({
       <EmptyState
         icon={CalendarDaysIcon}
         title={words('today.notDealt.nothingThisWeek')}
-        body={words('today.notDealt.nothingThisWeekBody')}
+        body={nextStarts ? words('today.notDealt.startsOn', { day: weekdayName(nextStarts, words) }) : words('today.notDealt.nothingThisWeekBody')}
         testID="week-empty"
       />
     );

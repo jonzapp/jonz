@@ -41,6 +41,49 @@ export function nextWeek(week: WeekWindow, zone: string, weekStarts: IsoDow): We
   return weekWindow(addDays(new TZDate(week.endsAt, zone), 1), zone, weekStarts);
 }
 
+/** Half a week: the furthest a week's start can sit before the end of the week it follows. */
+const HAND_OVER_MS = 3.5 * 86_400_000;
+
+/**
+ * Whether the week that holds `now` is the one to deal next, after the
+ * house's last week (none before its first deal). Week after week the last
+ * one ended as this one began, so yes. After the day the week starts on has
+ * changed, they overlap: this week began before the last one ended. Then it
+ * is dealt part-way through if it began no more than half a week before
+ * that end, and otherwise the house waits for the next one to begin. So the
+ * hand-over is never more than three days short and never more than three
+ * days with nothing dealt, and a week is never dealt over another.
+ */
+export function dealsNow(week: WeekWindow, last: { endsAt: Date } | null): boolean {
+  return !last || last.endsAt.getTime() - week.startsAt.getTime() <= HAND_OVER_MS;
+}
+
+/** The day a house's week starts on, and a new one an admin has asked for that waits for the week in hand (houses.next_week_starts). */
+export interface WeekStart {
+  zone: string;
+  weekStarts: IsoDow;
+  next?: IsoDow | null;
+}
+
+/**
+ * What the clock does about the week at `now`: the day the house's week
+ * starts on from here, and the week to deal, if it's time for one. A new
+ * start day is taken up once the week in hand has ended and the week it
+ * makes can be dealt (dealsNow); until then the house keeps its day and
+ * nothing new is dealt. `last` is the house's latest week, the one in hand
+ * included, so a week already dealt is never dealt again.
+ */
+export function weekTurn(now: Date, house: WeekStart, last: { endsAt: Date } | null): { weekStarts: IsoDow; deals: WeekWindow | null } {
+  const { zone, weekStarts, next } = house;
+  if (!next) {
+    const week = weekWindow(now, zone, weekStarts);
+    return { weekStarts, deals: dealsNow(week, last) ? week : null };
+  }
+  const week = weekWindow(now, zone, next);
+  const inHand = last !== null && last.endsAt.getTime() > now.getTime();
+  return inHand || !dealsNow(week, last) ? { weekStarts, deals: null } : { weekStarts: next, deals: week };
+}
+
 /**
  * When a John is due inside a week: its day of the week at its local time.
  * `dueTime` is `HH:mm`. A due day before the week's first day falls in the

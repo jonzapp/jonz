@@ -6,7 +6,7 @@ import {
   ASK_REFS,
   askRefKeys,
   askRefRecordKeys,
-  keptColumn,
+  keptColumns,
   CHAT_MOVES_MAX,
   firstName,
   OPERATION_IO,
@@ -113,14 +113,14 @@ async function keepCurrent({ caller, houseId }: Offering, { name, input }: Draft
   if (!keep) return null;
   const keys = Object.keys(OPERATION_IO[name].input.shape).filter((k) => k !== "houseId" && (input[k] === undefined || k in ASK_REF_RECORDS));
   if (keys.length === 0) return null;
-  let query = caller.db.from(keep.table).select(keys.map((k) => keptColumn(keep, k)).join(", "));
+  let query = caller.db.from(keep.table).select(keys.flatMap((k) => keptColumns(keep, k)).join(", "));
   for (const [column, who] of Object.entries(keep.where)) query = query.filter(column, "eq", who === "house" ? houseId : caller.userId);
   const { data, error } = await query.maybeSingle();
   if (error || !data) return LOOKUP_FAILED;
   const row = data as unknown as Record<string, unknown>;
   for (const k of keys) {
-    const now = row[keptColumn(keep, k)];
-    if (now === null || now === undefined) continue;
+    const now = keptColumns(keep, k).map((c) => row[c]).find((v) => v !== null && v !== undefined);
+    if (now === undefined) continue;
     if (input[k] === undefined) input[k] = now;
     else if (typeof now === "object" && !Array.isArray(now)) input[k] = { ...(now as object), ...(input[k] as object) };
   }

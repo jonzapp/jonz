@@ -186,6 +186,8 @@ export function rulesRows(
     { label: words('house.setup.away'), value: (awayMakeup === 100 || awayMakeup === 50 || awayMakeup === 0 ? words(`house.setup.makeup.${makeupKey(awayMakeup)}`) : null) ?? MAKEUP_LABEL[awayMakeup] ?? words('house.setup.makeupPercent', { percent: awayMakeup }) },
     { label: words('house.setup.weekStarts'), value: words('house.setup.weekStartsAt', { day: weekdayName(rules.weekStarts, words), place: zoneCity(rules.timezone) }) },
   ];
+  // A new day that waits for the week in hand to end.
+  if (rules.weekStartsNext) rows.push({ label: words('house.setup.weekStartsNext'), value: weekdayName(rules.weekStartsNext, words) });
   // After the money it's about, when it's known.
   if (settleIn) rows.splice(5, 0, { label: words('house.setup.settleIn'), value: words(`house.setup.settleInValue.${settleIn}`) });
   return rows;
@@ -327,7 +329,8 @@ export function rulesDraft(
     name,
     timezone: rules.timezone,
     currency: rules.currency,
-    weekStarts: rules.weekStarts,
+    // The day an admin last asked for, while it waits for the week in hand to end.
+    weekStarts: rules.weekStartsNext ?? rules.weekStarts,
     disputeHours: rules.disputeHours,
     coverGraceHours: rules.coverGraceHours,
     lateHours: rules.lateHours,

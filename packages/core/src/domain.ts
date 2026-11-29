@@ -111,6 +111,8 @@ export interface HouseRules {
   timezone: string;
   currency: Currency;
   weekStarts: IsoDow;
+  /** A new day for the week to start on, waiting for the week in hand to end (houses.next_week_starts). */
+  weekStartsNext?: IsoDow | null;
   stakeMinor: number;
   lateForfeitMinor: number;
   missedForfeitMinor: number;
