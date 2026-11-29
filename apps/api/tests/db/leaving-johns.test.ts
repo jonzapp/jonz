@@ -79,7 +79,8 @@ describe("leaving with Johns still to do", () => {
       { name: "Bath", to: "Ben" },
     ]);
     const ben = who("Ben");
-    const past = new Date(Date.now() - HOUR).toISOString();
+    // This week began before now, whenever the test runs.
+    const past = thisWeek().startsAt.toISOString();
     expectOk(await db.from("assignments").update({ due_at: past }).eq("week_id", weekId).eq("name", "Bins"));
     // Ticked, and not yet settled.
     expectOk(await db.from("assignments").update({ done_at: past }).eq("week_id", weekId).eq("name", "Hob"));
@@ -129,11 +130,11 @@ describe("leaving with Johns still to do", () => {
   });
 
   it("takes an open ask to swap with them away", async () => {
-    const { house, who, weekId } = await dealt(["Ava", "Ben"], [{ name: "Bins", to: "Ben" }, { name: "Hob", to: "Ava" }]);
+    const { house, who, week, weekId } = await dealt(["Ava", "Ben"], [{ name: "Bins", to: "Ben" }, { name: "Hob", to: "Ava" }]);
     const [ava, ben] = [who("Ava"), who("Ben")];
     const { data: rows } = await db.from("assignments").select("id, name").eq("week_id", weekId);
     const id = (name: string) => rows!.find((r) => r.name === name)!.id;
-    expectOk(await db.from("swap_offers").insert({ house_id: house.id, asker_assignment_id: id("Hob"), asked_assignment_id: id("Bins"), asked_by: ava.userId, asked_user_id: ben.userId, expires_at: new Date(Date.now() + DAY).toISOString() }));
+    expectOk(await db.from("swap_offers").insert({ house_id: house.id, asker_assignment_id: id("Hob"), asked_assignment_id: id("Bins"), asked_by: ava.userId, asked_user_id: ben.userId, expires_at: week.endsAt.toISOString() }));
     expectOk(await ben.db.rpc("remove_member", { p_house: house.id, p_user: ben.userId }));
     const { data: asks } = await db.from("swap_offers").select("id").eq("house_id", house.id);
     expect(asks).toEqual([]);
