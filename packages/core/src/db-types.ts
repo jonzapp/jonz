@@ -3092,6 +3092,7 @@ export type Database = {
         Args: { p_mine: string; p_theirs: string }
         Returns: string
       }
+      ok_unanswered: { Args: { p_at: string; p_house: string; p_ids: string[] }; Returns: number }
       open_flag: {
         Args: { p_at: string; p_by?: string; p_john: string }
         Returns: string

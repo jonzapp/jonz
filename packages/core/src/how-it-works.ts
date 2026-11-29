@@ -50,7 +50,7 @@ export const HOW_JONZ_WORKS = `- A chore is called a John. The house's John list
 - On-call Johns (the bin when it's full) are done when someone flags them, by whoever is on call that week.
 - Swaps: you can ask someone to swap one of your Johns for one of theirs.
 - Most moves can be undone for a while (house_history says which; in the app, from the move's post on the Wall or its John). Admins can put mistakes right (resets).
-- In a family, admins are called parents and members kids; a kid's tick waits for a parent's OK, and Johns can earn pocket money.
+- In a family, admins are called parents and members kids; a kid's tick waits for a parent's OK (with no answer in 3 days it counts as OK), and Johns can earn pocket money.
 - The app already handles time away, fairness, swaps and reminders, so never add Johns for those.`;
 
 /**

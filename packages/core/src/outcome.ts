@@ -24,7 +24,7 @@ export interface AssignmentFacts {
   excused: boolean;
   /** A dispute has been raised on the current tick and not yet resolved. */
   disputeOpen: boolean;
-  /** In a family: a kid's tick waiting for a parent's OK. It holds until a parent answers, with no closing time. */
+  /** In a family: a kid's tick waiting for a parent's OK. It holds until a parent answers, or the clock lets it stand with no answer (okStandsAt). */
   awaitsOk?: boolean;
   weekEndsAt: Date;
   /**
@@ -63,6 +63,20 @@ export function closesAt(a: Pick<AssignmentFacts, "dueAt" | "weekEndsAt" | "flag
 
 export function standsAt(doneAt: Date, disputeHours: number): Date {
   return new Date(doneAt.getTime() + disputeHours * HOUR);
+}
+
+/**
+ * How long a kid's tick waits for a parent's OK. With no answer by then it
+ * counts as OK, so a week and a month can always close (the game logic
+ * review of 29 November 2026, finding 7). The clock is what lets it stand
+ * (the engine's okUnanswered, which says so on the Wall); until it has,
+ * settleOutcome holds the tick like any other that waits.
+ */
+export const OK_WAIT_HOURS = 72;
+
+/** When a tick still waiting for a parent's OK counts as OK. */
+export function okStandsAt(doneAt: Date): Date {
+  return new Date(doneAt.getTime() + OK_WAIT_HOURS * HOUR);
 }
 
 /** The final outcome, or null while the house can still change it. */

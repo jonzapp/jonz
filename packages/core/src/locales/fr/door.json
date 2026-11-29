@@ -235,7 +235,7 @@
   "door.guide.page.history.list": "La plupart des actions peuvent être annulées pendant un temps : touche l’action sur le Mur, ou son John, puis Annuler.",
   "door.guide.page.history.resets": "{kind, select, family {Les parents} other {Les admins}} peuvent corriger les erreurs avec des réinitialisations : changer le résultat d’un John, rouvrir la semaine de quelqu’un, redistribuer ou sauter une semaine, ou annuler les pénalités d’un mois.",
   "door.guide.page.family.parents": "Dans une famille, ceux qui gèrent la maison sont les parents, et tous les autres sont des enfants.",
-  "door.guide.page.family.ok": "La coche d’un enfant attend la validation d’un parent avant de compter.",
+  "door.guide.page.family.ok": "La coche d’un enfant attend la validation d’un parent avant de compter. Sans réponse sous 3 jours, elle est validée.",
   "door.guide.page.family.money": "Les Johns peuvent rapporter de l’argent de poche, jusqu’à un plafond mensuel fixé par un parent.",
   "door.guide.page.family.not": "Cette maison est une colocation, pas une famille.",
   "door.guide.askAbout": "Demander à Jonz à ce sujet",

@@ -55,8 +55,9 @@ describe("a family's pocket money", () => {
     const a = assignments[0];
     expect(a.pay_minor).toBe(20);
     expectOk(await leo.db.rpc("mark_done", { p_assignment: a.id }));
-    await tickHouse(db, house.id, LATER);
-    // Still waiting for an OK: nothing earned yet.
+    // An hour after the tick it still waits for an OK: nothing earned yet.
+    const ticked = Date.parse((await reread("assignments", a.id)).done_at as string);
+    await tickHouse(db, house.id, new Date(ticked + HOUR));
     expect(await earnings(house.id)).toEqual([]);
     expectOk(await sam.db.rpc("answer_tick", { p_assignment: a.id, p_ok: true }));
     await tickHouse(db, house.id, LATER);

@@ -119,6 +119,7 @@
   "wall.tell.rule.coverWait": "the wait before covering from {from, plural, one {# hour} other {# hours}} to {to, plural, one {# hour} other {# hours}}",
   "wall.tell.rule.none": "the house rules",
   "wall.feed.okayed": "{who} OK’d {whose} {john}",
+  "wall.feed.okUnanswered": "No answer in {days, plural, one {# day} other {# days}}, so it counts as OK",
   "wall.feed.notYet": "{who} sent {whose} {john} back",
   "wall.feed.openAgain": "Open again",
   "wall.feed.pocketPaid": "{who} paid {whom} {amount} for {month}",

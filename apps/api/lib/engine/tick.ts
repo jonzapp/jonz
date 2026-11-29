@@ -3,7 +3,7 @@ import { tellHouse } from "./tell";
 import { closeMonths, closeWeeks } from "./close";
 import { ensureCurrentWeek, takeUpWeekStart } from "./deal-week";
 import { remindMovers, sendReminders } from "./remind";
-import { askParents, decideDisputes, settleDue } from "./settle";
+import { askParents, decideDisputes, okUnanswered, settleDue } from "./settle";
 import { loadHouse, must, type Db, type Notify, type TickSummary } from "./shared";
 
 /**
@@ -46,6 +46,7 @@ export async function tickHouse(
     summary.dealt = await ensureCurrentWeek(db, house, members, now, notify);
   }
   summary.disputes = await decideDisputes(db, house, members, now);
+  await okUnanswered(db, house, now);
   summary.settled = await settleDue(db, house, now);
   if (notify && house.kind === "family") await askParents(db, house, members, now, notify);
   summary.weeksClosed = await closeWeeks(db, house, members, now);

@@ -1,4 +1,4 @@
-import { firstName, forfeitFor, monthOf, passOf, hasPass, rulesOf, houseKind, settleOutcome, verdict, votersOn, type Outcome } from "@app/core";
+import { firstName, forfeitFor, monthOf, okStandsAt, passOf, hasPass, rulesOf, houseKind, settleOutcome, verdict, votersOn, type Outcome } from "@app/core";
 
 import { must, type Db, type HouseRow, type MemberRow, type Notify } from "./shared";
 
@@ -94,6 +94,25 @@ export async function askParents(db: Db, house: HouseRow, members: readonly Memb
       .in("id", waiting.map((a) => a.id)),
     "asked",
   );
+}
+
+/**
+ * A kid's tick nobody has answered in three days (core's okStandsAt) counts
+ * as OK, and the Wall says so. Without it one open John would hold its week, and every week
+ * and month after it, from closing.
+ */
+export async function okUnanswered(db: Db, house: HouseRow, now: Date): Promise<number> {
+  if (house.kind !== "family") return 0;
+  const waiting = must(
+    await db.from("assignments").select("id, done_at").eq("house_id", house.id).eq("awaits_ok", true).is("outcome", null),
+    "waiting for an OK",
+  );
+  const ids = waiting.filter((a) => a.done_at && okStandsAt(new Date(a.done_at)) <= now).map((a) => a.id);
+  if (ids.length === 0) return 0;
+  const stood = await db.rpc("ok_unanswered", { p_house: house.id, p_at: now.toISOString(), p_ids: ids });
+  // Until the migration that adds it has run (20270122090000), a tick waits as it always has.
+  if (stood.error && ["PGRST202", "42883"].includes(stood.error.code)) return 0;
+  return must(stood, "unanswered OKs") ?? 0;
 }
 
 // --- Settling outcomes -----------------------------------------------------------

@@ -106,7 +106,7 @@
   "today.parentOk.rowTitle": "{kid} did {john}",
   "today.parentOk.rowMeta": "Ticked {ago}",
   "today.parentOk.waiting": "waiting for a parent’s OK",
-  "today.parentOk.who": "{parents} can OK it. Not yet sends it back to {kid}.",
+  "today.parentOk.who": "{parents} can OK it. Not yet sends it back to {kid}. With no answer in {days, plural, one {# day} other {# days}}, it counts as OK.",
   "today.parentOk.ok": "OK it",
   "today.parentOk.notYet": "Not yet",
   "today.parentOk.okayed": "OK’d",
