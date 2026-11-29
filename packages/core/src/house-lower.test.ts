@@ -379,6 +379,29 @@ describe("wallFeedRow on flags, undos and resets", () => {
     expect(again.actor).toBeNull();
   });
 
+  it("names whoever has it now once it has passed on, with their time", () => {
+    const theirs = new Date(NOW.getTime() + 5 * 60 * 60_000);
+    const heldBy = () => ({ userId: "megan", dueAt: theirs });
+    const passed = row(
+      { kind: "flagged", user_id: "tom", assignment_id: "a1", data: { name: "Bins", by: "priya", due_at: dueAt } },
+      { statusOf: () => "due-soon", heldBy },
+    );
+    expect(passed.title).toBe("Priya flagged Bins for Tom");
+    expect(passed.detail).toBe("With Megan now, due by 20:00");
+    expect(passed.open).toEqual({ left: "5h left", late: false });
+    const done = row(
+      { kind: "flagged", user_id: "tom", assignment_id: "a1", data: { name: "Bins", by: "priya", due_at: dueAt } },
+      { statusOf: () => "done", heldBy },
+    );
+    expect(done.detail).toBe("Megan did it");
+    // Still with whoever it was flagged for: nothing changes.
+    const same = row(
+      { kind: "flagged", user_id: "tom", assignment_id: "a1", data: { name: "Bins", by: "priya", due_at: dueAt } },
+      { statusOf: () => "due-soon", heldBy: () => ({ userId: "tom", dueAt: theirs }) },
+    );
+    expect(same.detail).toBe("Tom’s on call, due by Tue 02:40");
+  });
+
   it("goes quiet once it's settled, saying how it went", () => {
     for (const [status, detail] of [
       ["done", "Tom did it"],

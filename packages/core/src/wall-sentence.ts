@@ -30,6 +30,8 @@ export interface WallScene {
   now: Date;
   /** Where this week's Johns have got to, by assignment id (the board's), for a tick's meta line. */
   statusOf?: (assignmentId: string) => LiveStatus | undefined;
+  /** Who has each of this week's Johns now and when it's due, by assignment id: a flag that passed on names them. */
+  heldBy?: (assignmentId: string) => { userId: string; dueAt: Date } | undefined;
   /** When the house last struck out a tick on each John, by assignment id (`struckAt`), for older weeks. */
   struck?: ReadonlyMap<string, Date>;
   /** The time as a clock ("14:10"), for the Wall's days; otherwise how long ago ("3h"), for House. */
@@ -205,10 +207,10 @@ const away: Teller = ({ event, words, who, text }) => {
   };
 };
 
-/** A flag still open: who's on call and by when, with how long is left. */
-function openFlag({ scene, words, who, text }: Telling, status: LiveStatus): Partial<WallSentence> {
-  const onCall = words('wall.feed.onCall', { who: who.subject, you: who.you });
-  const due = text("due_at") ? new Date(text("due_at")) : null;
+/** A flag still open: who's on call and by when, with how long is left; `moved` when it has passed to someone else. */
+function openFlag({ scene, words, who, text }: Telling, status: LiveStatus, moved: Date | null): Partial<WallSentence> {
+  const onCall = words(moved ? 'wall.feed.withNow' : 'wall.feed.onCall', { who: who.subject, you: who.you });
+  const due = moved ?? (text("due_at") ? new Date(text("due_at")) : null);
   const late = status === "overdue";
   if (!due || Number.isNaN(due.getTime())) return { detail: onCall, open: { left: words('wall.feed.onCallWord'), late } };
   const sameDay = localDate(due, scene.zone) === localDate(scene.now, scene.zone);
@@ -238,11 +240,15 @@ const flagged: Teller = (t) => {
   else if (by === event.userId) title = words('wall.feed.flaggedOwn', { who: who.subject, you: who.you, john: johnName });
   else title = words('wall.feed.flagged', { by: flagger.subject, john: johnName, whom: who.object });
   const status = event.assignmentId ? scene.statusOf?.(event.assignmentId) : undefined;
+  // Passed on since (a skip, a hand-over): the line under it is about whoever has it now.
+  const held = event.assignmentId ? scene.heldBy?.(event.assignmentId) : undefined;
+  const moved = held && held.userId !== event.userId ? held : null;
+  const now = moved ? { ...t, who: name(moved.userId) } : t;
   return {
     title,
     bold: [johnName, who.subject, who.object, ...(by ? [flagger.subject] : [])],
     lead: by,
-    ...(status && OPEN.has(status) ? openFlag(t, status) : settledFlag(t, status)),
+    ...(status && OPEN.has(status) ? openFlag(now, status, moved?.dueAt ?? null) : settledFlag(now, status)),
   };
 };
 
