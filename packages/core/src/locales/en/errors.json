@@ -36,6 +36,8 @@
   "errors.no_swap": "You don’t have a swap.",
   "errors.not_swappable": "Only two open Johns from the same week can be swapped.",
   "errors.swap_due": "Only Johns that aren’t due yet can be swapped, yours and theirs.",
+  "errors.swap_away": "One of you is away the day the other’s John is due, so these two can’t be swapped.",
+  "errors.swap_group": "One of these Johns belongs to a group the other person isn’t in, so they can’t be swapped.",
   "errors.cover_held": "They said they’re on it. You can cover it once their time is up.",
   "errors.cover_held_once": "You’ve already said you’re on it.",
   "errors.more_than_owed": "That’s more than is owed.",

@@ -68,7 +68,20 @@ separate feature.
 
 - A flag raised late on a Sunday stays with its holder into the next week:
   Today reads open flags from earlier weeks, and the old week closes once the
-  flag settles (at most twice its window late).
+  flag settles (at most twice its window late). Every flag gets its full
+  time, twice its window from when it was raised, whatever hour of the week
+  that is (`closesAt` in core, `closes_at` in the database). Before, one
+  that was overdue when its week ended was missed there and then, so a flag
+  raised on the last morning had hours less than any other.
+- Immunity spent on a flag doesn't leave the bin full: the flag passes to
+  whoever else shares it, is home today and has least that week (as a flag
+  finds its holder), theirs from then with the John's full time, and the Wall
+  says "Skip used, so it went to Ben". With nobody else home it is skipped as
+  a John due on a day is. A flag passed on this way can't be handed back by
+  Undo.
+- On call is weighed for the budget by its flags over its last four weeks
+  on call, leaving out any that were let off (an admin's reset, an immunity
+  with nobody to pass to): a run of let-offs doesn't make it count heavier.
 - An archived on-call John drops off Today and isn't dealt.
 - A house with no on-call Johns shows no On call section.
 - Turning a John from on a day to on call takes effect at the next deal.

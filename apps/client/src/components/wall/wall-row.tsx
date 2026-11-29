@@ -133,6 +133,7 @@ export function wallScene(
   { userId, events, words, zone, clock = false }: { userId: string; events: readonly WallEvent[]; words: Words; zone: string; clock?: boolean },
 ): WallScene {
   const status = new Map(view.board.items.map((item) => [item.id, item.status]));
+  const held = new Map(view.board.items.map((item) => [item.id, { userId: item.userId, dueAt: item.dueAt }]));
   return {
     me: userId,
     members: view.snapshot.members,
@@ -140,6 +141,7 @@ export function wallScene(
     zone,
     now: view.now,
     statusOf: (id) => status.get(id),
+    heldBy: (id) => held.get(id),
     struck: struckAt(events),
     clock,
     words,

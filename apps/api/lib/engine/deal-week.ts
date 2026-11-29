@@ -134,8 +134,8 @@ function lastTurnsOf({ recent, onCallRows }: Pick<Around, "recent" | "onCallRows
   return last;
 }
 
-/** On call counts toward the budget at what it usually takes: its flags a week over its last 4 weeks on call. */
-async function onCallUsualPoints(db: Db, list: readonly JohnRow[], onCallRows: Around["onCallRows"]): Promise<Map<string, number>> {
+/** On call counts toward the budget at what it usually takes: its flags a week over its last 4 weeks on call, leaving out any that were let off. */
+export async function onCallUsualPoints(db: Db, list: readonly JohnRow[], onCallRows: Around["onCallRows"]): Promise<Map<string, number>> {
   const onCall = list.filter((j) => j.kind === "on_call");
   const points = new Map<string, number>();
   if (onCall.length === 0) return points;
@@ -147,7 +147,7 @@ async function onCallUsualPoints(db: Db, list: readonly JohnRow[], onCallRows: A
   const flagWeeks = [...new Set([...weeksOf.values()].flat())];
   const flags = flagWeeks.length
     ? must(
-        await db.from("assignments").select("john_id, week_id").in("week_id", flagWeeks).not("flagged_at", "is", null),
+        await db.from("assignments").select("john_id, week_id").in("week_id", flagWeeks).not("flagged_at", "is", null).eq("excused", false),
         "recent flags",
       )
     : [];

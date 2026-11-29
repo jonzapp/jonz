@@ -36,6 +36,7 @@
   "john.sheet.skip": "Use a skip",
   "john.sheet.skipMeta": "No forfeit, you have {skips}",
   "john.sheet.skipSentence": "{left, plural, =0 {Skip {john} this week? No forfeit, and that’s your last skip.} one {Skip {john} this week? No forfeit, and you’ll have # left.} other {Skip {john} this week? No forfeit, and you’ll have # left.}}",
+  "john.sheet.skipFlagNote": "It still needs doing, so it goes to someone else who’s home. Once it has, it can’t be undone.",
   "john.sheet.skipIt": "Skip it",
   "john.sheet.skipping": "Skipping…",
   "john.sheet.swap": "Swap this John",

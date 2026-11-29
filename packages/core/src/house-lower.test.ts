@@ -205,7 +205,11 @@ describe("wallFeedRow", () => {
     expect(row({ kind: "immunity_earned", data: { streak: 4 } }).title).toBe("Megan earned a skip");
     expect(row({ kind: "immunity_earned", data: { streak: 4 } }).detail).toBe("4 clean weeks in a row");
     expect(row({ kind: "swap_earned", data: {} }).title).toBe("Megan topped the week");
-    expect(row({ kind: "immunity_used", data: { name: "Bins" } }).title).toBe("Megan skipped Bins");
+    expect(row({ kind: "immunity_used", data: { name: "Bins" } })).toMatchObject({ title: "Megan skipped Bins", detail: "Skip used" });
+    // A skipped flag still needs doing, so the post says who has it now.
+    expect(row({ kind: "immunity_used", data: { name: "Bins", to: "tom" } }).detail).toBe("Skip used, so it went to Tom");
+    expect(row({ kind: "immunity_used", data: { name: "Bins", to: "sam" } }).detail).toBe("Skip used, so it went to you");
+    expect(wallFeedRow(event({ kind: "immunity_used", data: { name: "Bins", to: "tom" } }), scene(), wordsFor("fr", "housemates")).detail).toBe("Joker utilisé, donc c’est passé à Tom");
     expect(row({ kind: "swap_used", data: { gave: "Bins", took: "Hoover", with: "sam" } }).title).toBe(
       "Megan swapped Bins for your Hoover",
     );
@@ -373,6 +377,29 @@ describe("wallFeedRow on flags, undos and resets", () => {
     const again = flag({ by: null }, "upcoming");
     expect(again.title).toBe("Bins was flagged again after a miss");
     expect(again.actor).toBeNull();
+  });
+
+  it("names whoever has it now once it has passed on, with their time", () => {
+    const theirs = new Date(NOW.getTime() + 5 * 60 * 60_000);
+    const heldBy = () => ({ userId: "megan", dueAt: theirs });
+    const passed = row(
+      { kind: "flagged", user_id: "tom", assignment_id: "a1", data: { name: "Bins", by: "priya", due_at: dueAt } },
+      { statusOf: () => "due-soon", heldBy },
+    );
+    expect(passed.title).toBe("Priya flagged Bins for Tom");
+    expect(passed.detail).toBe("With Megan now, due by 20:00");
+    expect(passed.open).toEqual({ left: "5h left", late: false });
+    const done = row(
+      { kind: "flagged", user_id: "tom", assignment_id: "a1", data: { name: "Bins", by: "priya", due_at: dueAt } },
+      { statusOf: () => "done", heldBy },
+    );
+    expect(done.detail).toBe("Megan did it");
+    // Still with whoever it was flagged for: nothing changes.
+    const same = row(
+      { kind: "flagged", user_id: "tom", assignment_id: "a1", data: { name: "Bins", by: "priya", due_at: dueAt } },
+      { statusOf: () => "due-soon", heldBy: () => ({ userId: "tom", dueAt: theirs }) },
+    );
+    expect(same.detail).toBe("Tom’s on call, due by Tue 02:40");
   });
 
   it("goes quiet once it's settled, saying how it went", () => {
