@@ -24,11 +24,16 @@ export async function tickHouse(
   houseId: string,
   now: Date, notify?: Notify,
 ): Promise<TickSummary> {
+  // Anyone past their moving-out date leaves first, their Johns passing to whoever stays (docs/specs/moving-on.md).
+  const moving = await db.rpc("move_out_due", { p_house: houseId, p_at: now.toISOString() });
+  // Until the migration that adds it has run (20270121090000), nobody is moved out.
+  const movedOut = moving.error && ["PGRST202", "42883"].includes(moving.error.code) ? 0 : (must(moving, "moving out") ?? 0);
   const loaded = await loadHouse(db, houseId);
   const { members } = loaded;
   // A new day for the week to start on waits for the week in hand to end.
   const house = await takeUpWeekStart(db, loaded.house, { now });
   const summary: TickSummary = {
+    movedOut,
     dealt: null,
     disputes: 0,
     settled: 0,

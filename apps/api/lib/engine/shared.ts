@@ -49,6 +49,8 @@ export function pushIn(message: PushMessage, language: Language, zone = message.
 export type Notify = (userIds: string[], message: PushMessage) => Promise<void>;
 
 export interface TickSummary {
+  /** How many people past their moving-out date the clock moved out. */
+  movedOut: number;
   dealt: string | null;
   disputes: number;
   settled: number;

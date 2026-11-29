@@ -219,6 +219,11 @@ describe("wallFeedRow", () => {
     // Gone from the house, so named from the post itself.
     expect(row({ kind: "moved_out", user_id: "gone", data: { who: "Sam Hill" } }).title).toBe("Sam moved out");
     expect(row({ kind: "moved_out", user_id: "gone", data: {} }).title).toMatch(/moved out$/);
+    // Their Johns not yet due went to whoever stays, or were skipped with nobody to take them.
+    expect(row({ kind: "moved_out", user_id: "gone", data: { who: "Sam Hill" } }).detail).toBe("Moving out");
+    expect(row({ kind: "moved_out", user_id: "gone", data: { who: "Sam Hill", handed: 2, excused: 0 } }).detail).toBe("Moving out. 2 Johns passed on");
+    expect(row({ kind: "moved_out", user_id: "gone", data: { who: "Sam Hill", handed: 1, excused: 1 } }).detail).toBe("Moving out. 1 John passed on, 1 John skipped");
+    expect(wallFeedRow(event({ kind: "moved_out", user_id: "gone", data: { who: "Sam Hill", handed: 0, excused: 3 } }), scene(), wordsFor("fr", "housemates")).detail).toBe("Déménage. 3 Johns sautés");
     expect(row({ kind: "something_new", data: {} }).title).toBe("something_new");
   });
 
