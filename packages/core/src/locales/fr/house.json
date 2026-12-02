@@ -493,6 +493,8 @@
   "house.page.owesYouFor": "{name} te doit {amount} pour {months}",
   "house.page.youOweFor": "Tu dois {amount} à {name} pour {months}",
   "house.page.splitwiseDescriptionFor": "Mise Jonz, {months}",
+  "house.page.splitwiseDescriptionLabel": "Description",
+  "house.page.splitwiseAmountLabel": "Montant",
   "house.lower.perWeekLess": "moins de 1 pt par semaine",
   "house.lower.rulesValueNoStake": "Pas de mise, retard {late}, oubli {missed}",
   "house.lower.loseShareFrom": "tu perdras les {amount} qui te reviennent des pénalités de {month}",

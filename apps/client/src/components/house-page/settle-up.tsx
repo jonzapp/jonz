@@ -95,9 +95,19 @@ function SettleUp({ houseId, row }: { houseId: string; row: SettleRow }) {
       <Row leading={<Avatar name={row.name} userId={row.userId} />} title={row.title} titleLines={2} meta={row.meta} />
       {splitwise ? (
         <View style={[styles.copy, { paddingHorizontal: inset }]} testID="splitwise-line">
-          {/* What Splitwise's expense asks for, each with Copy at its end: the description, then the amount. */}
-          <CopyLine value={splitwise.description} testID="copy-description" />
-          <CopyLine value={splitwise.amount} shown={splitwise.shown} spoken={splitwise.spoken} testID="copy-amount" />
+          {/* What Splitwise's expense asks for, each labelled as Splitwise labels it, with Copy at its end. */}
+          <CopyLine
+            label={words('house.page.splitwiseDescriptionLabel')}
+            value={splitwise.description}
+            testID="copy-description"
+          />
+          <CopyLine
+            label={words('house.page.splitwiseAmountLabel')}
+            value={splitwise.amount}
+            shown={splitwise.shown}
+            spoken={splitwise.spoken}
+            testID="copy-amount"
+          />
         </View>
       ) : null}
       {row.action ? (
@@ -132,6 +142,6 @@ function SettleUp({ houseId, row }: { houseId: string; row: SettleRow }) {
 
 const styles = StyleSheet.create({
   action: { marginTop: SPACE.xs, marginBottom: SPACE.lg },
-  // SPACE.xs here and the action's own SPACE.xs make the same SPACE.sm gap as between the boxes.
-  copy: { gap: SPACE.sm, marginTop: SPACE.xs, marginBottom: SPACE.xs },
+  // Labelled boxes sit SPACE.md apart; SPACE.xs here and the action's own SPACE.xs leave SPACE.sm above the button.
+  copy: { gap: SPACE.md, marginTop: SPACE.xs, marginBottom: SPACE.xs },
 });

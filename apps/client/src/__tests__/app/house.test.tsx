@@ -265,6 +265,9 @@ describe('your month and settling up', () => {
     const description = words('house.page.splitwiseDescriptionFor', { months: 'September' });
     expect(within(transfer).getByText(description)).toBeOnTheScreen();
     expect(within(transfer).getByText('£4')).toBeOnTheScreen();
+    // Each box says which of Splitwise's boxes it goes in.
+    expect(within(transfer).getByText(words('house.page.splitwiseDescriptionLabel'))).toBeOnTheScreen();
+    expect(within(transfer).getByText(words('house.page.splitwiseAmountLabel'))).toBeOnTheScreen();
     await fireEvent.press(within(transfer).getByRole('button', { name: words('common.copy.spoken', { plain: description }) }));
     expect(Clipboard.setStringAsync).toHaveBeenCalledWith(description);
     await fireEvent.press(within(transfer).getByRole('button', { name: words('house.page.copyAmountFrom', { name: 'Sam', amount: '£4' }) }));

@@ -493,6 +493,8 @@
   "house.page.owesYouFor": "{name} owes you {amount} for {months}",
   "house.page.youOweFor": "You owe {name} {amount} for {months}",
   "house.page.splitwiseDescriptionFor": "Jonz Stake, {months}",
+  "house.page.splitwiseDescriptionLabel": "Description",
+  "house.page.splitwiseAmountLabel": "Amount",
   "house.lower.perWeekLess": "less than 1 pt a week",
   "house.lower.rulesValueNoStake": "No stake, {late} late, {missed} missed",
   "house.lower.loseShareFrom": "you’ll lose the {amount} coming to you from {month}’s forfeits",
