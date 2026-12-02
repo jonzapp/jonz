@@ -152,7 +152,7 @@ test("tab titles, the look, and reminders on this device", async ({ browser }) =
 
   // Night, chosen on You, stays chosen on this device.
   await page.goto("/you");
-  await expect(page).toHaveTitle("You · Jonz");
+  await expect(page).toHaveTitle("Settings · Jonz");
   const house = page.getByTestId("you-screen");
   const ground = () => house.evaluate((el) => getComputedStyle(el).backgroundColor);
   const day = await ground();

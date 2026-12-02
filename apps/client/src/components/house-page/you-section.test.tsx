@@ -61,7 +61,7 @@ it('says your moving-out day, or that none is planned, and pushes its page', asy
 
 it('says your preferences in a line, and pushes their page', async () => {
   await open();
-  expect(screen.getByTestId('to-prefs')).toHaveTextContent(new RegExp(`${words('week.steady.prefs')}.*${words('week.steady.prefsNone')}`));
+  expect(screen.getByTestId('to-prefs')).toHaveTextContent(new RegExp(`${words('common.title.prefs')}.*${words('week.steady.prefsNone')}`));
   const base = snapshot();
   (loadHouse as jest.Mock).mockResolvedValue(
     snapshot({ members: base.members.map((m) => (m.userId === 'priya' ? { ...m, prefs: { days: [3, 6], bestTime: 'evening', rather: {} } } : m)) }),

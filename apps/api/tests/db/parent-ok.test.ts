@@ -135,8 +135,10 @@ describe("a kid's tick in a family", () => {
     const { house, sam, leo, a } = await family();
     expectOk(await leo.db.rpc("mark_done", { p_assignment: a.id }));
     const r = recorder();
-    await tickHouse(db, house.id, WEEK.startsAt, r.notify);
-    await tickHouse(db, house.id, new Date(WEEK.startsAt.getTime() + HOUR), r.notify);
+    // Counted from the tick itself: at the week's start a tick made early in this week has already waited its three days.
+    const ticked = Date.parse((await reread("assignments", a.id)).done_at as string);
+    await tickHouse(db, house.id, new Date(ticked + HOUR), r.notify);
+    await tickHouse(db, house.id, new Date(ticked + 2 * HOUR), r.notify);
     const asks = r.sent.filter((s) => s.message.body === words('today.parentOk.askBody'));
     expect(asks).toHaveLength(1);
     expect(asks[0].to).toEqual([sam.userId]);

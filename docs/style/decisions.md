@@ -6,6 +6,7 @@ pages are private artifacts on claude.ai.
 
 | Date | Decision | Where | Rule |
 | --- | --- | --- | --- |
+| 2026-12-02 | Your own settings are the fourth tab, named Settings under a gear (was You under a person); the days that suit you, your best time and the Johns you'd rather move there from House as Preferences, and House's page is Time away only. An old link to Preferences lands on the new page (Settings tab B; undoes the Preferences half of "Days and time away", 1 Nov) | this PR | [layout](layout.md#navigation) |
 | 2026-11-16 | A day and a time together (when an owner's notice starts or ends) is a `DateField` with a Select of the day's half hours beside it, stacking where the two don't fit, never a typed 2026-11-30 09:00; a long Select's list opens scrolled to the chosen one (Kit plan's sweep, go given) | this PR | [controls](controls.md#inputs) |
 | 2026-11-16 | A John's effort on a laptop is a `Slider` from 1 to 20, marked at 1, 5 and 20 as the John list's hint names them; dragged, clicked or set with the arrows; a phone keeps the Select (Kit plan, laptop extras, go given) | #281 | [controls](controls.md#inputs) |
 | 2026-11-16 | The small Select (beside a section's heading, at a row's end) has no box: the chosen words in bold ink with a small ⌄, where a See all would sit, opening the same list (the Table's This week, each John on Your preferences, Language, the owner's Overview; Small picks A, was the edged box since #273) | #280 | [controls](controls.md#inputs) |

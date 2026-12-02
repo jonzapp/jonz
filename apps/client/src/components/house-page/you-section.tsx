@@ -14,7 +14,6 @@ import { Button } from '@/components/button';
 import { CodeBoxes } from '@/components/code-boxes';
 import { Field } from '@/components/field';
 import { Reminders } from '@/components/house/reminders';
-import { useHouseWorkspace } from '@/components/house/workspace';
 import { HelpSection } from '@/components/house-page/help-section';
 import { PendingMeta } from '@/components/house-page/setup-section';
 import { Row, RowIcon } from '@/components/row';
@@ -33,9 +32,8 @@ import { useLanguage, useWords } from '@/hooks/use-words';
 
 /**
  * You: your name (a sheet to change it), reminders on this device (a sheet
- * holding their switch, where there are any to offer), your preferences in
- * this house (their own page; on a laptop it's in the list beside House
- * instead), the look in the row itself, your language from a menu in its
+ * holding their switch, where there are any to offer), your days and
+ * preferences in this house (their own page, pushed on Settings), the look in the row itself, your language from a menu in its
  * row (where there's more than one to pick), a password to sign in with by
  * email (a sheet), and signing out. Reminders and the look are this
  * device's own. Then Leave: your moving-out date (its own page). Leaving
@@ -63,7 +61,6 @@ export function YouSection({
   // Each opening of the name sheet starts from the name as it is.
   const [opened, setOpened] = useState(0);
   const reminders = useReminderState();
-  const { listed } = useHouseWorkspace();
 
   if (!view.me) return null;
   const name = view.me.name;
@@ -93,16 +90,14 @@ export function YouSection({
               testID="to-reminders"
             />
           )}
-          {listed ? null : (
-            <Row
-              leading={<RowIcon icon={SlidersHorizontalIcon} />}
-              title={words('week.steady.prefs')}
-              meta={prefsLine(view.me.prefs, words)}
-              href="/house/away"
-              chevron
-              testID="to-prefs"
-            />
-          )}
+          <Row
+            leading={<RowIcon icon={SlidersHorizontalIcon} />}
+            title={words('common.title.prefs')}
+            meta={prefsLine(view.me.prefs, words)}
+            href="/you/prefs"
+            chevron
+            testID="to-prefs"
+          />
           <LookRow />
           {LANGUAGES_OFFERED.length > 1 ? <LanguageRow /> : null}
           {email ? (

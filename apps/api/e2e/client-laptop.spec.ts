@@ -350,15 +350,21 @@ test("each place spreads out on a laptop, and a narrow window keeps the phone's 
   await shoot(page, "person");
   await noScrollbars(page);
 
-  // Groups, Admins, Preferences and History are parts of other pages now, Ask Jonz usage has its own, and You is a tab: seven in the list.
+  // Groups, Admins and History are parts of other pages now, Ask Jonz usage has its own, and Settings is a tab (with your preferences): seven in the list.
   await expect(nav.getByRole("link")).toHaveCount(7);
-  // You, the rail's last place: your settings beside help and leaving.
+  // Settings, the rail's last place: your settings beside help and leaving.
   await page.getByTestId("tab-you").click();
   await expect(page.getByTestId("you-pair-start").getByTestId("sign-out")).toBeVisible();
   await expect(page.getByTestId("you-pair-end").getByTestId("to-delete-account")).toBeVisible();
   await expect(page.getByTestId("you-pair-end").getByTestId("leave")).toBeVisible();
   expect(await topOf(page.getByTestId("you-pair-start"))).toBeCloseTo(await topOf(page.getByTestId("you-pair-end")), 0);
   await shoot(page, "you");
+  await noScrollbars(page);
+  // Your days and best time beside the Johns you'd rather, a page of Settings.
+  await page.getByTestId("to-prefs").click();
+  await expect(page.getByTestId("prefs-pair-start").getByTestId("prefs-time")).toBeVisible();
+  await expect(page.getByTestId("prefs-pair-end").getByTestId("prefs-johns")).toBeVisible();
+  await shoot(page, "your-prefs");
   await noScrollbars(page);
   await page.getByTestId("tab-house").click();
   await nav.getByTestId("nav-wall").click();
@@ -372,11 +378,11 @@ test("each place spreads out on a laptop, and a narrow window keeps the phone's 
   await expect(page.getByTestId("rules-pair-start").getByTestId("rules-panel")).toBeVisible();
   await expect(page.getByTestId("rules-pair-end").getByTestId("admins-section")).toBeVisible();
   await shoot(page, "rules-admins");
-  // Your days and best time beside the house's time away.
+  // The house's time away alone: your preferences are in Settings.
   await nav.getByTestId("nav-away").click();
-  await expect(page.getByTestId("away-pair-start").getByTestId("prefs-time")).toBeVisible();
-  await expect(page.getByTestId("away-pair-end").getByTestId("away-panel")).toBeVisible();
-  await shoot(page, "days-away");
+  await expect(page.getByTestId("away-screen").getByTestId("away-panel")).toBeVisible();
+  await expect(page.getByTestId("away-screen").getByTestId("prefs-time")).toHaveCount(0);
+  await shoot(page, "time-away");
   await noScrollbars(page);
   // The Guide: the topics, and beside them the one you click (the first, to start), on the same page.
   await page.goto("/house/guide");

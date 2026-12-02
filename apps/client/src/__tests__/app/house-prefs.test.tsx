@@ -6,14 +6,14 @@ import { loadHouse } from '@/api/board';
 import { catchUp } from '@/api/house';
 import { saveMyPrefs } from '@/api/my-prefs';
 import { loadJohnList } from '@/api/settings';
-import AwayScreen from '@/app/(house)/house/away';
+import YourPrefsScreen from '@/app/(house)/you/prefs';
 import PrefsScreen from '@/app/(house)/house/prefs';
 import { snapshot, KINDS } from '@/testing/house';
 import { renderPages, untilRead } from '@/testing/pages';
 
 const words = wordsFor('en', 'housemates');
 
-// Your days and best time are on Days and time away, beside the house's time away.
+// Your days and best time are a page of Settings, not on House's Time away.
 jest.mock('@/api/away', () => ({ loadAway: jest.fn(), setAway: jest.fn(), cancelAway: jest.fn() }));
 jest.mock('@/api/board', () => ({ loadHouse: jest.fn() }));
 jest.mock('@/api/house', () => ({ catchUp: jest.fn() }));
@@ -26,8 +26,8 @@ jest.mock('@/hooks/use-membership', () => ({
 
 const PRIYA = { days: [3, 4, 6] as (3 | 4 | 6)[], bestTime: 'morning' as const, rather: { mop: 1 as const } };
 
-async function open(path = '/house/away') {
-  await renderPages({ 'house/away': AwayScreen, 'house/prefs': PrefsScreen }, path);
+async function open(path = '/you/prefs') {
+  await renderPages({ 'you/prefs': YourPrefsScreen, 'house/prefs': PrefsScreen }, path);
   await untilRead(words);
 }
 
@@ -50,12 +50,14 @@ beforeEach(() => {
   });
 });
 
-it('is on Days and time away, where an old link to Preferences lands', async () => {
+it('is a page of Settings, where an old link to Preferences lands', async () => {
   await open('/house/prefs');
-  expect(within(screen.getByTestId('title-bar')).getByRole('header', { name: words('common.title.away') })).toBeOnTheScreen();
+  expect(within(screen.getByTestId('title-bar')).getByRole('header', { name: words('common.title.prefs') })).toBeOnTheScreen();
+  expect(screen).toHavePathname('/you/prefs');
   expect(screen.getByTestId('prefs-time')).toBeOnTheScreen();
-  // The house's time away is on the same page.
-  expect(screen.getByTestId('away-panel')).toBeOnTheScreen();
+  // Back goes to Settings, and the house's time away isn't here.
+  expect(screen.getByRole('button', { name: words('common.shell.backTo', { place: words('common.section.you') }) })).toBeOnTheScreen();
+  expect(screen.queryByTestId('away-panel')).toBeNull();
 });
 
 it('shows the days that suit you, your best time and your Johns as saved', async () => {

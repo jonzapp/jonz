@@ -81,7 +81,7 @@ describe('Reply', () => {
 
   it('makes chips of what the house has, each named for a screen reader, and opens them', async () => {
     await render(<Reply source={sample('howto')} pieces={replyPieces(DATA, words)} />);
-    const page = screen.getByRole('link', { name: 'Days and time away, page' });
+    const page = screen.getByRole('link', { name: 'Time away, page' });
     await fireEvent.press(page);
     expect(router.push).toHaveBeenCalledWith('/house/away');
     await fireEvent.press(screen.getByRole('link', { name: 'Bins out, John' }));

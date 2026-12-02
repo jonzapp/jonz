@@ -15,8 +15,6 @@ const words = wordsFor('en', 'housemates');
 jest.mock('@/api/board', () => ({ loadHouse: jest.fn() }));
 jest.mock('@/api/away', () => ({ loadAway: jest.fn(), setAway: jest.fn(), cancelAway: jest.fn() }));
 jest.mock('@/api/house', () => ({ catchUp: jest.fn() }));
-// Your days and best time are on the same page (house-prefs.test.tsx).
-jest.mock('@/api/my-prefs', () => ({ saveMyPrefs: jest.fn() }));
 jest.mock('@/api/settings', () => ({ loadJohnList: jest.fn() }));
 jest.mock('@/api/supabase', () => ({ supabase: {} }));
 jest.mock('@/hooks/use-membership', () => ({
@@ -53,6 +51,13 @@ it('sits under a title bar with the way back to House', async () => {
   const bar = within(screen.getByTestId('title-bar'));
   expect(bar.getByRole('header', { name: words('common.title.away') })).toBeOnTheScreen();
   expect(bar.getByRole('button', { name: words('common.shell.backTo', { place: words('common.section.house') }) })).toBeOnTheScreen();
+});
+
+it("is the house's time away only: your preferences are in Settings", async () => {
+  await open();
+  expect(screen.getByTestId('away-panel')).toBeOnTheScreen();
+  expect(screen.queryByTestId('prefs-time')).toBeNull();
+  expect(screen.queryByTestId('prefs-days')).toBeNull();
 });
 
 it('shows the month, each day saying how many are away', async () => {

@@ -33,7 +33,7 @@ async function open({ kid = false } = {}) {
       'house/index': Host,
       'house/johns': () => <Text>John list page</Text>,
       'house/rules': () => <Text>Rules page</Text>,
-      'house/away': () => <Text>Days and time away page</Text>,
+      'house/away': () => <Text>Time away page</Text>,
     },
     '/house',
   );
@@ -107,7 +107,7 @@ it("says nobody's away when nobody is, and none yet before there are Johns", asy
 it.each([
   ['to-johns', '/house/johns', 'John list page'],
   ['to-rules', '/house/rules', 'Rules page'],
-  ['to-away', '/house/away', 'Days and time away page'],
+  ['to-away', '/house/away', 'Time away page'],
 ])('%s leads to its page', async (testID, path, page) => {
   await open();
   await fireEvent.press(within(screen.getByTestId(testID)).getByRole('link'));

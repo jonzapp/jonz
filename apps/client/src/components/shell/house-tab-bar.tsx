@@ -1,5 +1,5 @@
 import type { BottomTabBarProps } from 'expo-router/js-tabs';
-import { CalendarDaysIcon, HouseIcon, ListChecksIcon, UserRoundIcon, type LucideIcon } from 'lucide-react-native';
+import { CalendarDaysIcon, HouseIcon, ListChecksIcon, SettingsIcon, type LucideIcon } from 'lucide-react-native';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { CountBadge } from '@/components/badge';
@@ -16,7 +16,7 @@ const ICON: Record<Place, LucideIcon> = {
   today: ListChecksIcon,
   week: CalendarDaysIcon,
   house: HouseIcon,
-  you: UserRoundIcon,
+  you: SettingsIcon,
 };
 
 /**
@@ -34,7 +34,8 @@ export interface ShellHouse {
 }
 
 /**
- * The house's four places: tabs along the bottom of a phone, a rail down
+ * The house's four places (Today, Week, House and Settings, your own
+ * settings under a gear): tabs along the bottom of a phone, a rail down
  * the left from WIDE on the web, the same four either way, the rail's with
  * the house's name and Search (the command box, Ctrl K) over them. The current one
  * is ink with the 3pt hi-vis marker (amber's one job besides the primary

@@ -36,13 +36,15 @@ describe('commandGroups', () => {
       'House',
       'The John list',
       'House rules',
-      'Days and time away',
+      'Time away',
       'The Wall',
       'Stake history',
       'House Pass',
       'Guide',
-      'You',
+      'Settings',
+      'Preferences',
     ]);
+    expect(pages.find((p) => p.title === 'Preferences')?.meta).toBe('Settings');
     expect(pages.find((p) => p.title === 'Track record')?.meta).toBe('Week');
     expect(pages.find((p) => p.title === 'Today')?.meta).toBeUndefined();
   });
