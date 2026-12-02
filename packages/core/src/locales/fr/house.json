@@ -314,7 +314,6 @@
   "house.page.splitwiseDescription": "Mise Jonz",
   "house.page.addedToSplitwise": "Ajouté à Splitwise",
   "house.page.addedToSplitwiseFrom": "Marquer les {amount} de {name} ajoutés à Splitwise",
-  "house.page.copyAmount": "Copier {plain}",
   "house.page.copyAmountFrom": "Copier les {amount} de {name}",
   "house.page.copied": "{plain} copié.",
   "house.page.openSplitwise": "Ouvrir Splitwise",

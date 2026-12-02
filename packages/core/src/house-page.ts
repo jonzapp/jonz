@@ -265,9 +265,10 @@ export interface SettleRow {
   primary: boolean;
   /**
    * In a house that settles up in Splitwise, what's owed to you as it goes
-   * in there: its description and the bare amount to copy ("4.01").
+   * in there: its description, the bare amount to copy ("4.01") and the
+   * amount as the box shows it ("£4.01").
    */
-  splitwise: { description: string; amount: string; copy: string; spoken: string } | null;
+  splitwise: { description: string; amount: string; shown: string; spoken: string } | null;
 }
 
 /**
@@ -323,7 +324,7 @@ function owedRow(t: Transfer, input: SettleInput, words: Words): SettleRow {
       ? {
           description: months ? words('house.page.splitwiseDescriptionFor', { months }) : words('house.page.splitwiseDescription'),
           amount: plain,
-          copy: words('house.page.copyAmount', { plain }),
+          shown: amount,
           spoken: words('house.page.copyAmountFrom', said),
         }
       : null,

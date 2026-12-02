@@ -314,7 +314,6 @@
   "house.page.splitwiseDescription": "Jonz Stake",
   "house.page.addedToSplitwise": "Added to Splitwise",
   "house.page.addedToSplitwiseFrom": "Mark {name}’s {amount} added to Splitwise",
-  "house.page.copyAmount": "Copy {plain}",
   "house.page.copyAmountFrom": "Copy {name}’s {amount}",
   "house.page.copied": "Copied {plain}.",
   "house.page.openSplitwise": "Open Splitwise",

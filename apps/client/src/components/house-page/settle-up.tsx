@@ -1,6 +1,5 @@
 import { settleRows, type SettleRow } from '@app/core';
-import * as Clipboard from 'expo-clipboard';
-import { CheckIcon, CopyIcon, ExternalLinkIcon } from 'lucide-react-native';
+import { CheckIcon, ExternalLinkIcon } from 'lucide-react-native';
 import { Linking, StyleSheet, View } from 'react-native';
 
 import { confirmPayment, type StakeRead } from '@/api/stake';
@@ -8,11 +7,10 @@ import { MoveProblem } from '@/components/house-page/move-problem';
 import { Avatar } from '@/components/avatar';
 import { Button } from '@/components/button';
 import { ButtonRow } from '@/components/button-row';
+import { CopyLine } from '@/components/copy-line';
 import { GroupItem, useRowInset } from '@/components/group';
 import { Row } from '@/components/row';
 import { Section } from '@/components/section';
-import { Meta } from '@/components/text';
-import { useToastIfAny } from '@/components/toast';
 import type { HouseView } from '@/hooks/use-house';
 import { useMove } from '@/hooks/use-move';
 import { useUndoOffer } from '@/hooks/use-undo-offer';
@@ -82,13 +80,13 @@ export function SettleUpSection({
 /**
  * One settle-up, from your side: the row, and for what's owed to you the
  * button that says it arrived, or in a Splitwise house its description
- * and amount to copy, then the button that says it's been added there.
+ * and amount, each in a CopyLine, then the button that says it's been
+ * added there.
  */
 function SettleUp({ houseId, row }: { houseId: string; row: SettleRow }) {
   const words = useWords();
   const move = useMove(houseId);
   const offer = useUndoOffer(houseId);
-  const toasts = useToastIfAny();
   const splitwise = row.splitwise;
   const inset = useRowInset();
   return (
@@ -97,18 +95,9 @@ function SettleUp({ houseId, row }: { houseId: string; row: SettleRow }) {
       <Row leading={<Avatar name={row.name} userId={row.userId} />} title={row.title} titleLines={2} meta={row.meta} />
       {splitwise ? (
         <View style={[styles.copy, { paddingHorizontal: inset }]} testID="splitwise-line">
-          <Meta style={styles.description}>{splitwise.description}</Meta>
-          {/* eslint-disable-next-line jonz/button-in-row -- beside the words it copies, not a lone action */}
-          <Button
-            variant="outline"
-            icon={CopyIcon}
-            label={splitwise.copy}
-            spoken={splitwise.spoken}
-            onPress={() =>
-              void Clipboard.setStringAsync(splitwise.amount).then(() => toasts?.show(words('house.page.copied', { plain: splitwise.amount })))
-            }
-            testID="copy-amount"
-          />
+          {/* What Splitwise's expense asks for, each with Copy at its end: the description, then the amount. */}
+          <CopyLine value={splitwise.description} testID="copy-description" />
+          <CopyLine value={splitwise.amount} shown={splitwise.shown} spoken={splitwise.spoken} testID="copy-amount" />
         </View>
       ) : null}
       {row.action ? (
@@ -143,11 +132,5 @@ function SettleUp({ houseId, row }: { houseId: string; row: SettleRow }) {
 
 const styles = StyleSheet.create({
   action: { marginTop: SPACE.xs, marginBottom: SPACE.lg },
-  copy: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: SPACE.sm,
-    marginTop: SPACE.xs,
-  },
-  description: { flex: 1 },
+  copy: { gap: SPACE.sm, marginTop: SPACE.xs },
 });
