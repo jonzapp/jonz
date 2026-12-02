@@ -132,5 +132,6 @@ function SettleUp({ houseId, row }: { houseId: string; row: SettleRow }) {
 
 const styles = StyleSheet.create({
   action: { marginTop: SPACE.xs, marginBottom: SPACE.lg },
-  copy: { gap: SPACE.sm, marginTop: SPACE.xs },
+  // SPACE.xs here and the action's own SPACE.xs make the same SPACE.sm gap as between the boxes.
+  copy: { gap: SPACE.sm, marginTop: SPACE.xs, marginBottom: SPACE.xs },
 });
