@@ -78,6 +78,7 @@ test("every page of a dealt house keeps the button rules", async ({ browser }) =
     ["/house/away", "away-screen"],
     ["/house/wall", "wall-screen"],
     ["/you", "you-screen"],
+    ["/you/prefs", "your-prefs-screen"],
   ] as const) {
     await page.goto(path);
     await expect(page.getByTestId(screen)).toBeVisible();

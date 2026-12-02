@@ -44,7 +44,7 @@ Tick each one on [Today](jonz:page/today) when it's done.`,
     asked: "How do I tell Jonz I'm away next week?",
     reply: `### Book time away
 
-1. Open [Days and time away](jonz:page/away).
+1. Open [Time away](jonz:page/away).
 2. Tap **Book time away**.
 3. Pick the days and tap **Save**.
 

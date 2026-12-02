@@ -101,7 +101,7 @@ describe("parseReply", () => {
   it("makes chips of jonz: links", () => {
     const chips = allInlines(parseReply(sample("howto"))).filter((k) => k.t === "chip");
     expect(chips).toEqual([
-      { t: "chip", kind: "page", ref: "away", label: "Days and time away" },
+      { t: "chip", kind: "page", ref: "away", label: "Time away" },
       { t: "chip", kind: "john", ref: "0000000a", label: "Bins out" },
     ]);
   });
@@ -187,7 +187,7 @@ describe("replyText", () => {
     expect(replyText(sample("howto"))).toBe(
       [
         "Book time away",
-        "1. Open Days and time away.",
+        "1. Open Time away.",
         "2. Tap Book time away.",
         "3. Pick the days and tap Save.",
         "While you're away, the deal leaves you out, so Bins out and your other Johns go to whoever's home.",

@@ -104,7 +104,7 @@
   "people.delete.signInReason": "Connecte-toi pour supprimer ton compte.",
   "people.consent.page": "Connecter une app",
   "people.consent.heading": "Autoriser {app} à utiliser Jonz ?",
-  "people.consent.body": "{app} utilisera Jonz en ton nom. Tu peux changer ce qu’elle peut faire, ou la déconnecter, à tout moment dans Toi, sous Apps connectées.",
+  "people.consent.body": "{app} utilisera Jonz en ton nom. Tu peux changer ce qu’elle peut faire, ou la déconnecter, à tout moment dans Réglages, sous Apps connectées.",
   "people.consent.website": "De {uri}.",
   "people.consent.backTo": "Tu reviendras sur {uri}.",
   "people.consent.allow": "Autoriser",

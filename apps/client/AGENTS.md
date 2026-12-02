@@ -213,20 +213,19 @@ permanent once a store has seen them.
   `johnSheetMode`): `open.tsx`, `checking.tsx`, `vote.tsx` and
   `settled.tsx` (the photo, signed by `usePhoto`).
 - **A house is four places, as tabs** (`src/app/(house)/_layout.tsx`, Expo
-  Router's JS tabs from `expo-router/js-tabs`): Today, Week, House and You,
+  Router's JS tabs from `expo-router/js-tabs`): Today, Week, House and Settings (the route is still `you`),
   labelled from `SECTION_LABEL` in core. `HouseTabBar` draws them along the
   bottom of a phone and as a left rail from `WIDE` on the web. There is no
   header strip: each screen draws its own `TitleBar`. The layout follows the
   house live (`useLiveHouse`) once for every tab, and mounts the John sheet
   and the toasts for all of them. JS tabs makes every file in `(house)` a
-  tab, so nothing else goes there: You is a stack (`(house)/you/_layout.tsx`:
+  tab, so nothing else goes there: Settings is a stack (`(house)/you/_layout.tsx`:
   `index.tsx`, your settings, help and leaving, and the pages it pushes,
-  `moving` and `reports/`, whose back goes to `/you`); House is a stack
+  `prefs` (your preferences), `moving` and `reports/`, whose back goes to `/you`); House is a stack
   (`(house)/house/_layout.tsx`): the group page (`index.tsx`) and the pages
   it pushes, `wall`, `stake`, `people/[userId]` (a housemate's page) and
   the setup pages `johns` (with the house's groups), `rules` (with its
-  admins), `away` (Days and time away: your preferences beside the house's
-  time away) and `describe`
+  admins), `away` (Time away: who's away, and booking yours) and `describe`
   (Describe your house, or Ask Jonz once there's a list, opened from the
   title bar's sparkles, `TitleBar`'s `ask`, through `useAskJonz()`, which from
   `WIDE` opens the same chat as a right-hand panel, `AskPanel`, instead; a chat:
@@ -378,7 +377,7 @@ The rules themselves (what to use where, on a phone and a laptop) are in
   given a style function or array loses it all. Give it one flat object
   (`StyleSheet.flatten`), as `Button` does.
 - **Light and dark** both ship and follow the system, unless you choose
-  Day or Night under House, You (`hooks/look.tsx`); `useTheme()` reads that
+  Day or Night under Settings (`hooks/look.tsx`); `useTheme()` reads that
   choice.
 - **A chosen, ticked or pressed state is an `aria-*` prop**
   (`aria-checked`, `aria-selected`, `aria-disabled`; `aria-pressed` on the

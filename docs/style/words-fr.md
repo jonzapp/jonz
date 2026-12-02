@@ -63,7 +63,7 @@ checked by machine, not by a French reader (see "How it was checked").
 | house rules | règles de la maison | |
 | the Table | le Classement | |
 | the Wall | le Mur | |
-| Today, Week, House, You | Aujourd’hui, Semaine, Maison, Toi | The tabs. |
+| Today, Week, House, Settings | Aujourd’hui, Semaine, Maison, Réglages | The tabs. |
 | Ask Jonz | Demande à Jonz | |
 | on call | de garde | |
 | flag | signaler | |

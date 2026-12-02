@@ -19,7 +19,7 @@ import { useWords } from '@/hooks/use-words';
 const PHOTO = 64;
 
 /**
- * You, the fourth tab (on a laptop, the last place in the rail): your name and picture at the top, then your own settings (name,
+ * Settings, the fourth tab (on a laptop, the last place in the rail): your name and picture at the top, then your own settings (name,
  * reminders, look, password, sign out), help, and leaving (moving out,
  * deleting your account, leaving the house). On a laptop your settings sit
  * beside help and leaving; on a phone it's one column. Moving out and your

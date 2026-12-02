@@ -22,7 +22,7 @@ export interface ChipTarget {
   /** Where a tap goes, or what it does (a John's sheet). */
   href?: Href;
   onPress?: () => void;
-  /** Said by a screen reader: "Bins out, John", "Priya", "Days and time away, page". */
+  /** Said by a screen reader: "Bins out, John", "Priya", "Time away, page". */
   spoken: string;
 }
 

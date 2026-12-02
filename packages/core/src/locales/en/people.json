@@ -104,7 +104,7 @@
   "people.delete.signInReason": "Sign in to delete your account.",
   "people.consent.page": "Connect an app",
   "people.consent.heading": "Let {app} use Jonz?",
-  "people.consent.body": "{app} will use Jonz as you. You can change what it may do, or disconnect it, any time on You under Connected apps.",
+  "people.consent.body": "{app} will use Jonz as you. You can change what it may do, or disconnect it, any time in Settings under Connected apps.",
   "people.consent.website": "From {uri}.",
   "people.consent.backTo": "You’ll go back to {uri}.",
   "people.consent.allow": "Allow",

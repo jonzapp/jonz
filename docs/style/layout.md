@@ -54,10 +54,11 @@ still look right stretched (content capped, nothing pinned to far edges).
   invite A, 10 Nov)
 - **Things you set together are on one page.** House's pages are Overview,
   The Wall, Johns (with their groups), Rules (with
-  who the admins are), Days and time away (your days, best time and Johns
-  you'd rather, beside the house's time away) and House Pass. You, the
-  fourth tab, has your name, look and sign-in beside help and leaving, and
-  pushes Moving out and Your reports. A merged
+  who the admins are), Time away (who's away, and booking yours) and House
+  Pass. Nothing that is only yours sits under House. Settings, the fourth
+  tab under a gear, has your name, look and sign-in beside help and
+  leaving, and pushes Preferences (your days, best time and
+  Johns you'd rather), Moving out and Your reports. (Settings tab B, 2 Dec) A merged
   page puts its two parts side by side on a laptop (`Pair`) and one after
   the other on a phone. An old link to a merged page lands on the page it
   joined (History, gone, lands on the Wall).
@@ -65,7 +66,7 @@ still look right stretched (content capped, nothing pinned to far edges).
 - **House's Overview is the house at a glance:** a row of four figures
   (`Figures`: your month, the stake, the housemates, the John list), each
   opening its page, then settling up while there's any, then the Table
-  beside the Wall's latest. Your own settings are on the You tab, not
+  beside the Wall's latest. Your own settings are on the Settings tab, not
   the Overview. (House pages, 1 Nov)
 - **On a phone House is two halves under a switch,** "Overview" and
   "Setup": the figures, settling up, the Table and the Wall, or the house's

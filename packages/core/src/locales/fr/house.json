@@ -379,7 +379,7 @@
   "house.lower.closePanel": "Fermer",
   "house.lower.johns": "Johns",
   "house.lower.rules": "Règles",
-  "house.lower.away": "Jours et absences",
+  "house.lower.away": "Absences",
   "house.lower.groups": "Groupes",
   "house.lower.noJohns": "Aucun pour l’instant",
   "house.lower.johnsValue": "{count, plural, one {# John} other {# Johns}}, {perWeek}",

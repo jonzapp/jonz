@@ -155,7 +155,6 @@ test.describe("a house with its week dealt", () => {
     { path: "/house/describe" },
     { path: "/house/groups", lands: "/house/johns" },
     { path: "/house/admins", lands: "/house/rules" },
-    { path: "/house/prefs", lands: "/house/away" },
     { path: "/house/history", lands: "/house/wall" },
   ]) {
     test(`${path} opened cold, and after a refresh, still goes back to House`, async ({ page }) => {
@@ -175,6 +174,20 @@ test.describe("a house with its week dealt", () => {
       await expectOnHouse(page, houseName, home);
     });
   }
+
+  // Preferences moved from House's Time away to Settings (Settings tab B, 2 Dec).
+  test("an old link to Preferences lands on your preferences, and goes back to Settings", async ({ page }) => {
+    await page.goto("/house/prefs");
+    await expect(page).toHaveURL(/\/you\/prefs$/);
+    await expect(page.getByTestId("your-prefs-screen").getByTestId("prefs-time")).toBeVisible();
+    await tapBack(page, words('common.section.you'));
+    await expect(page).toHaveURL(/\/you$/);
+
+    await page.goto("/you/prefs");
+    await page.reload();
+    await tapBack(page, words('common.section.you'));
+    await expect(page).toHaveURL(/\/you$/);
+  });
 
   test("a housemate's page opened cold goes back to House", async ({ page }) => {
     await page.goto(`/house/people/${mateId}`);

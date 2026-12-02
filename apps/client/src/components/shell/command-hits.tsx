@@ -12,7 +12,8 @@ import {
   PlaneIcon,
   ScrollTextIcon,
   TicketIcon,
-  UserRoundIcon,
+  SettingsIcon,
+  SlidersHorizontalIcon,
   type LucideIcon,
 } from 'lucide-react-native';
 
@@ -28,7 +29,7 @@ interface CommandPage {
   page: PageName;
   title: WordId;
   icon: LucideIcon;
-  under?: 'week' | 'house';
+  under?: 'week' | 'house' | 'you';
 }
 
 /**
@@ -49,7 +50,8 @@ const COMMAND_PAGES: readonly CommandPage[] = [
   { page: 'stake', title: 'house.stake.title', icon: CoinsIcon, under: 'house' },
   { page: 'pass', title: 'common.title.pass', icon: TicketIcon, under: 'house' },
   { page: 'guide', title: 'door.guide.title', icon: BookOpenIcon, under: 'house' },
-  { page: 'you', title: 'common.title.you', icon: UserRoundIcon },
+  { page: 'you', title: 'common.title.you', icon: SettingsIcon },
+  { page: 'prefs', title: 'common.title.prefs', icon: SlidersHorizontalIcon, under: 'you' },
 ];
 
 /** What the box searches in this house, and who's searching. */
