@@ -254,15 +254,22 @@ describe('your month and settling up', () => {
     expect(confirmPayment).toHaveBeenCalledWith('h1', 'sam', 400);
   });
 
-  it('in a Splitwise house, copies the amount across and marks it added there', async () => {
+  it('in a Splitwise house, copies the description and amount across and marks it added there', async () => {
     const base = await (loadHouse as jest.Mock)();
     (loadHouse as jest.Mock).mockResolvedValue({ ...base, house: { ...base.house, settleIn: 'splitwise' } });
     const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
     await open();
     const transfer = screen.getByTestId('transfer');
     expect(transfer).toHaveTextContent(new RegExp(words('house.page.splitwiseHow', { name: 'Sam' })));
-    expect(within(transfer).getByText(words('house.page.splitwiseDescriptionFor', { months: 'September' }))).toBeOnTheScreen();
-    // The bare amount, which is what Splitwise's amount box takes.
+    // The description and the amount each copy on their own; the box shows £4, the copy is the bare 4.
+    const description = words('house.page.splitwiseDescriptionFor', { months: 'September' });
+    expect(within(transfer).getByText(description)).toBeOnTheScreen();
+    expect(within(transfer).getByText('£4')).toBeOnTheScreen();
+    // Each box says which of Splitwise's boxes it goes in.
+    expect(within(transfer).getByText(words('house.page.splitwiseDescriptionLabel'))).toBeOnTheScreen();
+    expect(within(transfer).getByText(words('house.page.splitwiseAmountLabel'))).toBeOnTheScreen();
+    await fireEvent.press(within(transfer).getByRole('button', { name: words('common.copy.spoken', { plain: description }) }));
+    expect(Clipboard.setStringAsync).toHaveBeenCalledWith(description);
     await fireEvent.press(within(transfer).getByRole('button', { name: words('house.page.copyAmountFrom', { name: 'Sam', amount: '£4' }) }));
     expect(Clipboard.setStringAsync).toHaveBeenCalledWith('4');
     await fireEvent.press(screen.getByRole('button', { name: words('house.page.openSplitwise') }));

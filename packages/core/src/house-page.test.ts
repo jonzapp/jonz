@@ -285,7 +285,7 @@ describe("settleRows", () => {
       ["Tom owes you £5.34 for September", "Add it in Splitwise: paid by you, Tom owes all of it", "Added to Splitwise", "Mark Tom’s £5.34 added to Splitwise", true],
     ]);
     // Splitwise's amount box takes the bare number.
-    expect(owed[0].splitwise).toEqual({ description: "Jonz Stake, September", amount: "5.34", copy: "Copy 5.34", spoken: "Copy Tom’s £5.34" });
+    expect(owed[0].splitwise).toEqual({ description: "Jonz Stake, September", amount: "5.34", shown: "£5.34", spoken: "Copy Tom’s £5.34" });
     // What you owe waits for them to add it; nothing to copy.
     const owing = settleRows({ transfers: stake.transfers, me: "tom", members: MEMBERS, currency: "GBP", ledger, closedMonths: ["2026-09"], settleIn: "splitwise" }, words);
     expect(owing.map((r) => [r.meta, r.splitwise])).toEqual([

@@ -139,6 +139,11 @@
   `InputBox`): a search's magnifier at its start, a password's Show at its
   end (every password box), an address's Copy at its end (`CopyLine`), all
   in the one edged box. (Kit to shadcn's breadth, 15 Nov)
+- **Things to copy are `CopyLine`s, never a lone Copy button.** Where there
+  is more than one, each has a label above it, as a `Field` does, in the
+  words of where it goes (Splitwise's Description and Amount). The box may
+  show the amount (£19) while it copies what the other app wants (19).
+  (Settle up in Splitwise, 2 Dec; was a "Copy 19" button beside the words)
 - **Turning one thing on or off, straight away, is a `Switch`:** a track
   with a knob, dark and to the right when on (ink, never amber), pale and to
   the left when off. The whole 48 square round it takes the tap, and a
