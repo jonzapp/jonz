@@ -170,13 +170,13 @@ export const HELP_PAGE: LegalPage = {
   sections: [
     {
       heading: "From inside Jonz",
-      body: `1. Open **House**, then **Help**.
+      body: `1. Press **?** at the top of any page in Jonz, or open **Settings**.
 2. Press **Report a problem** or **Send an idea**, and say what happened. Add up to three screenshots if they help.
 3. Press **Send**.
 
 Leave **Send the details that help** ticked and it also says which pages you were on, your app or browser and the last error Jonz showed, so we can find it faster. You see exactly what goes before you send.
 
-Our replies arrive under **House**, **Help**, **Your reports**, with a notification and an email. Write back there any time.
+Our replies arrive under **Settings**, **Your reports**, with a notification and an email. Write back there any time.
 
 If Jonz ever shows “Something went wrong”, press **Tell us what happened** on that screen.`,
     },
@@ -195,14 +195,14 @@ If you email from the address you sign in with, it shows under **Your reports** 
 
 ${ASSISTANT_STEPS}
 
-Anything that can’t be undone, like removing a John, still waits for you to approve it in Jonz. Change what an assistant may do, or disconnect it, on **You** under **Connected apps**.
+Anything that can’t be undone, like removing a John, still waits for you to approve it in Jonz. Change what an assistant may do, or disconnect it, in **Settings** under **Connected apps**.
 
 ${HELP_WORDS("people.connectApp.other")}`,
       links: ASSISTANTS.map(({ id, settings }) => ({ label: HELP_WORDS(`people.connectApp.${id}.open`), href: settings })),
     },
     {
       heading: "Your account and your data",
-      body: `To delete your account, open **House**, then **Delete my account**, or use the page below. To ask what we keep about you, or to have it corrected, [email us](mailto:${SUPPORT_EMAIL}).`,
+      body: `To delete your account, open **Settings**, then **Delete my account**, or use the page below. To ask what we keep about you, or to have it corrected, [email us](mailto:${SUPPORT_EMAIL}).`,
       links: [
         { label: "Delete my account", href: "/delete" },
         { label: "Privacy Policy", href: LEGAL.privacyPath },
