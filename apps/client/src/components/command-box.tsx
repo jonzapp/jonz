@@ -144,7 +144,7 @@ function Hit({ hit, id, active, onHover }: { hit: CommandHit; id: string; active
       {hit.meta ? (
         <View style={styles.meta}>
           {hit.lid ? <LidBar lid={hit.lid} /> : null}
-          <Meta>{hit.meta}</Meta>
+          <Meta style={styles.metaWords}>{hit.meta}</Meta>
         </View>
       ) : null}
     </Pressable>
@@ -222,8 +222,11 @@ const styles = StyleSheet.create({
   none: { padding: SPACE.xl, textAlign: 'center' },
   hit: { minHeight: TAP, flexDirection: 'row', alignItems: 'center', gap: SPACE.md, paddingHorizontal: SPACE.md, paddingVertical: SPACE.sm, borderRadius: GROUP_RADIUS - SPACE.xs },
   lead: { width: SPACE.xl, alignItems: 'center' },
-  title: { flex: 1, minWidth: 0 },
-  meta: { flexShrink: 1, flexDirection: 'row', alignItems: 'center', gap: SPACE.sm },
+  // The name and what sets it apart share a narrow line by their own widths, each wrapping
+  // between words, so neither is squeezed to a letter or two a line.
+  title: { flexGrow: 1, flexShrink: 1, minWidth: 0 },
+  meta: { flexShrink: 1, maxWidth: '50%', flexDirection: 'row', alignItems: 'center', gap: SPACE.sm },
+  metaWords: { flexShrink: 1 },
   foot: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: SPACE.md, rowGap: SPACE.xs, paddingHorizontal: INSET, paddingVertical: SPACE.sm, borderTopWidth: StyleSheet.hairlineWidth },
   keys: { flexDirection: 'row', alignItems: 'center', gap: SPACE.xs },
 });

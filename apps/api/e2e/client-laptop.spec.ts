@@ -412,7 +412,9 @@ test("each place spreads out on a laptop, and a narrow window keeps the phone's 
   // A wide screen still has one panel down the right: a John closes the chat with Jonz.
   await page.setViewportSize({ width: 1920, height: 1080 });
   const table = groupOf(house.getByTestId("house-table"));
-  const history = house.getByTestId("history-section").getByTestId("record-grid");
+  // Standings' card and History's (the grid of everyone's last weeks) start level.
+  const history = groupOf(house.getByTestId("history-section").locator(":scope > div").first());
+  await expect(history.getByTestId("record-grid")).toBeVisible();
   expect(await topOf(table)).toBeCloseTo(await topOf(history), 0);
   await shoot(page, "house-wide");
   await house.getByTestId("ask-jonz").click();
