@@ -2,8 +2,10 @@ import { Link } from 'expo-router';
 import { fireEvent, renderRouter, screen, within } from 'expo-router/testing-library';
 import { useWindowDimensions, View } from 'react-native';
 
+import { AskPanelContext } from '@/hooks/use-ask-jonz';
 import { TAP, WIDE } from '@/theme';
 
+import { TourContext, type TourControls } from './tour/tour-context';
 import { MoreButton, TitleBar } from './title-bar';
 import { wordsFor } from '@app/core';
 
@@ -78,6 +80,54 @@ it('names Ask Jonz beside its sparkles on a laptop, where a sparkle alone says n
   // On a phone, the sparkles alone, named for a screen reader.
   await renderRouter(routes, { initialUrl: '/today' });
   expect(screen.getByTestId('ask-jonz')).not.toHaveTextContent(words('ask.draft.open'));
+});
+
+it('steps a title a size smaller on one line where that fits, so the bar keeps its height', async () => {
+  await renderRouter(routes, { initialUrl: '/week' });
+  const title = screen.getByRole('header', { name: 'This week' });
+  // 165 wide at its own size is about 130 a step smaller: it fits a room of 140 on one line.
+  await fireEvent(screen.getByTestId('title-room'), 'layout', { nativeEvent: { layout: { width: 140, height: 36 } } });
+  await fireEvent(screen.getByTestId('title-measure', { includeHiddenElements: true }), 'layout', { nativeEvent: { layout: { width: 165, height: 32 } } });
+  expect(title).toHaveProp('numberOfLines', 1);
+  expect(title).toHaveStyle({ fontSize: 22 });
+});
+
+describe('the names beside Help and the sparkles on a laptop', () => {
+  const tours = { start: jest.fn(), openHelp: jest.fn(), running: false, dismissOffer: jest.fn() } as unknown as TourControls;
+  const bars = (open: boolean) => ({
+    today: () => (
+      <AskPanelContext.Provider value={{ open, setOpen: jest.fn() }}>
+        <TourContext.Provider value={tours}>
+          <TitleBar title="Today" ask />
+          <View testID="panel">
+            <TitleBar title="Ask Jonz" docked end={<MoreButton onPress={more} testID="close" />} />
+          </View>
+        </TourContext.Provider>
+      </AskPanelContext.Provider>
+    ),
+  });
+  // Whether the button shows its name in words, not only to a screen reader.
+  const named = (testID: string, index: number, name: string) => within(screen.getAllByTestId(testID)[index]).queryByText(name) != null;
+  afterEach(() => (useWindowDimensions as jest.Mock).mockReturnValue({ width: 390, height: 844, scale: 1, fontScale: 1 }));
+
+  it("are on the page's bar, never on the panel's, which keeps to one line beside it", async () => {
+    (useWindowDimensions as jest.Mock).mockReturnValue({ width: 1440, height: 900, scale: 1, fontScale: 1 });
+    await renderRouter(bars(true), { initialUrl: '/today' });
+    expect(named('ask-jonz', 0, words('ask.draft.open'))).toBe(true);
+    expect(named('help-button', 0, words('door.tour.open'))).toBe(true);
+    // The panel's Help is its icon alone.
+    expect(named('help-button', 1, words('door.tour.open'))).toBe(false);
+  });
+
+  it('give way beside the open chat on a narrow laptop, so the Title keeps its line', async () => {
+    (useWindowDimensions as jest.Mock).mockReturnValue({ width: WIDE, height: 800, scale: 1, fontScale: 1 });
+    await renderRouter(bars(true), { initialUrl: '/today' });
+    expect(named('ask-jonz', 0, words('ask.draft.open'))).toBe(false);
+    expect(named('help-button', 0, words('door.tour.open'))).toBe(false);
+    // With the chat closed there's room again.
+    await renderRouter(bars(false), { initialUrl: '/today' });
+    expect(named('ask-jonz', 0, words('ask.draft.open'))).toBe(true);
+  });
 });
 
 it("holds its buttons in one group at the edge, the screen's own first", async () => {

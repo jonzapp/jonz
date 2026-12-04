@@ -102,11 +102,17 @@ still look right stretched (content capped, nothing pinned to far edges).
   housemate) the question mark takes the edge. (Bar buttons A, 5 Nov)
 - **A page's title is never cut off with "…".** Where it doesn't fit its
   line at 28 (THIS WEEK beside three buttons at 320, a long house's name),
-  it goes a step smaller, the Lead's 22, still Black caps, over up to two
-  lines, and the bar grows to hold them. (Review card 4, 4 Dec)
+  it goes a step smaller, the Lead's 22, still Black caps, on one line, so
+  the bar keeps its 52 and lines up with the Ask Jonz panel's beside it;
+  only where that won't fit either does it take two lines, and the bar
+  grows to hold them. (Review card 4, 4 Dec)
 - **On a laptop the question mark and the sparkles say their names**
   beside their icons, Help and Ask Jonz, as there is room and a sparkle alone
-  says nothing; on a phone they stay icons alone. (Review card 4, 4 Dec)
+  says nothing: on the page's own bar, when the page beside the rail (and the
+  Ask Jonz panel, when it's open) is at least 600 wide. Beside the open panel
+  on a narrow laptop, and always on the panel's own bar, they are icons
+  alone, so neither bar's title is squeezed onto a second line. On a phone
+  they stay icons alone. (Review card 4, 4 Dec; panel fix, 4 Dec)
 - Ask Jonz's bar follows chat apps (ChatGPT, Claude) and Apple's toolbar
   rules: Your chats (a clock) is the one button on the leading edge, its
   glyph on the content's edge, before the title; New chat (a pencil) at the

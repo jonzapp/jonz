@@ -11,8 +11,8 @@ import { Meta, Title } from '@/components/text';
 import { IconButton } from '@/components/icon-button';
 import { useTour } from '@/components/tour/tour-context';
 import { TourSpot } from '@/components/tour/tour-spot';
-import { useAskJonz, useAskPanelOpen } from '@/hooks/use-ask-jonz';
-import { FONT, GUTTER, HAIR, INSET, SECTION_GAP, SPACE, TAP, TITLE_BAR, useTheme, WIDE } from '@/theme';
+import { askPanelWidth, useAskJonz, useAskPanelOpen } from '@/hooks/use-ask-jonz';
+import { FONT, GUTTER, HAIR, INSET, RAIL, SECTION_GAP, SPACE, TAP, TITLE_BAR, useTheme, WIDE } from '@/theme';
 import { useWords } from '@/hooks/use-words';
 
 /**
@@ -89,10 +89,15 @@ export function TitleBar({
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const contentWidth = useContentWidth();
-  const wide = useWindowDimensions().width >= WIDE;
+  const windowWidth = useWindowDimensions().width;
+  const wide = windowWidth >= WIDE;
   const maxWidth = wide ? undefined : contentWidth;
-  // On a laptop, Help and Ask Jonz say their names beside their icons: there's room, and a sparkle alone doesn't say Ask Jonz.
-  const named = wide;
+  const panelOpen = useAskPanelOpen();
+  // On a laptop, Help and Ask Jonz say their names beside their icons, where a sparkle alone doesn't say Ask Jonz:
+  // on the page's bar, when the page beside the rail (and the chat, when it's open) has room for them and its Title.
+  // Never on a panel's bar, which stays one line beside the page's.
+  const room = windowWidth - RAIL - (panelOpen ? askPanelWidth(windowWidth) : 0);
+  const named = wide && !docked && room >= NAMED_ROOM;
   const tours = useTour();
   const help = tours != null && back == null && onBack == null;
   // A docked panel's back is a chevron on the leading edge, in the bar's one line.
@@ -148,10 +153,12 @@ export function TitleBar({
 
 /**
  * The page's Title, never cut off with "…": on one line at its own size
- * where it fits, and where it doesn't (This week at 320 beside three
- * buttons, a long house's name) a step smaller over up to two lines. Its
- * own width is measured once, unseen, for each title; after that, which
- * way it goes follows the room alone.
+ * where it fits; where it doesn't (This week at 320 beside three buttons, a
+ * long house's name), a step smaller on one line, so the bar keeps its 52
+ * and lines up with the panel's beside it; and only where that won't fit
+ * either, a step smaller over two lines. Its own width is measured once,
+ * unseen, for each title; after that, which way it goes follows the room
+ * alone.
  */
 function BarTitle({ title }: { title: string }) {
   const { type } = useTheme();
@@ -159,10 +166,12 @@ function BarTitle({ title }: { title: string }) {
   const [natural, setNatural] = useState<{ title: string; width: number } | null>(null);
   const width = natural !== null && natural.title === title ? natural.width : null;
   const long = width !== null && room > 0 && width > room;
+  // A step smaller, the words scale with the size; a little to spare for the letters' own spacing.
+  const smallFits = width !== null && (width * Number(type.lead.fontSize)) / Number(type.title.fontSize) + SMALL_SPARE <= room;
   return (
     <View style={styles.titleRoom} onLayout={(event) => setRoom(event.nativeEvent.layout?.width ?? 0)} testID="title-room">
       <Title
-        numberOfLines={long ? 2 : 1}
+        numberOfLines={long && !smallFits ? 2 : 1}
         // A step down from 28 for a title too long for its line: the Lead's size, still Black caps.
         style={[styles.title, long && { fontSize: type.lead.fontSize, lineHeight: type.lead.lineHeight }]}
       >
@@ -260,6 +269,11 @@ export function MoreButton({ onPress, testID = 'more' }: { onPress: (place: Menu
     </View>
   );
 }
+
+/** How wide the page beside the rail must be for Help and Ask Jonz to say their names: room for both beside a long Title. */
+const NAMED_ROOM = 600;
+/** What a step-smaller Title keeps to spare on its one line. */
+const SMALL_SPARE = 4;
 
 const styles = StyleSheet.create({
   bar: { borderBottomWidth: StyleSheet.hairlineWidth },
