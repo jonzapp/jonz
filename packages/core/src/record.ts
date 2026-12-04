@@ -169,7 +169,7 @@ export function lastTwelveMonths(now: Date, zone: string): string[] {
 const weekMonth = (w: RecordWeek, zone: string) => monthOf(new Date(w.starts_at), zone);
 
 /** The weeks that have started, earliest first. */
-function startedWeeks(weeks: readonly RecordWeek[], now: Date): RecordWeek[] {
+export function startedWeeks(weeks: readonly RecordWeek[], now: Date): RecordWeek[] {
   return [...weeks].sort((a, b) => a.starts_on.localeCompare(b.starts_on)).filter((w) => new Date(w.starts_at).getTime() <= now.getTime());
 }
 
@@ -233,6 +233,11 @@ function monthBars(input: RecordInput, weeks: readonly RecordWeek[], userId: str
 
 export function trackRecord(input: RecordInput, span: RecordSpan, words: Words): TrackRecord {
   const weeks = spanWeeks(input.weeks, span, input.now, input.zone);
+  return { span, range: spanRange(span, weeks, input.now, input.zone, words), weeks, rows: recordRows(input, weeks, span) };
+}
+
+/** One row per person over `weeks`: a bar per week (per John on Week, with Year's months), their counts and on-time figure. */
+export function recordRows(input: RecordInput, weeks: readonly RecordWeek[], span: RecordSpan): RecordRow[] {
   const ids = new Set(weeks.map((w) => w.id));
   const johns = input.johns.filter((j) => ids.has(j.week_id));
 
@@ -267,7 +272,7 @@ export function trackRecord(input: RecordInput, span: RecordSpan, words: Words):
     return { userId, cells, ...(months ? { months } : {}), counts, onTimePct: settled > 0 ? Math.round((counts.onTime / settled) * 100) : null };
   });
   rows.sort((a, b) => (b.onTimePct ?? -1) - (a.onTimePct ?? -1));
-  return { span, range: spanRange(span, weeks, input.now, input.zone, words), weeks, rows };
+  return rows;
 }
 
 // --- Your weeks, on Today ------------------------------------------------------------------

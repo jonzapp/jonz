@@ -297,20 +297,21 @@ test("each place spreads out on a laptop, and a narrow window keeps the phone's 
 
   await page.getByRole("tab", { name: words('common.section.house') }).click();
   const house = page.getByTestId("house-screen");
-  // The house at a glance in four figures on one line, then the Table beside the Wall, the two sharing a top edge.
-  const figures = house.getByTestId("house-figures");
-  await expect(figures.getByRole("link")).toHaveCount(4);
-  expect(await topOf(figures.getByRole("link").first())).toBeCloseTo(await topOf(figures.getByRole("link").last()), 0);
-  await expect(house.getByTestId("house-pair-start").getByTestId("house-table")).toBeVisible();
-  await expect(house.getByTestId("house-pair-end").getByTestId("wall-section")).toBeVisible();
-  expect(await topOf(house.getByTestId("house-pair-start"))).toBeCloseTo(await topOf(house.getByTestId("house-pair-end")), 0);
-  await fillsTheRoom(page, house.getByTestId("house-pair-end"));
+  // One page in three columns sharing a top edge: settling up and Standings, History, then The house. No list of pages beside it.
+  const columns = house.getByTestId("house-columns-column");
+  await expect(columns).toHaveCount(3);
+  await expect(columns.nth(0).getByTestId("house-table")).toBeVisible();
+  await expect(columns.nth(1).getByTestId("history-section")).toBeVisible();
+  await expect(columns.nth(2).getByTestId("setup-section")).toBeVisible();
+  expect(await topOf(columns.nth(0))).toBeCloseTo(await topOf(columns.nth(2)), 0);
+  await expect(page.getByTestId("house-nav")).toHaveCount(0);
+  await fillsTheRoom(page, columns.nth(2));
   await shoot(page, "house");
   await noScrollbars(page);
 
-  // House lists its pages beside them: the John list, and a John in the panel beside it.
-  const nav = page.getByTestId("house-nav");
-  await nav.getByRole("link", { name: words('house.lower.johns') }).click();
+  // The John list, from The house, with its way back; and a John in the panel beside it.
+  await house.getByTestId("to-johns").getByRole("link").click();
+  await expect(page.getByTestId("back").filter({ visible: true })).toBeVisible();
   await expect(page.getByRole("heading", { name: words('common.title.johnList') })).toBeVisible();
   // The page fills the room beside the list: its kinds one under another, out to the window's gutter,
   // with Add a John at the top right over them, and each John one line whose columns line up down the page.
@@ -333,8 +334,9 @@ test("each place spreads out on a laptop, and a narrow window keeps the phone's 
   await page.keyboard.press("Escape");
   await expect(panel).toHaveCount(0);
 
-  // The Pass: what it gives everyone beside the plans.
-  await nav.getByTestId("nav-pass").click();
+  // The Pass: Free and House Pass beside the plans.
+  await page.goto("/house/pass");
+  await expect(page.getByTestId("pass-pair-start").getByTestId("pass-section")).toBeVisible();
   await expect(page.getByTestId("pass-pair-end").getByTestId("pass-plans")).toBeVisible();
   expect(await topOf(page.getByTestId("pass-pair-start"))).toBeCloseTo(await topOf(page.getByTestId("pass-pair-end")), 0);
   await shoot(page, "pass");
@@ -350,8 +352,6 @@ test("each place spreads out on a laptop, and a narrow window keeps the phone's 
   await shoot(page, "person");
   await noScrollbars(page);
 
-  // Groups, Admins and History are parts of other pages now, Ask Jonz usage has its own, and Settings is a tab (with your preferences): seven in the list.
-  await expect(nav.getByRole("link")).toHaveCount(7);
   // Settings, the rail's last place: your settings beside help and leaving.
   await page.getByTestId("tab-you").click();
   await expect(page.getByTestId("you-pair-start").getByTestId("sign-out")).toBeVisible();
@@ -366,20 +366,19 @@ test("each place spreads out on a laptop, and a narrow window keeps the phone's 
   await expect(page.getByTestId("prefs-pair-end").getByTestId("prefs-johns")).toBeVisible();
   await shoot(page, "your-prefs");
   await noScrollbars(page);
-  await page.getByTestId("tab-house").click();
-  await nav.getByTestId("nav-wall").click();
+  await page.goto("/house/wall");
   // The Wall alone: no History beside it, its Undo is in each post's sheet.
   await expect(page.getByTestId("wall-screen").getByTestId("wall-day").first()).toBeVisible();
   await expect(page.getByTestId("history-section")).toHaveCount(0);
   await expect(page.getByTestId("wall-shows")).toHaveCount(0);
   await shoot(page, "wall");
   // The admins beside the rules they can change.
-  await nav.getByTestId("nav-rules").click();
+  await page.goto("/house/rules");
   await expect(page.getByTestId("rules-pair-start").getByTestId("rules-panel")).toBeVisible();
   await expect(page.getByTestId("rules-pair-end").getByTestId("admins-section")).toBeVisible();
   await shoot(page, "rules-admins");
   // The house's time away alone: your preferences are in Settings.
-  await nav.getByTestId("nav-away").click();
+  await page.goto("/house/away");
   await expect(page.getByTestId("away-screen").getByTestId("away-panel")).toBeVisible();
   await expect(page.getByTestId("away-screen").getByTestId("prefs-time")).toHaveCount(0);
   await shoot(page, "time-away");
@@ -403,19 +402,18 @@ test("each place spreads out on a laptop, and a narrow window keeps the phone's 
   await expect(page.getByTestId("guide").getByTestId("guide-points").getByRole("button")).toHaveAttribute("aria-current", "true");
   await expect(page.getByTestId("guide-page")).toHaveCount(0);
   // The groups under the John list's kinds, not among them.
-  await nav.getByTestId("nav-johns").click();
+  await page.goto("/house/johns");
   await expect(page.getByTestId("johns-groups")).toBeVisible();
   await expect(page.getByTestId("john-kinds").getByTestId("johns-groups")).toHaveCount(0);
 
-  await page.getByTestId("house-nav").getByRole("link", { name: words('house.lower.overview') }).click();
-  await expect(house.getByTestId("house-figures")).toBeVisible();
+  await page.goto("/house");
+  await expect(columns).toHaveCount(3);
 
-  // A screen wide enough for the list beside the chat with Jonz still has one panel down the right: a John closes the chat.
+  // A wide screen still has one panel down the right: a John closes the chat with Jonz.
   await page.setViewportSize({ width: 1920, height: 1080 });
-  await expect(house.getByTestId("house-pair")).toBeVisible();
   const table = groupOf(house.getByTestId("house-table"));
-  const wall = groupOf(house.getByTestId("wall-section").locator(":scope > div").first());
-  expect(await topOf(table)).toBeCloseTo(await topOf(wall), 0);
+  const history = house.getByTestId("history-section").getByTestId("record-grid");
+  expect(await topOf(table)).toBeCloseTo(await topOf(history), 0);
   await shoot(page, "house-wide");
   await house.getByTestId("ask-jonz").click();
   await expect(page.getByTestId("ask-panel")).toBeVisible();
@@ -423,20 +421,17 @@ test("each place spreads out on a laptop, and a narrow window keeps the phone's 
   await expect(house.getByTestId("ask-jonz")).toHaveAttribute("aria-expanded", "true");
   await expect(house.getByTestId("ask-jonz")).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
   await shoot(page, "ask-open");
-  await nav.getByRole("link", { name: words('house.lower.johns') }).click();
+  await house.getByTestId("to-johns").getByRole("link").click();
   await page.getByRole("button", { name: /^Edit Big shop, / }).click();
   await expect(panel).toBeVisible();
   await expect(page.getByTestId("ask-panel")).toHaveCount(0);
   await page.keyboard.press("Escape");
-  await nav.getByRole("link", { name: words('house.lower.overview') }).click();
+  await page.getByTestId("back").filter({ visible: true }).click();
 
-  // The narrowest laptop leaves too little room for House's list beside the rail: the setup and the Pass
-  // are rows on the page again.
+  // The narrowest laptop has room for fewer columns: The house goes under Standings, still on the one page.
   await page.setViewportSize({ width: 1100, height: 900 });
-  await expect(page.getByTestId("house-nav")).toHaveCount(0);
-  // As on a phone, they're the other half of House's switch.
-  await house.getByTestId("house-shows").getByRole("radio", { name: words('house.shows.setup') }).click();
   await expect(house.getByTestId("setup-section")).toBeVisible();
+  await expect(house.getByTestId("house-shows")).toHaveCount(0);
   // You is the rail's, not House's.
   await expect(house.getByTestId("to-you")).toHaveCount(0);
   await expect(page.getByTestId("tab-you")).toBeVisible();

@@ -281,41 +281,9 @@ describe('on a laptop', () => {
     const today = await screen.findByRole('tab', { name: words('common.shell.tab', { label: words('common.section.today'), toVote: 1 }) });
     expect(within(today).getByTestId('count-badge', { includeHiddenElements: true })).toHaveTextContent('1');
   });
-  it("lists House's pages beside them, the one you're on marked, and no way back on the page", async () => {
-    await open('/house');
-    const nav = await screen.findByTestId('house-nav');
-    expect(within(nav).getByRole('link', { name: words('house.lower.overview') })).toHaveProp('aria-current', 'page');
-    await fireEvent.press(within(nav).getByRole('link', { name: words('house.lower.johns') }));
-    expect(screen).toHavePathname('/house/johns');
-    expect(screen.getByText('Johns screen')).toBeOnTheScreen();
-    expect(within(nav).getByRole('link', { name: words('house.lower.johns') })).toHaveProp('aria-current', 'page');
-    expect(within(nav).getByRole('link', { name: words('house.lower.overview') })).not.toHaveProp('aria-current', 'page');
-    expect(screen.queryByTestId('back')).toBeNull();
-  });
-
-  it("moves between House's pages without piling them up, and Overview goes back to the top", async () => {
-    await open('/house/wall');
-    const nav = await screen.findByTestId('house-nav');
-    await fireEvent.press(within(nav).getByRole('link', { name: words('house.lower.johns') }));
-    expect(screen).toHavePathname('/house/johns');
-    await fireEvent.press(within(nav).getByRole('link', { name: words('house.lower.overview') }));
-    expect(screen).toHavePathname('/house');
-    expect(screen.getByText('House screen')).toBeOnTheScreen();
-  });
-
-  it("keeps the phone's way in a window too narrow for the list", async () => {
-    (useWindowDimensions as jest.Mock).mockReturnValue({ width: 1100, height: 900, scale: 1, fontScale: 1 });
+  it("lists no pages beside House's, so each page under House has its way back", async () => {
     await open('/house/wall');
     await screen.findByText('Wall screen');
-    expect(screen.queryByTestId('house-nav')).toBeNull();
-    expect(screen.getByTestId('back')).toBeOnTheScreen();
-  });
-
-  it('puts the list away when something beside it takes the room', async () => {
-    await open('/house/wall');
-    expect(await screen.findByTestId('house-nav')).toBeOnTheScreen();
-    // The House tab measured narrower than the list and a page need (the chat with Jonz open beside it).
-    await fireEvent(screen.getByTestId('house-workspace'), 'layout', { nativeEvent: { layout: { width: 808, height: 900 } } });
     expect(screen.queryByTestId('house-nav')).toBeNull();
     expect(screen.getByTestId('back')).toBeOnTheScreen();
   });

@@ -22,7 +22,7 @@ jest.mock('@/api/house', () => ({ catchUp: jest.fn() }));
 jest.mock('@/api/settings', () => ({ loadJohnList: jest.fn() }));
 jest.mock('@/api/supabase', () => ({ supabase: {} }));
 
-/** House setup on its own, once the house is read, with the pages it leads to standing in as their names. */
+/** The house on its own, once the house is read, with the pages it leads to standing in as their names. */
 async function open({ kid = false } = {}) {
   function Host() {
     const { view } = useHouse('h1', 'priya');
@@ -34,6 +34,7 @@ async function open({ kid = false } = {}) {
       'house/johns': () => <Text>John list page</Text>,
       'house/rules': () => <Text>Rules page</Text>,
       'house/away': () => <Text>Time away page</Text>,
+      'house/pass': () => <Text>Pass page</Text>,
     },
     '/house',
   );
@@ -58,17 +59,18 @@ beforeEach(() => {
 it('says it affects everyone, under its label', async () => {
   await open();
   const section = within(screen.getByTestId('setup-section'));
-  expect(section.getByRole('header', { name: words('common.shell.setup') })).toBeOnTheScreen();
+  expect(section.getByRole('header', { name: words('house.page.theHouse') })).toBeOnTheScreen();
   expect(section.getByText(words('house.lower.setupNote'))).toBeOnTheScreen();
 });
 
-it("is a kid's to read: how the family runs, set by their parents, without Ask Jonz's usage", async () => {
+it("is a kid's to read: how the family runs, set by their parents, without Ask Jonz's usage or the Pass", async () => {
   await open({ kid: true });
   const section = within(screen.getByTestId('setup-section'));
   expect(section.getByRole('header', { name: words('house.kid.setup') })).toBeOnTheScreen();
   expect(section.getByText(words('house.kid.setupNote'))).toBeOnTheScreen();
   expect(section.getAllByRole('link')).toHaveLength(3);
   expect(screen.queryByTestId('to-ask-usage')).toBeNull();
+  expect(screen.queryByTestId('to-pass')).toBeNull();
 });
 
 it('shows what each page is set to now', async () => {
@@ -82,7 +84,7 @@ it('shows what each page is set to now', async () => {
 it('leaves Groups and the admins to the pages they are on now, and has no History', async () => {
   await open();
   await rowSays('to-johns', /2 Johns,/);
-  expect(within(screen.getByTestId('setup-section')).getAllByRole('link')).toHaveLength(4);
+  expect(within(screen.getByTestId('setup-section')).getAllByRole('link')).toHaveLength(5);
   for (const id of ['to-groups', 'to-admins', 'to-history']) expect(screen.queryByTestId(id)).toBeNull();
 });
 
@@ -108,6 +110,7 @@ it.each([
   ['to-johns', '/house/johns', 'John list page'],
   ['to-rules', '/house/rules', 'Rules page'],
   ['to-away', '/house/away', 'Time away page'],
+  ['to-pass', '/house/pass', 'Pass page'],
 ])('%s leads to its page', async (testID, path, page) => {
   await open();
   await fireEvent.press(within(screen.getByTestId(testID)).getByRole('link'));
@@ -118,4 +121,12 @@ it.each([
 it("shows what's left of your Ask Jonz this week and opens the usage page", async () => {
   await open();
   await rowSays('to-ask-usage', /62% of yours left this week/);
+});
+
+it('ends with where the house stands on the House Pass', async () => {
+  await open();
+  const row = screen.getByTestId('to-pass');
+  expect(within(row).getByText(words('house.pass.title'))).toBeOnTheScreen();
+  // A Founding house has the Pass for good: just where it stands.
+  expect(within(row).getByText(words('house.pass.founding'))).toBeOnTheScreen();
 });

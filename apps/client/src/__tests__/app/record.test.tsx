@@ -113,7 +113,7 @@ it('switches the span', async () => {
   expect(sam.props.accessibilityLabel).toMatch(/^Sam/);
   // A bar per John this week, in the same columns as everyone's.
   expect(within(sam).getAllByTestId(/^bar-/, { includeHiddenElements: true }).map((b) => b.props.testID)).toEqual(['bar-late']);
-  expect(within(screen.getByTestId('record-key')).getByText(words('week.record.marks.late'))).toBeOnTheScreen();
+  expect(within(screen.getByTestId('record-key')).getByText(words('week.record.parts.late'))).toBeOnTheScreen();
 });
 
 it("opens a person's breakdown, which adds up and opens onto its Johns", async () => {

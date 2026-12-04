@@ -1,4 +1,4 @@
-import { BIN_NIGHT, buildStake, type HistoryRow, monthOf, monthWord, stakeRules, perWeekLine, lateMissedLine, wordsFor } from '@app/core';
+import { BIN_NIGHT, buildStake, type HistoryRow, monthOf, monthWord, stakeRules, lateMissedLine, wordsFor } from '@app/core';
 import { router, Slot } from 'expo-router';
 import { Tabs } from 'expo-router/js-tabs';
 import { act, fireEvent, screen, waitFor, within } from 'expo-router/testing-library';
@@ -29,8 +29,8 @@ jest.mock('@/api/settings', () => ({ resetJoinCode: jest.fn(), loadJohnList: jes
 jest.mock('@/api/supabase', () => ({ supabase: {} }));
 jest.mock('expo-clipboard', () => ({ setStringAsync: jest.fn().mockResolvedValue(true) }));
 
-// The Wall's latest and the lower sections have their own tests: here they
-// only have to be mounted, in their order, beside and under the Table.
+// History and The house have their own tests: here they only have to be
+// mounted, in their order, beside and under Standings.
 const standIn = (name: string) => {
   const { Text: RNText } = jest.requireActual<typeof import('react-native')>('react-native');
   function StandIn() {
@@ -38,8 +38,8 @@ const standIn = (name: string) => {
   }
   return StandIn;
 };
-jest.mock('@/components/house-page/wall-section', () => ({ WallSection: standIn('the Wall') }));
-jest.mock('@/components/house-page/setup-section', () => ({ SetupSection: standIn('House setup') }));
+jest.mock('@/components/house-page/history-section', () => ({ HistorySection: standIn('History') }));
+jest.mock('@/components/house-page/setup-section', () => ({ SetupSection: standIn('The house') }));
 
 jest.mock('react-native/Libraries/Utilities/useWindowDimensions', () => ({ __esModule: true, default: jest.fn() }));
 jest.mock('@/hooks/use-membership', () => ({
@@ -102,14 +102,13 @@ async function open({ workspace = false } = {}) {
     '/house',
   );
   await untilRead(words);
-  // The Stake, the Table, the John list and time away are read after the house itself.
-  // Your month's figure fills in once the Stake is read, or the Stake says it couldn't be.
+  // The Stake, the Table and time away are read after the house itself.
+  // Standings' money fills in once the Stake is read, or the Stake says it couldn't be.
   await waitFor(() =>
     expect(
-      screen.queryByText(words('house.page.stakeUnreadable')) ?? within(screen.getByTestId('figure-money')).getAllByText(/£/)[0],
+      screen.queryByText(words('house.page.stakeUnreadable')) ?? within(screen.getByTestId('house-table')).getAllByText(/£/)[0],
     ).toBeOnTheScreen(),
   );
-  await waitFor(() => expect(screen.getByTestId('figure-johns')).toHaveTextContent(/\d/));
   await waitFor(() => expect(screen.queryByLabelText(words('house.page.readingTable'))).toBeNull());
 }
 
@@ -155,91 +154,39 @@ beforeEach(() => {
 // Undoes the web's Platform.OS and Share's stand-in.
 afterEach(() => jest.restoreAllMocks());
 
-it('names the house in the title bar, and leads the page with its figures', async () => {
+it('names the house in the title bar, then runs settling up, Standings, History and The house down one page', async () => {
   await open();
   const bar = within(screen.getByTestId('title-bar'));
   expect(bar.getByRole('header', { name: 'Flat 3' })).toBeOnTheScreen();
-  // Each figure over what it counts, each opening its page.
-  expect(screen.getByTestId('figure-stake')).toHaveTextContent(`£20${words('house.page.stakeEach')}`);
-  expect(screen.getByTestId('figure-people')).toHaveTextContent('2housemates');
-  expect(screen.getByTestId('figure-johns')).toHaveTextContent(`2${words('house.page.johnsListed', { n: 2 })}${perWeekLine(4, words)}`);
-  expect(within(screen.getByTestId('house-figures')).getAllByRole('link')).toHaveLength(4);
   // House is a tab's top: there's no way back from it.
   expect(bar.queryByRole('button', { name: words('common.shell.back') })).toBeNull();
-});
-
-/** On a phone, the switch's other half: the setup and the Pass. */
-async function showSetup() {
-  await fireEvent.press(within(screen.getByTestId('house-shows')).getByRole('radio', { name: words('house.shows.setup') }));
-}
-
-it('is two halves under a switch on a phone: the Overview, then the setup and the Pass', async () => {
-  await open();
-  const shows = within(screen.getByTestId('house-shows'));
-  expect(shows.getByRole('radio', { name: words('house.shows.overview') })).toBeChecked();
-  expect(screen.getAllByTestId('lower').map((node) => node.props.children)).toEqual(['the Wall']);
-  expect(screen.queryByTestId('pass-section')).toBeNull();
-  expect(screen.queryByTestId('to-you')).toBeNull();
-  await showSetup();
-  // The figures, the Table and the Wall give way to it.
-  expect(screen.getAllByTestId('lower').map((node) => node.props.children)).toEqual(['House setup']);
+  expect(screen.getByTestId('settle-up')).toBeOnTheScreen();
+  expect(within(screen.getByTestId('house-table')).getByRole('header', { name: words('house.page.table') })).toBeOnTheScreen();
+  expect(screen.getAllByTestId('lower').map((node) => node.props.children)).toEqual(['History', 'The house']);
+  // Nothing behind a switch, no figures over the top, and the Pass's chart is on its own page.
+  expect(screen.queryByTestId('house-shows')).toBeNull();
   expect(screen.queryByTestId('house-figures')).toBeNull();
-  expect(screen.queryByTestId('house-table')).toBeNull();
-  expect(screen.getByTestId('pass-section')).toBeOnTheScreen();
-  // You is a tab of its own, not part of House.
-  expect(screen.queryByTestId('to-you')).toBeNull();
+  expect(screen.queryByTestId('pass-section')).toBeNull();
+  // This house has the Pass, so Standings and settling up show, not the lock.
+  expect(screen.queryByTestId('table-locked')).toBeNull();
 });
 
-it('shows where the house stands on the House Pass, with the way to its page', async () => {
-  await open();
-  // This house has the Pass, so it keeps the money and the Table.
-  expect(screen.getByTestId('house-figures')).toBeOnTheScreen();
-  await showSetup();
-  const row = screen.getByTestId('to-pass');
-  expect(within(row).getByText(words('house.pass.unlock'))).toBeOnTheScreen();
-  // A Founding house has paid for good: no price, just where it stands.
-  expect(within(row).getByText(words('house.pass.founding'))).toBeOnTheScreen();
-  // Free and House Pass side by side: what's free, then what the Pass adds.
-  expect(screen.getByText(words('house.pass.card.label'))).toBeOnTheScreen();
-  expect(screen.getByTestId('pass-group-fair')).toHaveTextContent(new RegExp(words('house.pass.card.fair')));
-  expect(screen.getByTestId('pass-group-money')).toHaveTextContent(new RegExp(words('house.pass.card.money')));
-  expect(screen.queryByTestId('stake-locked')).toBeNull();
+it('gives way to a row to the Pass page where Standings would be, without the Pass', async () => {
+  const lapsed = snapshot();
+  (loadHouse as jest.Mock).mockResolvedValue(snapshot({ house: { ...lapsed.house, pass: { ...lapsed.house.pass, plan: 'trial', until: new Date('2026-01-01T00:00:00Z') } } }));
+  await renderPages({ 'house/index': HouseScreen, 'house/pass': () => <Text>Pass page</Text> }, '/house');
+  await untilRead(words);
+  expect(screen.getByTestId('table-locked')).toBeOnTheScreen();
+  expect(screen.queryByTestId('house-table')).toBeNull();
+  expect(screen.queryByTestId('settle-up')).toBeNull();
+  expect(screen.getAllByTestId('lower').map((node) => node.props.children)).toEqual(['History', 'The house']);
 });
 
 describe('your month and settling up', () => {
-  it('leads with your month so far, the figure green while you are up', async () => {
-    await open();
-    const money = screen.getByTestId('figure-money');
-    expect(money).toHaveTextContent(
-      `£3${words('house.page.upIn', { month: 'October' })}${words('house.page.nothingForfeited')}, ${words('house.page.sharedOut', { day: '1 Nov' })}`,
-    );
-    expect(within(money).getByText('£3')).toHaveStyle({ color: BIN_NIGHT.light.good });
-  });
-
-  it('says what you are down in plain ink, with what it cost you', async () => {
-    (loadStake as jest.Mock).mockResolvedValue(stakeRead([entry(1, 'priya', 'forfeit', -300, '2026-10')]));
-    await open();
-    const money = screen.getByTestId('figure-money');
-    expect(money).toHaveTextContent(
-      `£3${words('house.page.downIn', { month: 'October' })}${words('house.page.forfeited', { amount: '£3' })}, ${words('house.page.sharedOut', { day: '1 Nov' })}`,
-    );
-    // Green is for what you're up only: money lost is said in words, not in colour.
-    expect(within(money).getByText('£3')).not.toHaveStyle({ color: BIN_NIGHT.light.good });
-  });
-
-  it('says when nothing has been forfeited at all, with nothing to settle', async () => {
+  it('has nothing to settle when nobody owes anything', async () => {
     (loadStake as jest.Mock).mockResolvedValue(stakeRead([]));
     await open();
-    expect(screen.getByTestId('figure-money')).toHaveTextContent(
-      `£0${words('house.page.forfeitedIn', { month: 'October' })}${words('house.page.sharedOutAlone', { day: '1 Nov' })}`,
-    );
     expect(screen.queryByTestId('settle-up')).toBeNull();
-  });
-
-  it('opens Stake history from your month', async () => {
-    await open();
-    await fireEvent.press(screen.getByTestId('figure-money'));
-    expect(screen).toHavePathname('/house/stake');
   });
 
   it('marks what is owed to you received, from the month it is from', async () => {
@@ -322,19 +269,12 @@ describe('your month and settling up', () => {
     });
   });
 
-  it('leads to Stake history from settling up', async () => {
-    await open();
-    await fireEvent.press(within(screen.getByTestId('to-stake')).getByRole('link'));
-    expect(screen).toHavePathname('/house/stake');
-    expect(screen.getByText('Stake page')).toBeOnTheScreen();
-  });
-
   it("says when it can't read the Stake, and tries again", async () => {
     (loadStake as jest.Mock).mockRejectedValueOnce(new Error('offline'));
     await open();
     expect(await screen.findByRole('alert')).toHaveTextContent(words('house.page.stakeUnreadable'));
     await fireEvent.press(screen.getByRole('button', { name: words('common.shell.retry') }));
-    await waitFor(() => expect(screen.getByTestId('figure-money')).toHaveTextContent(new RegExp(words('house.page.upIn', { month: 'October' }))));
+    await waitFor(() => expect(screen.getByTestId('settle-up')).toBeOnTheScreen());
   });
 });
 
@@ -488,12 +428,12 @@ it('reads the house again each time House comes into view', async () => {
     '/house',
   );
   await untilRead(words);
-  await waitFor(() => expect(screen.getByTestId('figure-stake')).toHaveTextContent(new RegExp('^£20')));
-  // Someone else changes the stake while you're on another tab.
-  (loadHouse as jest.Mock).mockResolvedValue(snapshot({ rules: { ...snapshot().rules, stakeMinor: 2500 } }));
+  expect(screen.getByRole('header', { name: 'Flat 3' })).toBeOnTheScreen();
+  // Someone else renames the house while you're on another tab.
+  (loadHouse as jest.Mock).mockResolvedValue(snapshot({ house: { ...snapshot().house, name: 'Flat 4' } }));
   await act(() => router.navigate('/week'));
   await act(() => router.navigate('/house'));
-  await waitFor(() => expect(screen.getByTestId('figure-stake')).toHaveTextContent(new RegExp('^£25')));
+  expect(await screen.findByRole('header', { name: 'Flat 4' })).toBeOnTheScreen();
 });
 
 it("says when it can't read the house, and tries again", async () => {
@@ -507,26 +447,15 @@ it("says when it can't read the house, and tries again", async () => {
 describe('on a laptop', () => {
   beforeEach(() => (useWindowDimensions as jest.Mock).mockReturnValue({ width: 1440, height: 900, scale: 1, fontScale: 1 }));
 
-  it('puts the figures across the top, then the Table beside the Wall', async () => {
-    await open();
-    expect(screen.getByTestId('house-figures')).toBeOnTheScreen();
-    expect(within(screen.getByTestId('house-pair-start')).getByTestId('house-table')).toBeOnTheScreen();
-    expect(within(screen.getByTestId('house-pair-end')).getAllByTestId('lower').map((node) => node.props.children)).toEqual([
-      'the Wall',
-    ]);
-  });
-
-  it('leaves the setup and the Pass to the list of House’s pages beside it', async () => {
+  it('puts settling up and Standings, History and The house in three columns, with no list of pages beside them', async () => {
     await open({ workspace: true });
-    expect(screen.getByTestId('house-nav')).toBeOnTheScreen();
-    expect(screen.getAllByTestId('lower').map((node) => node.props.children)).toEqual(['the Wall']);
-    // Free and House Pass stays on the page, under the Table and the Wall.
-    expect(screen.getByTestId('pass-section')).toBeOnTheScreen();
-    expect(screen.queryByTestId('to-you')).toBeNull();
-    // The list is the way to them, so there's no switch.
+    const columns = screen.getAllByTestId('house-columns-column');
+    expect(columns).toHaveLength(3);
+    expect(within(columns[0]).getByTestId('settle-up')).toBeOnTheScreen();
+    expect(within(columns[0]).getByTestId('house-table')).toBeOnTheScreen();
+    expect(within(columns[1]).getByText('History')).toBeOnTheScreen();
+    expect(within(columns[2]).getByText('The house')).toBeOnTheScreen();
+    expect(screen.queryByTestId('house-nav')).toBeNull();
     expect(screen.queryByTestId('house-shows')).toBeNull();
-    // You is the rail's last place, not one of House's pages.
-    expect(screen.queryByTestId('nav-you')).toBeNull();
   });
-
 });

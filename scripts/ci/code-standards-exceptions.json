@@ -4,7 +4,7 @@
   },
   "functions": {
     "packages/core/src/steady-run.ts#steadyRun": 262,
-    "packages/core/src/steady.ts#steadyWeek": 366
+    "packages/core/src/steady.ts#steadyWeek": 360
   },
   "nesting": {
     "scripts/live-latency.mjs#(anon)": 5
@@ -108,7 +108,6 @@
     "packages/core/src/house-lower.ts#wallAge": 4,
     "packages/core/src/house-lower.ts#wallDays": 4,
     "packages/core/src/house-page.ts#called": 4,
-    "packages/core/src/house-page.ts#monthCard": 4,
     "packages/core/src/house-page.ts#settleMeta": 4,
     "packages/core/src/house-person.ts#awayLines": 4,
     "packages/core/src/house-person.ts#recordLine": 4,

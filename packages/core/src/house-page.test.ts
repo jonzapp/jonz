@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import { wordsFor } from "./words-for";
 
 import type { AwayPeriod } from "./away";
-import { awayLines, moneyLines, owingLines, perkLines, recordLines, shareLine, stakeHistory, type HistoryRow } from "./house-person";
-import { joinParts, monthAbbr, monthCard, overviewFigures, monthsInWords, monthWord, owedMonths, settleRows, shareOutDay, stakeRules, tableLines, tableMetaFit, type PageMember } from "./house-page";
+import { awayLines, moneyLines, owingLines, perkLines, recordLines, shareLine, sinceJoinedLines, stakeHistory, type HistoryRow } from "./house-person";
+import { joinParts, monthAbbr, monthsInWords, monthWord, owedMonths, settleRows, shareOutDay, stakeRules, tableLines, tableMetaFit, type PageMember } from "./house-page";
 import type { TableRow } from "./points";
 import { buildStake, type LedgerRow } from "./stake";
 
@@ -68,99 +68,6 @@ describe("joinParts", () => {
   it("skips empty segments, and says nothing for nothing", () => {
     expect(joinParts([[{ text: "" }], [{ text: "5 pts" }], []])).toEqual([{ text: "5 pts" }]);
     expect(joinParts([])).toEqual([]);
-  });
-});
-
-describe("overviewFigures", () => {
-  const stake = (net: Record<string, number>, forfeited: Record<string, number> = {}) => ({
-    month: "2026-10",
-    projection: projection(net, forfeited),
-  });
-  const base = { month: "2026-10", me: "sam", rules: { currency: "GBP" as const, stakeMinor: 2000 }, housemates: 4, words: wordsFor("en", "housemates") };
-
-  it("gives your month, the stake, the housemates and the John list, in that order", () => {
-    const johns = [
-      { points: 3, everyWeeks: 1 },
-      { points: 2, everyWeeks: 2 },
-    ];
-    const figures = overviewFigures({ ...base, stake: stake({ sam: 401 }), johns }, words);
-    expect(figures.map((f) => f.key)).toEqual(["money", "stake", "people", "johns"]);
-    expect(figures[0]).toEqual({
-      key: "money",
-      value: "£4.01",
-      label: words('house.page.upIn', { month: "October" }),
-      note: "Nothing forfeited, split 1 Nov",
-      good: true,
-    });
-    expect(figures[1]).toMatchObject({ value: "£20", label: words('house.page.stakeEach') });
-    expect(figures[2]).toMatchObject({ value: "4", label: "housemates" });
-    expect(figures[3]).toMatchObject({ value: "2", label: "Johns on the list", note: "about 4 pts a week" });
-  });
-
-  it("says what you're down in words, not in green", () => {
-    const [money] = overviewFigures({ ...base, me: "tom", stake: stake({ tom: -934 }, { tom: 1000 }) }, words);
-    expect(money).toMatchObject({ value: "£9.34", label: words('house.page.downIn', { month: "October" }), note: "£10 forfeited, split 1 Nov", good: false });
-  });
-
-  it("gives what you forfeited when you're square, and when it's shared out", () => {
-    expect(overviewFigures({ ...base, stake: stake({}) }, words)[0]).toMatchObject({
-      value: "£0",
-      label: words('house.page.forfeitedIn', { month: "October" }),
-      note: words('house.page.sharedOutAlone', { day: "1 Nov" }),
-    });
-    expect(overviewFigures({ ...base, stake: stake({ sam: 0 }, { sam: 200 }) }, words)[0]).toMatchObject({ value: "£2" });
-  });
-
-  it("leaves a figure empty until it's read, and says one housemate and one John in the singular", () => {
-    const figures = overviewFigures({ ...base, month: "2026-11", housemates: 1, johns: undefined }, words);
-    expect(figures[0]).toMatchObject({ value: null, label: words('house.page.forfeitedIn', { month: "November" }) });
-    expect(figures[2].label).toBe("housemate");
-    expect(figures[3]).toMatchObject({ value: null, note: null });
-    expect(overviewFigures({ ...base, johns: [{ points: 1, everyWeeks: 1 }] }, words)[3].label).toBe("John on the list");
-    expect(overviewFigures({ ...base, johns: [] }, words)[3]).toMatchObject({ value: "0", note: null });
-  });
-});
-
-describe("monthCard", () => {
-  const stake = (net: Record<string, number>, forfeited: Record<string, number> = {}) => ({
-    month: "2026-10",
-    projection: projection(net, forfeited),
-  });
-
-  it("says you're up, the figure green, with nothing forfeited", () => {
-    expect(monthCard(stake({ sam: 401 }), "sam", "GBP", words)).toEqual({
-      label: "October so far",
-      lead: words('house.page.up'),
-      figure: "£4.01",
-      good: true,
-      meta: "Nothing forfeited, split 1 Nov",
-    });
-  });
-
-  it("says you're down, in ink, with what you forfeited", () => {
-    const card = monthCard(stake({ tom: -934 }, { tom: 1000 }), "tom", "GBP", words);
-    expect(card).toMatchObject({ lead: words('house.page.down'), figure: "£9.34", good: false });
-    expect(card.meta).toBe("£10 forfeited, split 1 Nov");
-  });
-
-  it("says nothing's forfeited yet in a quiet month, without saying it twice", () => {
-    expect(monthCard(stake({}), "sam", "GBP", words)).toEqual({
-      label: "October so far",
-      lead: words('house.page.nothingYet'),
-      figure: null,
-      good: false,
-      meta: words('house.page.sharedOutAlone', { day: "1 Nov" }),
-    });
-  });
-
-  it("says you're even when what you forfeited came back", () => {
-    const card = monthCard(stake({ sam: 0 }, { sam: 200 }), "sam", "GBP", words);
-    expect(card.lead).toBe(words('house.page.even'));
-    expect(card.meta).toBe("£2 forfeited, split 1 Nov");
-  });
-
-  it("treats someone not in the month as square", () => {
-    expect(monthCard({ month: "2026-12", projection: [] }, "sam", "EUR", words).meta).toBe(words('house.page.sharedOutAlone', { day: "1 Jan" }));
   });
 });
 
@@ -445,6 +352,24 @@ describe("a housemate's page", () => {
     ]);
     expect(recordLines(row("tom", 0), undefined, "2026-10", words).map((l) => l.key)).toEqual(["week"]);
     expect(recordLines(null, null, "2026-10", words)).toEqual([]);
+  });
+
+  it("lists Since you joined furthest ahead first, each with where they stand and no money marked", () => {
+    const line = (userId: string, me = false) => ({ userId, me, title: userId, name: userId, meta: [{ text: "4 pts" }], money: "−£2", losing: true });
+    const lines = sinceJoinedLines(
+      [line("ana", true), line("sam"), line("jo")],
+      [
+        { userId: "sam", balance: -3.4, weeksToEven: 2 },
+        { userId: "ana", balance: 0.2, weeksToEven: 0 },
+        { userId: "jo", balance: 1.1, weeksToEven: 0 },
+      ],
+      words,
+    );
+    expect(lines.map((l) => [l.userId, l.meta, l.money, l.losing])).toEqual([
+      ["jo", [{ text: "1 point ahead of the average" }], "+1", false],
+      ["ana", [{ text: "Level with the average" }], null, false],
+      ["sam", [{ text: "3.5 points behind the average" }], "−3.5", false],
+    ]);
   });
 
   it("says where they stand against their share, rounded to the half point", () => {

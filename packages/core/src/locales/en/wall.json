@@ -5,8 +5,6 @@
   "wall.history.madeAdmin": "{kind, select, family {{name} is a parent now.} other {{name} is an admin now.}}",
   "wall.history.madeMember": "{kind, select, family {{name} is a kid now.} other {{name} is a housemate now.}}",
   "wall.feed.fromJonz": "From Jonz",
-  "wall.feed.seeAll": "See all",
-  "wall.feed.seeAllOf": "See all of {wall}",
   "wall.feed.emptyTitle": "Nothing on the Wall yet",
   "wall.feed.reading": "Reading the Wall",
   "wall.feed.unreadable": "Couldn’t read the Wall. Check the connection.",

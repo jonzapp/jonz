@@ -5,7 +5,6 @@ import { Pressable, StyleSheet, Text, useWindowDimensions, View, type HostInstan
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { measurePlace, type MenuPlace } from '@/components/drop-menu';
-import { useHouseWorkspace } from '@/components/house/workspace';
 import { useContentWidth } from '@/components/screen';
 import { Meta, Title } from '@/components/text';
 import { IconButton } from '@/components/icon-button';
@@ -90,13 +89,11 @@ export function TitleBar({
   const insets = useSafeAreaInsets();
   const contentWidth = useContentWidth();
   const maxWidth = useWindowDimensions().width >= WIDE ? undefined : contentWidth;
-  // On a laptop House's pages are listed beside them, which is the way back to House.
-  const way = useHouseWorkspace().listed && back === '/house' ? undefined : back;
   const tours = useTour();
   const help = tours != null && back == null && onBack == null;
   // A docked panel's back is a chevron on the leading edge, in the bar's one line.
   const inlineBack = docked && onBack != null;
-  const pushed = way != null || (onBack != null && !inlineBack);
+  const pushed = back != null || (onBack != null && !inlineBack);
   const edge = useContext(BarEdgeContext);
   const leading = inlineBack ? (
     <IconButton
@@ -114,7 +111,7 @@ export function TitleBar({
       style={[styles.bar, { paddingTop: insets.top, backgroundColor: colors.background, borderBottomColor: colors.border }]}
     >
       <View style={[styles.inner, { maxWidth }]}>
-        {way != null ? <BackLink to={way} label={backLabel} /> : onBack && !inlineBack ? <BackLink onPress={onBack} label={backLabel} /> : null}
+        {back != null ? <BackLink to={back} label={backLabel} /> : onBack && !inlineBack ? <BackLink onPress={onBack} label={backLabel} /> : null}
         <View style={[styles.line, sub ? styles.withSub : null, pushed && styles.pushed]}>
           {leading != null ? (
             <View testID="bar-lead" style={[styles.tools, styles.lead]}>

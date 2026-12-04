@@ -1,7 +1,6 @@
 import { Fragment, type ReactNode } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 
-import { useHouseWorkspace } from '@/components/house/workspace';
 import { roomFor, useFilled } from '@/components/screen';
 import { askPanelWidth, useAskPanelOpen } from '@/hooks/use-ask-jonz';
 import { COLUMN_MIN, FILL_MAX, GUTTER, SECTION_GAP, WIDE } from '@/theme';
@@ -43,10 +42,9 @@ export function useSideBySide(): boolean {
  */
 export function useOpensBeside(): boolean {
   const windowWidth = useWindowDimensions().width;
-  const { listed } = useHouseWorkspace();
   const asking = useAskPanelOpen();
   if (windowWidth < WIDE) return false;
-  const room = roomFor(windowWidth, listed) - (asking ? askPanelWidth(windowWidth) : 0);
+  const room = roomFor(windowWidth) - (asking ? askPanelWidth(windowWidth) : 0);
   return columnsIn(Math.min(room - 2 * GUTTER, FILL_MAX)) >= 2;
 }
 
@@ -92,6 +90,31 @@ export function Pair({
       <View style={[styles.column, { flex: 1 }]} testID={testID ? `${testID}-end` : undefined}>
         {end}
       </View>
+    </View>
+  );
+}
+
+/**
+ * Stacks of sections in columns on a page that fills the room on a laptop:
+ * each of `columns` is a column, top to bottom, where they fit (each at
+ * least COLUMN_MIN). Where fewer fit, the ones that don't join the first
+ * column, under what's there; on a phone it's one stack, in order.
+ */
+export function ColumnStacks({ columns, testID }: { columns: readonly (readonly ReactNode[])[]; testID?: string }) {
+  const filled = useFilled();
+  const fit = filled === null ? 1 : Math.min(columns.length, columnsIn(filled));
+  if (fit <= 1) return <>{columns.flat().map((node, i) => <Fragment key={i}>{node}</Fragment>)}</>;
+  const shown = columns.slice(0, fit).map((column) => [...column]);
+  for (const extra of columns.slice(fit)) shown[0].push(...extra);
+  return (
+    <View style={styles.row} testID={testID}>
+      {shown.map((column, i) => (
+        <View key={i} style={[styles.column, styles.even]} testID={testID ? `${testID}-column` : undefined}>
+          {column.map((node, j) => (
+            <Fragment key={j}>{node}</Fragment>
+          ))}
+        </View>
+      ))}
     </View>
   );
 }

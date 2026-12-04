@@ -9,10 +9,9 @@ import {
   type ScrollViewInstance,
 } from 'react-native';
 
-import { useHouseWorkspace } from '@/components/house/workspace';
 import { nearEnd } from '@/components/near-end';
 import { TourScrollContext } from '@/components/tour/tour-spot';
-import { ASIDE, COLUMNS_MIN, CONTENT_MAX, FILL_MAX, GUTTER, HOUSE_NAV, RAIL, SECTION_GAP, useTheme, WIDE } from '@/theme';
+import { ASIDE, COLUMNS_MIN, CONTENT_MAX, FILL_MAX, GUTTER, RAIL, SECTION_GAP, useTheme, WIDE } from '@/theme';
 
 const ContentWidth = createContext(CONTENT_MAX);
 const TwoColumns = createContext(false);
@@ -31,13 +30,9 @@ const PageScrollContext = createContext<PageScroll>({});
 /** The docked side panel's width: ASIDE inside a GUTTER each side. */
 const SIDE = ASIDE + 2 * GUTTER;
 
-/**
- * A page's width before it has measured itself: from WIDE, the window less
- * the rail (and House's list, where House's pages are `listed` beside it);
- * on a phone, the window.
- */
-export function roomFor(windowWidth: number, listed: boolean): number {
-  return windowWidth >= WIDE ? windowWidth - RAIL - (listed ? HOUSE_NAV : 0) : windowWidth;
+/** A page's width before it has measured itself: from WIDE, the window less the rail; on a phone, the window. */
+export function roomFor(windowWidth: number): number {
+  return windowWidth >= WIDE ? windowWidth - RAIL : windowWidth;
 }
 
 /** How wide the screen's content may get: a phone's title bar lines up with it, and the Table fits its rows' words to it. */
@@ -76,7 +71,7 @@ export function useFilled(): number | null {
  * own (Columns), so the page itself holds still under the title bar. The
  * title bar keeps clear of the notch; the tabs keep clear of the home bar.
  *
- * A page that `fills` (House's pages beside its list) runs its content
+ * A page that `fills` (House's pages on a laptop) runs its content
  * across the room from WIDE, up to FILL_MAX, and lays its sections out side
  * by side with `Pair` and `Flow`; on a phone it's one column, as any page.
  */
@@ -105,10 +100,9 @@ export function Screen({
 }) {
   const { colors } = useTheme();
   const windowWidth = useWindowDimensions().width;
-  // Until the page has measured itself, the window less the rail (and House's list, beside House's pages).
+  // Until the page has measured itself, the window less the rail.
   const [measured, setMeasured] = useState<number | null>(null);
-  const { listed } = useHouseWorkspace();
-  const width = measured ?? roomFor(windowWidth, listed);
+  const width = measured ?? roomFor(windowWidth);
   const two = spreads && width >= COLUMNS_MIN;
   // From WIDE a page that fills, or one that spreads with no room for its panel, runs its content across the room.
   const filling = (fills || spreads) && !two && windowWidth >= WIDE;

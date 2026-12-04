@@ -74,9 +74,10 @@ describe("tourSteps", () => {
     expect(tourSteps("today", everyone, housemates).every((s) => s.page === "/today")).toBe(true);
   });
 
-  it("keeps House's setup step to a phone, where setup is on the page", () => {
-    expect(tourSteps("house", everyone, housemates).map((s) => s.spot)).toContain("house.setup");
-    expect(tourSteps("house", { ...everyone, wide: true }, housemates).map((s) => s.spot)).not.toContain("house.setup");
+  it("shows House's four parts on a phone and a laptop alike, all on the one page", () => {
+    const steps = ["house.table", "house.history", "house.setup", "shell.help"];
+    expect(tourSteps("house", everyone, housemates).map((s) => s.spot)).toEqual(steps);
+    expect(tourSteps("house", { ...everyone, wide: true }, housemates).map((s) => s.spot)).toEqual(steps);
   });
 
   it("walks the admin's tour across pages", () => {

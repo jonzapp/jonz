@@ -68,7 +68,8 @@ it('is the Family Pass in a family, with what a family gets', async () => {
   await open();
   expect(within(screen.getByTestId('title-bar')).getByRole('header', { name: words('house.familyPass.title') })).toBeOnTheScreen();
   expect(screen.getByTestId('pass-lead')).toHaveTextContent(words('house.familyPass.foundingLead'));
-  expect(screen.getByText(words('house.familyPass.includes'))).toBeOnTheScreen();
+  // Free and Family Pass side by side: what's free, then what the Pass adds for a family.
+  expect(screen.getByText(wordsFor('en', 'family')('house.pass.card.label'))).toBeOnTheScreen();
   expect(screen.getByText(words('house.familyPass.pocket'))).toBeOnTheScreen();
   expect(screen.getByText(words('house.familyPass.kids'))).toBeOnTheScreen();
   expect(screen.queryByText(words('house.pass.card.money'))).toBeNull();

@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { View } from 'react-native';
 
 import { OutlineBar, OutlineButton, OutlineGroup, OutlinePlate, OutlineStack, OutlineText } from '@/components/outline';
-import { Pair, useSideBySide } from '@/components/page-columns';
+import { ColumnStacks, Pair } from '@/components/page-columns';
 import { Columns, useColumns } from '@/components/screen';
 import { Group, GroupItem } from '@/components/group';
 import { INSET, OUTLINE, ROW_MIN, SECTION_GAP, SPACE } from '@/theme';
@@ -97,18 +97,11 @@ export function RecordOutline() {
   );
 }
 
-/** The figures' plate: two to a line on a phone, one line where the page fills the room. */
-function FiguresOutline() {
-  return <OutlinePlate height={useSideBySide() ? ROW_MIN + SPACE.xl : 2 * (ROW_MIN + SPACE.xl)} />;
-}
-
-/** House: the figures, then the Table and the Wall (side by side where the page fills the room), then setup. */
+/** House: Standings, History and The house (in columns where the page fills the room). */
 export function HouseOutline() {
   return (
     <OutlineStack>
-      <FiguresOutline />
-      <Pair start={<OutlineGroup rows={4} end />} end={<OutlineGroup rows={4} />} />
-      <OutlineGroup rows={3} lead="square" />
+      <ColumnStacks columns={[[<OutlineGroup key="s" rows={4} end />], [<OutlineGroup key="h" rows={4} lead="none" />], [<OutlineGroup key="r" rows={5} lead="square" />]]} />
     </OutlineStack>
   );
 }

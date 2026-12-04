@@ -2,7 +2,7 @@ import { type Currency, formatMoney, pointsLabel, listLine, wordsFor } from "@ap
 import { expect, test, type Page } from "@playwright/test";
 
 import { admin, CLIENT_URL, cleanUp, signInToClient } from "./auth";
-import { backToHouse, toHousePage } from "./house-pages";
+import { toHousePage } from "./house-pages";
 import { rightNow } from "../tests/support/clock";
 
 const words = wordsFor("en", "housemates");
@@ -157,7 +157,7 @@ test("run a house from nothing on the phone", async ({ browser }) => {
   await person.getByTestId("toggle-admin").getByRole("button", { name: words("people.person.makeAdmin") }).click();
   await expect(person.getByTestId("title-bar")).toContainText(words("people.person.role", { role: "admin" }));
   await expect(person.getByTestId("toggle-admin")).toContainText(words("people.person.makeMember"));
-  await backToHouse(page, person.getByRole("button", { name: words('common.shell.backTo', { place: words('common.section.house') }) })).click();
+  await person.getByRole("button", { name: words('common.shell.backTo', { place: words('common.section.house') }) }).click();
   await expect(page).toHaveURL(/\/house$/);
   // Your name is on You, the fourth tab (the rail's last place on a laptop).
   await page.getByTestId("tab-you").click();

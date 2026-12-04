@@ -1,11 +1,12 @@
-import { hasPass, LEGAL, PASS_TRIAL_DAYS, passDaysLeft, passWords, type Words, type PassExtra, passFirstChargeNote, passLine, passOffers, passPurchaseRefusal, type PassPurchase } from '@app/core';
+import { hasPass, LEGAL, PASS_TRIAL_DAYS, passDaysLeft, passWords, type Words, passFirstChargeNote, passLine, passOffers, passPurchaseRefusal, type PassPurchase } from '@app/core';
 import { useLocalSearchParams } from 'expo-router';
-import { CameraIcon, CheckIcon, CoinsIcon, CreditCardIcon, SparklesIcon, UserRoundIcon, type LucideIcon } from 'lucide-react-native';
+import { CreditCardIcon } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { ApiRequestError } from '@/api/base';
 import { leaveFor, passBillingUrl, passCheckoutOpen, passCheckoutUrl } from '@/api/pass';
+import { PassSection } from '@/components/house-page/pass-section';
 import { HousePage } from '@/components/house/house-page';
 import { Pair } from '@/components/page-columns';
 import { nearlyUsed, Progress } from '@/components/progress';
@@ -160,13 +161,7 @@ function PassReadOut({
 
       <Pair
         testID="pass-pair"
-        start={
-          <Section label={sign.includes}>
-            {sign.extras.map((extra) => (
-              <Row key={extra.key} leading={<RowIcon icon={EXTRA_ICON[extra.key] ?? CheckIcon} />} title={extra.title} meta={extra.meta} />
-            ))}
-          </Section>
-        }
+        start={<PassSection view={view} />}
         end={
           // Nothing to buy or manage (given the Pass for good, or someone else's paid plan): no Plans at all.
           founding || (!canManage && offers.length === 0) ? null : (
@@ -217,14 +212,6 @@ function PassReadOut({
     </>
   );
 }
-
-const EXTRA_ICON: Partial<Record<PassExtra['key'], LucideIcon>> = {
-  money: CoinsIcon,
-  proof: CameraIcon,
-  help: SparklesIcon,
-  pocket: CoinsIcon,
-  kids: UserRoundIcon,
-};
 
 /** An email to whoever runs Jonz, for a house that can't pay. */
 const askFreeLink = (words: Words) => `mailto:${LEGAL.email}?subject=${encodeURIComponent(words('house.pass.askFreeSubject'))}`;

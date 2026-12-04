@@ -13,6 +13,7 @@ import {
   type RecordJohn,
   type RecordWeek,
 } from "./record";
+import { recentRecord } from "./recent-record";
 import { wordsFor } from "./words-for";
 
 const words = wordsFor("en", "housemates");
@@ -98,6 +99,29 @@ describe("heldMark", () => {
     expect(heldMark({ outcome: "late", covered_by: null, excused: false, done_at: "x" })).toBe("late");
     expect(heldMark({ outcome: "excused", covered_by: null, excused: true, done_at: null })).toBe("skipped");
     expect(heldMark({ outcome: null, covered_by: null, excused: false, done_at: null })).toBe("open");
+  });
+});
+
+describe("recentRecord", () => {
+  it("gives everyone's last 8 started weeks, a bar a week, counting only those weeks", () => {
+    // Ten Mondays back to this week: the first two fall off, next week hasn't started.
+    const weeks = Array.from({ length: 10 }, (_, i) => week(new Date(Date.UTC(2026, 7, 10 + i * 7)).toISOString().slice(0, 10)));
+    const record = recentRecord(
+      input([john(weeks[0], "sam", { outcome: "late" }), john(weeks[2], "sam"), john(weeks[9], "ana", { outcome: null })], { weeks: [...weeks, NEXT] }),
+     words);
+    expect(record.range).toBe("Last 8 weeks");
+    expect(record.weeks.map((w) => w.starts_on)).toEqual(weeks.slice(2).map((w) => w.starts_on));
+    const sam = record.rows.find((r) => r.userId === "sam")!;
+    expect(sam.cells).toHaveLength(8);
+    expect(sam.cells[0].mark).toBe("clean");
+    // The late John in the first week is too old to count.
+    expect(sam.counts.late).toBe(0);
+    expect(sam.onTimePct).toBe(100);
+    expect(record.rows.find((r) => r.userId === "ana")!.cells.at(-1)!.mark).toBe("open");
+  });
+
+  it("says nothing's dealt yet before the first week", () => {
+    expect(recentRecord(input([], { weeks: [NEXT] }), words).range).toBe("Nothing dealt yet");
   });
 });
 

@@ -23,7 +23,7 @@ export const TOUR_SPOTS = [
   "week.more",
   "week.fairness",
   "house.table",
-  "house.wall",
+  "house.history",
   "house.setup",
   "johns.list",
   "rules.form",
@@ -36,7 +36,7 @@ export type TourPage = "/today" | "/week" | "/house" | "/house/johns" | "/house/
 /**
  * What a step can depend on, read when the tour starts: a step whose `when`
  * isn't true is left out, so "2 of 4" counts only the steps you'll see.
- * `wide` is a laptop's layout (the rail, and House's pages listed beside it).
+ * `wide` is a laptop's layout (the rail down the side).
  */
 export interface TourFacts {
   admin: boolean;
@@ -124,11 +124,10 @@ export const TOURS = {
         spot: "house.table",
       },
       {
-        spot: "house.wall",
+        spot: "house.history",
       },
       {
         spot: "house.setup",
-        when: "phone",
       },
       {
         spot: "shell.help",

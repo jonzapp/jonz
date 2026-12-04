@@ -1,13 +1,13 @@
-import { recordCounts, recordPct, type RecordMark, type RecordRow } from '@app/core';
-import { useState } from 'react';
+import { recordCounts, recordPct, type RecordMark, type RecordRow, type Words } from '@app/core';
+import { useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Avatar } from '@/components/avatar';
-import { Group, Hairline, useRowInset } from '@/components/group';
+import { Group, GroupItem, Hairline, useRowInset } from '@/components/group';
 import { Meta, RowTitle } from '@/components/text';
 import { KeyBar, MonthBars, STRIP_ROW, WeekStrip } from '@/components/week/week-strip';
 import { useWords } from '@/hooks/use-words';
-import { INSET, ROW_GAP, SPACE, useTheme } from '@/theme';
+import { ROW_GAP, SPACE, useTheme } from '@/theme';
 
 /** The fewest columns a grid has: a month of weeks. */
 const MIN_COLUMNS = 5;
@@ -20,7 +20,7 @@ const MIN_COLUMNS = 5;
  * two weeks aren't two slabs; at most a quarter's), so they line up down
  * the page. A row opens that person's breakdown: on a phone as a page of its
  * own, on a laptop beside the grid, where `chosenId`'s row is on the tint
- * with an ink edge.
+ * with an ink edge. `foot` is the grid's last line, inside it: its key.
  */
 export function RecordGrid({
   rows,
@@ -28,6 +28,7 @@ export function RecordGrid({
   nameOf,
   onOpen,
   chosenId = null,
+  foot,
 }: {
   rows: readonly RecordRow[];
   viewerId: string;
@@ -36,6 +37,8 @@ export function RecordGrid({
   onOpen: (userId: string) => void;
   /** Whose breakdown is open beside the grid, on a laptop. */
   chosenId?: string | null;
+  /** The grid's last line, inside it: its key. */
+  foot?: ReactNode;
 }) {
   const columns = Math.min(Math.max(MIN_COLUMNS, ...rows.map((r) => r.cells.length)), STRIP_ROW);
   return (
@@ -52,6 +55,7 @@ export function RecordGrid({
           chosen={row.userId === chosenId}
         />
       ))}
+      {foot}
     </Group>
   );
 }
@@ -109,28 +113,41 @@ function RecordLine({
 }
 
 /**
- * What the colours mean, the marks that show on the grid only. On Year
- * (`parts`) they name a month's parts: "Late" rather than "Something late".
+ * What the bars mean, as a grid's last line (its `foot`): a sentence on what
+ * a bar is, then each colour that shows on the grid in a word or two, on one
+ * line where they fit. `marks` are the ones to name: a grid whose sentence
+ * says this week is outlined leaves out "open".
  */
-export function RecordKey({ marks, changed = false, parts = false }: { marks: readonly RecordMark[]; changed?: boolean; parts?: boolean }) {
+export function RecordKey({ about, marks, changed = false }: { about: string; marks: readonly RecordMark[]; changed?: boolean }) {
   const words = useWords();
-  const changedBy = words('week.record.changed');
   return (
-    <View accessibilityRole="list" accessibilityLabel={words('week.record.key')} style={styles.key} testID="record-key">
-      {marks.map((mark) => (
-        <View key={mark} style={styles.keyItem}>
-          <KeyBar mark={mark} />
-          <Meta>{parts && mark !== 'open' && mark !== 'none' ? words(`week.record.parts.${mark}` as const) : words(`week.record.marks.${mark}` as const)}</Meta>
-        </View>
-      ))}
-      {changed ? (
-        <View style={styles.keyItem}>
-          <KeyBar mark="none" changed />
-          <Meta>{changedBy}</Meta>
-        </View>
-      ) : null}
-    </View>
+    <GroupItem testID="record-key">
+      <View style={styles.keyBody}>
+        <Meta>{about}</Meta>
+        {marks.length > 0 || changed ? (
+          <View accessibilityRole="list" accessibilityLabel={words('week.record.key')} style={styles.key}>
+            {marks.map((mark) => (
+              <View key={mark} style={styles.keyItem}>
+                <KeyBar mark={mark} />
+                <Meta>{keyWord(mark, words)}</Meta>
+              </View>
+            ))}
+            {changed ? (
+              <View style={styles.keyItem}>
+                <KeyBar mark="none" changed />
+                <Meta>{words('week.record.changed')}</Meta>
+              </View>
+            ) : null}
+          </View>
+        ) : null}
+      </View>
+    </GroupItem>
   );
+}
+
+/** A colour's word in the key: "Late", rather than "Something late", as the sentence above says a bar is its worst. */
+function keyWord(mark: RecordMark, words: Words): string {
+  return mark === 'open' || mark === 'none' ? words(`week.record.marks.${mark}` as const) : words(`week.record.parts.${mark}` as const);
 }
 
 const styles = StyleSheet.create({
@@ -140,6 +157,7 @@ const styles = StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'center', gap: ROW_GAP },
   name: { flex: 1, minWidth: 0 },
   pct: { flexShrink: 0 },
-  key: { paddingHorizontal: INSET, flexDirection: 'row', flexWrap: 'wrap', columnGap: SPACE.lg, rowGap: SPACE.xs },
-  keyItem: { flexDirection: 'row', alignItems: 'center', gap: SPACE.xs },
+  keyBody: { gap: SPACE.sm },
+  key: { flexDirection: 'row', flexWrap: 'wrap', columnGap: SPACE.lg, rowGap: SPACE.xs },
+  keyItem: { flexDirection: 'row', alignItems: 'center', gap: SPACE.sm },
 });
