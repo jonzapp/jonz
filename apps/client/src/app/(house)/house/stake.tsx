@@ -1,32 +1,29 @@
 import { formatMoney, memberCan, monthLabel, stakeHistory } from '@app/core';
 import { CoinsIcon, RotateCcwIcon } from 'lucide-react-native';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
 
 import { EmptyState } from '@/components/empty-state';
-import { Group } from '@/components/group';
 import { StakeHistory } from '@/components/house-page/stake-history';
 import { PageTitle } from '@/components/page-title';
 import { ReadFailed } from '@/components/read-state';
 import { ResetSheet } from '@/components/reset-sheet';
 import { Row, RowIcon } from '@/components/row';
 import { Screen } from '@/components/screen';
-import { Segmented } from '@/components/segmented';
 import { TitleBar } from '@/components/title-bar';
 import { useHouse } from '@/hooks/use-house';
 import { useMembership } from '@/hooks/use-membership';
 import { usePull } from '@/hooks/use-refresh';
 import { useStake } from '@/hooks/use-stake';
-import { INSET } from '@/theme';
 import { Waiting } from '@/components/waiting';
 import { StakeOutline } from '@/components/page-outlines';
 import { useWords } from '@/hooks/use-words';
 
 /**
- * Stake history, pushed from House's first figure: the ledger by month, every
- * forfeit naming its John, payments and shares in words, yours or the whole
- * house's. The month so far and settling up live on House. An admin can
- * let everyone off a month's forfeits from here, through the reset sheet.
+ * Money by month, pushed from House's History: the whole house's ledger by
+ * month on one page, with no switch: every forfeit naming its John and who
+ * lost it, payments in words, and the month's shares on one line. The month
+ * so far and settling up live on House. An admin can let everyone off one
+ * of the last two months from the foot of its card, through the reset sheet.
  */
 export default function StakeScreen() {
   const { session, house } = useMembership();
@@ -39,7 +36,6 @@ function StakeFor({ houseId, userId }: { houseId: string; userId: string }) {
   const { query, view } = useHouse(houseId, userId);
   const stake = useStake(houseId, query.data);
   const { refreshing, pull } = usePull(houseId, () => Promise.all([query.refetch(), stake.refetch()]));
-  const [whole, setWhole] = useState(false);
   const [letOff, setLetOff] = useState<string | null>(null);
 
   const rules = view?.snapshot.rules;
@@ -48,7 +44,7 @@ function StakeFor({ houseId, userId }: { houseId: string; userId: string }) {
       ? stakeHistory({
           ledger: stake.data.ledger,
           me: userId,
-          whole,
+          whole: true,
           members: view.snapshot.members,
           currency: rules.currency,
           zone: rules.timezone,
@@ -62,22 +58,17 @@ function StakeFor({ houseId, userId }: { houseId: string; userId: string }) {
       ? [...new Set(stake.data.ledger.filter((l) => l.kind === 'forfeit').map((l) => l.month))].sort().reverse().slice(0, 2)
       : [];
 
-  // An admin's let-offs, after the months.
-  const letOffRows =
-    forfeitMonths.length > 0 ? (
-      <Group testID="let-off">
-        {forfeitMonths.map((month) => (
-          <Row
-            key={month}
-            leading={<RowIcon icon={RotateCcwIcon} />}
-            title={words('house.resets.letOff', { month: monthLabel(month, words).split(' ')[0] })}
-            titleLines={2}
-            meta={words('house.resets.letOffMeta')}
-            onPress={() => setLetOff(month)}
-            testID={`let-off-${month}`}
-          />
-        ))}
-      </Group>
+  // An admin's Let everyone off, as the last row of that month's card.
+  const letOffRow = (month: string) =>
+    forfeitMonths.includes(month) ? (
+      <Row
+        leading={<RowIcon icon={RotateCcwIcon} />}
+        title={words('house.resets.letOff', { month: monthLabel(month, words).split(' ')[0] })}
+        titleLines={2}
+        meta={words('house.resets.letOffMeta')}
+        onPress={() => setLetOff(month)}
+        testID={`let-off-${month}`}
+      />
     ) : null;
 
   return (
@@ -105,31 +96,10 @@ function StakeFor({ houseId, userId }: { houseId: string; userId: string }) {
         ) : (
           <Waiting ready={false} label={words('house.page.readingStake')} outline={<StakeOutline />} />
         )
-      ) : nothingAtAll ? (
+      ) : nothingAtAll || empty ? (
         <EmptyState icon={CoinsIcon} title={words('house.stake.empty')} body={words('house.stake.emptyBody')} />
       ) : (
-        <>
-          <View style={styles.switch}>
-            <Segmented
-              options={[
-                { value: 'mine', label: words('house.stake.mine') },
-                { value: 'whole', label: words('house.stake.whole') },
-              ]}
-              value={whole ? 'whole' : 'mine'}
-              onChange={(value) => setWhole(value === 'whole')}
-              label={words('house.stake.show')}
-              testID="stake-span"
-            />
-          </View>
-          {empty ? (
-            <>
-              <EmptyState icon={CoinsIcon} title={words('house.stake.empty')} body={words('house.stake.emptyMine')} />
-              {letOffRows}
-            </>
-          ) : (
-            <StakeHistory months={months} after={letOffRows} afterRows={forfeitMonths.length} />
-          )}
-        </>
+        <StakeHistory months={months} footOf={letOffRow} />
       )}
       <ResetSheet
         ask={letOff ? { houseId, kind: 'letoff', month: letOff } : null}
@@ -140,8 +110,3 @@ function StakeFor({ houseId, userId }: { houseId: string; userId: string }) {
     </Screen>
   );
 }
-
-const styles = StyleSheet.create({
-  // On the leading edge, where the sections' labels start.
-  switch: { paddingHorizontal: INSET },
-});

@@ -590,10 +590,26 @@ describe("stakeHistory", () => {
 
   it("orders entries made at the same moment by when they were written", () => {
     const tie = [
-      h(entry("sam", "share", 100, "2026-09", { id: 5, created_at: "2026-10-01T00:05:00Z" })),
-      h(entry("tom", "share", 200, "2026-09", { id: 9, created_at: "2026-10-01T00:05:00Z" })),
+      h(entry("sam", "cap_refund", 100, "2026-09", { id: 5, created_at: "2026-10-01T00:05:00Z" })),
+      h(entry("tom", "cap_refund", 200, "2026-09", { id: 9, created_at: "2026-10-01T00:05:00Z" })),
     ];
     expect(stakeHistory({ ...input, ledger: tie, me: "sam", whole: true }, words)[0].lines.map((l) => l.id)).toEqual([9, 5]);
+  });
+
+  it("puts the whole house's shares for a month on one line, yours first", () => {
+    const shared = [
+      h(entry("tom", "share", 200, "2026-09", { id: 1, created_at: "2026-10-01T00:05:00Z" })),
+      h(entry("sam", "share", 401, "2026-09", { id: 2, created_at: "2026-10-01T00:05:00Z" })),
+      h(entry("tom", "forfeit", -100, "2026-09", { id: 3, created_at: "2026-09-08T08:00:00Z" }), { name: "Bins out", outcome: "late" }),
+    ];
+    expect(stakeHistory({ ...input, ledger: shared, me: "sam", whole: true }, words)[0].lines.map((l) => [l.kind, l.title, l.meta, l.amount])).toEqual([
+      ["share", words('house.stake.sharedOut'), "You +£4.01, Tom +£2", null],
+      ["late", "Bins out", "Tom, late, Tue 8 Sep", "−£1"],
+    ]);
+    // Someone else's lone share isn't called yours.
+    expect(stakeHistory({ ...input, ledger: shared.slice(0, 1), me: "sam", whole: true }, words)[0].lines[0].title).toBe(words('house.stake.sharedOut'));
+    // Yours alone keeps its own line and amount.
+    expect(stakeHistory({ ...input, ledger: shared, me: "sam", whole: false }, words)[0].lines.map((l) => [l.title, l.amount])).toEqual([[words('house.stake.share'), "+£4.01"]]);
   });
 });
 

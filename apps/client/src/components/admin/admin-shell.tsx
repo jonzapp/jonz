@@ -75,15 +75,17 @@ function AdminRail({ page }: { page: AdminPage }) {
         {ADMIN_GROUPS.map((group) => {
           const Icon = GROUP_ICON[group.key];
           const open = adminGroupOf(page).key === group.key;
-          // The open tab unfolds its pages beneath it; a one-page tab is its page.
-          const pages: readonly AdminPage[] = open && group.pages.length > 1 ? group.pages : [];
-          const marked = open && pages.length === 0;
+          // A tab named as one of its pages (Overview, Inbox) is that page; a one-page tab is its page.
+          const self: AdminPage | undefined = (group.pages as readonly AdminPage[]).find((key) => adminPage(key).label === group.label) ?? (group.pages.length === 1 ? group.pages[0] : undefined);
+          // Every other page shows beneath its tab, open or not, so nothing hides a level down.
+          const pages: readonly AdminPage[] = (group.pages as readonly AdminPage[]).filter((key) => key !== self);
+          const marked = open && self === page;
           return (
             <View key={group.key}>
               <Link href={adminPage(group.pages[0]).path as never} asChild>
                 <Pressable
                   role="tab"
-                  aria-selected={open}
+                  aria-selected={marked}
                   style={StyleSheet.flatten([styles.item, marked && { backgroundColor: colors.card }])}
                   testID={`admin-group-${group.key}`}
                 >

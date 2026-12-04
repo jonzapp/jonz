@@ -21,7 +21,7 @@ const KIND_ICON: Record<HistoryKind, LucideIcon> = {
 };
 
 /** A month of the ledger: a section with a row for each entry. */
-function LedgerMonth({ month }: { month: HistoryMonth }) {
+function LedgerMonth({ month, foot }: { month: HistoryMonth; foot?: ReactNode }) {
   const { colors } = useTheme();
   return (
     <Section label={month.label} testID="ledger-month">
@@ -41,6 +41,7 @@ function LedgerMonth({ month }: { month: HistoryMonth }) {
           />
         );
       })}
+      {foot}
     </Section>
   );
 }
@@ -51,24 +52,20 @@ function LedgerMonth({ month }: { month: HistoryMonth }) {
  * its amount in hazard; shares and refunds are said in words, signed in
  * ink. A payment says who paid whom, its amount in ink without a sign
  * (core's HistoryLine says why); one between two others has no amount:
- * it's theirs. `after` (an admin's let-offs, `afterRows` tall) follows the
- * months. On a laptop the months sit in columns (`Flow`), newest at the
+ * it's theirs. `footOf` adds a month's last rows (an admin's Let everyone
+ * off, inside its own month's card). On a laptop the months sit in columns (`Flow`), newest at the
  * top left; on a phone, one under another.
  */
 export function StakeHistory({
   months,
-  after,
-  afterRows = 0,
+  footOf,
 }: {
   months: readonly HistoryMonth[];
-  after?: ReactNode;
-  afterRows?: number;
+  footOf?: (month: string) => ReactNode;
 }) {
-  const items: FlowItem[] = months.map((month) => ({
-    key: month.month,
-    weight: month.lines.length + 1,
-    node: <LedgerMonth month={month} />,
-  }));
-  if (after) items.push({ key: 'after', weight: afterRows, node: after });
+  const items: FlowItem[] = months.map((month) => {
+    const foot = footOf?.(month.month);
+    return { key: month.month, weight: month.lines.length + (foot ? 2 : 1), node: <LedgerMonth month={month} foot={foot} /> };
+  });
   return <Flow items={items} testID="ledger-months" />;
 }

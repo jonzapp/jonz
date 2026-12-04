@@ -249,7 +249,8 @@ function historyLine(row: HistoryRow, input: { me: string; whole: boolean; membe
       };
     }
     case "share":
-      return { id: row.id, kind: "share", title: words('house.stake.share'), meta: whose(day), amount: signed, losing: false };
+      // On the whole house's, someone else's share isn't "yours".
+      return { id: row.id, kind: "share", title: whole && row.user_id !== me ? words('house.stake.sharedOut') : words('house.stake.share'), meta: whose(day), amount: signed, losing: false };
     case "cap_refund":
       return { id: row.id, kind: "cap_refund", title: words('house.stake.capRefund'), meta: whose(day), amount: signed, losing: false };
     case "payment": {
@@ -310,5 +311,25 @@ export function stakeHistory(input: {
   }
   return [...months.keys()]
     .sort((a, b) => b.localeCompare(a))
-    .map((month) => ({ month, label: monthLabel(month, words), lines: months.get(month)! }));
+    .map((month) => ({ month, label: monthLabel(month, words), lines: input.whole ? sharedOnce(months.get(month)!, input, words) : months.get(month)! }));
+}
+
+/**
+ * The whole house's month with its shares on one line where the first one
+ * was: a month closes with a share for everyone, and four rows each saying
+ * the same thing read as clutter. The line says who got what ("You +£3.67,
+ * Sam +£4"), yours first, then as they were written, and carries no amount of its own.
+ */
+function sharedOnce(lines: HistoryLine[], input: { ledger: readonly HistoryRow[]; me: string; members: readonly Named[]; currency: Currency }, words: Words): HistoryLine[] {
+  const shares = lines.filter((l) => l.kind === "share");
+  if (shares.length < 2) return lines;
+  const byId = new Map(input.ledger.map((r) => [r.id, r]));
+  // Yours first: it's the one you came to read.
+  const ordered = [...shares].sort((a, b) => Number(byId.get(b.id)!.user_id === input.me) - Number(byId.get(a.id)!.user_id === input.me));
+  const parts = ordered.map((l) => {
+    const row = byId.get(l.id)!;
+    return `${called(input.members, row.user_id, input.me, words)} ${formatSigned(row.amount_minor, input.currency, words)}`;
+  });
+  const merged: HistoryLine = { id: shares[0].id, kind: "share", title: words('house.stake.sharedOut'), meta: parts.join(COMMA), amount: null, losing: false };
+  return lines.flatMap((l) => (l.kind !== "share" ? [l] : l === shares[0] ? [merged] : []));
 }

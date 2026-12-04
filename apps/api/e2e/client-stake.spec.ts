@@ -71,7 +71,7 @@ test("a closed month's debt is settled once the person paid marks it received", 
   // Ben's House follows, live.
   await expect(owed).toHaveCount(0);
 
-  // Stake history says so once, from her side, however it's shown.
+  // Money by month says so once, from her side, with no switch.
   await expect(avaHouse.getByTestId("settle-up")).toHaveCount(0);
   // Money by month, under History, opens Stake history.
   await avaHouse.getByTestId("to-stake").getByRole("link").click();
@@ -79,6 +79,5 @@ test("a closed month's debt is settled once the person paid marks it received", 
   const stake = avaPage.getByTestId("stake-screen");
   const paid = stake.getByTestId("ledger-entry").filter({ hasText: words('house.stake.paid', { from: "Ben", to: words('house.stake.yourself') }) });
   await expect(paid).toHaveCount(1);
-  await stake.getByRole("radio", { name: words('house.stake.whole') }).click();
-  await expect(paid).toHaveCount(1);
+  await expect(stake.getByRole("radio")).toHaveCount(0);
 });

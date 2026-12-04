@@ -11,7 +11,7 @@ import { Button } from '@/components/button';
 import { Field } from '@/components/field';
 import { Group, GroupItem } from '@/components/group';
 import { HouseTimeNote, type HouseClock } from '@/components/house-time-note';
-import { Row, RowIcon } from '@/components/row';
+import { Row } from '@/components/row';
 import { Section } from '@/components/section';
 import { Calendar, DAY_HEIGHT, type DateRange } from '@/components/calendar';
 import { Sheet } from '@/components/sheet';
@@ -128,15 +128,18 @@ export function AwayMonth({
             </View>
           ))}
         </View>
-        <View style={styles.key} aria-hidden>
-          {[1, 2, 3].map((n) => (
-            <View key={n} style={styles.keyItem}>
-              <View style={[styles.swatch, { backgroundColor: shadeOf(colors, n) }]} />
-              <Meta>{awayShade(n, words)}</Meta>
-            </View>
-          ))}
+        {/* The key is the card's last words before Book: what the shades mean, then the shades on one line. */}
+        <View style={styles.keyBlock} testID="away-key">
+          <Meta>{nobody ? words('house.away.nobody') : words('house.away.keyIntro')}</Meta>
+          <View style={styles.key} aria-hidden>
+            {[1, 2, 3].map((n) => (
+              <View key={n} style={styles.keyItem}>
+                <View style={[styles.swatch, { backgroundColor: shadeOf(colors, n) }]} />
+                <Meta>{awayShade(n, words)}</Meta>
+              </View>
+            ))}
+          </View>
         </View>
-        {nobody ? <Body>{words('house.away.nobody')}</Body> : <Meta>{words('house.away.tapADay')}</Meta>}
         <BookAway houseId={houseId} today={today} weekStarts={weekStarts} periods={periods} people={people} me={me} clock={clock} />
       </GroupItem>
       <DaySheet day={day} periods={periods} people={people} me={me} onDay={open} onClose={() => setDay(null)} />
@@ -236,39 +239,62 @@ function DaySheet({
   );
 }
 
-/** Your own trips still to come, as rows for a group, each with a way to cancel it or to come back early. */
-export function MyTrips({ houseId, periods, today }: { houseId: string; periods: AwayPeriod[]; today: string }) {
-  if (periods.length === 0) return null;
+/**
+ * Everyone's time away still to come, soonest first, as rows for a group:
+ * who, when and where, and whether they're away now. Your own have Cancel
+ * (or I'm back, once you've gone) at the end of the row. With nobody away
+ * ahead, one line says so.
+ */
+export function HouseTrips({
+  houseId,
+  periods,
+  people,
+  me,
+  today,
+}: {
+  houseId: string;
+  periods: AwayPeriod[];
+  people: Housemate[];
+  me: string;
+  today: string;
+}) {
+  const words = useWords();
+  const trips = upcomingTrips(periods, today);
+  if (trips.length === 0) return <Row title={words('house.away.nobodyAhead')} testID="no-trips" />;
   return (
     <>
-      {periods.map((p) => (
-        <TripRow key={p.id} houseId={houseId} period={p} today={today} />
+      {trips.map((p) => (
+        <TripRow key={p.id} houseId={houseId} period={p} today={today} me={me} people={people} />
       ))}
     </>
   );
 }
 
-function TripRow({ houseId, period, today }: { houseId: string; period: AwayPeriod; today: string }) {
+function TripRow({ houseId, period, today, me, people }: { houseId: string; period: AwayPeriod; today: string; me: string; people: Housemate[] }) {
   const words = useWords();
   const move = useMove(houseId);
+  const mine = period.userId === me;
   const range = dateRange(period.startsOn, period.endsOn, words);
   const label = tripStarted(period, today) ? words('house.away.back') : words('house.away.cancel');
+  const name = people.find((p) => p.userId === period.userId)?.name ?? words('common.shell.formerHousemate');
   return (
     <>
       <Row
-        leading={<RowIcon icon={PlaneIcon} />}
-        title={range}
-        meta={tripMeta(period, today, words) || undefined}
+        leading={<Avatar name={name} userId={period.userId} me={mine} />}
+        title={mine ? words('house.away.you') : name}
+        meta={[range, tripMeta(period, today, words)].filter(Boolean).join(', ')}
         trailing={
-          <TextButton
-            label={label}
-            align="end"
-            accessibilityLabel={`${label}, ${range}`}
-            disabled={move.pending}
-            onPress={() => void move.run(() => cancelAway(period.id))}
-          />
+          mine ? (
+            <TextButton
+              label={label}
+              align="end"
+              accessibilityLabel={`${label}, ${range}`}
+              disabled={move.pending}
+              onPress={() => void move.run(() => cancelAway(period.id))}
+            />
+          ) : undefined
         }
-        testID="my-trip"
+        testID={mine ? 'my-trip' : 'house-trip'}
       />
       {move.problem ? (
         <GroupItem>
@@ -453,7 +479,8 @@ const styles = StyleSheet.create({
   today: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, borderRadius: RADIUS, borderWidth: 2 },
   todayInner: { flex: 1, borderRadius: RADIUS - 2, borderWidth: 2 },
   todayNumber: { fontFamily: FONT.extrabold },
-  key: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: SPACE.lg },
+  keyBlock: { gap: SPACE.sm },
+  key: { flexDirection: 'row', flexWrap: 'wrap', gap: SPACE.lg },
   keyItem: { flexDirection: 'row', alignItems: 'center', gap: SPACE.xs + 2 },
   swatch: { width: 14, height: 14, borderRadius: MARK_RADIUS * 2 },
   home: { flexDirection: 'row', flexWrap: 'wrap', gap: SPACE.md },
