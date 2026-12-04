@@ -111,12 +111,12 @@ describe("johnRow", () => {
     expect(row({ status: "missed" })).toMatchObject({ tick: "open", tickLabel: "Missed", hazardEdge: true, trailing: "status" });
   });
 
-  it("offers Undo on your tick being checked, and a housemate's tick shows its mark and opens on Dispute", () => {
+  it("offers Undo on your tick still open to questions, and a housemate's counts as done, its points trailing, and opens on Dispute", () => {
     expect(row({ status: "checking" })).toMatchObject({ tick: "checking", trailing: "undo", focus: null });
     expect(row({ userId: "megan", status: "checking" })).toMatchObject({
       tick: "checking",
-      tickLabel: "Ticked, being checked",
-      trailing: "status",
+      tickLabel: "Done, open to questions",
+      trailing: "points",
       focus: "dispute",
     });
   });
@@ -184,10 +184,10 @@ describe("johnRow's meta line", () => {
     expect(meta({ status: "missed", dueAt: new Date("2026-10-15T08:00:00Z") })).toBe("Kitchen, was due Thu 15 Oct");
   });
 
-  it("says when a tick stands, yours or a housemate's", () => {
-    expect(meta({ userId: "megan", kindName: "Bins", status: "checking", standsAt: at(21) })).toBe("Bins, stands in 21h");
-    expect(meta({ status: "checking", standsAt: at(0.5) })).toBe("Kitchen, stands in 30 min");
-    expect(meta({ status: "checking", standsAt: at(-1) })).toBe("Kitchen, stands any minute");
+  it("says how long a tick is open to questions, yours or a housemate's", () => {
+    expect(meta({ userId: "megan", kindName: "Bins", status: "checking", standsAt: at(21) })).toBe("Bins, open to questions until tomorrow 12:00");
+    expect(meta({ status: "checking", standsAt: at(0.5) })).toBe("Kitchen, open to questions until today 15:30");
+    expect(meta({ status: "checking", standsAt: at(-1) })).toBe("Kitchen, open to questions a moment longer");
     expect(meta({ status: "checking", standsAt: null })).toBe("Kitchen");
     // A kid's tick in a family: no closing time, it waits for a parent.
     expect(meta({ status: "checking", standsAt: null, awaitsOk: true })).toBe("Kitchen, waiting for a parent’s OK");

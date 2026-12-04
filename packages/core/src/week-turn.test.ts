@@ -181,7 +181,7 @@ describe("a day that waits, as Rules reads it", () => {
     const rules = rulesOf({ ...row, next_week_starts: 4 });
     expect(rules).toMatchObject({ weekStarts: 1, weekStartsNext: 4 });
     expect(rulesRows(rules, 100, words).slice(-2)).toEqual([
-      { label: "Weeks start", value: "Monday, London time" },
+      { label: "Weeks start", value: "Monday, London time", about: "When each week’s Johns are dealt." },
       { label: "After this week", value: "Thursday" },
     ]);
     // The form opens on the day that was asked for, so saving anything else keeps it.

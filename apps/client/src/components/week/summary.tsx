@@ -7,15 +7,13 @@ import { HAIR, INSET, MARK_GAP, MARK_RADIUS, RADIUS, SPACE, TAP, type Theme, use
 import { useWords } from '@/hooks/use-words';
 
 /**
- * Each part's colour: done green, checking green at 40%, disputed ink,
- * overdue hazard, to go grey (muted ink at 40%, which reads on the pavement
- * in both looks, where the hairline colour vanishes at night). At night
- * checking is green at 60%, or it would be as dark as to go beside it.
+ * Each part's colour: done green (a fresh tick too), disputed ink, overdue
+ * hazard, to go grey (muted ink at 40%, which reads on the pavement in both
+ * looks, where the hairline colour vanishes at night).
  */
-function partColour({ colors, scheme }: Theme, part: WeekPart): string {
+function partColour({ colors }: Theme, part: WeekPart): string {
   return {
     done: colors.good,
-    checking: withAlpha(colors.good, scheme === 'dark' ? 0.6 : 0.4),
     disputed: colors.foreground,
     overdue: colors.hazard,
     toGo: withAlpha(colors.mutedForeground, 0.4),
@@ -157,7 +155,7 @@ const styles = StyleSheet.create({
   segment: { flexGrow: 1, flexBasis: 0 },
   faded: { opacity: 0.3 },
   legend: { flexDirection: 'row', marginTop: SPACE.xs, columnGap: SPACE.xs },
-  // Each part as wide as its words, sharing what's left: "checking" and "disputed" stay whole on a small phone.
+  // Each part as wide as its words, sharing what's left: "disputed" and "overdue" stay whole on a small phone.
   part: {
     flexGrow: 1,
     flexShrink: 1,

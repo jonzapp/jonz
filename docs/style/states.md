@@ -4,11 +4,17 @@
 
 **One status map,** `STATUS_MARK` in core, for Today, Week, the John sheet
 and the Wall: upcoming shows nothing; due soon an outline mark with a clock;
-checking an outline mark with a tick; done a green tick; late a hazard clock
-and "Late"; overdue a hazard triangle; missed a hazard X; disputed a hazard
-flag; excused a quiet shield. Overdue and missed rows also wear the 4pt
-hazard edge. Today's next John's plate turns hazard once it's overdue.
-(Focus, #17; #60)
+done a green tick; late a hazard clock and "Late"; overdue a hazard
+triangle; missed a hazard X; disputed a hazard flag; excused a quiet shield.
+Overdue and missed rows also wear the 4pt hazard edge. Today's next John's
+plate turns hazard once it's overdue. (Focus, #17; #60)
+
+**A tick counts as done at once.** While the others can still question it,
+it is counted and marked as done (the Week's bar, a person's "1 of 2 done")
+and its row says so in a quiet line, "open to questions until tomorrow
+18:40", never "checking" or "stands in 24h". It stays out of the Done fold,
+where its Undo and Dispute are, until the question closes. (Tick counts as
+done, 4 Dec)
 
 ## Waiting
 

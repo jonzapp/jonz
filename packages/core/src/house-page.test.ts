@@ -3,7 +3,7 @@ import { wordsFor } from "./words-for";
 
 import type { AwayPeriod } from "./away";
 import { awayLines, moneyLines, owingLines, perkLines, recordLines, shareLine, sinceJoinedLines, stakeHistory, type HistoryRow } from "./house-person";
-import { joinParts, monthAbbr, monthsInWords, monthWord, owedMonths, settleRows, shareOutDay, stakeRules, tableLines, tableMetaFit, type PageMember } from "./house-page";
+import { joinParts, monthAbbr, monthsInWords, monthWord, owedMonths, settleRows, shareOutDay, stakeRules, standingsKey, tableLines, tableMetaFit, type PageMember } from "./house-page";
 import type { TableRow } from "./points";
 import { buildStake, type LedgerRow } from "./stake";
 
@@ -594,5 +594,23 @@ describe("stakeHistory", () => {
       h(entry("tom", "share", 200, "2026-09", { id: 9, created_at: "2026-10-01T00:05:00Z" })),
     ];
     expect(stakeHistory({ ...input, ledger: tie, me: "sam", whole: true }, words)[0].lines.map((l) => l.id)).toEqual([9, 5]);
+  });
+});
+
+describe("standingsKey", () => {
+  it("says what the points are, then what the money beside them is", () => {
+    expect(standingsKey("week", "stake", words)).toBe(
+      "Points for Johns done this week: all of them on time, half if late. The money is where each of you stands this month.",
+    );
+    expect(standingsKey("month", "pocket", words)).toBe(
+      "Points for Johns done this month: all of them on time, half if late. The money is pocket money earned this month.",
+    );
+    expect(standingsKey("month", null, words)).toBe("Points for Johns done this month: all of them on time, half if late.");
+  });
+
+  it("says since you joined is each one's share, with no money", () => {
+    expect(standingsKey("joined", "stake", words)).toBe(
+      "How far ahead of or behind their fair share of the work each of you is, since you joined.",
+    );
   });
 });

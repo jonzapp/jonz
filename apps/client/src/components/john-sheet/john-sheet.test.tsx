@@ -476,10 +476,10 @@ describe('a John done together, and help', () => {
 });
 
 describe('your tick, being checked', () => {
-  it('says when it stands, and undoes it', async () => {
+  it('says how long it is open to questions, and undoes it', async () => {
     await show(house([binsOut({ done_at: at(-1) })]));
     const body = await openOn('Open a1');
-    expect(within(body).getByTestId('ticked-line')).toHaveTextContent(/^You ticked this .+, stands in 2[23]h$/);
+    expect(within(body).getByTestId('ticked-line')).toHaveTextContent(/^You ticked this .+, open to questions until (today|tomorrow) \d\d:\d\d$/);
     expect(within(body).queryByRole('button', { name: words('john.row.markDone') })).toBeNull();
     await fireEvent.press(within(body).getByRole('button', { name: words('john.row.undo') }));
     expect(undoDone).toHaveBeenCalledWith('a1');
@@ -622,10 +622,10 @@ describe("a housemate's John", () => {
     expect(notChangeResult(body)).toEqual([]);
   });
 
-  it('says who ticked it and when it stands, and disputes it in place', async () => {
+  it('says who ticked it and how long it is open to questions, and disputes it in place', async () => {
     await show();
     const body = await openOn('Open a4');
-    expect(within(body).getByTestId('ticked-line')).toHaveTextContent(/^Sam ticked this .+, stands in 2[23]h$/);
+    expect(within(body).getByTestId('ticked-line')).toHaveTextContent(/^Sam ticked this .+, open to questions until (today|tomorrow) \d\d:\d\d$/);
     await fireEvent.press(within(body).getByRole('button', { name: words('john.dispute.open') }));
     expect(within(body).getByTestId('dispute-reason')).toBeOnTheScreen();
     expect(within(body).getByTestId('send-dispute')).toBeOnTheScreen();
@@ -695,7 +695,7 @@ describe("covering a housemate's John", () => {
   it("says who covered it, and lets the coverer take it back", async () => {
     await show(house([binsOut(), samsBath({ due_at: at(-5), done_at: at(-1), covered_by: 'priya' })]));
     const body = await openOn('Open a4');
-    expect(within(body).getByTestId('ticked-line')).toHaveTextContent(/^You covered this .+, stands in 2[23]h$/);
+    expect(within(body).getByTestId('ticked-line')).toHaveTextContent(/^You covered this .+, open to questions until (today|tomorrow) \d\d:\d\d$/);
     await fireEvent.press(within(body).getByRole('button', { name: words('john.row.undo') }));
     expect(undoCover).toHaveBeenCalledWith('a4');
     expect(undoDone).not.toHaveBeenCalled();

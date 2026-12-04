@@ -183,7 +183,7 @@ describe('Next up', () => {
     // The tick waits for the house in the rest of the week, with Undo.
     const rows = within(screen.getByTestId('rest-of-week')).getAllByTestId('my-john');
     expect(rows[0]).toHaveTextContent(/Bins out/);
-    expect(rows[0]).toHaveTextContent(/Bins, stands in 2\dh/);
+    expect(rows[0]).toHaveTextContent(/Bins, open to questions until (today|tomorrow) \d\d:\d\d/);
   });
 
   it('ticks with a photo from the camera', async () => {

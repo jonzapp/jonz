@@ -86,9 +86,9 @@ describe("a tick waiting for an OK", () => {
     const item = boardOf([row("Feed the fish", { done_at: at(-2).toISOString(), awaits_ok: true })]).items[0];
     expect(item).toMatchObject({ status: "checking", awaitsOk: true, standsAt: null });
     const viewing = { people: PEOPLE, viewerId: "sam", rules: RULES, zone: RULES.timezone, words };
-    expect(tickedLine(item, { ...viewing, now })).toBe("Leo ticked this at 10:00, waiting for a parent’s OK, stands in 3 days");
+    expect(tickedLine(item, { ...viewing, now })).toBe("Leo ticked this at 10:00, waiting for a parent’s OK, counts as OK in 3 days");
     // Past the three days, until the clock's next tick lets it stand.
-    expect(tickedLine(item, { ...viewing, now: at(71) })).toContain(`waiting for a parent’s OK, ${words('john.sheet.standsSoon')}`);
+    expect(tickedLine(item, { ...viewing, now: at(71) })).toContain(`waiting for a parent’s OK, ${words('john.sheet.okSoon')}`);
   });
 });
 

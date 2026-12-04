@@ -1,4 +1,4 @@
-import { localDate, monthOf, monthWord, pocketMoney, sinceJoinedLines, tableLines, type PocketView, type TableLine } from '@app/core';
+import { localDate, monthOf, monthWord, pocketMoney, sinceJoinedLines, standingsKey, tableLines, type PocketView, type TableLine } from '@app/core';
 import type { UseQueryResult } from '@tanstack/react-query';
 import { InfoIcon, UserRoundPlusIcon, UserPlusIcon } from 'lucide-react-native';
 import { useState } from 'react';
@@ -18,6 +18,7 @@ import { ReadFailed } from '@/components/read-state';
 import { Row, RowIcon } from '@/components/row';
 import { useContentWidth } from '@/components/screen';
 import { Section } from '@/components/section';
+import { Meta } from '@/components/text';
 import type { HouseView } from '@/hooks/use-house';
 import { TourSpot } from '@/components/tour/tour-spot';
 import { Waiting } from '@/components/waiting';
@@ -109,7 +110,13 @@ export function TableSection({
           testID="house-table"
         >
           {lines ? (
-            lines.map((line) => <Standing key={line.userId} line={line} />)
+            <>
+              {lines.map((line) => <Standing key={line.userId} line={line} />)}
+              {/* What the numbers mean, under them. */}
+              <GroupItem testID="standings-key">
+                <Meta>{standingsKey(span, lines.some((line) => line.money != null) ? (family ? 'pocket' : 'stake') : null, words)}</Meta>
+              </GroupItem>
+            </>
           ) : (
             table.isError ? (
               <GroupItem>

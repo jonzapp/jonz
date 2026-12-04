@@ -171,7 +171,7 @@ describe("STATUS_MARK", () => {
       expect(statusWord(status, words)).toBeTruthy();
       expect(statusLabel(status, words)).toBeTruthy();
     }
-    expect(statusLabel("checking", words)).toBe("Done, being checked");
+    expect(statusLabel("checking", words)).toBe("Done, open to questions");
   });
 
   it("shows nothing for an upcoming John: its time is in the meta line", () => {
@@ -184,8 +184,8 @@ describe("STATUS_MARK", () => {
     expect(statusWord("late", words)).toBe("Late");
   });
 
-  it("keeps green for done alone", () => {
-    expect(statuses.filter((s) => STATUS_MARK[s].tone === "good")).toEqual(["done"]);
+  it("keeps green for done alone, a tick open to questions counting as done", () => {
+    expect(statuses.filter((s) => STATUS_MARK[s].tone === "good").sort()).toEqual(["checking", "done"]);
   });
 
   it("gives every mark that shows an icon and a word", () => {

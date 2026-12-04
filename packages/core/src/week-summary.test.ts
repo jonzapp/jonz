@@ -95,44 +95,43 @@ const MOCKUP: BoardItem[] = [
 const MEMBERS = ["priya", "sam", "tom", "megan"];
 
 describe("weekPart and weekFinished", () => {
-  it("puts every status in exactly one of the five parts", () => {
+  it("puts every status in exactly one of the four parts, a tick open to questions counting as done", () => {
     for (const status of ALL) expect(WEEK_PARTS).toContain(weekPart(status));
-    expect(ALL.map(weekPart)).toEqual(["toGo", "toGo", "overdue", "checking", "disputed", "done", "done", "overdue", "done"]);
+    expect(ALL.map(weekPart)).toEqual(["toGo", "toGo", "overdue", "done", "disputed", "done", "done", "overdue", "done"]);
   });
 
-  it("folds away only what's finished: done, late and excused", () => {
+  it("folds away only what's finished: done, late and excused, a fresh tick staying out where it can be undone or questioned", () => {
     expect(ALL.filter(weekFinished)).toEqual(["done", "late", "excused"]);
   });
 });
 
 describe("weekSummary", () => {
-  it("adds up to the week's Johns: the mockup's 5, 2, 1, 1 and 2 make 11", () => {
+  it("adds up to the week's Johns: the mockup's 7, 1, 1 and 2 make 11, its two fresh ticks counted as done", () => {
     const summary = weekSummary(MOCKUP, words);
     expect(summary.total).toBe(11);
     expect(summary.parts.map((p) => [p.part, p.count])).toEqual([
-      ["done", 5],
-      ["checking", 2],
+      ["done", 7],
       ["disputed", 1],
       ["overdue", 1],
       ["toGo", 2],
     ]);
     expect(summary.parts.reduce((sum, p) => sum + p.count, 0)).toBe(summary.total);
-    expect(summary.spoken).toBe("11 Johns: 5 done, 2 checking, 1 disputed, 1 overdue, 2 to go");
+    expect(summary.spoken).toBe("11 Johns: 7 done, 1 disputed, 1 overdue, 2 to go");
   });
 
   it("adds up for every mix of statuses, a disputed tick counted once (never as done too)", () => {
     const items = ALL.map((status, i) => item(`a${i}`, { status }));
     const summary = weekSummary(items, words);
     expect(summary.parts.reduce((sum, p) => sum + p.count, 0)).toBe(ALL.length);
-    expect(summary.parts.find((p) => p.part === "done")!.count).toBe(3);
+    expect(summary.parts.find((p) => p.part === "done")!.count).toBe(4);
     expect(summary.parts.find((p) => p.part === "overdue")!.count).toBe(2);
   });
 
-  it("keeps all five parts at zero, and says so, for an empty week", () => {
+  it("keeps all four parts at zero, and says so, for an empty week", () => {
     const summary = weekSummary([], words);
     expect(summary.total).toBe(0);
-    expect(summary.parts.map((p) => p.count)).toEqual([0, 0, 0, 0, 0]);
-    expect(summary.parts.map((p) => p.label)).toEqual(["done", "checking", "disputed", "overdue", "to go"]);
+    expect(summary.parts.map((p) => p.count)).toEqual([0, 0, 0, 0]);
+    expect(summary.parts.map((p) => p.label)).toEqual(["done", "disputed", "overdue", "to go"]);
     expect(summary.spoken).toBe("No Johns this week");
   });
 
@@ -150,7 +149,7 @@ describe("the filter", () => {
 
   it("lets go once its part is empty, as when the last overdue John is ticked", () => {
     const summary = weekSummary([item("a", { status: "checking" })], words);
-    expect(liveWeekFilter(summary, "checking")).toBe("checking");
+    expect(liveWeekFilter(summary, "done")).toBe("done");
     expect(liveWeekFilter(summary, "overdue")).toBeNull();
     expect(liveWeekFilter(summary, null)).toBeNull();
   });
@@ -176,8 +175,9 @@ describe("weekPeople", () => {
     expect(tom.folded.map((i) => i.id)).toEqual(["mop"]);
     expect([tom.done, tom.total]).toEqual([1, 3]);
     const sam = weekPeople(MOCKUP, MEMBERS, "sam")[0];
-    // Due soon before being checked, whatever the due times.
+    // Due soon before a fresh tick, whatever the due times; the tick counts as done, but stays out until it can't be questioned.
     expect(sam.rows.map((i) => i.id)).toEqual(["towels", "fridge"]);
+    expect([sam.done, sam.total]).toEqual([2, 3]);
   });
 
   it("orders ties by when they're due", () => {
@@ -197,10 +197,10 @@ describe("weekPeople", () => {
   it("with a filter, shows only the people with Johns in it, unfolded", () => {
     const done = weekPeople(MOCKUP, MEMBERS, "sam", "done");
     expect(done.map((p) => [p.userId, p.rows.length, p.folded.length])).toEqual([
-      ["sam", 1, 0],
+      ["sam", 2, 0],
       ["priya", 2, 0],
       ["tom", 1, 0],
-      ["megan", 1, 0],
+      ["megan", 2, 0],
     ]);
     // The header still counts the whole week.
     expect(done[1].total).toBe(3);
@@ -222,7 +222,7 @@ describe("weekList", () => {
   });
 
   it("with a filter, lists only that part, unfolded", () => {
-    expect(weekList(MOCKUP, "checking")).toEqual({ rows: [MOCKUP[1], MOCKUP[9]], folded: [] });
+    expect(weekList(MOCKUP, "disputed")).toEqual({ rows: [MOCKUP[3]], folded: [] });
     expect(weekList([], "done")).toEqual({ rows: [], folded: [] });
   });
 });
@@ -338,8 +338,8 @@ describe("weekSpokenRow", () => {
     expect(weekSpokenRow({ name: "Descale the kettle", status: "overdue" }, "Kitchen, was due Sun", "Tom", 1, words)).toBe(
       "Descale the kettle, Kitchen, was due Sun, Tom, 1 pt, Overdue",
     );
-    expect(weekSpokenRow({ name: "Bins out", status: "checking" }, "Bins, stands in 21h", "You", 0, words)).toBe(
-      "Bins out, Bins, stands in 21h, You, 0 pts, Done, being checked",
+    expect(weekSpokenRow({ name: "Bins out", status: "checking" }, "Bins, open to questions until tomorrow 09:00", "You", 0, words)).toBe(
+      "Bins out, Bins, open to questions until tomorrow 09:00, You, 0 pts, Done, open to questions",
     );
   });
 

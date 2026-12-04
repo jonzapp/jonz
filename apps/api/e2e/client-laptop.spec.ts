@@ -342,10 +342,10 @@ test("each place spreads out on a laptop, and a narrow window keeps the phone's 
   await shoot(page, "pass");
   await noScrollbars(page);
 
-  // A housemate's page: their record, share, streak, money and time away in two columns, an admin's actions among them.
+  // A housemate's page: their record, share, streak, money and time away in three columns (the whole width, with no list of House's pages beside it), an admin's actions among them.
   await page.goto(`/house/people/${housemateIds[0]}`);
   const person = page.getByTestId("person-screen");
-  await expect(person.getByTestId("person-sections-column")).toHaveCount(2);
+  await expect(person.getByTestId("person-sections-column")).toHaveCount(3);
   await expect(person.getByTestId("person-sections-column").first().getByTestId("person-record")).toBeVisible();
   await expect(person.getByTestId("person-admin")).toBeVisible();
   await fillsTheRoom(page, person.getByTestId("person-sections-column").last());
@@ -369,7 +369,7 @@ test("each place spreads out on a laptop, and a narrow window keeps the phone's 
   await page.goto("/house/wall");
   // The Wall alone: no History beside it, its Undo is in each post's sheet.
   await expect(page.getByTestId("wall-screen").getByTestId("wall-day").first()).toBeVisible();
-  await expect(page.getByTestId("history-section")).toHaveCount(0);
+  await expect(page.getByTestId("wall-screen").getByTestId("history-section")).toHaveCount(0);
   await expect(page.getByTestId("wall-shows")).toHaveCount(0);
   await shoot(page, "wall");
   // The admins beside the rules they can change.

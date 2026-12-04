@@ -52,9 +52,9 @@ const LAPTOP = { width: 1440, height: 900, scale: 1, fontScale: 1 };
 
 /**
  * Priya's two open Johns (Bins out, Hoover the stairs) and one done (Wipe the
- * hob); Sam's Clean the bath ticked and being checked, and his Mop the floor
- * disputed by Cal, waiting for Priya's vote. 1 done, 1 checking, 1 disputed,
- * 2 to go: five Johns.
+ * hob); Sam's Clean the bath ticked and still open to questions (done, as a
+ * tick counts at once), and his Mop the floor disputed by Cal, waiting for
+ * Priya's vote. 2 done, 1 disputed, 2 to go: five Johns.
  */
 function busyWeek(overrides: Parameters<typeof snapshot>[0] = {}) {
   return snapshot({
@@ -142,10 +142,10 @@ beforeEach(() => {
 });
 
 describe('the summary', () => {
-  it('adds up to the week: done, checking, disputed, overdue and to go, never counting a John twice', async () => {
+  it('adds up to the week: done (a fresh tick too), disputed, overdue and to go, never counting a John twice', async () => {
     await open();
-    expect(screen.getByRole('image', { name: '5 Johns: 1 done, 1 checking, 1 disputed, 2 to go' })).toBeOnTheScreen();
-    for (const name of ['1 done', '1 checking', '1 disputed', '0 overdue', '2 to go']) {
+    expect(screen.getByRole('image', { name: '5 Johns: 2 done, 1 disputed, 2 to go' })).toBeOnTheScreen();
+    for (const name of ['2 done', '1 disputed', '0 overdue', '2 to go']) {
       expect(screen.getByRole('button', { name })).toBeOnTheScreen();
     }
     expect(screen.getByRole('button', { name: '0 overdue' })).toBeDisabled();
@@ -168,14 +168,15 @@ describe('the summary', () => {
     expect(screen.queryByTestId('person-sam')).toBeNull();
     expect(screen.queryByTestId('done-fold')).toBeNull();
 
-    // A finished John shows as a row, unfolded, while its part is chosen.
-    await fireEvent.press(screen.getByRole('button', { name: '1 done' }));
-    expect(screen.getByRole('button', { name: '1 done' })).toBeSelected();
-    expect(screen.getAllByTestId('week-row')).toHaveLength(1);
+    // Finished Johns show as rows, unfolded, while their part is chosen: a fresh tick among them.
+    await fireEvent.press(screen.getByRole('button', { name: '2 done' }));
+    expect(screen.getByRole('button', { name: '2 done' })).toBeSelected();
+    expect(screen.getAllByTestId('week-row')).toHaveLength(2);
     expect(row('Wipe the hob')).toBeOnTheScreen();
+    expect(row('Clean the bath')).toBeOnTheScreen();
 
-    await fireEvent.press(screen.getByRole('button', { name: '1 done' }));
-    expect(screen.getByRole('button', { name: '1 done' })).not.toBeSelected();
+    await fireEvent.press(screen.getByRole('button', { name: '2 done' }));
+    expect(screen.getByRole('button', { name: '2 done' })).not.toBeSelected();
     expect(screen.getByTestId('person-sam')).toBeOnTheScreen();
     expect(screen.getAllByTestId('week-row')).toHaveLength(4);
   });
@@ -227,7 +228,8 @@ describe('on a phone', () => {
     const you = screen.getByTestId('person-priya');
     expect(within(you).getByRole('header', { name: words('week.table.you') })).toBeOnTheScreen();
     expect(within(you).getByText('1 of 3 done, 2 pts')).toBeOnTheScreen();
-    expect(within(screen.getByTestId('person-sam')).getByText('0 of 2 done, 4 pts')).toBeOnTheScreen();
+    // Sam's fresh tick counts as done straight away.
+    expect(within(screen.getByTestId('person-sam')).getByText('1 of 2 done, 4 pts')).toBeOnTheScreen();
   });
 
   it('shows a John done together once, under Together, and counts it in each person\'s group', async () => {
@@ -314,7 +316,7 @@ describe('on a phone', () => {
   });
 
   describe('an undo that would make the John late', () => {
-    // Priya's Hoover the stairs: ticked on time, now past its due time, being checked.
+    // Priya's Hoover the stairs: ticked on time, now past its due time, still open to questions.
     const checking = () =>
       busyWeek({
         assignments: [
@@ -433,7 +435,7 @@ describe('on a phone', () => {
     const sam = screen.getByTestId('person-sam');
     // Each on a line of its own, so neither is cut short on a small phone.
     expect(await within(sam).findByText('away 21–23 Oct')).toBeOnTheScreen();
-    expect(within(sam).getByText('0 of 2 done, 4 pts')).toBeOnTheScreen();
+    expect(within(sam).getByText('1 of 2 done, 4 pts')).toBeOnTheScreen();
     const cal = screen.getByTestId('person-cal');
     expect(within(cal).getByText('away all week')).toBeOnTheScreen();
     expect(within(cal).getByText(words('week.summary.nothing'))).toBeOnTheScreen();
@@ -462,14 +464,14 @@ describe('on a phone', () => {
     expect(within(hob).queryByTestId('status-done')).toBeNull();
   });
 
-  it('says when a tick stands, yours (with Undo in place of the mark) or a housemate\'s, as Today does', async () => {
+  it('says how long a tick is open to questions, yours (with Undo in place of the mark) or a housemate\'s, as Today does', async () => {
     read.mockResolvedValue(
       busyWeek({ assignments: busyWeek().assignments.map((a) => (a.id === 'a2' ? { ...a, done_at: at(-1) } : a)) }),
     );
     await open();
-    expect(within(row('Hoover the stairs')).getByText(/^Floors, stands in \d+h$/)).toBeOnTheScreen();
+    expect(within(row('Hoover the stairs')).getByText(/^Floors, open to questions until (today|tomorrow) \d\d:\d\d$/)).toBeOnTheScreen();
     expect(within(row('Hoover the stairs')).getByRole('button', { name: words('today.nextUp.undo', { john: 'Hoover the stairs' }) })).toBeOnTheScreen();
-    expect(within(row('Clean the bath')).getByText(/^Bathroom, stands in /)).toBeOnTheScreen();
+    expect(within(row('Clean the bath')).getByText(/^Bathroom, open to questions until /)).toBeOnTheScreen();
   });
 
   it("opens your own disputed John on nothing in particular, as you can't vote on it", async () => {
@@ -784,11 +786,12 @@ describe('on a laptop', () => {
     await open();
     // Each row says every column to a screen reader, which can't see them.
     expect(
-      within(row('Clean the bath')).getByRole('button', { name: /^Clean the bath, Bathroom, stands in .*, Sam, 2 pts, Done, being checked$/ }),
+      within(row('Clean the bath')).getByRole('button', { name: /^Clean the bath, Bathroom, open to questions until .*, Sam, 2 pts, Done, open to questions$/ }),
     ).toBeOnTheScreen();
     expect(within(row('Bins out')).getByText(words('week.table.you'))).toBeOnTheScreen();
     expect(within(row('Clean the bath')).getByText('Sam')).toBeOnTheScreen();
-    expect(within(row('Clean the bath')).getByTestId('status-checking')).toBeOnTheScreen();
+    // A fresh tick counts as done: no mark of its own, as a done John has none.
+    expect(within(row('Clean the bath')).queryByTestId('status-checking')).toBeNull();
     await fireEvent.press(within(row('Mop the floor')).getByRole('button', { name: words('week.summary.voteOn', { john: 'Mop the floor' }) }));
     expect(mockOpen).toHaveBeenLastCalledWith('a5', 'vote');
   });

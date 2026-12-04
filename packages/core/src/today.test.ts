@@ -386,7 +386,7 @@ describe("standingLine", () => {
   it("puts your place this week beside the month's money", () => {
     expect(line()).toBe("Joint 2nd this week, up £4.01 in October");
     expect(line({ table: [row(ME, 9, 1), row("priya", 6, 2)], stake: stake(-300) })).toBe("1st this week, down £3 in October");
-    expect(line({ stake: stake(0) })).toBe("Joint 2nd this week, square in October");
+    expect(line({ stake: stake(0) })).toBe("Joint 2nd this week, even on money in October");
     expect(line({ stake: stake(5, "2027-01"), currency: "CAD" })).toBe("Joint 2nd this week, up $0.05 in January");
   });
 
@@ -534,20 +534,20 @@ describe("tickedLine", () => {
     tickedLine(item("a", { userId, status: "checking", doneAt, standsAt }), { people: PEOPLE, viewerId: ME, rules: RULES, now, zone: RULES.timezone, words });
 
   it("says who ticked it and when, and when it stands", () => {
-    expect(ticked(at(-2))).toBe("Megan ticked this at 10:00, stands in 21h");
-    expect(ticked(at(-24))).toBe("Megan ticked this yesterday at 12:00, stands in 21h");
-    expect(ticked(at(-48))).toBe("Megan ticked this on Mon at 12:00, stands in 21h");
-    expect(ticked(at(-24 * 9))).toBe("Megan ticked this on Mon 5 Oct at 12:00, stands in 21h");
-    expect(ticked(at(-2), ME)).toBe("You ticked this at 10:00, stands in 21h");
+    expect(ticked(at(-2))).toBe("Megan ticked this at 10:00, open to questions until tomorrow 09:00");
+    expect(ticked(at(-24))).toBe("Megan ticked this yesterday at 12:00, open to questions until tomorrow 09:00");
+    expect(ticked(at(-48))).toBe("Megan ticked this on Mon at 12:00, open to questions until tomorrow 09:00");
+    expect(ticked(at(-24 * 9))).toBe("Megan ticked this on Mon 5 Oct at 12:00, open to questions until tomorrow 09:00");
+    expect(ticked(at(-2), ME)).toBe("You ticked this at 10:00, open to questions until tomorrow 09:00");
   });
 
   it("counts days in the house's zone", () => {
     // 00:30 in London on Wednesday is still Tuesday in UTC.
-    expect(ticked(new Date("2026-10-13T23:30:00Z"))).toBe("Megan ticked this at 00:30, stands in 21h");
+    expect(ticked(new Date("2026-10-13T23:30:00Z"))).toBe("Megan ticked this at 00:30, open to questions until tomorrow 09:00");
   });
 
   it("says it stands any minute once its time has passed", () => {
-    expect(ticked(at(-25), "megan", at(-1))).toBe("Megan ticked this yesterday at 11:00, stands any minute");
+    expect(ticked(at(-25), "megan", at(-1))).toBe("Megan ticked this yesterday at 11:00, open to questions a moment longer");
     expect(ticked(at(-2), "megan", null)).toBe("Megan ticked this at 10:00");
   });
 });
@@ -773,7 +773,7 @@ describe("todayPage", () => {
       { userId: ME, points: 4, rank: 1, done: 2, late: 0, missed: 0, covered: 0, helped: 0 },
       { userId: "priya", points: 2, rank: 2, done: 1, late: 0, missed: 0, covered: 0, helped: 0 },
     ];
-    expect(page({ board: board([], { table }), stake }).standing).toBe("1st this week, square in October");
+    expect(page({ board: board([], { table }), stake }).standing).toBe("1st this week, even on money in October");
     expect(page({ board: board([], { week: null, table }), stake }).standing).toBeNull();
   });
 });
@@ -857,8 +857,8 @@ describe("covering a housemate's John", () => {
 
   it("says who covered it and when", () => {
     const covered = priyas({ status: "covered", coveredBy: "megan", doneAt: at(-2), standsAt: at(21) });
-    expect(tickedLine(covered, { people: PEOPLE, viewerId: ME, rules: RULES, now, zone: RULES.timezone, words })).toBe("Megan covered this at 10:00, stands in 21h");
-    expect(tickedLine({ ...covered, coveredBy: ME }, { people: PEOPLE, viewerId: ME, rules: RULES, now, zone: RULES.timezone, words })).toBe("You covered this at 10:00, stands in 21h");
+    expect(tickedLine(covered, { people: PEOPLE, viewerId: ME, rules: RULES, now, zone: RULES.timezone, words })).toBe("Megan covered this at 10:00, open to questions until tomorrow 09:00");
+    expect(tickedLine({ ...covered, coveredBy: ME }, { people: PEOPLE, viewerId: ME, rules: RULES, now, zone: RULES.timezone, words })).toBe("You covered this at 10:00, open to questions until tomorrow 09:00");
     expect(sheetWhen(covered, { people: PEOPLE, viewerId: ME, rules: RULES, now, zone: RULES.timezone, words })).toEqual({ sign: "covered", text: "Covered, was due 05:00" });
   });
 

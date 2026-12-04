@@ -44,6 +44,17 @@
   housemates}}`. `family-words.test.ts` reads every line as a family would
   and fails on housemate, flatmate or admin. (Family houses; translation, PR 1)
 
+## Our own words, said where they show
+
+The game's names (the Table, the Wall, the Stake, Smart and Classic) stay,
+but wherever one shows it comes with a plain line saying what it means: a
+House rule has its meaning under its name ("Taken from your stake for each
+John done late"), Standings end with what their points and money are, and
+a page's title bar says what the page holds ("What's happened, newest
+first"). Say the thing, not the game's slang for it: "even on money", not
+"square"; "open to questions until 18:40", not "stands in 24h"; "room left
+in their week", not "budget". (Plain words, review card 1, 4 Dec)
+
 ## Selling the Pass
 
 Where Jonz sells the House Pass (House's Free and House Pass card, the Pass

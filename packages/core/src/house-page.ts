@@ -369,6 +369,16 @@ export function tableLines(input: {
   });
 }
 
+/**
+ * What the standings' numbers mean, as one line under them: the points for
+ * the week or the month (or each one's share since they joined), then what
+ * the money beside them is, when there is any.
+ */
+export function standingsKey(span: "week" | "month" | "joined", money: "stake" | "pocket" | null, words: Words): string {
+  const points = words(`house.table.key.${span}`);
+  return money && span !== "joined" ? `${points} ${words(`house.table.key.${money}`)}` : points;
+}
+
 /** How points and the stake work, in plain words, from the house's own rules. */
 export function stakeRules(
   rules: Pick<HouseRules, "currency" | "stakeMinor" | "lateForfeitMinor" | "missedForfeitMinor">,

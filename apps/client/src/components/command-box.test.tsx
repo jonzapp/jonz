@@ -38,7 +38,7 @@ describe('commandGroups', () => {
       'House rules',
       'Time away',
       'The Wall',
-      'Stake history',
+      'Money by month',
       'House Pass',
       'Guide',
       'Settings',
@@ -50,7 +50,7 @@ describe('commandGroups', () => {
   });
 
   it('finds Johns, then housemates, then pages, by the start of a word', () => {
-    expect(titles(found('b'))).toEqual([
+    expect(titles(found('bin'))).toEqual([
       ['Johns', ['Bins out']],
       ['Housemates', ['Alex Bin']],
     ]);
@@ -62,7 +62,7 @@ describe('commandGroups', () => {
   });
 
   it("gives a John its kind, a John in none No kind, and says which of the people is you", () => {
-    const [johns, people] = found('b');
+    const [johns, people] = found('bin');
     expect(johns!.hits[0]).toMatchObject({ meta: 'Bins & recycling', lid: HOUSE.kinds.find((k) => k.id === 'bins')!.colour });
     expect(found('hob')[0]!.hits[0]).toMatchObject({ meta: 'No kind', lid: 'other' });
     expect(people!.hits[0]!.meta).toBe('You');
@@ -70,7 +70,7 @@ describe('commandGroups', () => {
 
   it('leaves out the Stake in a family, and the Pass for a kid', () => {
     const pages = (house: CommandHouse) => found('', house)[0]!.hits.map((p) => p.title);
-    expect(pages({ ...HOUSE, family: true })).not.toContain('Stake history');
+    expect(pages({ ...HOUSE, family: true })).not.toContain('Money by month');
     expect(pages({ ...HOUSE, family: true, kid: true })).not.toContain('House Pass');
   });
 
@@ -92,7 +92,7 @@ describe('CommandCard', () => {
   const key = (name: string) => fireEvent(screen.getByTestId('command-input'), 'keyPress', { nativeEvent: { key: name }, preventDefault: jest.fn() });
 
   it('names its groups, and tints the first hit, which the arrows move', async () => {
-    await render(card('b'));
+    await render(card('bin'));
     // Seen over each group; heard as the group's name.
     expect(screen.getByText('Johns', { includeHiddenElements: true })).toBeOnTheScreen();
     expect(screen.getByText('Housemates', { includeHiddenElements: true })).toBeOnTheScreen();
