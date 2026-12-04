@@ -19,10 +19,13 @@
 import { awayDays, type AwayPeriod } from "./away";
 import { andNames } from "./crew";
 import { creditedTo, excusedJohn, keptOfWeek } from "./deal";
-import { dayLabel, monthLabel, weekRange } from "./format";
+import { dayLabel } from "./format";
+import { noWeeksLine, spanRange, startedWeeks } from "./record-range";
 import { IMMUNITY_CAP, IMMUNITY_EVERY } from "./streak";
 import { localDate, monthOf } from "./week";
 import type { Words } from "./words-for";
+
+export { noWeeksLine, startedWeeks } from "./record-range";
 
 /** This week, this month, or the last 12 months (no further back: a whole history grows without end). */
 export const RECORD_SPANS = ["week", "month", "year"] as const;
@@ -168,11 +171,6 @@ export function lastTwelveMonths(now: Date, zone: string): string[] {
 
 const weekMonth = (w: RecordWeek, zone: string) => monthOf(new Date(w.starts_at), zone);
 
-/** The weeks that have started, earliest first. */
-export function startedWeeks(weeks: readonly RecordWeek[], now: Date): RecordWeek[] {
-  return [...weeks].sort((a, b) => a.starts_on.localeCompare(b.starts_on)).filter((w) => new Date(w.starts_at).getTime() <= now.getTime());
-}
-
 /** The weeks a span covers, earliest first: this week, this month's, or the last 12 months'. */
 export function spanWeeks(weeks: readonly RecordWeek[], span: RecordSpan, now: Date, zone: string): RecordWeek[] {
   const started = startedWeeks(weeks, now);
@@ -181,15 +179,6 @@ export function spanWeeks(weeks: readonly RecordWeek[], span: RecordSpan, now: D
   if (span === "month") return started.filter((w) => weekMonth(w, zone) === month);
   const first = addMonths(month, -11);
   return started.filter((w) => weekMonth(w, zone) >= first);
-}
-
-function spanRange(span: RecordSpan, weeks: readonly RecordWeek[], now: Date, zone: string, words: Words): string {
-  const first = weeks[0];
-  const last = weeks[weeks.length - 1];
-  if (!first || !last) return words('week.record.nothingYet');
-  if (span === "week") return weekRange(new Date(first.starts_at), new Date(first.ends_at), zone, words);
-  if (span === "month") return monthLabel(monthOf(now, zone), words);
-  return words('week.record.yearRange', { weeks: weeks.length });
 }
 
 function worst(marks: readonly RecordMark[]): RecordMark {
@@ -233,7 +222,8 @@ function monthBars(input: RecordInput, weeks: readonly RecordWeek[], userId: str
 
 export function trackRecord(input: RecordInput, span: RecordSpan, words: Words): TrackRecord {
   const weeks = spanWeeks(input.weeks, span, input.now, input.zone);
-  return { span, range: spanRange(span, weeks, input.now, input.zone, words), weeks, rows: recordRows(input, weeks, span) };
+  const range = weeks.length > 0 ? spanRange(span, weeks, input.now, input.zone, words) : noWeeksLine(input, words);
+  return { span, range, weeks, rows: recordRows(input, weeks, span) };
 }
 
 /** One row per person over `weeks`: a bar per week (per John on Week, with Year's months), their counts and on-time figure. */
@@ -490,7 +480,7 @@ export function recordBreakdown(
   const kept = BREAKDOWN_ORDER.map((key) => lines.get(key)!).filter((l) => l.key === "share" || l.johns.length > 0);
   return {
     userId,
-    range: spanRange(span, weeks, input.now, input.zone, words),
+    range: weeks.length > 0 ? spanRange(span, weeks, input.now, input.zone, words) : noWeeksLine(input, words),
     weeks: weeks.length,
     lines: kept,
     total: round(kept.reduce((sum, l) => sum + l.points, 0)),

@@ -106,9 +106,9 @@ it('shows a house on its free month the plans in its own currency, Yearly first,
   await open();
   expect(screen.getByTestId('pass-lead')).toHaveTextContent(words('house.pass.lead'));
   expect(screen.getByTestId('pass-line')).toHaveTextContent(words('house.pass.trialLeft', { days: 12 }));
-  // 18 of its 30 days gone, in ink: plenty left.
+  // 12 of its 30 days left, the bar the part still to run, in ink: plenty left.
   const month = screen.getByRole('progressbar', { name: words('house.pass.trialLeft', { days: 12 }) });
-  expect(month).toHaveProp('aria-valuenow', 60);
+  expect(month).toHaveProp('aria-valuenow', 40);
   expect(screen.getByTestId('pass-trial-fill')).toHaveStyle({ backgroundColor: BIN_NIGHT.light.foreground });
   const plans = within(screen.getByTestId('pass-plans'));
   for (const price of ['£29.99 a year', '£3.99 a month']) expect(plans.getByText(price)).toBeOnTheScreen();

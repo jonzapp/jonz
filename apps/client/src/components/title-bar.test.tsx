@@ -1,13 +1,18 @@
 import { Link } from 'expo-router';
 import { fireEvent, renderRouter, screen, within } from 'expo-router/testing-library';
-import { View } from 'react-native';
+import { useWindowDimensions, View } from 'react-native';
 
-import { TAP } from '@/theme';
+import { TAP, WIDE } from '@/theme';
 
 import { MoreButton, TitleBar } from './title-bar';
 import { wordsFor } from '@app/core';
 
 const words = wordsFor('en', 'housemates');
+
+jest.mock('react-native/Libraries/Utilities/useWindowDimensions', () => ({
+  __esModule: true,
+  default: jest.fn(() => ({ width: 390, height: 844, scale: 1, fontScale: 1 })),
+}));
 
 const more = jest.fn();
 const chats = jest.fn();
@@ -36,6 +41,21 @@ it("is the screen's one heading", async () => {
   expect(bar.queryByRole('button', { name: words('common.shell.back') })).toBeNull();
 });
 
+it('never cuts a title off: one too long for its line goes a step smaller over two lines, and back when there is room', async () => {
+  await renderRouter(routes, { initialUrl: '/week' });
+  const title = screen.getByRole('header', { name: 'This week' });
+  expect(title).toHaveProp('numberOfLines', 1);
+  // Laid out once at its own width, beside three buttons at 320.
+  await fireEvent(title, 'layout', { nativeEvent: { layout: { width: 165, height: 36 } } });
+  await fireEvent(screen.getByTestId('title-room'), 'layout', { nativeEvent: { layout: { width: 132, height: 36 } } });
+  expect(title).toHaveProp('numberOfLines', 2);
+  expect(title).toHaveStyle({ fontSize: 22 });
+  // Turned to a laptop's width, it fits on one line at its own size again.
+  await fireEvent(screen.getByTestId('title-room'), 'layout', { nativeEvent: { layout: { width: 600, height: 36 } } });
+  expect(title).toHaveProp('numberOfLines', 1);
+  expect(title).toHaveStyle({ fontSize: 28 });
+});
+
 it("keeps the sparkles at the edge on every tab, with the screen's menu inside them", async () => {
   for (const initialUrl of ['/today', '/week']) {
     await renderRouter(routes, { initialUrl });
@@ -46,6 +66,16 @@ it("keeps the sparkles at the edge on every tab, with the screen's menu inside t
     expect(right.at(-1)).toBe('ask-jonz');
   }
   expect(within(screen.getByTestId('title-bar')).getAllByTestId(/^(more|ask-jonz)$/)).toHaveLength(2);
+});
+
+it('names Ask Jonz beside its sparkles on a laptop, where a sparkle alone says nothing', async () => {
+  (useWindowDimensions as jest.Mock).mockReturnValue({ width: WIDE + 200, height: 900, scale: 1, fontScale: 1 });
+  await renderRouter(routes, { initialUrl: '/today' });
+  expect(screen.getByTestId('ask-jonz')).toHaveTextContent(words('ask.draft.open'));
+  (useWindowDimensions as jest.Mock).mockReturnValue({ width: 390, height: 844, scale: 1, fontScale: 1 });
+  // On a phone, the sparkles alone, named for a screen reader.
+  await renderRouter(routes, { initialUrl: '/today' });
+  expect(screen.getByTestId('ask-jonz')).not.toHaveTextContent(words('ask.draft.open'));
 });
 
 it("holds its buttons in one group at the edge, the screen's own first", async () => {

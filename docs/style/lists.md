@@ -9,7 +9,12 @@
 - **A row's words are never cut off with "…":** its meta line wraps onto a
   second line, and so does a value in words, the row growing to hold them.
   If two lines still aren't enough, shorten the words or move some into the
-  meta line. (Cut-off words A, 10 Nov)
+  meta line. A John's name takes two lines wherever it sits beside a value
+  or a choice (the John list, Whose turn next, your preferences, Money by
+  month), and so does a long action (Let everyone off December); a choice
+  of four that won't fit a small phone's row goes two to a row. Every page
+  is checked at 320 and 390 for words cut short. (Cut-off words A, 10 Nov;
+  review card 4, 4 Dec)
 - **A row says what sets its thing apart, not what is usual.** On the John
   list a row is when it's due, then only what is unusual (every 2 weeks, a
   photo, its group, on call); the rest is in the John's own sheet. Each kind

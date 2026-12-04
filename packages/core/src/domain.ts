@@ -27,7 +27,7 @@ export const CATEGORY_LABEL: Record<Category, string> = {
   kitchen: "Kitchen",
   bathroom: "Bathroom",
   bins: "Bins & recycling",
-  floors: "Floors & hoovering",
+  floors: "Floors & vacuuming",
   errands: "Errands & shopping",
 };
 

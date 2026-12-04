@@ -35,24 +35,25 @@ export const HOUSES_KEY = ['owner-houses'] as const;
  * doing and any time away, its Pass and who pays, and the settings that
  * help with a support email, a row each. What changes it is in the Danger
  * zone at its foot, for an owner who may (houses:write): Reset history,
- * Reset everything and Delete house.
+ * Reset everything and Delete house. `titled` when the page's title already
+ * names the house (its own page on a phone), so the panel opens on its lead.
  */
-export function HousePanel({ id }: { id: string }) {
+export function HousePanel({ id, titled = false }: { id: string; titled?: boolean }) {
   const words = useWords();
   const house = useQuery({ queryKey: [...HOUSES_KEY, 'house', id], queryFn: () => ownerHouse(id) });
   if (house.isPending) return <Waiting ready={false} outline={<PanelOutline sections={[4, 3]} button />} />;
   if (house.isError) return <ReadFailed message={humanError(house.error)} onRetry={() => void house.refetch()} testID="house-panel-problem" />;
   if (!house.data) return <Meta style={styles.words}>{words('admin.houses.gone')}</Meta>;
-  return <HouseBody house={house.data} />;
+  return <HouseBody house={house.data} titled={titled} />;
 }
 
-function HouseBody({ house }: { house: HouseDetail }) {
+function HouseBody({ house, titled }: { house: HouseDetail; titled: boolean }) {
   const words = useWords();
   const pass = passDetail(house, new Date());
   return (
     <View style={styles.panel} testID="house-panel">
       <View style={styles.head}>
-        <Lead header>{house.name}</Lead>
+        {titled ? null : <Lead header>{house.name}</Lead>}
         <Meta>{houseLead(house)}</Meta>
       </View>
       <Section label={words('admin.houses.people')}>

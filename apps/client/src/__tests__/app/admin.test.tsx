@@ -458,7 +458,7 @@ describe('notices on a phone', () => {
     jest.mocked(saveNotice).mockResolvedValue({ id: 'n9', copied: false });
     await renderPages(ROUTES, '/admin/notices');
     await untilRead(words);
-    await fireEvent.press(screen.getByTestId('start-status'));
+    await fireEvent.press(screen.getByTestId('notice-new'));
     const sheet = await screen.findByTestId('notice-sheet');
     await fireEvent.changeText(within(sheet).getByTestId('notice-title'), 'Ticks may be slow');
     await fireEvent.press(within(sheet).getByTestId('notice-save'));
@@ -468,19 +468,17 @@ describe('notices on a phone', () => {
 });
 
 describe('starting a notice', () => {
-  it('starts from what is happening: Something is wrong offers the outage words, News starts as news', async () => {
+  it('starts from New notice, as Messages and Promotions do: Something is wrong first with the outage words, its kind the first choice', async () => {
     await renderPages(ROUTES, '/admin/notices');
     await untilRead(words);
-    await fireEvent.press(screen.getByTestId('start-status'));
-    let sheet = await screen.findByTestId('notice-sheet');
-    expect(within(sheet).getByText(words('admin.shell.start.status.title'))).toBeVisible();
-    expect(within(sheet).getByText(words('admin.shell.startFrom'))).toBeVisible();
-    await fireEvent.press(within(sheet).getByLabelText('Close'));
-    await fireEvent.press(screen.getByTestId('start-news'));
-    sheet = await screen.findByTestId('notice-sheet');
-    expect(within(sheet).getByRole('header', { name: words('admin.shell.start.news.title') })).toBeVisible();
-    expect(within(sheet).getByRole('radio', { name: 'News' })).toBeChecked();
-    expect(within(sheet).queryByText(words('admin.shell.startFrom'))).toBeNull();
+    expect(screen.queryByTestId('start-tiles')).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: words('admin.notices.newNotice') }));
+    const sheet = within(await screen.findByTestId('notice-sheet'));
+    expect(sheet.getByRole('header', { name: words('admin.notices.newNotice') })).toBeVisible();
+    expect(sheet.getByRole('radio', { name: 'Status' })).toBeChecked();
+    expect(sheet.getByText(words('admin.shell.startFrom'))).toBeVisible();
+    await fireEvent.press(sheet.getByRole('radio', { name: 'News' }));
+    expect(sheet.queryByText(words('admin.shell.startFrom'))).toBeNull();
   });
 });
 
@@ -493,7 +491,7 @@ describe('notices on a laptop', () => {
     expect(screen.getByTestId('admin-rail')).toBeVisible();
     expect(screen.queryByTestId('admin-tabs')).toBeNull();
     const side = screen.getByTestId('notice-side');
-    expect(within(side).getByText(words('admin.shell.start.status.title'))).toBeVisible();
+    expect(within(side).getByRole('header', { name: words('admin.notices.newNotice') })).toBeVisible();
     expect(screen.getByTestId('notices-table-head', { includeHiddenElements: true })).toHaveTextContent(/Notice.*Kind.*State.*Starts/);
     expect(screen.getByTestId('notice-row-n1')).toHaveTextContent(/Jonz is slow right now.*Status.*Showing/);
     await fireEvent.press(within(screen.getByTestId('notice-row-n2')).getByRole('button'));

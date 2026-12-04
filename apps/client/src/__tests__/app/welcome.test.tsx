@@ -36,8 +36,11 @@ it('asks for the invite in one field, with one amber button', async () => {
   expect(screen.getByRole('header', { name: words('door.noHouse.heading') })).toBeOnTheScreen();
   expect(screen.getByText(words('door.welcome.pasteHint'))).toBeOnTheScreen();
   const button = screen.getByRole('button', { name: words('door.welcome.open') });
-  expect(button).toBeDisabled();
+  expect(button).toBeEnabled();
   expect(button).toHaveStyle({ backgroundColor: BIN_NIGHT.light.hivis });
+  // Pressed with nothing pasted, it says what's missing rather than sitting pale.
+  await fireEvent.press(button);
+  expect(screen.getByRole('alert')).toHaveTextContent(words('door.welcome.pasteFirst'));
 });
 
 it('offers to start a house instead', async () => {

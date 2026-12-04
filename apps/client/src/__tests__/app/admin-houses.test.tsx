@@ -127,6 +127,8 @@ describe('Overview', () => {
     expect(screen.getByTestId('figure-onTime')).toHaveTextContent(/81%.*Johns on time.*212 late or missed/);
     expect(screen.getByTestId('overview-chart')).toBeVisible();
     expect(screen.getByTestId('admin-tab-overview')).toBeSelected();
+    // Change it in Notices is a link onward, with its chevron, not a heading.
+    expect(screen.getByRole('link', { name: words('admin.overview.changeNotice') })).toHaveProp('href', '/admin/notices');
   });
 
   it('reads this month when asked, and says the clock is late after half an hour', async () => {
@@ -161,6 +163,10 @@ describe('Houses', () => {
     expect(screen.getByTestId('house-person-j')).toHaveTextContent(/Jo.*away until 2 Nov/);
     expect(screen.getByText('Started 3 Sep, Priya is the admin')).toBeVisible();
     expect(screen.getByTestId('house-fact-kind')).toHaveTextContent(/Who lives here.*Housemates/);
+    // Its page is titled by the house's name, said once, and its time zone is a place.
+    expect(within(screen.getByTestId('title-bar')).getByText('Elm Street')).toBeVisible();
+    expect(screen.getAllByText('Elm Street')).toHaveLength(1);
+    expect(screen.getByTestId('house-fact-zone')).toHaveTextContent(/Time zone.*London, United Kingdom/);
   });
 
   it("names a family's parents and kids", async () => {

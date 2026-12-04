@@ -91,7 +91,7 @@ it("shows an admin the house's kinds in order, each with how many Johns it has, 
     `${words('house.kinds.edit', { name: 'Kitchen' })}, No Johns`,
     `${words('house.kinds.edit', { name: 'Bathroom' })}, 1 John`,
     `${words('house.kinds.edit', { name: 'Bins & recycling' })}, 1 John`,
-    `${words('house.kinds.edit', { name: 'Floors & hoovering' })}, No Johns`,
+    `${words('house.kinds.edit', { name: 'Floors & vacuuming' })}, No Johns`,
     `${words('house.kinds.edit', { name: 'Errands & shopping' })}, No Johns`,
     `${words('house.kinds.edit', { name: 'Garden' })}, 1 John`,
   ];

@@ -1,11 +1,17 @@
 -- Play for money, or not, from the start (the screen review of 3 December
--- 2026, card 3).
+-- 2026, card 3), and whoever starts a house started it rather than moved in
+-- (the same review, L4).
 --
 -- Start your house asks "Play for money?" as a plain yes or no. Until now
 -- every housemates house started on a £20 stake with £1 and £3 fines, and
 -- someone who didn't want money had to find it in Rules afterwards. Now
 -- create_house takes p_money: false starts the house with no stake and no
 -- fines. Left out, it is true, as before. A family never plays for money.
+--
+-- The Wall's first post, the starter's "joined", said "You moved in, New
+-- housemate". create_house now marks it data.started, and the starter's
+-- first joined post in every house is marked the same, so the Wall says
+-- "You started the house on Jonz".
 
 -- One more argument, so it is made again rather than replaced.
 drop function public.create_house(text, text, text, smallint, text);
@@ -47,7 +53,7 @@ begin
   )
   returning id into house;
   insert into public.members (house_id, user_id, role) values (house, me, 'admin');
-  insert into public.events (house_id, kind, user_id) values (house, 'joined', me);
+  insert into public.events (house_id, kind, user_id, data) values (house, 'joined', me, jsonb_build_object('started', true));
   perform public.record_moved_on(me, house, 'started');
   return house;
 end;
@@ -61,3 +67,15 @@ grant all on function public.create_house(text, text, text, smallint, text, bool
 
 comment on function public.create_house(text, text, text, smallint, text, boolean) is
   'Start a house with you as its admin. p_money false starts it with no stake and no fines; a family never plays for money.';
+
+-- Each house's starter's first post, as create_house now writes it.
+update public.events e
+set data = e.data || jsonb_build_object('started', true)
+from public.houses h
+where e.house_id = h.id
+  and e.kind = 'joined'
+  and e.user_id = h.created_by
+  and e.created_at = (
+    select min(f.created_at) from public.events f
+    where f.house_id = h.id and f.kind = 'joined' and f.user_id = h.created_by
+  );

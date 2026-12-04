@@ -52,7 +52,7 @@ House rule has its meaning under its name ("Taken from your stake for each
 John done late"), Standings end with what their points and money are, and
 a page's title bar says what the page holds ("What's happened, newest
 first"). Say the thing, not the game's slang for it: "even on money", not
-"square"; "open to questions until 18:40", not "stands in 24h"; "room left
+"square"; "questions close 18:40", not "stands in 24h"; "room left
 in their week", not "budget". (Plain words, review card 1, 4 Dec)
 
 ## Selling the Pass

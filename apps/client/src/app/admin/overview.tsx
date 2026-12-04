@@ -192,7 +192,7 @@ function InTheApp() {
         </Group>
       )}
       <View style={styles.words}>
-        <TextButton label={words('admin.overview.changeNotice')} href={'/admin/notices' as never} align="start" testID="overview-notices" />
+        <TextButton label={words('admin.overview.changeNotice')} href={'/admin/notices' as never} align="start" chevron testID="overview-notices" />
       </View>
     </Section>
   );

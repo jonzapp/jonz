@@ -605,6 +605,15 @@ describe('on a laptop', () => {
     });
   });
 
+  it('keeps Deal week 1 in outline while there is nobody to share the Johns with, as Today and Week do', async () => {
+    const base = snapshot();
+    (loadHouse as jest.Mock).mockResolvedValue(snapshot({ house: { ...base.house, everDealt: false }, members: base.members.slice(0, 1) }));
+    await open();
+    expect(within(screen.getByTestId('deal')).getByRole('button', { name: words('today.nextUp.dealWeek1') })).not.toHaveStyle({
+      backgroundColor: BIN_NIGHT.light.hivis,
+    });
+  });
+
   it('opens a John to read in the panel, for a housemate who is not an admin', async () => {
     await open('sam');
     await fireEvent.press(screen.getByRole('button', { name: /^Bathroom/ }));

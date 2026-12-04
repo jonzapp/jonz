@@ -1,6 +1,8 @@
 {
   "wall.feed.joined": "{kind, select, family {{who} joined the family} other {{who} moved in}}",
   "wall.feed.newMember": "{kind, select, family {New in the family} other {New housemate}}",
+  "wall.feed.started": "{kind, select, family {{who} started the family on Jonz} other {{who} started the house on Jonz}}",
+  "wall.feed.startedDetail": "{kind, select, family {A new family} other {A new house}}",
   "wall.feed.adminFix": "{kind, select, family {A parent’s fix} other {An admin’s fix}}",
   "wall.history.madeAdmin": "{kind, select, family {{name} is a parent now.} other {{name} is an admin now.}}",
   "wall.history.madeMember": "{kind, select, family {{name} is a kid now.} other {{name} is a housemate now.}}",

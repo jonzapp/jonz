@@ -106,8 +106,9 @@ function RecordLine({
         </RowTitle>
         <Text style={[type.rowTitle, styles.pct]}>{pct}</Text>
       </View>
-      {row.months ? <MonthBars months={row.months} labels={first} /> : <WeekStrip cells={row.cells} columns={columns} />}
-      <Meta numberOfLines={2}>{counts}</Meta>
+      {/* With no week to show yet, just the name and its dash: no empty strip, no "0 on time". */}
+      {row.months ? <MonthBars months={row.months} labels={first} /> : row.cells.length > 0 ? <WeekStrip cells={row.cells} columns={columns} /> : null}
+      {row.months || row.cells.length > 0 ? <Meta numberOfLines={2}>{counts}</Meta> : null}
     </Pressable>
   );
 }

@@ -52,6 +52,15 @@ describe("create_house with a kind", () => {
     expect(data).toEqual({ kind: "housemates", stake_minor: 0, late_forfeit_minor: 0, missed_forfeit_minor: 0, dispute_hours: 24 });
   });
 
+  it("posts that you started the house, not that you moved in", async () => {
+    const house = await makeHouse(["Ava", "Ben"]);
+    const { data } = await db.from("events").select("user_id, data").eq("house_id", house.id).eq("kind", "joined").order("created_at");
+    expect(data).toEqual([
+      { user_id: house.admin.userId, data: { started: true } },
+      { user_id: house.members[0].userId, data: {} },
+    ]);
+  });
+
   it("never gives a family money, even asked to", async () => {
     const who = await signedInUser("Ros");
     const started = await who.db.rpc("create_house", { p_name: "The Ros", p_timezone: ZONE, p_currency: "GBP", p_week_starts: 1, p_kind: "family", p_money: true });

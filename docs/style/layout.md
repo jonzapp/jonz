@@ -100,13 +100,20 @@ still look right stretched (content capped, nothing pinned to far edges).
   of their own, so the space between glyphs is the same everywhere and a
   long title like THIS WEEK fits on a phone. Without the sparkles (a
   housemate) the question mark takes the edge. (Bar buttons A, 5 Nov)
+- **A page's title is never cut off with "…".** Where it doesn't fit its
+  line at 28 (THIS WEEK beside three buttons at 320, a long house's name),
+  it goes a step smaller, the Lead's 22, still Black caps, over up to two
+  lines, and the bar grows to hold them. (Review card 4, 4 Dec)
+- **On a laptop the question mark and the sparkles say their names**
+  beside their icons, Help and Ask Jonz, as there is room and a sparkle alone
+  says nothing; on a phone they stay icons alone. (Review card 4, 4 Dec)
 - Ask Jonz's bar follows chat apps (ChatGPT, Claude) and Apple's toolbar
   rules: Your chats (a clock) is the one button on the leading edge, its
   glyph on the content's edge, before the title; New chat (a pencil) at the
   trailing edge. In the laptop panel Help follows New chat and Close is
   last, at the very edge: what puts a panel away is always the outermost
-  button (`TitleBar`'s `end`). Icons only: never words beside icons in a
-  bar. Your chats has "‹ Ask Jonz" above its title, back
+  button (`TitleBar`'s `end`). Icons only here: never words beside icons in
+  a chat's bar. Your chats has "‹ Ask Jonz" above its title, back
   to the chat. (Ask Jonz bar A, 7 Nov)
 - A panel docked beside the page (Ask Jonz, the owner's Ask Jonz) keeps
   its bar the page bar's 52 tall, so the two read as one strip across the
@@ -146,14 +153,17 @@ still look right stretched (content capped, nothing pinned to far edges).
   width B, 10 Nov)
 - **The owner's send pages are list first** (Messages, Notices,
   Promotions): everything sent or made as the page's list, and the way to
-  a new one over it (New message, New promotion, Notices' tiles). On a
+  a new one over it (New message, New promotion, New notice, a new notice
+  starting as Something's wrong, its kind the editor's first choice). On a
   laptop the new one is written in the side panel, what it will look like
   under the form, and a sent message opens there in the form's place, the
   form keeping its words; on a phone New is a page of its own (Notices'
   short editor a sheet) and a sent message a sheet. The old All sent and
   All promotions links land on the list. (Owner: Messages A, 10 Nov) *Not*
   the form as the page with the last few under it: three send pages then
-  had three layouts.
+  had three layouts. *Not* Notices' three tiles (Something's wrong, An
+  offer, News) in place of New notice: one page laid out unlike the other
+  two (Review card 4, 4 Dec).
 - **A page a phone pushes from a list opens beside the list on a laptop,**
   never in one column with the room blank beside it: an owner's house or
   report beside its table, a housemate's track record (you, to start)

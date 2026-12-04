@@ -145,12 +145,15 @@ export function nextUpState(input: {
 /**
  * "You're clear until Wed": the day the week turns over, in the house's
  * zone, with its date when the day alone could be read as today or this
- * week's ("until Mon 2 Nov", on a Monday or six days out).
+ * week's ("until Mon 2 Nov", on a Monday or six days out). With an on-call
+ * John showing under it, which can still need doing any day, "Nothing else
+ * due until Wed", so it never reads as nothing to do at all.
  */
-export function clearUntil(until: Date, zone: string, now: Date, words: Words): string {
+export function clearUntil(until: Date, { zone, now, onCall = false }: { zone: string; now: Date; onCall?: boolean }, words: Words): string {
   const inZone = tz(zone);
   const days = differenceInCalendarDays(until, now, { in: inZone });
-  return words('today.nextUp.clear', { day: dateIn(until, days >= 6 || days % 7 === 0 ? "weekdayDayMonth" : "weekday", zone, words) });
+  const day = dateIn(until, days >= 6 || days % 7 === 0 ? "weekdayDayMonth" : "weekday", zone, words);
+  return onCall ? words('today.nextUp.clearOnCall', { day }) : words('today.nextUp.clear', { day });
 }
 
 /**

@@ -252,6 +252,7 @@ function NextSpot({ view, page, rules, johns }: { view: HouseView; page: Page; r
           awayMakeup={house.awayMakeup}
           bestTime={me?.prefs.bestTime ?? null}
           photos={board.photos !== false}
+          onCall={onCallItems(snapshot.onCall, board).length > 0}
         />
       )}
     </TourSpot>

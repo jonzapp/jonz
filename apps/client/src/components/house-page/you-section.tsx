@@ -1,5 +1,5 @@
-import { codeProblem, dateRange, emailAuthProblem, LANGUAGE_NAMES, LOOKS, PASSWORD_MIN, passwordProblem, prefsLine } from '@app/core';
-import { BellIcon, KeyRoundIcon, LanguagesIcon, LogOutIcon, SlidersHorizontalIcon, SunMoonIcon, TruckIcon } from 'lucide-react-native';
+import { codeProblem, emailAuthProblem, LANGUAGE_NAMES, LOOKS, PASSWORD_MIN, passwordProblem, prefsLine } from '@app/core';
+import { BellIcon, KeyRoundIcon, LanguagesIcon, LogOutIcon, SlidersHorizontalIcon, SunMoonIcon } from 'lucide-react-native';
 import { useCallback, useEffect, useState } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 
@@ -36,9 +36,8 @@ import { useLanguage, useWords } from '@/hooks/use-words';
  * preferences in this house (their own page, pushed on Settings), the look in the row itself, your language from a menu in its
  * row (where there's more than one to pick), a password to sign in with by
  * email (a sheet), and signing out. Reminders and the look are this
- * device's own. Then Leave: your moving-out date (its own page). Leaving
- * the house and deleting your account are in the Danger zone under it
- * (LeaveSection).
+ * device's own. Leave (your moving-out date, then leaving the house and
+ * deleting your account) is its own section, LeaveSection.
  * The You page shows it whole on a phone; on a laptop `account` (You) and
  * `rest` (help and Leave) sit side by side.
  */
@@ -118,10 +117,6 @@ export function YouSection({
       )}
 
       {part === 'account' ? null : <HelpSection house={view.snapshot.house.name} />}
-
-      {part === 'account' ? null : (
-        <MovingSection on={view.snapshot.members.find((m) => m.userId === userId)?.movingOutOn ?? null} />
-      )}
 
       <NameSheet
         key={opened}
@@ -219,25 +214,6 @@ function SignOutRow() {
       disabled={signingOut}
       testID="sign-out"
     />
-  );
-}
-
-/** Moving out: the day it's planned for, on the way to planning it. */
-function MovingSection({ on }: { on: string | null }) {
-  const words = useWords();
-  return (
-    <View style={styles.leave}>
-      <Section label={words('people.delete.leave')}>
-        <Row
-          leading={<RowIcon icon={TruckIcon} />}
-          title={words('house.moving.row')}
-          meta={on ? dateRange(on, on, words) : words('house.moving.notPlanned')}
-          href="/you/moving"
-          chevron
-          testID="to-moving"
-        />
-      </Section>
-    </View>
   );
 }
 

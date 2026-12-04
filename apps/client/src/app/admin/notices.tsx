@@ -12,16 +12,17 @@ import {
   type NoticeState,
 } from '@app/core';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { MegaphoneIcon } from 'lucide-react-native';
+import { MegaphoneIcon, PlusIcon } from 'lucide-react-native';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { endNotice, liveNotices, noticeFilter, noticesCount, noticesPage, saveNotice, type NoticeCursor, type SavedNotice } from '@/api/owner';
 import { ownerZone } from '@/components/admin/audit-entry';
 import { BusyListView, useBusyList, type BusyList } from '@/components/admin/busy-list';
+import { Button } from '@/components/button';
+import { ButtonRow } from '@/components/button-row';
 import { TableRow, type TableColumn } from '@/components/table';
 import { NoticeEditor } from '@/components/admin/notice-editor';
-import { StartTiles } from '@/components/admin/start-tiles';
 import { NoticePreview } from '@/components/notice-banner';
 import { Row } from '@/components/row';
 import { Columns, Screen, useColumns } from '@/components/screen';
@@ -51,17 +52,19 @@ const NOTICE_TABLE = (words: Words): readonly TableColumn[] => [
   { key: 'starts', label: words('admin.notices.starts'), width: 144 },
 ];
 
-/** What's being edited: a notice, a new one of a kind, or nothing. */
+/** What's being edited: a notice, a new one, or nothing (on a laptop, a new one too). */
 type Chosen = Notice | { start: NoticeKind } | null;
 const isNew = (chosen: Chosen): chosen is { start: NoticeKind } => chosen !== null && 'start' in chosen;
 
 /**
- * The owner's notices: what people see now, exactly as they see it, the
- * tiles that start a new one, then every notice as a busy list, newest
- * start first: the one search box finds words in a title or body, and
- * filters by kind, whether it's showing, starting later or over, and when
- * it started. The editor sits in the side panel on a laptop and rises as a
- * sheet on a phone.
+ * The owner's notices, laid out as Messages and Promotions are: New notice
+ * over everything, then what people see now, exactly as they see it, then
+ * every notice as a busy list, newest start first: the one search box finds
+ * words in a title or body, and filters by kind, whether it's showing,
+ * starting later or over, and when it started. A new notice starts as
+ * Something's wrong, with the outage words to start from, and its kind is
+ * the editor's first choice. The editor sits in the side panel on a laptop
+ * and rises as a sheet on a phone.
  */
 export default function NoticesPage() {
   const [chosen, setChosen] = useState<Chosen>(null);
@@ -118,7 +121,7 @@ function Notices({ busy, chosen, choose }: { busy: BusyList<Notice>; chosen: Cho
       onEnd={editing && noticeState(editing, new Date()) !== 'ended' ? () => end.mutate(editing.id) : undefined}
     />
   );
-  const list = <NoticeList busy={busy} chosen={two ? chosen : null} choose={may ? choose : undefined} />;
+  const list = <NoticeList busy={busy} chosen={two ? chosen : null} choose={may ? choose : undefined} beside={two} />;
 
   if (!may) return list;
   if (two) {
@@ -127,7 +130,7 @@ function Notices({ busy, chosen, choose }: { busy: BusyList<Notice>; chosen: Cho
         main={list}
         side={
           <View style={styles.side} testID="notice-side">
-            <Lead header>{editing ? words('admin.shell.editNotice') : words(`admin.shell.start.${kind}.title` as const)}</Lead>
+            <Lead header>{editing ? words('admin.shell.editNotice') : words('admin.notices.newNotice')}</Lead>
             {editor}
           </View>
         }
@@ -139,7 +142,7 @@ function Notices({ busy, chosen, choose }: { busy: BusyList<Notice>; chosen: Cho
       {list}
       <Sheet
         visible={chosen !== null}
-        title={editing ? words('admin.shell.editNotice') : words(`admin.shell.start.${kind}.title` as const)}
+        title={editing ? words('admin.shell.editNotice') : words('admin.notices.newNotice')}
         onClose={() => choose(null)}
         testID="notice-sheet"
       >
@@ -149,7 +152,7 @@ function Notices({ busy, chosen, choose }: { busy: BusyList<Notice>; chosen: Cho
   );
 }
 
-function NoticeList({ busy, chosen, choose }: { busy: BusyList<Notice>; chosen: Chosen; choose?: (next: Chosen) => void }) {
+function NoticeList({ busy, chosen, choose, beside }: { busy: BusyList<Notice>; chosen: Chosen; choose?: (next: Chosen) => void; beside: boolean }) {
   const words = useWords();
   const now = useNow();
   // What people see comes from the notices on now, whatever the list below is narrowed to.
@@ -158,16 +161,22 @@ function NoticeList({ busy, chosen, choose }: { busy: BusyList<Notice>; chosen: 
   const picked = (notice: Notice) => chosen !== null && !isNew(chosen) && chosen.id === notice.id;
   return (
     <>
+      {choose ? (
+        <ButtonRow atEdge>
+          <Button
+            label={words('admin.notices.newNotice')}
+            icon={PlusIcon}
+            // On a laptop the editor's own Save is the page's one amber button, and a blank new notice is already beside the list.
+            variant={beside ? 'outline' : 'primary'}
+            onPress={() => choose(beside ? null : { start: 'status' })}
+            testID="notice-new"
+          />
+        </ButtonRow>
+      ) : null}
       <Section label={words('admin.shell.whatPeopleSee')} bare testID="what-people-see">
         {showing ? <NoticePreview notice={showing} /> : <Meta style={styles.words}>{live.data ? words('admin.shell.nothingShowing') : BLANK}</Meta>}
         <Meta style={styles.words}>{words('admin.shell.onePerScreen')}</Meta>
       </Section>
-      {/* A new notice starts from what's happening, under what people see, not from a button up in the title bar. */}
-      {choose ? (
-        <Section label={words('admin.shell.tellEveryone')}>
-          <StartTiles chosen={isNew(chosen) ? chosen.start : null} onStart={(start) => choose({ start })} />
-        </Section>
-      ) : null}
       <Section label={words('admin.notices.every')} bare testID="notices-every">
         <BusyListView
           busy={busy}

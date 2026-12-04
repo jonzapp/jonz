@@ -4,6 +4,7 @@ import { monthLabel, weekRange } from "./format";
 import type { HouseKind } from "./domain";
 import type { PassPlan } from "./pass";
 import { monthOf } from "./week";
+import { zonePlace } from "./zones";
 
 // The owner's Overview and Houses (docs/specs/owner-admin.md, "Overview" and
 // "Houses"). The database counts and finds (supabase/migrations/
@@ -126,7 +127,9 @@ export function houseLead(house: HouseDetail): string {
 
 /**
  * A person's line: "admin, 6 of 7 on time", "away until 2 Nov", "moving out
- * 3 Dec". In a family everyone has a role: "parent, …" or "kid, …".
+ * 3 Dec". In a family everyone has a role: "parent, …" or "kid, …". With
+ * nothing settled lately it says the last four weeks, so it never reads as
+ * having no Johns to come.
  */
 export function personMeta(person: HousePerson, kind: HouseKind = "housemates"): string {
   const parts: string[] = [];
@@ -134,7 +137,7 @@ export function personMeta(person: HousePerson, kind: HouseKind = "housemates"):
   else if (person.role === "admin") parts.push("admin");
   if (person.awayUntil) parts.push(`away until ${plainDay(person.awayUntil)}`);
   else if (person.settled > 0) parts.push(`${person.onTime} of ${person.settled} on time`);
-  else parts.push("nothing due in four weeks");
+  else parts.push("nothing came due in the last four weeks");
   if (person.movingOutOn) parts.push(`moving out ${plainDay(person.movingOutOn)}`);
   return parts.join(", ");
 }
@@ -154,13 +157,13 @@ export function passDetail(house: HouseDetail, now: Date): { title: string; meta
 
 /**
  * The settings that help on a support email, a row each: who lives there
- * (housemates or a family), its time zone, its currency, its join code and
- * how many Johns it has.
+ * (housemates or a family), its time zone as a place ("London, United
+ * Kingdom"), its currency, its join code and how many Johns it has.
  */
 export function houseFacts(house: HouseDetail, words: Words): { key: "kind" | "zone" | "currency" | "code" | "johns"; label: string; value: string }[] {
   return [
     { key: "kind", label: words('admin.houses.facts.kind'), value: words(`admin.houses.kinds.${house.kind}` as const) },
-    { key: "zone", label: words('admin.houses.facts.zone'), value: house.timezone },
+    { key: "zone", label: words('admin.houses.facts.zone'), value: zonePlace(house.timezone, words) },
     { key: "currency", label: words('admin.houses.facts.currency'), value: house.currency },
     { key: "code", label: words('admin.houses.facts.code'), value: house.joinCode },
     { key: "johns", label: words('admin.houses.facts.johns'), value: n(house.johns) },

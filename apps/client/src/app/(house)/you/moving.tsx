@@ -124,7 +124,8 @@ function MovingForm({
               <View style={styles.action}>
                 <ButtonRow>
                   <Button
-                    label={picked ? words('house.moving.save', { day: dateRange(picked, picked, words) }) : words('house.moving.pick')}
+                    // Pale until there's a day to save, saying so rather than naming the field.
+                    label={picked ? words('house.moving.save', { day: dateRange(picked, picked, words) }) : words('house.moving.pickFirst')}
                     disabled={!picked || !changed}
                     busy={move.pending}
                     busyLabel={words('common.busy.saving')}

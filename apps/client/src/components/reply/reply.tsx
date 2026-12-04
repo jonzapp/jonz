@@ -161,7 +161,8 @@ function BlockView({ block }: { block: Block }) {
     case 'table':
       return <ReplyTable head={block.head} rows={block.rows} align={block.align} />;
     case 'copy':
-      return <CopyLine value={block.text} testID="reply-copy" />;
+      // An address to paste, kept on one line so a copy by hand works too.
+      return <CopyLine value={block.text} fit testID="reply-copy" />;
     case 'rule':
       return <Separator style={styles.rule} testID="reply-rule" />;
     case 'card': {

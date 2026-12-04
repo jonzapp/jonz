@@ -78,7 +78,7 @@ function tickSays(status: LiveStatus, words: Words): string {
   }
 }
 
-/** How long a tick is open to questions: "open to questions until tomorrow 18:40", or that it closes any minute. */
+/** How long a tick is open to questions: "questions close tomorrow 18:40", or that it closes any minute. */
 export function questionsLine(standsAt: Date, { now, zone, words }: { now: Date; zone: string; words: Words }): string {
   return standsAt > now ? words('john.sheet.questionsUntil', { when: dueInLine(standsAt, now, zone, words) }) : words('john.sheet.questionsSoon');
 }

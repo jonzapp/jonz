@@ -46,10 +46,11 @@ test("a notice starts later and ends on a date, each a day and a time picked, no
   const page = await context.newPage();
   await page.goto("/admin/notices");
   await expect(page.getByTestId("admin-notices")).toBeVisible();
-  // Beside the list on a laptop, a sheet on a phone.
-  await page.getByTestId("start-news").click();
+  // Beside the list on a laptop, a sheet on a phone; a new one starts as Something's wrong, and News is its kind's choice.
+  await page.getByTestId("notice-new").click();
   const editor = page.getByTestId("notice-editor");
   await expect(editor).toBeVisible();
+  await editor.getByRole("radio", { name: "News" }).click();
   await editor.getByTestId("notice-title").fill(title);
 
   await expect(editor.getByTestId("notice-starts-day")).toHaveCount(0);

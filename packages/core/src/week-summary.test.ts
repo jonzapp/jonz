@@ -338,8 +338,8 @@ describe("weekSpokenRow", () => {
     expect(weekSpokenRow({ name: "Descale the kettle", status: "overdue" }, "Kitchen, was due Sun", "Tom", 1, words)).toBe(
       "Descale the kettle, Kitchen, was due Sun, Tom, 1 pt, Overdue",
     );
-    expect(weekSpokenRow({ name: "Bins out", status: "checking" }, "Bins, open to questions until tomorrow 09:00", "You", 0, words)).toBe(
-      "Bins out, Bins, open to questions until tomorrow 09:00, You, 0 pts, Done, open to questions",
+    expect(weekSpokenRow({ name: "Bins out", status: "checking" }, "Bins, questions close tomorrow 09:00", "You", 0, words)).toBe(
+      "Bins out, Bins, questions close tomorrow 09:00, You, 0 pts, Done, open to questions",
     );
   });
 

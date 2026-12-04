@@ -104,6 +104,18 @@ it('shows everyone a split bar a month over the last year, best on time first, w
   expect(key.queryByText(words('week.record.marks.away'))).toBeNull();
 });
 
+it('says when week 1 starts, with just a name and a dash a row, before there is a week to show', async () => {
+  (loadRecord as jest.Mock).mockResolvedValue({ ...rows(), weeks: [week('w2', 30)], johns: [], shares: [] });
+  await renderPages(PAGES, '/week/record?span=month');
+  await untilRead(words);
+  const records = await screen.findAllByTestId('record-row');
+  expect(screen.getByTestId('record-section')).toHaveTextContent(/Week 1 starts/);
+  expect(screen.queryByText(words('week.record.nothingYet'))).toBeNull();
+  // No empty strip, no "0 on time".
+  expect(within(records[0]).queryByTestId(/^bar-/, { includeHiddenElements: true })).toBeNull();
+  expect(within(records[0]).queryByText(/on time/)).toBeNull();
+});
+
 it('switches the span', async () => {
   await renderPages(PAGES, '/week/record?span=year');
   await untilRead(words);

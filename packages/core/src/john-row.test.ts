@@ -185,9 +185,9 @@ describe("johnRow's meta line", () => {
   });
 
   it("says how long a tick is open to questions, yours or a housemate's", () => {
-    expect(meta({ userId: "megan", kindName: "Bins", status: "checking", standsAt: at(21) })).toBe("Bins, open to questions until tomorrow 12:00");
-    expect(meta({ status: "checking", standsAt: at(0.5) })).toBe("Kitchen, open to questions until today 15:30");
-    expect(meta({ status: "checking", standsAt: at(-1) })).toBe("Kitchen, open to questions a moment longer");
+    expect(meta({ userId: "megan", kindName: "Bins", status: "checking", standsAt: at(21) })).toBe("Bins, questions close tomorrow 12:00");
+    expect(meta({ status: "checking", standsAt: at(0.5) })).toBe("Kitchen, questions close today 15:30");
+    expect(meta({ status: "checking", standsAt: at(-1) })).toBe("Kitchen, questions close any minute");
     expect(meta({ status: "checking", standsAt: null })).toBe("Kitchen");
     // A kid's tick in a family: no closing time, it waits for a parent.
     expect(meta({ status: "checking", standsAt: null, awaitsOk: true })).toBe("Kitchen, waiting for a parent’s OK");

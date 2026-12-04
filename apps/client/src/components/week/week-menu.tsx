@@ -18,7 +18,8 @@ import { useWords } from '@/hooks/use-words';
  * "Re-deal this week" asks first, then deals the way the deal button does.
  * Once something is, re-dealing is a reset, beside "Reset this week" and
  * "Skip this week": each opens the reset sheet, which says what it changes
- * before it does. The server checks it's an admin asking; a refusal shows
+ * before it does. Each fix has a line under its name ("Wipe ticks, keep who
+ * has what"), as the three read alike. The server checks it's an admin asking; a refusal shows
  * where it was made.
  */
 export function WeekMenu({
@@ -61,6 +62,7 @@ export function WeekMenu({
     if (canRedeal) {
       actions.push({
         label: words('week.summary.redeal'),
+        meta: words('house.resets.redealMeta'),
         icon: ShuffleIcon,
         onPress: () => {
           setAsked(false);
@@ -70,11 +72,11 @@ export function WeekMenu({
       });
     }
     if (weekId) {
-      actions.push({ label: words('house.resets.resetWeek'), icon: RotateCcwIcon, onPress: () => setResetting('week'), testID: 'menu-reset-week' });
+      actions.push({ label: words('house.resets.resetWeek'), meta: words('house.resets.resetWeekMeta'), icon: RotateCcwIcon, onPress: () => setResetting('week'), testID: 'menu-reset-week' });
       if (!canRedeal) {
-        actions.push({ label: words('house.resets.redeal'), icon: ShuffleIcon, onPress: () => setResetting('redeal'), testID: 'menu-reset-redeal' });
+        actions.push({ label: words('house.resets.redeal'), meta: words('house.resets.redealMeta'), icon: ShuffleIcon, onPress: () => setResetting('redeal'), testID: 'menu-reset-redeal' });
       }
-      actions.push({ label: words('house.resets.skip'), icon: CircleSlashIcon, onPress: () => setResetting('skip'), testID: 'menu-skip-week' });
+      actions.push({ label: words('house.resets.skip'), meta: words('house.resets.skipMeta'), icon: CircleSlashIcon, onPress: () => setResetting('skip'), testID: 'menu-skip-week' });
     }
   }
 

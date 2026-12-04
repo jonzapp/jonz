@@ -68,7 +68,7 @@ export function NoticeEditor({
   onEnd,
 }: {
   notice: Notice | null;
-  /** A new notice's kind to start with: the tile it was started from. */
+  /** A new notice's kind to start with (Something's wrong, unless said). */
   kind?: NoticeKind;
   /** Which of its buttons is waiting on the server. */
   waiting: 'save' | 'end' | null;

@@ -56,7 +56,9 @@ it('holds your settings, help and leaving, in one column on a phone', async () =
   expect(screen.queryByTestId('you-pair')).toBeNull();
   expect(within(screen.getByTestId('you-section')).getByText(words('house.month.you'))).toBeOnTheScreen();
   expect(screen.getByTestId('sign-out')).toBeOnTheScreen();
-  expect(within(screen.getByTestId('you-rest')).getByText(words('people.delete.leave'))).toBeOnTheScreen();
+  // Leave last, one section: Moving out, then leaving and deleting your account.
+  expect(within(screen.getByTestId('you-danger-zone')).getByRole('header', { name: words('people.delete.leave') })).toBeOnTheScreen();
+  expect(within(screen.getByTestId('you-danger-zone')).getByTestId('to-moving')).toBeOnTheScreen();
   expect(screen.getByTestId('to-delete-account')).toBeOnTheScreen();
   expect(screen.getByTestId('leave')).toBeOnTheScreen();
   // Each part once: your settings aren't in the second half, nor leaving in the first.

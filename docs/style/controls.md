@@ -72,9 +72,11 @@
   button only opens the move's own sheet, which says what goes and what
   stays; resetting, deleting or leaving a house also asks for the house's
   name typed, and deleting your account for DELETE.
-- Your own moves have their own Danger zone at the foot of You, for
-  everyone: Leave the house and Delete my account (moving out, which can
-  change, stays above it). (You Danger zone B, 11 Nov)
+- Your own moves end Settings in one section, Leave, for everyone: Moving
+  out first, a plain row as it can change, then Leave the house and Delete
+  my account edged in hazard under it, with no second heading (`DangerZone`
+  with a `lead`). (You Danger zone B, 11 Nov; one Leave section, Review
+  card 4, 4 Dec; was a Leave section above a separate Danger zone)
 - On an Ask Jonz card (a house's or the owner's), `MoveList` puts the moves
   that can't be undone after the others, in their own Danger zone, and the
   card's button turns `hazard` with a warning icon while one is ticked. A

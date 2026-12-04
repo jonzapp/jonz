@@ -66,7 +66,9 @@ it("says the day is the house's when this phone keeps another clock", async () =
 
 it('saves the one day you tap, whichever you tapped last', async () => {
   await open();
+  // Pale, and saying why, until a day is picked.
   expect(screen.getByTestId('moving-save')).toBeDisabled();
+  expect(screen.getByTestId('moving-save')).toHaveTextContent(words('house.moving.pickFirst'));
   await fireEvent.press(screen.getByRole('button', { name: dayName(tomorrow, words) }));
   await fireEvent.press(screen.getByRole('button', { name: dayName(nextDay, words) }));
   const save = screen.getByRole('button', { name: words('house.moving.save', { day: dateRange(nextDay, nextDay, words) }) });

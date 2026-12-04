@@ -78,7 +78,7 @@ test("start from a list without writing anything", async ({ context, page }) => 
   await expect(page.getByTestId("john-def")).toHaveCount(STARTER_LISTS.flat_share.length);
   // A new house has no kinds: the list's are made with its Johns.
   const kinds = page.getByTestId("johns-kinds").getByTestId("kind-row");
-  await expect(kinds).toHaveText([/^Kitchen/, /^Bathroom/, /^Bins & recycling/, /^Floors & hoovering/, /^Errands & shopping/]);
+  await expect(kinds).toHaveText([/^Kitchen/, /^Bathroom/, /^Bins & recycling/, /^Floors & vacuuming/, /^Errands & shopping/]);
 });
 
 test("ask Jonz from Today to change the list, and apply what's ticked", async ({ context, page }) => {

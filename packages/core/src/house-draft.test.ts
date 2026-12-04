@@ -284,7 +284,7 @@ describe("starter lists", () => {
       ["Kitchen clean", "Cuisine"],
       ["Bathroom clean", "Bathroom"],
       ["Bins and recycling out", "Bins & recycling"],
-      ["Hoover and mop", "Floors & hoovering"],
+      ["Hoover and mop", "Floors & vacuuming"],
       ["Laundry", null],
       ["Change the sheets", null],
       ["Food shop", "Errands & shopping"],

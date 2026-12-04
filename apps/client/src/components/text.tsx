@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Text, type StyleProp, type TextStyle } from 'react-native';
+import { Text, type LayoutChangeEvent, type StyleProp, type TextStyle } from 'react-native';
 
 import { useTheme } from '@/theme';
 
@@ -19,10 +19,10 @@ const LEVEL_2 = { 'aria-level': 2 } as object;
 // Focus's roles. Screens inside the house use only these.
 
 /** The screen's one title: 28 Black caps, in the title bar. Announced as the page's heading. */
-export function Title({ children, numberOfLines, style, testID }: TextProps) {
+export function Title({ children, numberOfLines, style, testID, onLayout }: TextProps & { onLayout?: (event: LayoutChangeEvent) => void }) {
   const { type } = useTheme();
   return (
-    <Text accessibilityRole="header" numberOfLines={numberOfLines} style={[type.title, style]} testID={testID}>
+    <Text accessibilityRole="header" numberOfLines={numberOfLines} style={[type.title, style]} testID={testID} onLayout={onLayout}>
       {children}
     </Text>
   );

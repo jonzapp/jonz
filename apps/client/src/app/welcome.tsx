@@ -36,6 +36,11 @@ export default function Welcome() {
   const [problem, setProblem] = useState<string | undefined>();
 
   function open() {
+    // Pressed with nothing pasted, it says so rather than sitting pale.
+    if (!invite.trim()) {
+      setProblem(words('door.welcome.pasteFirst'));
+      return;
+    }
     const code = inviteCode(invite);
     if (!code) {
       setProblem(words('door.welcome.badInvite'));
@@ -84,7 +89,6 @@ export default function Welcome() {
         <Button
           label={words('door.welcome.open')}
           onPress={open}
-          disabled={!invite.trim()}
           variant={moving ? 'outline' : 'primary'}
           testID="open-invite"
         />

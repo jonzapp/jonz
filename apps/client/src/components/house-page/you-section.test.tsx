@@ -48,17 +48,6 @@ beforeEach(() => {
   for (const move of [renameMe, signOut]) (move as jest.Mock).mockResolvedValue(undefined);
 });
 
-it('says your moving-out day, or that none is planned, and pushes its page', async () => {
-  await open();
-  expect(screen.getByTestId('to-moving')).toHaveTextContent(new RegExp(`${words('house.moving.row')}.*${words('house.moving.notPlanned')}`));
-  const base = snapshot();
-  (loadHouse as jest.Mock).mockResolvedValue(
-    snapshot({ members: base.members.map((m) => (m.userId === 'priya' ? { ...m, movingOutOn: '2026-11-11' } : m)) }),
-  );
-  await open();
-  expect(screen.getByTestId('to-moving')).toHaveTextContent(/Wed 11 Nov/);
-});
-
 it('says your preferences in a line, and pushes their page', async () => {
   await open();
   expect(screen.getByTestId('to-prefs')).toHaveTextContent(new RegExp(`${words('common.title.prefs')}.*${words('week.steady.prefsNone')}`));

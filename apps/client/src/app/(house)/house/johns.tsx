@@ -1,4 +1,4 @@
-import { canRedeal, johnsComing, memberCan } from '@app/core';
+import { canRedeal, johnsComing, memberCan, setupChecklist } from '@app/core';
 
 import type { JohnList as List } from '@/api/settings';
 import { useWords } from '@/hooks/use-words';
@@ -74,7 +74,7 @@ function JohnListPage({ houseId, userId, view, list }: { houseId: string; userId
   const started = view.snapshot.house.everDealt;
   const deal =
     isAdmin && list.johns.length > 0 && (!started || canRedeal(view.board)) ? (
-      <DealFoot houseId={houseId} started={started} canRedeal={canRedeal(view.board)} />
+      <DealFoot houseId={houseId} started={started} canRedeal={canRedeal(view.board)} ready={setupChecklist(list.johns, view.snapshot.members.length).ready} />
     ) : null;
   // On a laptop, under the kinds, the groups beside the deal; on a phone (or before there are Johns), one under the other.
   const beside = useFilled() !== null && list.johns.length > 0 && groups !== null && deal !== null;

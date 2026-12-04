@@ -469,9 +469,9 @@ describe('on a phone', () => {
       busyWeek({ assignments: busyWeek().assignments.map((a) => (a.id === 'a2' ? { ...a, done_at: at(-1) } : a)) }),
     );
     await open();
-    expect(within(row('Hoover the stairs')).getByText(/^Floors, open to questions until (today|tomorrow) \d\d:\d\d$/)).toBeOnTheScreen();
+    expect(within(row('Hoover the stairs')).getByText(/^Floors, questions close (today|tomorrow) \d\d:\d\d$/)).toBeOnTheScreen();
     expect(within(row('Hoover the stairs')).getByRole('button', { name: words('today.nextUp.undo', { john: 'Hoover the stairs' }) })).toBeOnTheScreen();
-    expect(within(row('Clean the bath')).getByText(/^Bathroom, open to questions until /)).toBeOnTheScreen();
+    expect(within(row('Clean the bath')).getByText(/^Bathroom, questions close /)).toBeOnTheScreen();
   });
 
   it("opens your own disputed John on nothing in particular, as you can't vote on it", async () => {
@@ -583,7 +583,7 @@ describe('the look ahead', () => {
     await open();
     const waiting = within(await screen.findByTestId('week-waiting'));
     expect(waiting.getByText(words('week.steady.waiting'))).toBeOnTheScreen();
-    expect(waiting.getByTestId('waiting-john')).toHaveTextContent(/Mopping.*Floors & hoovering, next week.*3 pts/);
+    expect(waiting.getByTestId('waiting-john')).toHaveTextContent(/Mopping.*Floors & vacuuming, next week.*3 pts/);
     expect(screen.getByText(words('week.steady.waitingNote'))).toBeOnTheScreen();
     const next = within(screen.getByTestId('week-turns-next'));
     expect(next.getAllByTestId('turn-next')).toHaveLength(1);
@@ -704,7 +704,7 @@ describe('the ••• menu', () => {
     read.mockResolvedValue(untouched());
     await open();
     await fireEvent.press(screen.getByRole('button', { name: words('common.shell.more') }));
-    await fireEvent.press(screen.getByRole('button', { name: words('week.summary.redeal') }));
+    await fireEvent.press(screen.getByTestId('menu-redeal'));
     expect(screen.getByRole('header', { name: words('week.summary.redealTitle') })).toBeOnTheScreen();
     expect(screen.getByText(words('week.summary.redealBody'))).toBeOnTheScreen();
     expect(dealThisWeek).not.toHaveBeenCalled();
@@ -718,7 +718,7 @@ describe('the ••• menu', () => {
     (dealThisWeek as jest.Mock).mockRejectedValue(new Error('Someone has already ticked a John this week.'));
     await open();
     await fireEvent.press(screen.getByRole('button', { name: words('common.shell.more') }));
-    await fireEvent.press(screen.getByRole('button', { name: words('week.summary.redeal') }));
+    await fireEvent.press(screen.getByTestId('menu-redeal'));
     await fireEvent.press(screen.getByTestId('confirm'));
     expect(await screen.findByText('Someone has already ticked a John this week.')).toBeOnTheScreen();
     expect(screen.getByRole('header', { name: words('week.summary.redealTitle') })).toBeOnTheScreen();
@@ -728,7 +728,7 @@ describe('the ••• menu', () => {
     await open();
     await fireEvent.press(screen.getByRole('button', { name: words('common.shell.more') }));
     expect(screen.getByRole('button', { name: words('week.summary.editJohns') })).toBeOnTheScreen();
-    expect(screen.queryByRole('button', { name: words('week.summary.redeal') })).toBeNull();
+    expect(screen.queryByTestId('menu-redeal')).toBeNull();
   });
 
   it("gives everyone else only \"I'm away…\"", async () => {
@@ -738,7 +738,7 @@ describe('the ••• menu', () => {
     await fireEvent.press(screen.getByRole('button', { name: words('common.shell.more') }));
     expect(screen.getByRole('button', { name: words('week.summary.awayAction') })).toBeOnTheScreen();
     expect(screen.queryByRole('button', { name: words('week.summary.editJohns') })).toBeNull();
-    expect(screen.queryByRole('button', { name: words('week.summary.redeal') })).toBeNull();
+    expect(screen.queryByTestId('menu-redeal')).toBeNull();
   });
 });
 
@@ -786,7 +786,7 @@ describe('on a laptop', () => {
     await open();
     // Each row says every column to a screen reader, which can't see them.
     expect(
-      within(row('Clean the bath')).getByRole('button', { name: /^Clean the bath, Bathroom, open to questions until .*, Sam, 2 pts, Done, open to questions$/ }),
+      within(row('Clean the bath')).getByRole('button', { name: /^Clean the bath, Bathroom, questions close .*, Sam, 2 pts, Done, open to questions$/ }),
     ).toBeOnTheScreen();
     expect(within(row('Bins out')).getByText(words('week.table.you'))).toBeOnTheScreen();
     expect(within(row('Clean the bath')).getByText('Sam')).toBeOnTheScreen();

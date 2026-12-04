@@ -1,4 +1,4 @@
-import { recordRows, startedWeeks, type RecordInput, type TrackRecord } from "./record";
+import { noWeeksLine, recordRows, startedWeeks, type RecordInput, type TrackRecord } from "./record";
 import type { Words } from "./words-for";
 
 /** How many weeks House's History shows. */
@@ -10,6 +10,6 @@ export const HISTORY_WEEKS = 8;
  */
 export function recentRecord(input: RecordInput, words: Words): TrackRecord {
   const weeks = startedWeeks(input.weeks, input.now).slice(-HISTORY_WEEKS);
-  const range = weeks.length > 0 ? words("house.history.lastWeeks", { weeks: HISTORY_WEEKS }) : words("week.record.nothingYet");
+  const range = weeks.length > 0 ? words("house.history.lastWeeks", { weeks: HISTORY_WEEKS }) : noWeeksLine(input, words);
   return { span: "month", range, weeks, rows: recordRows(input, weeks, "month") };
 }
