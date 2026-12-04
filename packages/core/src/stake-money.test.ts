@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { CURRENCIES } from "./domain";
-import { CURRENCY_SYMBOL, currencyForCountry, formatMoney, formatSigned, moneyInput, parseMoney } from "./money";
+import { CURRENCY_SYMBOL, currencyForCountry, currencyForPlace, formatMoney, formatSigned, moneyInput, parseMoney } from "./money";
 import { balances, buildStake, forfeitFor, HISTORY_LENGTH, monthSharers, settleMonth, settleUp, type LedgerEntry, type LedgerRow } from "./stake";
 import { wordsFor } from "./words-for";
 
@@ -264,6 +264,17 @@ describe("money", () => {
     expect(currencyForCountry("IE")).toBe("EUR");
     expect(currencyForCountry(null)).toBe("GBP");
     expect(currencyForCountry("JP")).toBe("GBP");
+  });
+
+  it("guesses a new house's currency from the phone's time zone first, then its region", () => {
+    // A US-set phone in London starts in pounds; one in Chicago in dollars.
+    expect(currencyForPlace("Europe/London", "US")).toBe("GBP");
+    expect(currencyForPlace("America/Chicago", "GB")).toBe("USD");
+    expect(currencyForPlace("America/Toronto", null)).toBe("CAD");
+    expect(currencyForPlace("Europe/Paris", "GB")).toBe("EUR");
+    // A zone in a country Jonz has no currency for falls back to the region, then pounds.
+    expect(currencyForPlace("Asia/Tokyo", "CA")).toBe("CAD");
+    expect(currencyForPlace("UTC", undefined)).toBe("GBP");
   });
 });
 

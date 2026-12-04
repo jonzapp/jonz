@@ -46,12 +46,13 @@ still look right stretched (content capped, nothing pinned to far edges).
   (Focus, #17; #34) *Backed by* the HIG's tab bar guidance and Nielsen's
   "user control and freedom".
 - **A link someone was sent opens on what it's for, then asks them to sign
-  in.** A join link shows the invite first, signed out: the house's name
-  and how many live there (no more than the link's card in a chat shows),
-  one button, and a line saying sign-in comes next. Sign-in then names the
-  house. What the house plays for shows after sign-in, before Join. A link
-  that opens nothing says so without asking anyone to sign in. (Opening an
-  invite A, 10 Nov)
+  in.** A join link shows the invite first, signed out: the house's name,
+  how many live there and what it plays for (the stake and fines, or points
+  only), one button, and a line saying sign-in comes next, so nobody makes
+  an account before they know the house plays for money. Sign-in then names
+  the house, and the same line shows again before Join. A link that opens
+  nothing says so without asking anyone to sign in. (Opening an invite A,
+  10 Nov; money before sign-in, Review card 3, 4 Dec)
 - **Things you set together are on one page.** House's pages are House itself,
   The Wall, Johns (with their groups), Rules (with
   who the admins are), Time away (who's away, and booking yours) and House

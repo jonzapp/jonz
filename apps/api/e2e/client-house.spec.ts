@@ -1,7 +1,7 @@
-import { wordsFor } from "@app/core";
+import { playsFor, wordsFor } from "@app/core";
 import { expect, test, type Page } from "@playwright/test";
 
-import { CLIENT_URL, cleanUp, houseOf, signInToClient } from "./auth";
+import { admin, CLIENT_URL, cleanUp, houseOf, signInToClient } from "./auth";
 import { rightNow } from "../tests/support/clock";
 
 const words = wordsFor("en", "housemates");
@@ -38,11 +38,17 @@ test("start a house, and land on it caught up", async ({ context, page }) => {
   await expect(page).toHaveURL(/\/house\/new$/);
   await expect(page.getByRole("heading", { name: words('door.newHouse.heading') })).toBeVisible();
 
-  // One field, the name; the defaults are a line under it, and Change opens them.
+  // Create with no name says so, rather than sitting pale.
+  await page.getByTestId("create-house").click();
+  await expect(page.getByText(words('door.newHouse.nameFirst'))).toBeVisible();
+  // The name; the defaults are a line under it, and Change opens them.
   await page.getByLabel(words('door.welcome.name')).fill(name);
   await page.getByTestId("change-defaults").click();
   await page.getByTestId("house-week-starts").click();
   await page.getByRole("radio", { name: "Sunday" }).click();
+  // Play for money? is its own yes or no, yes picked: this house keeps score in points.
+  await expect(page.getByTestId("house-money-yes")).toHaveAttribute("aria-checked", "true");
+  await page.getByTestId("house-money-no").click();
   const fresh = caughtUp(page);
   await page.getByTestId("create-house").click();
 
@@ -52,18 +58,22 @@ test("start a house, and land on it caught up", async ({ context, page }) => {
   expect(answer.status()).toBe(201);
   expect(await answer.json()).toEqual({ ticked: true });
   await expectHouseNamed(page, name);
+  const { data: house } = await admin().from("houses").select("stake_minor, late_forfeit_minor, missed_forfeit_minor").eq("name", name).single();
+  expect(house).toEqual({ stake_minor: 0, late_forfeit_minor: 0, missed_forfeit_minor: 0 });
 });
 
 test("a join link opens on the invite, signs you in on the spot, then joins", async ({ context, page }) => {
   const { ownerId, code } = await houseOf("Ben Owner", "Number 9");
   made.push(ownerId);
 
-  // Signed out, the link opens on the invite: the house and how many live there, not yet what it plays for.
+  // Signed out, the link opens on the invite: the house, how many live there and what it plays for.
   await page.goto(`/join/${code}`);
   const invite = page.getByTestId("invite-first");
   await expect(invite.getByRole("heading", { name: "Number 9" })).toBeVisible();
   await expect(invite.getByText(words('door.join.livesHere', { people: 1 }))).toBeVisible();
-  await expect(page.getByTestId("join-stake")).toHaveCount(0);
+  await expect(invite.getByTestId("join-stake")).toHaveText(
+    playsFor({ currency: "GBP", stakeMinor: 2000, lateMinor: 100, missedMinor: 300 }, words),
+  );
   // Its one button leads to signing in, right there, the house still named and the code kept.
   await invite.getByRole("button", { name: words('door.welcome.join') }).click();
   await expect(page.getByText(words('door.join.signInFor', { house: "Number 9" }))).toBeVisible();

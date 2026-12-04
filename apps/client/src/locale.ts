@@ -1,4 +1,4 @@
-import { BEING_CHECKED, currencyForCountry, languageOf, TEST_LANGUAGE, type Currency, type Language } from '@app/core';
+import { BEING_CHECKED, currencyForPlace, languageOf, TEST_LANGUAGE, type Currency, type Language } from '@app/core';
 import { getCalendars, getLocales } from 'expo-localization';
 
 // Where this phone is, for a new house's defaults, as the web uses Vercel's
@@ -9,9 +9,9 @@ export function deviceTimeZone(): string {
   return getCalendars()[0]?.timeZone ?? 'Europe/London';
 }
 
-/** The currency for the phone's region: pounds anywhere the app doesn't know. */
+/** The currency for where the phone is: its time zone's country, then its region, then pounds. */
 export function deviceCurrency(): Currency {
-  return currencyForCountry(getLocales()[0]?.regionCode);
+  return currencyForPlace(deviceTimeZone(), getLocales()[0]?.regionCode);
 }
 
 /**

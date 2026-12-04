@@ -150,7 +150,7 @@ permanent once a store has seen them.
   fair shares draw theirs with `SharesChart`), `CommandBox` and `CommandCard` (Ctrl K: type to
   find and open anything; the house's is `CommandProvider` in `shell/command.tsx`, with the rail's
   `RailSearch`), `Kbd` (a key's name in a small box, on the web only),
-  `Switch` (one thing on or off, straight away), `Separator` (the line between things), `Select` (pick one from a list, its list floating under its box; `small` beside a heading), `Combobox` (type to search a long list, then pick), `Slider` (drag a whole number: a John's effort on a laptop), `Calendar` (a month to pick a run of days or one in, drawn by the app, no native date module) and `DateField` (a day in a form: the Select's box opening a Calendar), `InputGroup` and `InputBox` (a text box with an icon or a button inside: `SearchBox`, a password's Show, `CopyLine`), `Field`, `SignInForm` and `HiddenUsername` (sign-in and password boxes
+  `Switch` (one thing on or off, straight away), `ChoiceCards` (a choice between a few things that each need a line of explaining, a card each: who lives here, play for money), `Separator` (the line between things), `Select` (pick one from a list, its list floating under its box; `small` beside a heading), `Combobox` (type to search a long list, then pick), `Slider` (drag a whole number: a John's effort on a laptop), `Calendar` (a month to pick a run of days or one in, drawn by the app, no native date module) and `DateField` (a day in a form: the Select's box opening a Calendar), `InputGroup` and `InputBox` (a text box with an icon or a button inside: `SearchBox`, a password's Show, `CopyLine`), `Field`, `SignInForm` and `HiddenUsername` (sign-in and password boxes
   as a real form on the web, for password managers), `Alert`, `Segmented`,
   `EmptyState`, `Waiting` (a first read on its way: its outline, built
   from `outline.tsx`, after 300ms and for at least 300ms) and `ReadFailed`
@@ -174,10 +174,11 @@ permanent once a store has seen them.
   - `week/`: the summary bar and its legend's filter, one `PersonSection`
     per housemate, `WeekTable` from `WIDE`, `WeekEmpty`, the "•••" menu
     (`WeekMenu`) and the fairness footer with its fair shares sheet.
-  - `house-page/`: House's sections, in the page's order: the month card
-    and settling up, the Table with its invite and rules sheets, the Wall's
-    latest, House setup, You, and Leave; and `StakeHistory` and `MetaLine`
-    / `Money` (a row's meta parts and an amount, hazard marks included).
+  - `house-page/`: House's sections, in the page's order: settling up,
+    Standings with its invite and rules sheets, History (everyone's last
+    weeks, then Money by month and the Wall), and The house's setup rows;
+    and `StakeHistory` and `MetaLine` / `Money` (a row's meta parts and an
+    amount, hazard marks included).
   - `house/`: the setup pages' editors (`JohnList`, `RulesForm` with its
     `RulesFoot`, `GroupsList`, `AdminsList`, your `PrefsForm`, time away's
     `AwayCalendar`, `MyTrips` and `AwayForm`, and `Reminders`),

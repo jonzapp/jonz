@@ -1,5 +1,5 @@
 import { ApiRequestError } from './base';
-import { catchUp, createHouse, getMyHouse, houseByCode, joinHouse } from './house';
+import { catchUp, createHouse, getMyHouse, houseByCode, invitePreview, joinHouse } from './house';
 import { callV1 } from './v1';
 
 jest.mock('./v1', () => ({ callV1: jest.fn() }));
@@ -20,6 +20,33 @@ describe('getMyHouse', () => {
     await expect(getMyHouse('u1')).resolves.toBeNull();
     call.mockRejectedValueOnce(new Error('offline'));
     await expect(getMyHouse('u1')).rejects.toThrow('offline');
+  });
+});
+
+describe('invitePreview', () => {
+  const answer = (body: unknown) => jest.spyOn(globalThis, 'fetch').mockResolvedValue({ ok: true, json: async () => body } as Response);
+  const api = process.env.EXPO_PUBLIC_API_URL;
+  beforeEach(() => (process.env.EXPO_PUBLIC_API_URL = 'https://api.example'));
+  afterEach(() => {
+    process.env.EXPO_PUBLIC_API_URL = api;
+    jest.restoreAllMocks();
+  });
+
+  it('reads the house and what it plays for, before anyone signs in', async () => {
+    answer({ names: true, invite: { name: 'Flat 3', members: 3, kind: 'housemates', money: { currency: 'GBP', stakeMinor: 2000, lateMinor: 100, missedMinor: 300 } } });
+    await expect(invitePreview('ab3def7h')).resolves.toEqual({
+      name: 'Flat 3',
+      members: 3,
+      kind: 'housemates',
+      money: { currency: 'GBP', stakeMinor: 2000, lateMinor: 100, missedMinor: 300 },
+    });
+  });
+
+  it("leaves the money out when the answer has none, or none it can trust", async () => {
+    answer({ names: true, invite: { name: 'Flat 3', members: 3, kind: 'housemates' } });
+    expect((await invitePreview('ab3def7h'))?.money).toBeNull();
+    answer({ names: true, invite: { name: 'Flat 3', members: 3, kind: 'housemates', money: { currency: 'XYZ', stakeMinor: 2000, lateMinor: 100, missedMinor: 300 } } });
+    expect((await invitePreview('ab3def7h'))?.money).toBeNull();
   });
 });
 

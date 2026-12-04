@@ -43,6 +43,8 @@ export const CreateHouse = z.object({
   weekStarts: z.coerce.number().int().min(1).max(7),
   /** Who lives here: housemates unless it says family. */
   kind: z.enum(HOUSE_KINDS).optional(),
+  /** Play for money: the usual stake and fines unless it says false. A family never does. */
+  money: z.boolean().optional(),
 });
 export type CreateHouse = z.infer<typeof CreateHouse>;
 

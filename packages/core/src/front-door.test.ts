@@ -12,6 +12,7 @@ import {
   houseDefaults,
   inviteCode,
   signInLine,
+  startMoney,
 } from "./front-door";
 import { DOOR_POINTS } from "./family";
 import { wordsFor } from "./words-for";
@@ -135,28 +136,34 @@ describe("inviteCode", () => {
 });
 
 describe("houseDefaults", () => {
-  it("says the stake, the week and the zone, in that order", () => {
+  it("says the currency, the week and the zone, in that order: money is its own question", () => {
     expect(houseDefaults({ currency: "GBP", weekStarts: 1, timezone: "Europe/London", words })).toEqual([
-      "GBP 20 a month each",
+      "GBP",
       "weeks start Monday",
       "London, United Kingdom",
     ]);
   });
 
   it("follows the currency, the day and the zone as they change", () => {
+    // By its code, so Canadian and US dollars are never mistaken.
     expect(houseDefaults({ currency: "CAD", weekStarts: 7, timezone: "America/St_Johns", words })).toEqual([
-      "CAD 20 a month each",
+      "CAD",
       "weeks start Sunday",
       "St Johns, Canada",
     ]);
   });
+});
 
-  it("shows pence only when there are some, and a stake of nothing as 0", () => {
-    expect(houseDefaults({ currency: "EUR", weekStarts: 3, timezone: "Europe/Dublin", stakeMinor: 2050, words })[0]).toBe(
-      "EUR 20.50 a month each",
-    );
-    expect(houseDefaults({ currency: "USD", weekStarts: 1, timezone: "UTC", stakeMinor: 0, words })[0]).toBe("USD 0 a month each");
-    expect(houseDefaults({ currency: "USD", weekStarts: 1, timezone: "UTC", stakeMinor: 5, words })[0]).toBe("USD 0.05 a month each");
+describe("startMoney", () => {
+  it("offers money first, with the stake and fines a house starts on, in its own currency", () => {
+    expect(startMoney("CAD", words)).toEqual([
+      {
+        value: true,
+        title: "Yes, for money",
+        body: "$20 a month each. A late John costs $1 and a missed one $3, split among everyone else.",
+      },
+      { value: false, title: "No, points only", body: "Keep score in points. You can add money later in House rules." },
+    ]);
   });
 });
 

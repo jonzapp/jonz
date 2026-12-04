@@ -44,17 +44,17 @@ beforeEach(() => {
   preview.mockResolvedValue(undefined);
 });
 
-it('opens on the invite when signed out: the house and how many live there, then sign-in naming it', async () => {
+it('opens on the invite when signed out: the house, how many live there and what it plays for, then sign-in naming it', async () => {
   as(null);
-  preview.mockResolvedValue({ name: 'Flat 3', members: 3, kind: 'housemates' });
+  preview.mockResolvedValue({ name: 'Flat 3', members: 3, kind: 'housemates', money: { currency: 'GBP', stakeMinor: 2000, lateMinor: 100, missedMinor: 300 } });
   await open();
   expect(await screen.findByRole('header', { name: 'Flat 3' })).toBeOnTheScreen();
   expect(preview).toHaveBeenCalledWith('AB3DEF7H');
   expect(screen.getByText(words('door.join.invited'))).toBeOnTheScreen();
   expect(screen.getByText(words('door.join.livesHere', { people: 3 }))).toBeOnTheScreen();
   expect(screen.getByText(words('door.join.nextSignIn'))).toBeOnTheScreen();
-  // What it plays for waits for sign-in, as does the house's own read.
-  expect(screen.queryByTestId('join-stake')).toBeNull();
+  // What it plays for, before anyone makes an account; the house's own read waits for sign-in.
+  expect(screen.getByTestId('join-stake')).toHaveTextContent(words('door.join.stake', { stake: '£20', late: '£1', missed: '£3' }));
   expect(byCode).not.toHaveBeenCalled();
   expect(screen.queryByRole('header', { name: words('door.signIn.heading') })).toBeNull();
 
@@ -91,7 +91,7 @@ it('brings the web back to the same link from Google', async () => {
 
 it('says so when Google turns the web back to the link', async () => {
   as(null);
-  preview.mockResolvedValue({ name: 'Flat 3', members: 3, kind: 'housemates' });
+  preview.mockResolvedValue({ name: 'Flat 3', members: 3, kind: 'housemates', money: null });
   await open('AB3DEF7H', '?error=access_denied');
   // Already past the invite: straight back to signing in, the house still named.
   expect(await screen.findByRole('alert')).toHaveTextContent(words('door.signIn.returnFailed'));
@@ -117,6 +117,13 @@ it('names the house and how many live there, and joins it', async () => {
   expect(join).toHaveBeenCalledWith('AB3DEF7H');
   expect(refresh).toHaveBeenCalled();
   expect(screen).toHavePathname('/today');
+});
+
+it("says a house that plays for points alone, before sign-in too", async () => {
+  as(null);
+  preview.mockResolvedValue({ name: 'Flat 3', members: 3, kind: 'housemates', money: { currency: 'GBP', stakeMinor: 0, lateMinor: 0, missedMinor: 0 } });
+  await open();
+  expect(await screen.findByTestId('join-stake')).toHaveTextContent(words('door.join.noStake'));
 });
 
 it("says when a house doesn't play for money", async () => {

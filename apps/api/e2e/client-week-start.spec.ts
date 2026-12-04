@@ -30,7 +30,7 @@ test("a new day for the week to start on waits for the week in hand, and Rules s
 
   // The house keeps Monday for now, and Thursday is named after it.
   const panel = page.getByTestId("rules-panel").first();
-  await expect(panel).toContainText(`${words("house.setup.weekStarts")}Monday, London time`);
+  await expect(panel).toContainText(`${words("house.setup.weekStarts")}${words("house.setup.about.weekStarts")}Monday, London time`);
   await expect(panel).toContainText(`${words("house.setup.weekStartsNext")}Thursday`);
   const { data: house } = await admin().from("houses").select("week_starts, next_week_starts").eq("id", houseId).single();
   expect(house).toEqual({ week_starts: 1, next_week_starts: 4 });

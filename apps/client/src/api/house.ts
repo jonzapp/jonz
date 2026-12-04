@@ -1,4 +1,4 @@
-import { CreateHouse, type Currency, type HouseKind, humanError, JoinCode } from '@app/core';
+import { CreateHouse, CURRENCIES, type Currency, type HouseKind, humanError, type InviteMoney, JoinCode } from '@app/core';
 
 import { apiBase } from './base';
 import { callV1 } from './v1';
@@ -35,6 +35,8 @@ export interface InvitePreview {
   name: string;
   members: number;
   kind: HouseKind;
+  /** What it plays for; null when the API didn't say (an older one), and the invite then leaves it to after sign-in. */
+  money: InviteMoney | null;
 }
 
 /**
@@ -53,10 +55,21 @@ export async function invitePreview(code: string): Promise<InvitePreview | null 
     const invite = payload.invite;
     if (!invite) return null;
     if (typeof invite.name !== 'string' || typeof invite.members !== 'number') return undefined;
-    return { name: invite.name, members: invite.members, kind: invite.kind === 'family' ? 'family' : 'housemates' };
+    return { name: invite.name, members: invite.members, kind: invite.kind === 'family' ? 'family' : 'housemates', money: moneyOf(invite.money) };
   } catch {
     return undefined;
   }
+}
+
+/** The money rules as the API sent them, or null when they're missing or not what they should be. */
+function moneyOf(raw: unknown): InviteMoney | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const money = raw as Record<string, unknown>;
+  const minor = (key: string) => (typeof money[key] === 'number' ? (money[key] as number) : null);
+  const currency = CURRENCIES.find((c) => c === money.currency);
+  const [stakeMinor, lateMinor, missedMinor] = [minor('stakeMinor'), minor('lateMinor'), minor('missedMinor')];
+  if (!currency || stakeMinor === null || lateMinor === null || missedMinor === null) return null;
+  return { currency, stakeMinor, lateMinor, missedMinor };
 }
 
 /** The house a join code opens, or null for a code that matches none (or can't be one). */
@@ -89,8 +102,8 @@ export async function joinHouse(code: string): Promise<string> {
 export async function createHouse(input: CreateHouse): Promise<string> {
   const parsed = CreateHouse.safeParse(input);
   if (!parsed.success) throw new Error(parsed.error.issues[0].message);
-  const { name, timezone, currency, weekStarts, kind } = parsed.data;
-  return callV1('create_house', { name, timezone, currency, weekStarts, kind: kind ?? 'housemates' });
+  const { name, timezone, currency, weekStarts, kind, money } = parsed.data;
+  return callV1('create_house', { name, timezone, currency, weekStarts, kind: kind ?? 'housemates', ...(money === undefined ? {} : { money }) });
 }
 
 /**

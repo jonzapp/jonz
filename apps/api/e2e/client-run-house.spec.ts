@@ -138,8 +138,10 @@ test("run a house from nothing on the phone", async ({ browser }) => {
   // Ben reads the rules but can't change them, nor the list.
   await benPage.goto("/house/rules");
   const benRules = benPage.getByTestId("rules-screen");
-  await expect(benRules.getByTestId("rule").filter({ hasText: words('house.setup.stake') })).toContainText(stake);
-  await expect(benRules.getByTestId("rule").filter({ hasText: words('house.setup.disputes') })).toContainText(words('house.setup.disputeWindow', { hours: 12 }));
+  // A rule by its name alone: what each one means, under its name, can use the same words.
+  const rule = (name: string) => benRules.getByTestId("rule").filter({ has: benPage.getByText(name, { exact: true }) });
+  await expect(rule(words('house.setup.stake'))).toContainText(stake);
+  await expect(rule(words('house.setup.disputes'))).toContainText(words('house.setup.disputeWindow', { hours: 12 }));
   // Beside the rules, the admins who can change them.
   await expect(benRules.getByTestId("admins-section").getByTestId("admin-row")).toHaveText(/Ava/);
   await expect(benRules.getByTestId("admins-section").getByTestId("add-admin")).toHaveCount(0);

@@ -371,7 +371,7 @@ export const OPERATION_IO = {
 
   // Your account
   create_house: io(
-    z.object({ name: text, timezone: text, currency: z.enum(CURRENCIES), weekStarts: z.int().min(1).max(7), kind: z.enum(HOUSE_KINDS).optional() }),
+    z.object({ name: text, timezone: text, currency: z.enum(CURRENCIES), weekStarts: z.int().min(1).max(7), kind: z.enum(HOUSE_KINDS).optional(), money: bool.optional() }),
     id,
     "POST /v1/houses",
   ),

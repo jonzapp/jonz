@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { DEFAULT_RULES, houseKind } from "./domain";
-import { familyHides, frontDoorWords, joinLine, kindParam, newHouseWords, roleCopy } from "./family";
+import { familyHides, frontDoorWords, joinLine, kindParam, newHouseWords, playsFor, roleCopy } from "./family";
 import { afterSignIn, DOOR, houseDefaults, signInLine } from "./front-door";
 import { CreateHouse } from "./schemas";
 import { rulesRows } from "./setup";
@@ -58,10 +58,21 @@ describe("the front door and Start a house, for a family", () => {
     expect(afterSignIn("/house/new?kind=commune")).toBeUndefined();
   });
 
-  it("puts pocket money in place of the stake on a family's defaults line", () => {
+  it("puts pocket money in place of the currency on a family's defaults line", () => {
     const base = { currency: "GBP", weekStarts: 1, timezone: "Europe/London", words } as const;
-    expect(houseDefaults(base)[0]).toBe("GBP 20 a month each");
+    expect(houseDefaults(base)[0]).toBe("GBP");
     expect(houseDefaults({ ...base, kind: "family" })).toEqual(["Pocket money up to GBP 10 a month each", ...houseDefaults(base).slice(1)]);
+  });
+
+  it("says what a house plays for on its invite, before anyone joins", () => {
+    expect(playsFor({ currency: "USD", stakeMinor: 2000, lateMinor: 100, missedMinor: 300 }, words)).toBe(
+      "This house plays for money: $20 a month each, $1 for a late John and $3 for a missed one, split between everyone else.",
+    );
+    expect(playsFor({ currency: "GBP", stakeMinor: 0, lateMinor: 0, missedMinor: 0 }, words)).toBe(
+      "This house doesn’t play for money: it keeps score in points.",
+    );
+    // Fines with no stake still cost money.
+    expect(playsFor({ currency: "GBP", stakeMinor: 0, lateMinor: 50, missedMinor: 0 }, words)).toContain("plays for money");
   });
 
   it("says a family on its join link", () => {

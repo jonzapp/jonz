@@ -118,6 +118,13 @@
   Select A, 15 Nov; was a row that opened in place, `PickRow`, and grey
   switches on Start your house) A radio or checkbox in a list is a
   `ChoiceRow`.
+- **A choice of two or three that each need a line of explaining is
+  `ChoiceCards`:** a card each, its radio, its name and the line under it,
+  the chosen one edged in ink. Start your house's "Who lives here?" and
+  "Play for money?" (yes with the stake and fines in the house's own
+  currency sign, or points only). Something people agree to before they
+  start (money) is its own question, never small print beside Change.
+  (Review card 3, 4 Dec)
 - **The small Select** has no box and no name over it: the chosen words in
   bold ink with a small ⌄, sitting where a See all would, its words ending
   at the edge, beside a section's heading or at a row's end (Language, each

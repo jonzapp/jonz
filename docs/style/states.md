@@ -95,6 +95,10 @@ it.
   shows `ReadFailed` (the sentence and Try again) in its place, in a panel or
   a sheet too. (AGENTS.md; loading kit, 9 Nov) *Backed by* Nielsen's "help users
   recognise, diagnose and recover from errors".
+- **A form's button is never pale for something missing.** Pressed with
+  the name still empty, Start your house says "Give the house a name
+  first." where its errors show; a button only goes pale while it waits.
+  (Review card 3, 4 Dec) *Backed by* NN/g: disabled buttons don't say why.
 - A screen that throws shows the root error page with "Try again".
   (AGENTS.md)
 

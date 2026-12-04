@@ -1,5 +1,7 @@
+import { startMoney } from '@app/core';
 import { useState } from 'react';
 
+import { ChoiceCards } from '@/components/choice-cards';
 import { Combobox } from '@/components/combobox';
 import { CommandCard } from '@/components/command-box';
 import { Field } from '@/components/field';
@@ -34,9 +36,15 @@ const COMMAND_HOUSE: CommandHouse = {
   kinds: SAMPLE_HOUSE.kinds ?? [],
 };
 
-/** Picking one from a list (a Select, and a small one at a row's end), typing to search a long one (a Combobox), and a password's Show. */
+/**
+ * Picking one from a list (a Select, and a small one at a row's end), one of
+ * a few that each need a line (ChoiceCards, as Start your house asks about
+ * money), typing to search a long one (a Combobox), and a password's Show.
+ */
 export function Picking() {
+  const words = useWords();
   const [day, setDay] = useState(1);
+  const [money, setMoney] = useState(true);
   const [span, setSpan] = useState<'week' | 'month'>('week');
   const [city, setCity] = useState(CITIES[0]);
   const [query, setQuery] = useState('');
@@ -45,6 +53,7 @@ export function Picking() {
     <>
       <GroupItem>
         <Select label="Weeks start" options={DAYS} value={day} onChange={setDay} hint="Johns are dealt on this day" testID="style-select" />
+        <ChoiceCards options={startMoney('GBP', words)} value={money} onChange={setMoney} label={words('door.newHouse.moneyLabel')} testID="style-choice-cards" />
         <Combobox
           label="Time zone"
           shown={city}

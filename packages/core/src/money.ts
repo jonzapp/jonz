@@ -1,5 +1,6 @@
 import type { Currency } from "./domain";
 import type { Words } from "./words-for";
+import { ZONE_COUNTRY } from "./zone-countries";
 
 /**
  * Money is whole minor units everywhere (pence, cents). It becomes a
@@ -64,10 +65,24 @@ export const CURRENCY_SYMBOL: Record<Currency, string> = { GBP: "£", CAD: "$", 
  * house can change it in settings.
  */
 export function currencyForCountry(country: string | null | undefined): Currency {
+  return knownCurrency(country) ?? "GBP";
+}
+
+/** The currency a country uses, when it's one Jonz has; null otherwise. */
+function knownCurrency(country: string | null | undefined): Currency | null {
   const c = country?.toUpperCase();
   if (c === "GB" || c === "IM" || c === "JE" || c === "GG") return "GBP";
   if (c === "CA") return "CAD";
   if (c === "US") return "USD";
   if (c && EURO_ZONE.has(c)) return "EUR";
-  return "GBP";
+  return null;
+}
+
+/**
+ * A new house's currency, from where the phone is: the country of its time
+ * zone first (a US-set browser in London still starts in pounds), then the
+ * phone's region, then pounds.
+ */
+export function currencyForPlace(zone: string, region: string | null | undefined): Currency {
+  return knownCurrency(ZONE_COUNTRY[zone]) ?? currencyForCountry(region);
 }
