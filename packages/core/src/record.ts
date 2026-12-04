@@ -222,7 +222,7 @@ function monthBars(input: RecordInput, weeks: readonly RecordWeek[], userId: str
 
 export function trackRecord(input: RecordInput, span: RecordSpan, words: Words): TrackRecord {
   const weeks = spanWeeks(input.weeks, span, input.now, input.zone);
-  const range = weeks.length > 0 ? spanRange(span, weeks, input.now, input.zone, words) : noWeeksLine(input, words);
+  const range = weeks.length > 0 ? spanRange(span, { weeks, now: input.now, zone: input.zone }, words) : noWeeksLine(input, words);
   return { span, range, weeks, rows: recordRows(input, weeks, span) };
 }
 
@@ -480,7 +480,7 @@ export function recordBreakdown(
   const kept = BREAKDOWN_ORDER.map((key) => lines.get(key)!).filter((l) => l.key === "share" || l.johns.length > 0);
   return {
     userId,
-    range: weeks.length > 0 ? spanRange(span, weeks, input.now, input.zone, words) : noWeeksLine(input, words),
+    range: weeks.length > 0 ? spanRange(span, { weeks, now: input.now, zone: input.zone }, words) : noWeeksLine(input, words),
     weeks: weeks.length,
     lines: kept,
     total: round(kept.reduce((sum, l) => sum + l.points, 0)),

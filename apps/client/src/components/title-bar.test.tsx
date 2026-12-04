@@ -45,9 +45,11 @@ it('never cuts a title off: one too long for its line goes a step smaller over t
   await renderRouter(routes, { initialUrl: '/week' });
   const title = screen.getByRole('header', { name: 'This week' });
   expect(title).toHaveProp('numberOfLines', 1);
-  // Laid out once at its own width, beside three buttons at 320.
-  await fireEvent(title, 'layout', { nativeEvent: { layout: { width: 165, height: 36 } } });
+  // Beside three buttons at 320, it's measured once at its own width, unseen, then the measure goes.
   await fireEvent(screen.getByTestId('title-room'), 'layout', { nativeEvent: { layout: { width: 132, height: 36 } } });
+  await fireEvent(screen.getByTestId('title-measure', { includeHiddenElements: true }), 'layout', { nativeEvent: { layout: { width: 165, height: 32 } } });
+  expect(screen.queryByTestId('title-measure', { includeHiddenElements: true })).toBeNull();
+  expect(screen.getAllByText('This week')).toHaveLength(1);
   expect(title).toHaveProp('numberOfLines', 2);
   expect(title).toHaveStyle({ fontSize: 22 });
   // Turned to a laptop's width, it fits on one line at its own size again.

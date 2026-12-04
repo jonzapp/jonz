@@ -29,7 +29,8 @@ export function noWeeksLine(input: Pick<RecordInput, "weeks" | "now" | "zone">, 
   return next ? words('week.record.startsOn', { day: dayLabel(new Date(next.starts_at), zone, words) }) : words('week.record.nothingYet');
 }
 
-export function spanRange(span: RecordSpan, weeks: readonly RecordWeek[], now: Date, zone: string, words: Words): string {
+/** The grid's heading for the weeks a span holds: their dates, the month's name, or how many weeks in a year. */
+export function spanRange(span: RecordSpan, { weeks, now, zone }: { weeks: readonly RecordWeek[]; now: Date; zone: string }, words: Words): string {
   const first = weeks[0];
   const last = weeks[weeks.length - 1];
   if (!first || !last) return words('week.record.nothingYet');

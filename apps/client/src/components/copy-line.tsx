@@ -1,10 +1,11 @@
 import * as Clipboard from 'expo-clipboard';
 import { CheckIcon, CopyIcon } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { FieldLabel } from '@/components/field';
 import { InputBox, InputButton } from '@/components/input-group';
+import { MeasureWidth } from '@/components/measure-width';
 import { Body } from '@/components/text';
 import { useToastIfAny } from '@/components/toast';
 import { useWords } from '@/hooks/use-words';
@@ -46,10 +47,11 @@ export function CopyLine({
   const [done, setDone] = useState(false);
   // For `fit`: the room beside Copy, and the words' own width on one line.
   const [room, setRoom] = useState(0);
-  const [natural, setNatural] = useState(0);
+  const [natural, setNatural] = useState<{ words: string; width: number } | null>(null);
   const { type } = useTheme();
   const size = type.body.fontSize ?? 16;
-  const shrunk = fit && room > 0 && natural > room ? Math.max(FIT_SMALLEST, Math.floor((size * room) / natural)) : null;
+  const own = natural?.words === (shown ?? value) ? natural.width : 0;
+  const shrunk = fit && room > 0 && own > room ? Math.max(FIT_SMALLEST, Math.floor((size * room) / own)) : null;
   useEffect(() => {
     if (!done) return;
     const timer = setTimeout(() => setDone(false), DONE_MS);
@@ -75,7 +77,7 @@ export function CopyLine({
       }
     >
       {fit ? (
-        <View style={styles.room} onLayout={(event) => setRoom(event.nativeEvent.layout.width)}>
+        <View style={styles.room} onLayout={(event) => setRoom(event.nativeEvent.layout?.width ?? 0)}>
           <Body
             numberOfLines={1}
             style={[styles.words, shrunk !== null && { fontSize: shrunk, lineHeight: Math.round(shrunk * 1.5) }]}
@@ -83,15 +85,11 @@ export function CopyLine({
           >
             {shown ?? value}
           </Body>
-          {/* The words at their own size on one line, unseen, to measure. */}
-          <Text
-            aria-hidden
-            numberOfLines={1}
-            style={[type.body, styles.words, styles.measure]}
-            onLayout={(event) => setNatural(event.nativeEvent.layout.width)}
-          >
-            {shown ?? value}
-          </Text>
+          {room > 0 && natural?.words !== (shown ?? value) ? (
+            <MeasureWidth style={[type.body, styles.bold]} onWidth={(width) => setNatural({ words: shown ?? value, width })}>
+              {shown ?? value}
+            </MeasureWidth>
+          ) : null}
         </View>
       ) : (
         <Body style={styles.words} testID={testID ? `${testID}-value` : undefined}>
@@ -116,7 +114,6 @@ const styles = StyleSheet.create({
   // The same gap as a Field's label and box.
   labelled: { gap: SPACE.sm },
   words: { flex: 1, minWidth: 0, fontFamily: FONT.bold, paddingVertical: SPACE.sm },
+  bold: { fontFamily: FONT.bold },
   room: { flex: 1, minWidth: 0, overflow: 'hidden' },
-  // Out of the flow and unbounded, so it lays out at its own width.
-  measure: { position: 'absolute', left: 0, top: 0, flex: 0, opacity: 0, alignSelf: 'flex-start' },
 });

@@ -5,6 +5,7 @@ import { Pressable, StyleSheet, Text, useWindowDimensions, View, type HostInstan
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { measurePlace, type MenuPlace } from '@/components/drop-menu';
+import { MeasureWidth } from '@/components/measure-width';
 import { useContentWidth } from '@/components/screen';
 import { Meta, Title } from '@/components/text';
 import { IconButton } from '@/components/icon-button';
@@ -148,10 +149,9 @@ export function TitleBar({
 /**
  * The page's Title, never cut off with "…": on one line at its own size
  * where it fits, and where it doesn't (This week at 320 beside three
- * buttons, a long house's name) a step smaller over up to two lines. It
- * first lays out at its own width in a room that clips it, unseen past the
- * first frame, to learn that width; after that, which way it goes follows
- * the room alone.
+ * buttons, a long house's name) a step smaller over up to two lines. Its
+ * own width is measured once, unseen, for each title; after that, which
+ * way it goes follows the room alone.
  */
 function BarTitle({ title }: { title: string }) {
   const { type } = useTheme();
@@ -164,11 +164,15 @@ function BarTitle({ title }: { title: string }) {
       <Title
         numberOfLines={long ? 2 : 1}
         // A step down from 28 for a title too long for its line: the Lead's size, still Black caps.
-        style={[styles.title, width === null ? styles.measuring : styles.fitted, long && { fontSize: type.lead.fontSize, lineHeight: type.lead.lineHeight }]}
-        onLayout={width === null ? (event) => event.nativeEvent.layout && setNatural({ title, width: event.nativeEvent.layout.width }) : undefined}
+        style={[styles.title, long && { fontSize: type.lead.fontSize, lineHeight: type.lead.lineHeight }]}
       >
         {title}
       </Title>
+      {room > 0 && width === null ? (
+        <MeasureWidth style={[type.title, styles.title]} onWidth={(w) => setNatural({ title, width: w })} testID="title-measure">
+          {title}
+        </MeasureWidth>
+      ) : null}
     </View>
   );
 }
@@ -274,10 +278,8 @@ const styles = StyleSheet.create({
   words: { flex: 1, minWidth: 0 },
   // Overpass's caps sit high in their line, so the title comes down a little.
   title: { paddingTop: SPACE.xs },
-  // The Title's room: a row that clips, so the Title can lay out at its own width once to be measured.
-  titleRoom: { flexDirection: 'row', overflow: 'hidden' },
-  measuring: { flexShrink: 0 },
-  fitted: { flexShrink: 1, minWidth: 0 },
+  // The Title's room, clipping its measure.
+  titleRoom: { overflow: 'hidden' },
   // The buttons' 48 squares touch, so every glyph is the same 48 from the next;
   // the last one's glyph lines up with the content's edge, and they sit in the
   // bar's own 4 above and below.
