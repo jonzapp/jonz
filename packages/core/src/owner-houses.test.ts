@@ -115,7 +115,7 @@ describe("one house", () => {
     const [priya, , jo, mika] = detail().people;
     expect(personMeta(priya)).toBe("admin, 6 of 7 on time");
     expect(personMeta(jo)).toBe("away until 2 Nov, moving out 3 Dec");
-    expect(personMeta(mika)).toBe("nothing due in four weeks");
+    expect(personMeta(mika)).toBe("nothing came due in the last four weeks");
   });
 
   it("gives everyone in a family their role: parent or kid", () => {
@@ -128,7 +128,7 @@ describe("one house", () => {
     const house = detail();
     expect(houseFacts(house, words)).toEqual([
       { key: "kind", label: "Who lives here", value: "Housemates" },
-      { key: "zone", label: "Time zone", value: house.timezone },
+      { key: "zone", label: "Time zone", value: "London, United Kingdom" },
       { key: "currency", label: "Currency", value: house.currency },
       { key: "code", label: "Join code", value: house.joinCode },
       { key: "johns", label: "Johns", value: String(house.johns) },

@@ -4,11 +4,17 @@
 
 **One status map,** `STATUS_MARK` in core, for Today, Week, the John sheet
 and the Wall: upcoming shows nothing; due soon an outline mark with a clock;
-checking an outline mark with a tick; done a green tick; late a hazard clock
-and "Late"; overdue a hazard triangle; missed a hazard X; disputed a hazard
-flag; excused a quiet shield. Overdue and missed rows also wear the 4pt
-hazard edge. Today's next John's plate turns hazard once it's overdue.
-(Focus, #17; #60)
+done a green tick; late a hazard clock and "Late"; overdue a hazard
+triangle; missed a hazard X; disputed a hazard flag; excused a quiet shield.
+Overdue and missed rows also wear the 4pt hazard edge. Today's next John's
+plate turns hazard once it's overdue. (Focus, #17; #60)
+
+**A tick counts as done at once.** While the others can still question it,
+it is counted and marked as done (the Week's bar, a person's "1 of 2 done")
+and its row says so in a quiet line, "questions close tomorrow
+18:40", never "checking" or "stands in 24h". It stays out of the Done fold,
+where its Undo and Dispute are, until the question closes. (Tick counts as
+done, 4 Dec)
 
 ## Waiting
 
@@ -89,6 +95,12 @@ it.
   shows `ReadFailed` (the sentence and Try again) in its place, in a panel or
   a sheet too. (AGENTS.md; loading kit, 9 Nov) *Backed by* Nielsen's "help users
   recognise, diagnose and recover from errors".
+- **A button never sits pale without saying why.** Pressed with the name
+  still empty, Start your house's Create says "Give the house a name
+  first." where its errors show, and No house yet's Open says "Paste the
+  invite link or code first."; Moving out's reads "Pick a day first"
+  until a day is picked, then "Move out on Mon 14 Dec". (Review cards 3
+  and 4, 4 Dec) *Backed by* NN/g: disabled buttons don't say why.
 - A screen that throws shows the root error page with "Try again".
   (AGENTS.md)
 

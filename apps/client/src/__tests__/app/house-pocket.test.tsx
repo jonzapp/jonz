@@ -27,7 +27,7 @@ jest.mock('@/api/table', () => ({ loadTable: jest.fn() }));
 jest.mock('@/api/pocket', () => ({ loadPocket: jest.fn(), payPocketMoney: jest.fn() }));
 jest.mock('@/api/settings', () => ({ resetJoinCode: jest.fn(), loadJohnList: jest.fn() }));
 jest.mock('@/api/supabase', () => ({ supabase: {} }));
-// The Wall's latest and the lower sections have their own tests.
+// History and The house have their own tests.
 const standIn = (name: string) => {
   const { Text: RNText } = jest.requireActual<typeof import('react-native')>('react-native');
   function StandIn() {
@@ -35,8 +35,8 @@ const standIn = (name: string) => {
   }
   return StandIn;
 };
-jest.mock('@/components/house-page/wall-section', () => ({ WallSection: standIn('the Wall') }));
-jest.mock('@/components/house-page/setup-section', () => ({ SetupSection: standIn('House setup') }));
+jest.mock('@/components/house-page/history-section', () => ({ HistorySection: standIn('History') }));
+jest.mock('@/components/house-page/setup-section', () => ({ SetupSection: standIn('How the family runs') }));
 jest.mock('react-native/Libraries/Utilities/useWindowDimensions', () => ({ __esModule: true, default: jest.fn() }));
 
 let mockMe = 'priya';
@@ -166,22 +166,22 @@ describe('adding a child', () => {
     expect(screen.queryByTestId('add-a-child')).toBeNull();
   });
 
-  it("gives a kid one short page: no switch, no invite, no Pass, the family's setup under the Wall", async () => {
+  it("gives a kid the same one page: no invite, no Pass, how the family runs under History", async () => {
     mockMe = 'maya';
     await open();
     await screen.findByTestId('house-table');
     expect(screen.queryByTestId('house-shows')).toBeNull();
     expect(screen.queryByTestId('invite')).toBeNull();
     expect(screen.queryByTestId('pass-section')).toBeNull();
-    expect(screen.getAllByTestId('lower').map((node) => node.props.children)).toContain('House setup');
-    expect(screen.queryByTestId('to-you')).toBeNull();
+    expect(screen.getAllByTestId('lower').map((node) => node.props.children)).toEqual(['History', 'How the family runs']);
   });
 
-  it('gives a parent the switch, with the invite on the Table', async () => {
+  it('gives a parent the same one page, with the invite on Standings', async () => {
     await open();
     await screen.findByTestId('house-table');
-    expect(screen.getByTestId('house-shows')).toBeOnTheScreen();
+    expect(screen.queryByTestId('house-shows')).toBeNull();
     expect(screen.getByTestId('invite')).toBeOnTheScreen();
+    expect(screen.getAllByTestId('lower').map((node) => node.props.children)).toEqual(['History', 'How the family runs']);
   });
 });
 

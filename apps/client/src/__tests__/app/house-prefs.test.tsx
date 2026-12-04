@@ -67,7 +67,7 @@ it('shows the days that suit you, your best time and your Johns as saved', async
   expect(within(screen.getByTestId('prefs-time')).getByRole('radio', { name: words('week.steady.time.morning') })).toBeChecked();
   const johns = screen.getAllByTestId('prefs-john');
   expect(johns[0]).toHaveTextContent(/Mopping.*Rather do/);
-  expect(johns[1]).toHaveTextContent(/Garbage.*No preference/);
+  expect(johns[1]).toHaveTextContent(/Garbage.*Don’t mind/);
   expect(screen.getByText(words('week.steady.prefsNote'))).toBeOnTheScreen();
 });
 

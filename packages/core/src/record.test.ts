@@ -13,6 +13,7 @@ import {
   type RecordJohn,
   type RecordWeek,
 } from "./record";
+import { recentRecord } from "./recent-record";
 import { wordsFor } from "./words-for";
 
 const words = wordsFor("en", "housemates");
@@ -101,6 +102,30 @@ describe("heldMark", () => {
   });
 });
 
+describe("recentRecord", () => {
+  it("gives everyone's last 8 started weeks, a bar a week, counting only those weeks", () => {
+    // Ten Mondays back to this week: the first two fall off, next week hasn't started.
+    const weeks = Array.from({ length: 10 }, (_, i) => week(new Date(Date.UTC(2026, 7, 10 + i * 7)).toISOString().slice(0, 10)));
+    const record = recentRecord(
+      input([john(weeks[0], "sam", { outcome: "late" }), john(weeks[2], "sam"), john(weeks[9], "ana", { outcome: null })], { weeks: [...weeks, NEXT] }),
+     words);
+    expect(record.range).toBe("Last 8 weeks");
+    expect(record.weeks.map((w) => w.starts_on)).toEqual(weeks.slice(2).map((w) => w.starts_on));
+    const sam = record.rows.find((r) => r.userId === "sam")!;
+    expect(sam.cells).toHaveLength(8);
+    expect(sam.cells[0].mark).toBe("clean");
+    // The late John in the first week is too old to count.
+    expect(sam.counts.late).toBe(0);
+    expect(sam.onTimePct).toBe(100);
+    expect(record.rows.find((r) => r.userId === "ana")!.cells.at(-1)!.mark).toBe("open");
+  });
+
+  it("says when week 1 starts, before it does, and nothing's dealt yet before a deal", () => {
+    expect(recentRecord(input([], { weeks: [NEXT] }), words).range).toBe("Week 1 starts Mon 19 Oct");
+    expect(recentRecord(input([], { weeks: [] }), words).range).toBe("Nothing dealt yet");
+  });
+});
+
 describe("trackRecord", () => {
   it("gives each person a square per week, the worst thing in it, best on time first", () => {
     const record = trackRecord(
@@ -123,6 +148,18 @@ describe("trackRecord", () => {
     ]);
     expect(record.rows[1].counts).toEqual({ onTime: 2, late: 1, missed: 1, skipped: 0, covered: 0, helped: 0 });
     expect(record.rows[0].counts.covered).toBe(1);
+  });
+
+  it("says when week 1 starts, or that nothing has started this month, rather than nothing dealt", () => {
+    // Week 1 dealt to start on the 19th: it says so.
+    expect(trackRecord(input([], { weeks: [NEXT] }), "month", words).range).toBe("Week 1 starts Mon 19 Oct");
+    // Nothing dealt at all.
+    expect(trackRecord(input([], { weeks: [] }), "year", words).range).toBe("Nothing dealt yet");
+    // On 2 October, September's last week is the only one under way: nothing yet in October's.
+    const early = trackRecord(input([], { now: new Date("2026-10-02T09:00:00Z") }), "month", words);
+    expect(early.weeks).toEqual([]);
+    expect(early.range).toBe("Nothing yet in October");
+    expect(trackRecord(input([], { now: new Date("2026-10-02T09:00:00Z") }), "week", words).weeks).toEqual([W1]);
   });
 
   it("marks a week with nothing handed as away when they were, blank when not", () => {

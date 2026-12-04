@@ -2,7 +2,7 @@ import { DELETE_PATH } from "./account-deletion";
 import { APPROVE_PATH, CONSENT_PATH_WITH_ID } from "./approvals";
 import { safeNext, signInPath, signInReason } from "./auth-paths";
 import { CURRENCIES, type Currency, DEFAULT_RULES, FAMILY_POCKET_CAP, type HouseKind, type IsoDow } from "./domain";
-import { moneyInput } from "./money";
+import { formatMoney, moneyInput } from "./money";
 import { normaliseJoinCode } from "./schemas";
 import type { Words } from "./words-for";
 import { zonePlace } from "./zones";
@@ -81,33 +81,45 @@ export function inviteCode(input: string): string | null {
 
 /**
  * A new house's defaults, before anything is changed, as the parts of one
- * Meta line: "GBP 20 a month each", "weeks start Monday", "Europe/London".
- * The stake is the database's default, in the currency's code so a dollar is
- * never mistaken for another; the most worth seeing comes first, as the line
- * truncates from its end.
+ * Meta line: "GBP", "weeks start Monday", "London, United Kingdom". The
+ * currency is its code, so a dollar is never mistaken for another; whether
+ * the house plays for money is its own question (startMoney), in the
+ * currency's sign. A family's line leads with its pocket money, in the code.
  */
 export function houseDefaults({
   currency,
   weekStarts,
   timezone,
-  stakeMinor = DEFAULT_RULES.stakeMinor,
   kind = "housemates",
   words,
 }: {
   currency: Currency;
   weekStarts: IsoDow;
   timezone: string;
-  stakeMinor?: number;
-  /** A family has no stake: its line starts with pocket money instead. */
+  /** A family has no stake: its line starts with pocket money. */
   kind?: HouseKind;
   words: Words;
 }): string[] {
   return [
-    kind === "family"
-      ? words('house.pocket.defaults', { cap: `${currency} ${moneyInput(FAMILY_POCKET_CAP)}` })
-      : words('door.welcome.stakeEach', { amount: `${currency} ${moneyInput(stakeMinor)}` }),
+    kind === "family" ? words('house.pocket.defaults', { cap: `${currency} ${moneyInput(FAMILY_POCKET_CAP)}` }) : currency,
     words('door.welcome.weekStarts', { day: weekdayName(weekStarts, words) }),
     zonePlace(timezone, words),
+  ];
+}
+
+/**
+ * Start your house's "Play for money?": yes, with the stake and fines a new
+ * house starts on, in its own currency's sign, or points only.
+ */
+export function startMoney(currency: Currency, words: Words): { value: boolean; title: string; body: string }[] {
+  const say = (minor: number) => formatMoney(minor, currency, words);
+  return [
+    {
+      value: true,
+      title: words('door.newHouse.money.yes'),
+      body: words('door.newHouse.money.yesBody', { stake: say(DEFAULT_RULES.stakeMinor), late: say(DEFAULT_RULES.lateForfeitMinor), missed: say(DEFAULT_RULES.missedForfeitMinor) }),
+    },
+    { value: false, title: words('door.newHouse.money.no'), body: words('door.newHouse.money.noBody') },
   ];
 }
 

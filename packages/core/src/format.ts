@@ -159,7 +159,8 @@ export interface StatusMark {
 export const STATUS_MARK: Record<LiveStatus, StatusMark> = {
   upcoming: { tone: "none", icon: null },
   "due-soon": { tone: "quiet", icon: "clock" },
-  checking: { tone: "quiet", icon: "check" },
+  // A tick counts as done at once; the row's line says how long it's open to questions.
+  checking: { tone: "good", icon: "check" },
   done: { tone: "good", icon: "check" },
   late: { tone: "hazard", icon: "clock" },
   overdue: { tone: "hazard", icon: "triangle" },

@@ -1,11 +1,11 @@
 import { useRouter, type Href } from 'expo-router';
 import { ChevronLeftIcon, CircleQuestionMarkIcon, EllipsisIcon, SparklesIcon } from 'lucide-react-native';
-import { createContext, useContext, useRef, type ReactNode } from 'react';
+import { createContext, useContext, useRef, useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, useWindowDimensions, View, type HostInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { measurePlace, type MenuPlace } from '@/components/drop-menu';
-import { useHouseWorkspace } from '@/components/house/workspace';
+import { MeasureWidth } from '@/components/measure-width';
 import { useContentWidth } from '@/components/screen';
 import { Meta, Title } from '@/components/text';
 import { IconButton } from '@/components/icon-button';
@@ -89,14 +89,15 @@ export function TitleBar({
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const contentWidth = useContentWidth();
-  const maxWidth = useWindowDimensions().width >= WIDE ? undefined : contentWidth;
-  // On a laptop House's pages are listed beside them, which is the way back to House.
-  const way = useHouseWorkspace().listed && back === '/house' ? undefined : back;
+  const wide = useWindowDimensions().width >= WIDE;
+  const maxWidth = wide ? undefined : contentWidth;
+  // On a laptop, Help and Ask Jonz say their names beside their icons: there's room, and a sparkle alone doesn't say Ask Jonz.
+  const named = wide;
   const tours = useTour();
   const help = tours != null && back == null && onBack == null;
   // A docked panel's back is a chevron on the leading edge, in the bar's one line.
   const inlineBack = docked && onBack != null;
-  const pushed = way != null || (onBack != null && !inlineBack);
+  const pushed = back != null || (onBack != null && !inlineBack);
   const edge = useContext(BarEdgeContext);
   const leading = inlineBack ? (
     <IconButton
@@ -114,7 +115,7 @@ export function TitleBar({
       style={[styles.bar, { paddingTop: insets.top, backgroundColor: colors.background, borderBottomColor: colors.border }]}
     >
       <View style={[styles.inner, { maxWidth }]}>
-        {way != null ? <BackLink to={way} label={backLabel} /> : onBack && !inlineBack ? <BackLink onPress={onBack} label={backLabel} /> : null}
+        {back != null ? <BackLink to={back} label={backLabel} /> : onBack && !inlineBack ? <BackLink onPress={onBack} label={backLabel} /> : null}
         <View style={[styles.line, sub ? styles.withSub : null, pushed && styles.pushed]}>
           {leading != null ? (
             <View testID="bar-lead" style={[styles.tools, styles.lead]}>
@@ -122,9 +123,7 @@ export function TitleBar({
             </View>
           ) : null}
           <View style={styles.words}>
-            <Title numberOfLines={1} style={styles.title}>
-              {title}
-            </Title>
+            <BarTitle title={title} />
             {sub ? <Meta numberOfLines={1}>{sub}</Meta> : null}
           </View>
           {right != null || help || ask || edge != null || end != null ? (
@@ -134,15 +133,46 @@ export function TitleBar({
               {right}
               {help ? (
                 <TourSpot id="shell.help">
-                  <IconButton icon={CircleQuestionMarkIcon} label={words('door.tour.open')} onPress={tours.openHelp} testID="help-button" />
+                  <IconButton icon={CircleQuestionMarkIcon} label={words('door.tour.open')} named={named} onPress={tours.openHelp} testID="help-button" />
                 </TourSpot>
               ) : null}
-              {ask ? <AskButton /> : edge}
+              {ask ? <AskButton named={named} /> : edge}
               {end}
             </View>
           ) : null}
         </View>
       </View>
+    </View>
+  );
+}
+
+/**
+ * The page's Title, never cut off with "…": on one line at its own size
+ * where it fits, and where it doesn't (This week at 320 beside three
+ * buttons, a long house's name) a step smaller over up to two lines. Its
+ * own width is measured once, unseen, for each title; after that, which
+ * way it goes follows the room alone.
+ */
+function BarTitle({ title }: { title: string }) {
+  const { type } = useTheme();
+  const [room, setRoom] = useState(0);
+  const [natural, setNatural] = useState<{ title: string; width: number } | null>(null);
+  const width = natural !== null && natural.title === title ? natural.width : null;
+  const long = width !== null && room > 0 && width > room;
+  return (
+    <View style={styles.titleRoom} onLayout={(event) => setRoom(event.nativeEvent.layout?.width ?? 0)} testID="title-room">
+      <Title
+        numberOfLines={long ? 2 : 1}
+        // A step down from 28 for a title too long for its line: the Lead's size, still Black caps.
+        style={[styles.title, long && { fontSize: type.lead.fontSize, lineHeight: type.lead.lineHeight }]}
+      >
+        {title}
+      </Title>
+      {room > 0 && width === null ? (
+        <MeasureWidth style={[type.title, styles.title]} onWidth={(w) => setNatural({ title, width: w })} testID="title-measure">
+          {title}
+        </MeasureWidth>
+      ) : null}
     </View>
   );
 }
@@ -191,12 +221,12 @@ function BackLink({ to, onPress, label }: { to?: Href; onPress?: () => void; lab
 
 /**
  * The title bar's sparkles: open the chat with Jonz, to start or change the
- * list. From WIDE they open and close the panel beside the page, like a
+ * list. On a laptop they say "Ask Jonz" beside them (`named`). From WIDE they open and close the panel beside the page, like a
  * sidebar's button: they look the same either way, since the open panel is
  * the sign (a screen reader hears it as expanded). On a phone they open the
  * chat's page.
  */
-function AskButton() {
+function AskButton({ named }: { named: boolean }) {
   const words = useWords();
   const ask = useAskJonz('toggle');
   const open = useAskPanelOpen();
@@ -205,6 +235,7 @@ function AskButton() {
       <IconButton
         icon={SparklesIcon}
         label={words('ask.draft.open')}
+        named={named}
         expanded={'onPress' in ask ? open : undefined}
         onPress={'onPress' in ask ? ask.onPress : undefined}
         href={'href' in ask ? ask.href : undefined}
@@ -247,6 +278,8 @@ const styles = StyleSheet.create({
   words: { flex: 1, minWidth: 0 },
   // Overpass's caps sit high in their line, so the title comes down a little.
   title: { paddingTop: SPACE.xs },
+  // The Title's room, clipping its measure.
+  titleRoom: { overflow: 'hidden' },
   // The buttons' 48 squares touch, so every glyph is the same 48 from the next;
   // the last one's glyph lines up with the content's edge, and they sit in the
   // bar's own 4 above and below.

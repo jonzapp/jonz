@@ -257,7 +257,8 @@ function ListedJohn({
       />
     );
   }
-  return <Row title={j.name} lid={lid} meta={line} trailing={points} onPress={onOpen} accessibilityLabel={editable ? spoken : undefined} testID="john-def" />;
+  // An arrow as the Kinds rows under it have: each opens its John.
+  return <Row title={j.name} titleLines={2} lid={lid} meta={line} trailing={points} onPress={onOpen} chevron accessibilityLabel={editable ? spoken : undefined} testID="john-def" />;
 }
 
 /**

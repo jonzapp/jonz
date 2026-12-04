@@ -1,6 +1,6 @@
 import { LEGAL_COPY, type LegalPage as Page, type LegalSection } from '@app/core';
 import type { Href } from 'expo-router';
-import { useContext, useRef } from 'react';
+import { useContext, useRef, type ReactNode } from 'react';
 import { StyleSheet, View, type HostInstance } from 'react-native';
 
 import { GroupItem } from '@/components/group';
@@ -22,9 +22,10 @@ import { CONTENT_MAX, SECTION_GAP, SPACE } from '@/theme';
  * by Doc) in one card and its links under them. On a laptop the sections' headings are listed On this page
  * beside the words, which keep to one column in their order; clicking one
  * jumps to it. Open to anyone, signed in or not; Back goes where you came
- * from, or to the front door (which, signed in, is your house).
+ * from, or to the front door (which, signed in, is your house). `top` goes
+ * under the lead, before the sections (Help's way into the guide).
  */
-export function LegalPage({ page, tab, testID }: { page: Page; tab: string; testID: string }) {
+export function LegalPage({ page, tab, top, testID }: { page: Page; tab: string; top?: ReactNode; testID: string }) {
   return (
     <>
       <PageTitle page={tab} />
@@ -33,6 +34,7 @@ export function LegalPage({ page, tab, testID }: { page: Page; tab: string; test
           <Meta>{page.updated}</Meta>
           <Body>{page.lead}</Body>
         </View>
+        {top ? <View style={styles.lead}>{top}</View> : null}
         <Sections sections={page.sections} />
       </Screen>
     </>

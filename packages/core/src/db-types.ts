@@ -2921,6 +2921,7 @@ export type Database = {
         Args: {
           p_currency: string
           p_kind?: string
+          p_money?: boolean
           p_name: string
           p_timezone: string
           p_week_starts: number

@@ -5,7 +5,7 @@ import { type BoardItem, type DisputeView, type WeekBoard } from "./board";
 import { andNames } from "./crew";
 import type { HouseRules } from "./domain";
 import { dateIn, dueInLine, firstName, pointsLabel, relative, sinceLabel, statusLabel, STATUS_MARK } from "./format";
-import { johnKind } from "./john-row";
+import { johnKind, questionsLine } from "./john-row";
 import { formatMoney } from "./money";
 import { canCover, coverOpensAt, OK_WAIT_HOURS, okStandsAt } from "./outcome";
 import { oftenWords } from "./repeat";
@@ -195,13 +195,14 @@ function tickedAt(at: Date, now: Date, zone: string, words: Words): string {
   return words('john.sheet.onAt', { day: dateIn(at, days < 7 ? "weekday" : "weekdayDayMonth", zone, words), time });
 }
 
-/** With no answer it counts as OK: "stands in 2d", as a housemate's tick says of its own check. */
+/** With no answer it counts as OK: "counts as OK in 2d". */
 const okStandsLine = (at: Date, now: Date, words: Words) =>
-  at.getTime() > now.getTime() ? words('john.sheet.standsIn', { when: relative(at, now, words) }) : words('john.sheet.standsSoon');
+  at.getTime() > now.getTime() ? words('john.sheet.okIn', { when: relative(at, now, words) }) : words('john.sheet.okSoon');
 
 /**
- * A tick being checked: "Megan ticked this at 14:10, stands in 21h" ("You
- * ticked…" for yours); a cover, "Glyn covered this at 23:04, …".
+ * A tick open to questions: "Megan ticked this at 14:10, open to questions
+ * until tomorrow 14:10" ("You ticked…" for yours); a cover, "Glyn covered
+ * this at 23:04, …".
  */
 export function tickedLine(item: BoardItem, { people, viewerId, now, zone, words }: Viewing): string {
   const ticker = tickerOf(item);
@@ -216,9 +217,7 @@ export function tickedLine(item: BoardItem, { people, viewerId, now, zone, words
     ? [words('today.parentOk.waiting'), item.doneAt && okStandsLine(okStandsAt(item.doneAt), now, words)].filter(Boolean).join(", ")
     : item.standsAt === null
       ? null
-      : item.standsAt.getTime() > now.getTime()
-        ? words('john.sheet.standsIn', { when: relative(item.standsAt, now, words) })
-        : words('john.sheet.standsSoon');
+      : questionsLine(item.standsAt, { now, zone, words });
   return [ticked, stands].filter(Boolean).join(", ");
 }
 

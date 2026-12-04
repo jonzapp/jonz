@@ -87,7 +87,7 @@ describe("save_kind", () => {
     const res = await rpc(house.admin, "save_kind", { p_house: house.id, p_kind: null, p_name: " Garden ", p_colour: "#4F9A2E" });
     expectOk(res);
     const kinds = await kindsOf(house.id);
-    expect(kinds.map((k) => k.name)).toEqual(["Kitchen", "Bathroom", "Bins & recycling", "Floors & hoovering", "Errands & shopping", "Garden"]);
+    expect(kinds.map((k) => k.name)).toEqual(["Kitchen", "Bathroom", "Bins & recycling", "Floors & vacuuming", "Errands & shopping", "Garden"]);
     expect(kinds.find((k) => k.id === res.data)).toMatchObject({ name: "Garden", colour: "#4f9a2e", preset: null });
   });
 

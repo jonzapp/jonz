@@ -82,7 +82,7 @@ it('shows how to connect each assistant from one sheet: a choice that switches t
   list.mockResolvedValue([]);
   await open();
   const row = await screen.findByTestId('connect-assistant');
-  expect(row).toHaveTextContent(words('people.connectApp.title'), { exact: false });
+  expect(row).toHaveTextContent(words('people.connectApp.row'), { exact: false });
   expect(screen.queryByTestId('connected-app')).toBeNull();
   await fireEvent.press(row);
   const sheet = screen.getByTestId('connect-assistant-sheet');

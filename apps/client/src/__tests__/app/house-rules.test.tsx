@@ -94,7 +94,10 @@ it('reads the rules out in plain words, with the admins who can change them', as
     [words('house.setup.cover'), '3 hours after it’s due'],
     [words('house.setup.away'), 'made up in full'],
     [words('house.setup.weekStarts'), 'Monday, London time'],
-  ].forEach(([label, value], i) => expect(rules[i]).toHaveTextContent(`${label}${value}`));
+  ].forEach(([label, value], i) => expect(rules[i]).toHaveTextContent(new RegExp(`^${label}.*${value}$`)));
+  // Each says what it means under its name.
+  expect(rules[0]).toHaveTextContent(`${words('week.steady.mode')}${words('house.setup.about.mode.smart')}Smart`);
+  expect(rules[5]).toHaveTextContent(`${words('house.setup.settleIn')}${words('house.setup.about.settleIn.jonz')}In Jonz`);
 });
 
 it('names every admin in full, however many there are', async () => {
@@ -250,7 +253,7 @@ describe('an admin', () => {
     (loadHouse as jest.Mock).mockResolvedValue(snapshot({ rules: { ...snapshot().rules, weekStartsNext: 4 } }));
     await open();
     const rules = within(screen.getByTestId('rules-panel')).getAllByTestId('rule');
-    expect(rules.at(-2)).toHaveTextContent(`${words('house.setup.weekStarts')}Monday, London time`);
+    expect(rules.at(-2)).toHaveTextContent(`${words('house.setup.weekStarts')}${words('house.setup.about.weekStarts')}Monday, London time`);
     expect(rules.at(-1)).toHaveTextContent(`${words('house.setup.weekStartsNext')}Thursday`);
     await fireEvent.press(screen.getByRole('button', { name: words('house.setup.edit') }));
     // Saving another rule sends Thursday again, so it keeps waiting.

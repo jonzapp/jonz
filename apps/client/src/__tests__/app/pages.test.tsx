@@ -29,7 +29,10 @@ jest.mock('react-native/Libraries/Utilities/useWindowDimensions', () => ({ __esM
 const PHONE = { width: 390, height: 844, scale: 1, fontScale: 1 };
 const LAPTOP = { width: 1440, height: 900, scale: 1, fontScale: 1 };
 
-beforeEach(() => (useWindowDimensions as jest.Mock).mockReturnValue(PHONE));
+beforeEach(() => {
+  (useWindowDimensions as jest.Mock).mockReturnValue(PHONE);
+  jest.mocked(useMembership).mockReturnValue({ session: null, house: null } as unknown as ReturnType<typeof useMembership>);
+});
 
 it.each([
   ['the Privacy Policy', Privacy, PRIVACY_POLICY],
@@ -50,6 +53,17 @@ it.each([
   }
 });
 
+it('leads someone in a house into the guide, before the ways to ask', async () => {
+  jest.mocked(useMembership).mockReturnValue({ session: { user: { id: 'sam' } }, house: { id: 'h1' } } as unknown as ReturnType<typeof useMembership>);
+  await render(<Help />);
+  expect(within(screen.getByTestId('help-guide')).getByRole('link', { name: new RegExp(words('door.guide.title')) })).toHaveProp('href', '/house/guide');
+});
+
+it('has no guide for someone signed out: it is written with a house’s own numbers', async () => {
+  await render(<Help />);
+  expect(screen.queryByTestId('help-guide')).toBeNull();
+});
+
 it('draws Help’s Markdown: numbered steps, bold names, links, and the address with Copy', async () => {
   await render(<Help />);
   const claude = HELP_PAGE.sections.find((s) => s.heading === 'Use Jonz from your AI assistant')!;
@@ -62,7 +76,9 @@ it('draws Help’s Markdown: numbered steps, bold names, links, and the address 
   for (const { name } of ASSISTANTS) expect(screen.getByRole('header', { name })).toBeOnTheScreen();
   await fireEvent.press(screen.getAllByRole('button', { name: words('common.copy.spoken', { plain: MCP_ADDRESS }) })[0]);
   expect(Clipboard.setStringAsync).toHaveBeenCalledWith(MCP_ADDRESS);
-  expect(screen.getAllByRole('button', { name: words('common.copy.spoken', { plain: MCP_ADDRESS }) })[0]).toHaveTextContent(words('common.copy.done'));
+  // Copy is its icon alone, kept to one line with the address; once pressed it says Copied.
+  expect(screen.getByRole('button', { name: words('common.copy.done') })).toBeOnTheScreen();
+  for (const copy of copies) expect(copy).toHaveProp('numberOfLines', 1);
   const email = screen.getAllByTestId('reply-link').find((link) => link.props.href === 'mailto:support@jonz.app');
   expect(email).toBeDefined();
   expect(screen.getAllByText('Report a problem').length).toBeGreaterThan(0);

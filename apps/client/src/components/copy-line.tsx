@@ -5,10 +5,11 @@ import { StyleSheet, View } from 'react-native';
 
 import { FieldLabel } from '@/components/field';
 import { InputBox, InputButton } from '@/components/input-group';
+import { MeasureWidth } from '@/components/measure-width';
 import { Body } from '@/components/text';
 import { useToastIfAny } from '@/components/toast';
 import { useWords } from '@/hooks/use-words';
-import { FONT, SPACE } from '@/theme';
+import { FONT, SPACE, useTheme } from '@/theme';
 
 /** How long Copy says Copied after a tap. */
 const DONE_MS = 2000;
@@ -21,24 +22,36 @@ const DONE_MS = 2000;
  * and the whole value would be too long to hear. `shown` is what the box
  * says when that isn't quite what it copies, like £19 for an amount box
  * that wants 19. With a `label`, it sits above the box as a Field's does,
- * to say which of several things this one is.
+ * to say which of several things this one is. `fit` keeps it on one line,
+ * for an address someone may copy by hand (Help's connector address): Copy
+ * is its icon alone, and the words shrink on a phone too narrow for them,
+ * never breaking mid-word.
  */
 export function CopyLine({
   value,
   shown,
   label,
   spoken,
+  fit = false,
   testID,
 }: {
   value: string;
   shown?: string;
   label?: string;
   spoken?: string;
+  fit?: boolean;
   testID?: string;
 }) {
   const words = useWords();
   const toast = useToastIfAny();
   const [done, setDone] = useState(false);
+  // For `fit`: the room beside Copy, and the words' own width on one line.
+  const [room, setRoom] = useState(0);
+  const [natural, setNatural] = useState<{ words: string; width: number } | null>(null);
+  const { type } = useTheme();
+  const size = type.body.fontSize ?? 16;
+  const own = natural?.words === (shown ?? value) ? natural.width : 0;
+  const shrunk = fit && room > 0 && own > room ? Math.max(FIT_SMALLEST, Math.floor((size * room) / own)) : null;
   useEffect(() => {
     if (!done) return;
     const timer = setTimeout(() => setDone(false), DONE_MS);
@@ -55,16 +68,34 @@ export function CopyLine({
       end={
         <InputButton
           icon={done ? CheckIcon : CopyIcon}
-          label={words(done ? 'common.copy.done' : 'common.copy.label')}
-          spoken={spoken ?? words('common.copy.spoken', { plain: value })}
+          label={fit ? undefined : words(done ? 'common.copy.done' : 'common.copy.label')}
+          // Copy as its icon alone says Copied aloud, as its check can't.
+          spoken={fit && done ? words('common.copy.done') : (spoken ?? words('common.copy.spoken', { plain: value }))}
           onPress={() => void copy()}
           testID={testID ? `${testID}-copy` : undefined}
         />
       }
     >
-      <Body style={styles.words} testID={testID ? `${testID}-value` : undefined}>
-        {shown ?? value}
-      </Body>
+      {fit ? (
+        <View style={styles.room} onLayout={(event) => setRoom(event.nativeEvent.layout?.width ?? 0)}>
+          <Body
+            numberOfLines={1}
+            style={[styles.words, shrunk !== null && { fontSize: shrunk, lineHeight: Math.round(shrunk * 1.5) }]}
+            testID={testID ? `${testID}-value` : undefined}
+          >
+            {shown ?? value}
+          </Body>
+          {room > 0 && natural?.words !== (shown ?? value) ? (
+            <MeasureWidth style={[type.body, styles.bold]} onWidth={(width) => setNatural({ words: shown ?? value, width })}>
+              {shown ?? value}
+            </MeasureWidth>
+          ) : null}
+        </View>
+      ) : (
+        <Body style={styles.words} testID={testID ? `${testID}-value` : undefined}>
+          {shown ?? value}
+        </Body>
+      )}
     </InputBox>
   );
   if (!label) return box;
@@ -76,8 +107,13 @@ export function CopyLine({
   );
 }
 
+/** The smallest a `fit` line's words shrink to: just under a phone's caption size, so the connector address fits at 320. */
+const FIT_SMALLEST = 11;
+
 const styles = StyleSheet.create({
   // The same gap as a Field's label and box.
   labelled: { gap: SPACE.sm },
   words: { flex: 1, minWidth: 0, fontFamily: FONT.bold, paddingVertical: SPACE.sm },
+  bold: { fontFamily: FONT.bold },
+  room: { flex: 1, minWidth: 0, overflow: 'hidden' },
 });

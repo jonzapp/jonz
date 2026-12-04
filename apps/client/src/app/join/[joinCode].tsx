@@ -1,4 +1,4 @@
-import { DOOR, formatMoney, joinLine } from '@app/core';
+import { DOOR, joinLine, playsFor } from '@app/core';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 
@@ -19,13 +19,12 @@ import { useWords } from '@/hooks/use-words';
 /**
  * A join link: /join/CODE on the web, jonz://join/CODE on a phone, the same
  * path the web app's links use. Open to anyone, so the code survives signing
- * in. Signed out, it opens on the invite: the house's name on the taped sign
- * and how many live there (what the link's card in a chat already shows),
- * with one button that leads to signing in here, the house named there too.
- * A link that opens nothing says so before anyone signs in. Signed in: the
- * house's name, how many live there, what it plays for (the stake and
- * fines, so nobody joins a money game unaware), and "Join the house". A read that fails says so, with "Try
- * again". (The parameter is `joinCode`, not `code`: the web's Google redirect
+ * in. Signed out, it opens on the invite: the house's name on the taped sign,
+ * how many live there and what it plays for (the stake and fines, so nobody
+ * makes an account before they know it's a money game), with one button
+ * that leads to signing in here, the house named there too. A link that
+ * opens nothing says so before anyone signs in. Signed in: the same, and
+ * "Join the house". A read that fails says so, with "Try again". (The parameter is `joinCode`, not `code`: the web's Google redirect
  * comes back with a `?code=` of its own, and a refusal with `?error=`.)
  */
 export default function Join() {
@@ -109,6 +108,7 @@ export default function Join() {
         ) : (
           <Sign testID="invite-first">
             <SignHeading above={words('door.join.invited')} title={preview.name} body={joinLine(preview.kind, preview.members, words)} />
+            {preview.kind === 'family' || !preview.money ? null : <Body testID="join-stake">{playsFor(preview.money, words)}</Body>}
             <ButtonRow>
               <Button label={words('door.welcome.join')} onPress={() => setSigningIn(true)} testID="invite-join" />
             </ButtonRow>
@@ -140,13 +140,7 @@ export default function Join() {
       ) : (
         <Sign>
           <SignHeading above={words('door.join.invited')} title={invite.name} body={joinLine(invite.kind, invite.members, words)} />
-          {invite.kind === 'family' ? null : (
-            <Body testID="join-stake">
-              {invite.stakeMinor > 0 || invite.lateMinor > 0 || invite.missedMinor > 0
-                ? words('door.join.stake', { stake: formatMoney(invite.stakeMinor, invite.currency, words), late: formatMoney(invite.lateMinor, invite.currency, words), missed: formatMoney(invite.missedMinor, invite.currency, words) })
-                : words('door.join.noStake')}
-            </Body>
-          )}
+          {invite.kind === 'family' ? null : <Body testID="join-stake">{playsFor(invite, words)}</Body>}
           {problem ? <Alert message={problem} /> : null}
           <Button
             label={joining ? words('door.join.joining') : words('door.welcome.join')}

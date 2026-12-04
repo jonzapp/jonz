@@ -1,5 +1,5 @@
-import { wholePercent, houseSetupValues, localDate, memberCan } from '@app/core';
-import { GaugeIcon, ListTodoIcon, PlaneIcon, ScrollTextIcon } from 'lucide-react-native';
+import { wholePercent, houseSetupValues, localDate, memberCan, passLine, passWords } from '@app/core';
+import { GaugeIcon, ListTodoIcon, PlaneIcon, ScrollTextIcon, TicketIcon } from 'lucide-react-native';
 import { View } from 'react-native';
 
 import { OutlineBar } from '@/components/outline';
@@ -15,28 +15,25 @@ import { TourSpot } from '@/components/tour/tour-spot';
 import { useWords } from '@/hooks/use-words';
 
 /**
- * House setup: a row to each of the house's setup pages, each showing what
+ * The house: a row to each of the house's own pages, each showing what
  * it's set to now: the Johns and their effort (the groups are on that
- * page too), the money rules (and the admins who can change them), and who's
- * away next (with your own days), and what's left of your Ask Jonz this
- * week. Changing any of them changes the house
- * for everyone, so it says so. Undo is in each move's sheet. A kid reads it as
- * "How the family runs", set by their parents: the Johns, the rules and
- * time away, without Ask Jonz's usage.
+ * page too), the money rules (and the admins who can change them), who's
+ * away next (with your own days), what's left of your Ask Jonz this week,
+ * and where the house stands with the Pass. Changing any of them changes
+ * the house for everyone, so it says so. Undo is in each move's sheet. A kid
+ * reads it as "How the family runs", set by their parents: the Johns, the
+ * rules and time away, without Ask Jonz's usage or the Pass.
  */
 export function SetupSection({
   houseId,
   userId,
   view,
   kid = false,
-  spot = true,
 }: {
   houseId: string;
   userId: string;
   view: HouseView;
   kid?: boolean;
-  /** Whether it's the tour's "House setup" spot: not under House's switch on a phone, which is. */
-  spot?: boolean;
 }) {
   const words = useWords();
   const pending = <PendingMeta />;
@@ -61,7 +58,7 @@ export function SetupSection({
 
   const section = (
     <Section
-      label={kid ? words('house.kid.setup') : words('common.shell.setup')}
+      label={kid ? words('house.kid.setup') : words('house.page.theHouse')}
       right={kid ? words('house.kid.setupNote') : words('house.lower.setupNote')}
       testID="setup-section"
     >
@@ -99,9 +96,19 @@ export function SetupSection({
           testID="to-ask-usage"
         />
       )}
+      {kid ? null : (
+        <Row
+          leading={<RowIcon icon={TicketIcon} />}
+          title={passWords(view.snapshot.house.kind, words).title}
+          meta={passLine(view.snapshot.house.pass, view.now, view.snapshot.rules.timezone, words)}
+          href="/house/pass"
+          chevron
+          testID="to-pass"
+        />
+      )}
     </Section>
   );
-  return spot ? <TourSpot id="house.setup">{section}</TourSpot> : section;
+  return <TourSpot id="house.setup">{section}</TourSpot>;
 }
 
 /**

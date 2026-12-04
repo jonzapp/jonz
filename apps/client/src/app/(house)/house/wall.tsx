@@ -137,7 +137,7 @@ function WallFor({ houseId, userId }: { houseId: string; userId: string }) {
 
   return (
     <Screen
-      bar={<TitleBar title={words('wall.page.title')} back="/house" backLabel={words('common.section.house')} />}
+      bar={<TitleBar title={words('wall.page.title')} sub={words('wall.page.sub')} back="/house" backLabel={words('common.section.house')} />}
       refreshing={refreshing}
       onRefresh={pull}
       onNearEnd={nearEnd(more)}

@@ -71,6 +71,7 @@ function StakeFor({ houseId, userId }: { houseId: string; userId: string }) {
             key={month}
             leading={<RowIcon icon={RotateCcwIcon} />}
             title={words('house.resets.letOff', { month: monthLabel(month, words).split(' ')[0] })}
+            titleLines={2}
             meta={words('house.resets.letOffMeta')}
             onPress={() => setLetOff(month)}
             testID={`let-off-${month}`}

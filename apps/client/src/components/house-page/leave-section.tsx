@@ -1,6 +1,6 @@
-import { DELETION_DAYS, firstName, leaveBar, leaveCost, roleCopy } from '@app/core';
+import { dateRange, DELETION_DAYS, firstName, leaveBar, leaveCost, roleCopy } from '@app/core';
 import { useQueryClient } from '@tanstack/react-query';
-import { DoorOpenIcon, RefreshCwIcon, Trash2Icon } from 'lucide-react-native';
+import { DoorOpenIcon, RefreshCwIcon, Trash2Icon, TruckIcon } from 'lucide-react-native';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
@@ -11,6 +11,7 @@ import { ConfirmSheet } from '@/components/confirm-sheet';
 import { DangerRow, DangerZone } from '@/components/danger-zone';
 import { Field } from '@/components/field';
 import { Group } from '@/components/group';
+import { Row, RowIcon } from '@/components/row';
 import { namesHouse } from '@/components/house/house-danger-zone';
 import { Sheet } from '@/components/sheet';
 import { ChoiceRow } from '@/components/setup/choice-row';
@@ -25,10 +26,11 @@ import { INSET, SPACE } from '@/theme';
 import { useWords } from '@/hooks/use-words';
 
 /**
- * Your Danger zone, at the foot of You for everyone (docs/specs/house-reset.md
- * has the zone itself): Leave the house and Delete my account, each a
- * DangerRow whose hazard button opens its own sheet, and the footer under
- * it. Delete my account's sheet is DeleteAccountForm, which waits for the
+ * Leave, at the foot of Settings for everyone: your moving-out day first (a
+ * row to its own page, as it can change), then, edged in hazard in the same
+ * section (docs/specs/house-reset.md has the zone itself), Leave the house
+ * and Delete my account, each a DangerRow whose hazard button opens its own
+ * sheet, and the footer under it. Delete my account's sheet is DeleteAccountForm, which waits for the
  * word to be typed; Leave's waits for the house's name, as the resets do. Its confirm says what leaving costs in money, from the
  * Stake once it's read (your share so far of the month's forfeits, and any
  * settling up still open with you), then leaves; the house's screens close
@@ -51,6 +53,7 @@ export function LeaveSection({ houseId, userId, view }: { houseId: string; userI
   const [deleting, setDeleting] = useState(false);
   const [typed, setTyped] = useState('');
   const { house, members, rules } = view.snapshot;
+  const movingOn = members.find((m) => m.userId === userId)?.movingOutOn ?? null;
 
   // A read that failed, and isn't being tried again right now.
   const unread = stake.isError && !stake.isFetching;
@@ -91,7 +94,20 @@ export function LeaveSection({ houseId, userId, view }: { houseId: string; userI
 
   return (
     <View testID="leave-section" style={styles.stack}>
-      <DangerZone testID="you-danger-zone">
+      <DangerZone
+        label={words('people.delete.leave')}
+        lead={
+          <Row
+            leading={<RowIcon icon={TruckIcon} />}
+            title={words('house.moving.row')}
+            meta={movingOn ? dateRange(movingOn, movingOn, words) : words('house.moving.notPlanned')}
+            href="/you/moving"
+            chevron
+            testID="to-moving"
+          />
+        }
+        testID="you-danger-zone"
+      >
         <DangerRow
           title={words('house.lower.leave', { house: house.name })}
           meta={words('house.lower.leaveMeta')}

@@ -119,7 +119,7 @@ Jonz never moves money. The ledger records what housemates owe each other; you s
       heading: "Apps you connect",
       body: `You can let another app, such as Claude, use Jonz as you. It signs in on Jonz’s own page, where you allow it, and it can only see and do what you could. It starts as **Read only**; it can change things only if you pick **Read and change**, and anything that can’t be undone still waits for you to approve it in Jonz.
 
-What the app reads from Jonz goes to that app and is handled under its own privacy policy. We keep which apps you connected, when, what each may do, and the changes waiting for your approval. Disconnect an app any time on **You**, under **Connected apps**, and it is signed out at once.`,
+What the app reads from Jonz goes to that app and is handled under its own privacy policy. We keep which apps you connected, when, what each may do, and the changes waiting for your approval. Disconnect an app any time in **Settings**, under **Connected apps**, and it is signed out at once.`,
     },
     {
       heading: "Reports, ideas and questions",
@@ -159,7 +159,7 @@ Turning reminders off deletes that notification address. Hosting logs are kept f
     },
     {
       heading: "Deleting your account",
-      body: `Delete your account in the app (**House**, then **Delete my account**) or at [jonz.app/delete](${LEGAL.site}/delete). It goes 30 days later; until then, signing in again and pressing **Keep my account** stops it, and your house sees you as away. Then your account, name, email, photo, notification addresses and sign-ins are deleted. A house you were in keeps its shared records, such as past Johns and the Stake ledger, shown as “Someone who left”. Reports you sent lose your name, email address and screenshots; what you wrote stays, so we can keep track of what needs fixing.
+      body: `Delete your account in the app (**Settings**, then **Delete my account**) or at [jonz.app/delete](${LEGAL.site}/delete). It goes 30 days later; until then, signing in again and pressing **Keep my account** stops it, and your house sees you as away. Then your account, name, email, photo, notification addresses and sign-ins are deleted. A house you were in keeps its shared records, such as past Johns and the Stake ledger, shown as “Someone who left”. Reports you sent lose your name, email address and screenshots; what you wrote stays, so we can keep track of what needs fixing.
 
 If you pay for a House Pass, it stops renewing when you ask, and covers the house to the end of what was paid. It renews again if you keep your account.
 

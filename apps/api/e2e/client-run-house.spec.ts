@@ -2,7 +2,7 @@ import { type Currency, formatMoney, pointsLabel, listLine, wordsFor } from "@ap
 import { expect, test, type Page } from "@playwright/test";
 
 import { admin, CLIENT_URL, cleanUp, signInToClient } from "./auth";
-import { backToHouse, toHousePage } from "./house-pages";
+import { toHousePage } from "./house-pages";
 import { rightNow } from "../tests/support/clock";
 
 const words = wordsFor("en", "housemates");
@@ -138,8 +138,10 @@ test("run a house from nothing on the phone", async ({ browser }) => {
   // Ben reads the rules but can't change them, nor the list.
   await benPage.goto("/house/rules");
   const benRules = benPage.getByTestId("rules-screen");
-  await expect(benRules.getByTestId("rule").filter({ hasText: words('house.setup.stake') })).toContainText(stake);
-  await expect(benRules.getByTestId("rule").filter({ hasText: words('house.setup.disputes') })).toContainText(words('house.setup.disputeWindow', { hours: 12 }));
+  // A rule by its name alone: what each one means, under its name, can use the same words.
+  const rule = (name: string) => benRules.getByTestId("rule").filter({ has: benPage.getByText(name, { exact: true }) });
+  await expect(rule(words('house.setup.stake'))).toContainText(stake);
+  await expect(rule(words('house.setup.disputes'))).toContainText(words('house.setup.disputeWindow', { hours: 12 }));
   // Beside the rules, the admins who can change them.
   await expect(benRules.getByTestId("admins-section").getByTestId("admin-row")).toHaveText(/Ava/);
   await expect(benRules.getByTestId("admins-section").getByTestId("add-admin")).toHaveCount(0);
@@ -157,7 +159,7 @@ test("run a house from nothing on the phone", async ({ browser }) => {
   await person.getByTestId("toggle-admin").getByRole("button", { name: words("people.person.makeAdmin") }).click();
   await expect(person.getByTestId("title-bar")).toContainText(words("people.person.role", { role: "admin" }));
   await expect(person.getByTestId("toggle-admin")).toContainText(words("people.person.makeMember"));
-  await backToHouse(page, person.getByRole("button", { name: words('common.shell.backTo', { place: words('common.section.house') }) })).click();
+  await person.getByRole("button", { name: words('common.shell.backTo', { place: words('common.section.house') }) }).click();
   await expect(page).toHaveURL(/\/house$/);
   // Your name is on You, the fourth tab (the rail's last place on a laptop).
   await page.getByTestId("tab-you").click();

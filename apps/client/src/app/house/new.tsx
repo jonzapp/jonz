@@ -1,4 +1,4 @@
-import { type Currency, CURRENCY_CHOICES, dayChoices, DOOR, FAMILY_OPEN, houseDefaults, type HouseKind, type IsoDow, kindParam, newHouseWords, zonePlace } from '@app/core';
+import { type Currency, CURRENCY_CHOICES, dayChoices, DOOR, FAMILY_OPEN, houseDefaults, type HouseKind, type IsoDow, kindParam, newHouseWords, startMoney, zonePlace } from '@app/core';
 import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -7,6 +7,7 @@ import { createHouse } from '@/api/house';
 import { startHouseFrom } from '@/api/moving';
 import { Alert } from '@/components/alert';
 import { Button } from '@/components/button';
+import { ChoiceCards } from '@/components/choice-cards';
 import { Field, FieldLabel } from '@/components/field';
 import { DefaultsLine } from '@/components/front-door/defaults-line';
 import { Door, DoorFoot, Sign, SignHeading } from '@/components/front-door/door';
@@ -23,10 +24,13 @@ import { SPACE } from '@/theme';
 import { useWords } from '@/hooks/use-words';
 
 /**
- * Starting a house: one field, its name. The rest starts from this phone
- * (its time zone and currency) and Monday, said in one line under the name
- * with "Change" to open the currency and the first day of the week. Once the
- * house exists, the root layout's guard moves on to Today.
+ * Starting a house: its name, then, for housemates, "Play for money?" as a
+ * plain yes or no, the stake and fines said in the house's own currency.
+ * The rest starts from this phone (its time zone, and the currency of the
+ * zone's country) and Monday, said in one line under the name with "Change"
+ * to open the currency and the first day of the week. Create with no name
+ * says so, rather than sitting pale. Once the house exists, the root
+ * layout's guard moves on to Today.
  *
  * Above the name, "Who lives here?": housemates or a family, picked already
  * from the front door's switch (`?kind=`, or what this device remembers).
@@ -51,17 +55,25 @@ export default function NewHouse() {
   const [timezone] = useState(deviceTimeZone);
   const [name, setName] = useState('');
   const [currency, setCurrency] = useState<Currency>(deviceCurrency);
+  const [money, setMoney] = useState(true);
+  // A family never plays for money. A move starts as it always has, on the
+  // usual stake, its kind the old house's; Rules changes either.
+  const askMoney = kind === 'housemates' && !copying;
   const [weekStarts, setWeekStarts] = useState<IsoDow>(1);
   const [changing, setChanging] = useState(false);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
 
   async function submit() {
+    if (!name.trim()) {
+      setProblem(words('door.newHouse.nameFirst'));
+      return;
+    }
     setBusy(true);
     setProblem(null);
     try {
       const input = { name, timezone, currency, weekStarts };
-      await (copying ? startHouseFrom(copying.fromHouse, input) : createHouse({ ...input, kind }));
+      await (copying ? startHouseFrom(copying.fromHouse, input) : createHouse({ ...input, kind, ...(askMoney ? { money } : {}) }));
       await refresh();
     } catch (reason) {
       setProblem(reason instanceof Error ? reason.message : String(reason));
@@ -91,7 +103,7 @@ export default function NewHouse() {
             value={name}
             onChangeText={setName}
             onSubmitEditing={() => {
-              if (name.trim() && !busy) void submit();
+              if (!busy) void submit();
             }}
             maxLength={60}
             autoFocus
@@ -104,6 +116,18 @@ export default function NewHouse() {
             onToggle={() => setChanging((was) => !was)}
           />
         </View>
+        {askMoney ? (
+          <View style={styles.pick}>
+            <FieldLabel>{words('door.newHouse.moneyLabel')}</FieldLabel>
+            <ChoiceCards
+              options={startMoney(currency, words).map((option) => ({ ...option, testID: option.value ? 'house-money-yes' : 'house-money-no' }))}
+              value={money}
+              onChange={setMoney}
+              label={words('door.newHouse.moneyLabel')}
+              testID="house-money"
+            />
+          </View>
+        ) : null}
         {changing ? (
           <View style={styles.rest} testID="house-defaults-fields">
             <Select label={words('door.newHouse.currency')} options={CURRENCY_CHOICES} value={currency} onChange={setCurrency} testID="house-currency" />
@@ -123,7 +147,6 @@ export default function NewHouse() {
           busyLabel={words('door.newHouse.busy')}
           onPress={() => void submit()}
           busy={busy}
-          disabled={!name.trim()}
           testID="create-house"
         />
       </Sign>

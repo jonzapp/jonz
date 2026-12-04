@@ -50,6 +50,7 @@ export function NextUp({
   awayMakeup,
   bestTime = null,
   photos = true,
+  onCall = false,
 }: {
   houseId: string;
   state: Exclude<NextUpState, { kind: 'setup' }>;
@@ -63,6 +64,8 @@ export function NextUp({
   awayMakeup: number;
   /** Your best time (House, You, Preferences), which Plan it offers first. */
   bestTime?: BestTime | null;
+  /** Whether the house has on-call Johns showing on Today, which can need doing any day: then clear is "Nothing else due". */
+  onCall?: boolean;
   /** Whether photo receipts are open (the House Pass): without them, no Photo button. */
   photos?: boolean;
 }) {
@@ -87,7 +90,7 @@ export function NextUp({
     case 'clear':
       return (
         <NextUpCard
-          lead={clearUntil(state.until, zone, now, words)}
+          lead={clearUntil(state.until, { zone, now, onCall }, words)}
           body={state.nothingYours ? words('today.nextUp.nothingYours') : words('today.nextUp.clearBody')}
         />
       );

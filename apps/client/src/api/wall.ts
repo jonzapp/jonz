@@ -41,11 +41,6 @@ export async function signPhoto(path: string): Promise<string> {
   return link;
 }
 
-/** The latest few of the house's events, with no photos signed: House's Wall never shows them. */
-export async function loadWallEvents(houseId: string, userId: string, limit: number): Promise<Wall> {
-  return { ...(await readEvents(houseId, userId, limit)), photos: {} };
-}
-
 /** One page of events, newest first, and where the next one starts. */
 async function readEvents(
   houseId: string,

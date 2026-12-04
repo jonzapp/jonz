@@ -23,6 +23,11 @@ export interface LabelValue {
   value: string;
 }
 
+/** A house rule: its name, its value, and what it means in a plain line under the name. */
+export interface RuleRow extends LabelValue {
+  about?: string;
+}
+
 /** One kind of John on the list, as its own section: "Kitchen", 3. A null kind is the Johns with none. */
 export interface JohnKind {
   kind: KindDef | null;
@@ -153,7 +158,7 @@ function forfeit(minor: number, currency: Currency, words: Words): string {
   return minor === 0 ? words('house.setup.nothing') : formatSigned(-minor, currency, words);
 }
 
-/** The house rules in plain words, one line each, as everyone reads them. */
+/** The house rules in plain words, one line each with what it means under it, as everyone reads them. */
 export function rulesRows(
   rules: HouseRules,
   awayMakeup: number,
@@ -161,7 +166,7 @@ export function rulesRows(
   kind: HouseKind = "housemates",
   /** In a family: the most each kid can earn in a month. */
   pocketCapMinor = 0,
-): LabelValue[] {
+): RuleRow[] {
   // A family has no stake, so it reads none of the money's rows: pocket money in their place.
   if (familyHides(kind).stake) {
     // Nor a vote: the check window's row says who OKs a kid's tick instead.
@@ -171,25 +176,31 @@ export function rulesRows(
     rows.splice(2, 0, { label: words('house.pocket.rulesLabel'), value: words('house.pocket.rulesValue', { cap: formatMoney(pocketCapMinor, rules.currency, words) }) });
     return rows;
   }
-  const rows: LabelValue[] = [
-    { label: words('week.steady.mode'), value: words(`week.steady.modeName.${rules.dealMode}`) },
-    { label: words('week.steady.budget'), value: words('week.steady.budgetEach', { budget: rules.dealBudget }) },
+  const money = rules.stakeMinor > 0;
+  const rows: RuleRow[] = [
+    { label: words('week.steady.mode'), value: words(`week.steady.modeName.${rules.dealMode}`), about: words(`house.setup.about.mode.${rules.dealMode}`) },
+    { label: words('week.steady.budget'), value: words('week.steady.budgetEach', { budget: rules.dealBudget }), about: words('house.setup.about.budget') },
     {
       label: words('house.setup.stake'),
-      value: rules.stakeMinor === 0 ? words('house.setup.noStake') : words('house.setup.perMonth', { amount: formatMoney(rules.stakeMinor, rules.currency, words) }),
+      value: money ? words('house.setup.perMonth', { amount: formatMoney(rules.stakeMinor, rules.currency, words) }) : words('house.setup.noStake'),
+      about: words(money ? 'house.setup.about.stake' : 'house.setup.about.noStake'),
     },
-    { label: words('house.setup.late'), value: forfeit(rules.lateForfeitMinor, rules.currency, words) },
-    { label: words('house.setup.missed'), value: forfeit(rules.missedForfeitMinor, rules.currency, words) },
-    { label: words('house.setup.disputes'), value: words('house.setup.disputeWindow', { hours: rules.disputeHours }) },
-    { label: words('house.setup.lateWindow'), value: words('house.setup.lateFor', { hours: rules.lateHours }) },
-    { label: words('house.setup.cover'), value: words('house.setup.coverWindow', { hours: rules.coverGraceHours }) },
-    { label: words('house.setup.away'), value: (awayMakeup === 100 || awayMakeup === 50 || awayMakeup === 0 ? words(`house.setup.makeup.${makeupKey(awayMakeup)}`) : null) ?? MAKEUP_LABEL[awayMakeup] ?? words('house.setup.makeupPercent', { percent: awayMakeup }) },
-    { label: words('house.setup.weekStarts'), value: words('house.setup.weekStartsAt', { day: weekdayName(rules.weekStarts, words), place: zoneCity(rules.timezone) }) },
+    { label: words('house.setup.late'), value: forfeit(rules.lateForfeitMinor, rules.currency, words), about: words('house.setup.about.late') },
+    { label: words('house.setup.missed'), value: forfeit(rules.missedForfeitMinor, rules.currency, words), about: words('house.setup.about.missed') },
+    { label: words('house.setup.disputes'), value: words('house.setup.disputeWindow', { hours: rules.disputeHours }), about: words('house.setup.about.disputes') },
+    { label: words('house.setup.lateWindow'), value: words('house.setup.lateFor', { hours: rules.lateHours }), about: words('house.setup.about.lateWindow') },
+    { label: words('house.setup.cover'), value: words('house.setup.coverWindow', { hours: rules.coverGraceHours }), about: words('house.setup.about.cover') },
+    {
+      label: words('house.setup.away'),
+      value: (awayMakeup === 100 || awayMakeup === 50 || awayMakeup === 0 ? words(`house.setup.makeup.${makeupKey(awayMakeup)}`) : null) ?? MAKEUP_LABEL[awayMakeup] ?? words('house.setup.makeupPercent', { percent: awayMakeup }),
+      about: awayMakeup === 100 || awayMakeup === 50 || awayMakeup === 0 ? words(`house.rules.makeupHint.${makeupKey(awayMakeup)}`) : words('house.setup.about.away'),
+    },
+    { label: words('house.setup.weekStarts'), value: words('house.setup.weekStartsAt', { day: weekdayName(rules.weekStarts, words), place: zoneCity(rules.timezone) }), about: words('house.setup.about.weekStarts') },
   ];
   // A new day that waits for the week in hand to end.
   if (rules.weekStartsNext) rows.push({ label: words('house.setup.weekStartsNext'), value: weekdayName(rules.weekStartsNext, words) });
   // After the money it's about, when it's known.
-  if (settleIn) rows.splice(5, 0, { label: words('house.setup.settleIn'), value: words(`house.setup.settleInValue.${settleIn}`) });
+  if (settleIn) rows.splice(5, 0, { label: words('house.setup.settleIn'), value: words(`house.setup.settleInValue.${settleIn}`), about: words(`house.setup.about.settleIn.${settleIn}`) });
   return rows;
 }
 

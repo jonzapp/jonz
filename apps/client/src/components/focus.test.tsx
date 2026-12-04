@@ -399,10 +399,15 @@ describe('StatusMark', () => {
     expect(screen.getByTestId('status-done')).toHaveStyle({ borderColor: 'transparent' });
   });
 
-  it('keeps the quiet ones quiet', async () => {
+  it('marks a tick still open to questions as done, as it counts', async () => {
     await render(<StatusMark status="checking" />);
-    expect(screen.getByTestId('status-checking')).toHaveStyle({ borderColor: light.border });
-    expect(screen.getByText('Checking')).toHaveStyle({ color: light.foreground });
+    expect(screen.getByTestId('status-checking')).toHaveStyle({ borderColor: 'transparent' });
+    expect(screen.getByText('Done')).toHaveStyle({ color: light.foreground });
+  });
+
+  it('keeps the quiet ones quiet', async () => {
+    await render(<StatusMark status="excused" />);
+    expect(screen.getByTestId('status-excused')).toHaveStyle({ borderColor: light.border });
   });
 });
 

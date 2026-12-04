@@ -1,4 +1,4 @@
-import { localDate, monthOf, monthWord, pocketMoney, tableLines, type PocketView, type TableLine } from '@app/core';
+import { localDate, monthOf, monthWord, pocketMoney, sinceJoinedLines, standingsKey, tableLines, type PocketView, type TableLine } from '@app/core';
 import type { UseQueryResult } from '@tanstack/react-query';
 import { InfoIcon, UserRoundPlusIcon, UserPlusIcon } from 'lucide-react-native';
 import { useState } from 'react';
@@ -18,19 +18,21 @@ import { ReadFailed } from '@/components/read-state';
 import { Row, RowIcon } from '@/components/row';
 import { useContentWidth } from '@/components/screen';
 import { Section } from '@/components/section';
+import { Meta } from '@/components/text';
 import type { HouseView } from '@/hooks/use-house';
 import { TourSpot } from '@/components/tour/tour-spot';
 import { Waiting } from '@/components/waiting';
 import { OutlineRows } from '@/components/outline';
 import { useWords } from '@/hooks/use-words';
 
-type Span = 'week' | 'month';
+type Span = 'week' | 'month' | 'joined';
 
 /**
- * The Table: one row per housemate, most points first, with this week's or
- * the month's points (chosen from the menu in its header), what matters
- * about them in the meta line and the month's money trailing; your own row
- * tinted. Each row opens that housemate's page. Then inviting housemates (a
+ * Standings (the Table): one row per housemate, most points first, with
+ * this week's or the month's points (chosen from the menu in its header),
+ * what matters about them in the meta line and the month's money trailing;
+ * or, Since you joined, each one's fair share against the house's average,
+ * furthest ahead first. Your own row is tinted. Each row opens that housemate's page. Then inviting housemates (a
  * sheet) and how it all works (a Popover). A family's Table lists only the
  * kids, with what each has earned this month trailing, a parent's Add a
  * child for a kid who won't sign in, and its popover is how pocket money
@@ -62,11 +64,12 @@ export function TableSection({
   const family = snapshot.house.kind === 'family';
   const kids = new Set(snapshot.members.filter((m) => m.role !== 'admin').map((m) => m.userId));
   const all = span === 'week' ? board.table : table.data?.monthTable;
+  const balances = table.data?.balances;
   // A family's Table is the kids'.
   const rows = family ? all?.filter((row) => kids.has(row.userId)) : all;
   const earned = pocket?.data?.earned;
   const parent = snapshot.members.find((m) => m.userId === userId)?.role === 'admin';
-  const lines = rows
+  const counted = rows
     ? tableLines({
         rows,
         members: snapshot.members,
@@ -84,6 +87,7 @@ export function TableSection({
           : line,
       )
     : null;
+  const lines = span !== 'joined' ? counted : counted && balances ? sinceJoinedLines(counted, balances, words) : null;
 
   return (
     <View>
@@ -95,6 +99,7 @@ export function TableSection({
               options={[
                 { value: 'week', label: words('house.page.week') },
                 { value: 'month', label: monthWord(month, words) },
+                { value: 'joined', label: words('house.page.sinceJoined') },
               ]}
               value={span}
               onChange={setSpan}
@@ -105,7 +110,13 @@ export function TableSection({
           testID="house-table"
         >
           {lines ? (
-            lines.map((line) => <Standing key={line.userId} line={line} />)
+            <>
+              {lines.map((line) => <Standing key={line.userId} line={line} />)}
+              {/* What the numbers mean, under them. */}
+              <GroupItem testID="standings-key">
+                <Meta>{standingsKey(span, lines.some((line) => line.money != null) ? (family ? 'pocket' : 'stake') : null, words)}</Meta>
+              </GroupItem>
+            </>
           ) : (
             table.isError ? (
               <GroupItem>

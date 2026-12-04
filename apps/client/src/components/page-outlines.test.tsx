@@ -21,7 +21,7 @@ describe("each page's outline", () => {
   it.each([
     ['Today', <TodayOutline key="t" />, 3 + 2 + 3],
     ['Week', <WeekOutline key="w" />, 4 + 3 + 4],
-    ['House', <HouseOutline key="h" />, 4 + 4 + 3],
+    ['House', <HouseOutline key="h" />, 4 + 4 + 5],
     ['a housemate', <PersonOutline key="p" />, 1 + 3 + 3],
     ['the Stake', <StakeOutline key="s" />, 3 + 2],
     ['the Wall', <WallOutline key="wa" />, 6],

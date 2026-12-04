@@ -31,21 +31,51 @@ beforeEach(() => {
 
 const kindName = (kind: 'family' | 'housemates') => `${words(`house.family.kinds.${kind}` as const)}, ${words(`house.family.kindBody.${kind}` as const)}`;
 
-it('asks for one thing, the name, with the defaults in a line', async () => {
+/** A money card's name, as a screen reader says it: its title, then what it means. */
+const moneyName = (yes: boolean, sign = '$') =>
+  yes
+    ? `${words('door.newHouse.money.yes')}, ${sign}20 a month each. A late John costs ${sign}1 and a missed one ${sign}3, split among everyone else.`
+    : `${words('door.newHouse.money.no')}, ${words('door.newHouse.money.noBody')}`;
+
+it('asks for the name and whether the house plays for money, with the rest in a line', async () => {
   await render(<NewHouse />);
   expect(screen.getByRole('header', { name: words('door.newHouse.heading') })).toBeOnTheScreen();
   expect(screen.getByLabelText(words('door.welcome.name'))).toBeOnTheScreen();
-  // The phone's currency and time zone, and Monday: two lines where one can't hold them, so the zone is never cut off.
+  expect(screen.getByPlaceholderText(words('door.newHouse.namePlaceholder'))).toBeOnTheScreen();
+  // The phone's currency (by its code) and time zone, and Monday: two lines where one can't hold them, so the zone is never cut off.
   const defaults = screen.getByTestId('house-defaults');
-  expect(defaults).toHaveTextContent(line('CAD 20 a month each', 'weeks start Monday', 'St Johns, Canada'));
+  expect(defaults).toHaveTextContent(line('CAD', 'weeks start Monday', 'St Johns, Canada'));
   expect(defaults).toHaveProp('numberOfLines', 2);
   expect(screen.getByTestId('change-defaults')).toHaveTextContent(words('door.welcome.change'), { exact: false });
   // Who lives here: Housemates or Family, housemates picked.
   expect(screen.getByText(words('house.family.whoLivesHere'))).toBeOnTheScreen();
   expect(screen.getByRole('radio', { name: kindName('housemates') })).toBeChecked();
+  // Play for money?: its own yes or no, the stake and fines in the currency's sign, yes picked.
+  expect(screen.getByText(words('door.newHouse.moneyLabel'))).toBeOnTheScreen();
+  expect(screen.getByRole('radio', { name: moneyName(true) })).toBeChecked();
+  expect(screen.getByRole('radio', { name: moneyName(false) })).not.toBeChecked();
+  // Create is never pale: pressed with no name, it says what's missing.
   const submit = screen.getByRole('button', { name: words('door.welcome.submit') });
-  expect(submit).toBeDisabled();
+  expect(submit).toBeEnabled();
   expect(submit).toHaveStyle({ backgroundColor: BIN_NIGHT.light.hivis });
+});
+
+it('says to name the house first, rather than starting one with no name', async () => {
+  await render(<NewHouse />);
+  await fireEvent.changeText(screen.getByLabelText(words('door.welcome.name')), '   ');
+  await fireEvent.press(screen.getByRole('button', { name: words('door.welcome.submit') }));
+  expect(screen.getByRole('alert')).toHaveTextContent(words('door.newHouse.nameFirst'));
+  expect(create).not.toHaveBeenCalled();
+});
+
+it('starts a house that keeps score in points alone', async () => {
+  create.mockResolvedValue('h1');
+  await render(<NewHouse />);
+  await fireEvent.press(screen.getByRole('radio', { name: moneyName(false) }));
+  expect(screen.getByRole('radio', { name: moneyName(false) })).toBeChecked();
+  await fireEvent.changeText(screen.getByLabelText(words('door.welcome.name')), 'Flat 3');
+  await fireEvent.press(screen.getByRole('button', { name: words('door.welcome.submit') }));
+  expect(create).toHaveBeenCalledWith(expect.objectContaining({ name: 'Flat 3', money: false }));
 });
 
 it('starts the house with the defaults, then reads the house again', async () => {
@@ -53,7 +83,7 @@ it('starts the house with the defaults, then reads the house again', async () =>
   await render(<NewHouse />);
   await fireEvent.changeText(screen.getByLabelText(words('door.welcome.name')), 'Flat 3');
   await fireEvent.press(screen.getByRole('button', { name: words('door.welcome.submit') }));
-  expect(create).toHaveBeenCalledWith({ name: 'Flat 3', timezone: 'America/St_Johns', currency: 'CAD', weekStarts: 1, kind: 'housemates' });
+  expect(create).toHaveBeenCalledWith({ name: 'Flat 3', timezone: 'America/St_Johns', currency: 'CAD', weekStarts: 1, kind: 'housemates', money: true });
   expect(mockRefresh).toHaveBeenCalled();
 });
 
@@ -62,7 +92,7 @@ it('opens the currency and the first day under Change, and the line follows them
   await render(<NewHouse />);
   const change = screen.getByTestId('change-defaults');
   expect(change).toBeCollapsed();
-  expect(change).toHaveAccessibleName(`${words('door.welcome.change')}: CAD 20 a month each, weeks start Monday, St Johns, Canada`);
+  expect(change).toHaveAccessibleName(`${words('door.welcome.change')}: CAD, weeks start Monday, St Johns, Canada`);
   await fireEvent.press(change);
   // The same control, now open, says Done.
   expect(screen.getByTestId('change-defaults')).toBeExpanded();
@@ -81,8 +111,10 @@ it('opens the currency and the first day under Change, and the line follows them
   await fireEvent.press(screen.getByRole('radio', { name: 'Sunday' }));
   expect(screen.getByRole('button', { name: `${words('door.newHouse.weekStarts')}, Sunday` })).toBeOnTheScreen();
   expect(screen.getByTestId('house-defaults')).toHaveTextContent(
-    line('EUR 20 a month each', 'weeks start Sunday', 'St Johns, Canada'),
+    line('EUR', 'weeks start Sunday', 'St Johns, Canada'),
   );
+  // The money card follows the currency.
+  expect(screen.getByRole('radio', { name: moneyName(true, '€') })).toBeChecked();
 
   // Done folds them away again, keeping what was chosen.
   await fireEvent.press(screen.getByTestId('change-defaults'));
@@ -91,7 +123,7 @@ it('opens the currency and the first day under Change, and the line follows them
 
   await fireEvent.changeText(screen.getByLabelText(words('door.welcome.name')), 'Flat 3');
   await fireEvent.press(screen.getByRole('button', { name: words('door.welcome.submit') }));
-  expect(create).toHaveBeenCalledWith({ name: 'Flat 3', timezone: 'America/St_Johns', currency: 'EUR', weekStarts: 7, kind: 'housemates' });
+  expect(create).toHaveBeenCalledWith({ name: 'Flat 3', timezone: 'America/St_Johns', currency: 'EUR', weekStarts: 7, kind: 'housemates', money: true });
 });
 
 it('says what the database refused, and lets you try again', async () => {
@@ -121,10 +153,11 @@ describe('a family', () => {
     expect(screen.getByRole('header', { name: words('house.family.newHeading') })).toBeOnTheScreen();
     expect(screen.getByText(words('house.family.whoLivesHere'))).toBeOnTheScreen();
     expect(screen.getByRole('radio', { name: kindName('family') })).toBeChecked();
-    // A family has no stake: the line starts with pocket money.
+    // A family has no stake: the line starts with pocket money, and nobody's asked to play for money.
     expect(screen.getByTestId('house-defaults')).toHaveTextContent(
       line('Pocket money up to CAD 10 a month each', 'weeks start Monday', 'St Johns, Canada'),
     );
+    expect(screen.queryByTestId('house-money')).not.toBeOnTheScreen();
     await fireEvent.changeText(screen.getByLabelText(words('door.welcome.name')), 'The Parks');
     await fireEvent.press(screen.getByRole('button', { name: words('house.family.submit') }));
     expect(create).toHaveBeenCalledWith({ name: 'The Parks', timezone: 'America/St_Johns', currency: 'CAD', weekStarts: 1, kind: 'family' });
@@ -158,6 +191,8 @@ describe('from the Moving on screen', () => {
     await render(<NewHouse />);
     expect(screen.getByRole('header', { name: words('house.moving.newHeading') })).toBeOnTheScreen();
     expect(screen.getByText(words('house.moving.newIntro', { house: 'Flat 3', johns: 6 }))).toBeOnTheScreen();
+    // The old house's rules come too, money and all, so there's nothing to ask.
+    expect(screen.queryByTestId('house-money')).not.toBeOnTheScreen();
     await fireEvent.changeText(screen.getByLabelText(words('door.welcome.name')), 'New flat');
     await fireEvent.press(screen.getByRole('button', { name: words('door.welcome.submit') }));
     expect(startHouseFrom).toHaveBeenCalledWith('h0', { name: 'New flat', timezone: 'America/St_Johns', currency: 'CAD', weekStarts: 1 });

@@ -33,7 +33,7 @@ export function ConnectAssistant() {
     <>
       <Row
         leading={<RowIcon icon={PlugZapIcon} />}
-        title={words('people.connectApp.title')}
+        title={words('people.connectApp.row')}
         meta={words('people.connectApp.meta')}
         chevron
         onPress={() => setOpen(true)}

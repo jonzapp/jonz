@@ -17,13 +17,20 @@ describe('a new house starts from the phone', () => {
     expect(deviceTimeZone()).toBe('Europe/London');
   });
 
-  it("takes the region's currency, pounds anywhere else", () => {
-    locales.mockReturnValueOnce([{ regionCode: 'CA' }]);
-    expect(deviceCurrency()).toBe('CAD');
-    locales.mockReturnValueOnce([{ regionCode: 'DE' }]);
-    expect(deviceCurrency()).toBe('EUR');
-    locales.mockReturnValueOnce([{ regionCode: null }]);
-    expect(deviceCurrency()).toBe('GBP');
+  it("takes the currency of the zone's country, then the region's, pounds anywhere else", () => {
+    const at = (timeZone: string | null, regionCode: string | null) => {
+      calendars.mockReturnValueOnce([{ timeZone }]);
+      locales.mockReturnValueOnce([{ regionCode }]);
+      return deviceCurrency();
+    };
+    // A US-set phone in London is in pounds; a British one in Chicago, in dollars.
+    expect(at('Europe/London', 'US')).toBe('GBP');
+    expect(at('America/Chicago', 'GB')).toBe('USD');
+    expect(at('America/Toronto', 'CA')).toBe('CAD');
+    // A zone Jonz has no currency for goes by the region.
+    expect(at('Asia/Tokyo', 'DE')).toBe('EUR');
+    expect(at(null, null)).toBe('GBP');
+    calendars.mockReturnValueOnce([]);
     locales.mockReturnValueOnce([]);
     expect(deviceCurrency()).toBe('GBP');
   });

@@ -21,8 +21,9 @@ const LABEL_ROOM = 30;
 /**
  * Each mark's colour, as Week's summary colours its parts: on time green,
  * late hi-vis, missed hazard, covering for someone in ink, skipped and away
- * grey (muted ink at 40%), not done yet an outline, nothing dealt the
- * hairline colour.
+ * grey (muted ink at 40%), not done yet an outline, nothing dealt a fainter
+ * grey (muted ink at 25%), which still shows on a Night card where the
+ * hairline colour almost vanished.
  */
 function markColour({ colors }: Theme, mark: RecordMark): { fill: string; edge?: string } {
   switch (mark) {
@@ -40,7 +41,7 @@ function markColour({ colors }: Theme, mark: RecordMark): { fill: string; edge?:
     case 'open':
       return { fill: 'transparent', edge: colors.mutedForeground };
     case 'none':
-      return { fill: colors.secondary };
+      return { fill: withAlpha(colors.mutedForeground, 0.25) };
   }
 }
 
@@ -108,8 +109,8 @@ export function WeekStrip({
 /**
  * The Year view's months: 12 taller bars, each split by how that month's
  * Johns went, on time at the bottom, then covering for someone, late,
- * missed, skipped and away. A month with nothing in it is the hairline
- * colour. With `labels`, the months' names over them (the first row only).
+ * missed, skipped and away. A month with nothing in it is the faint grey
+ * of a week with nothing dealt. With `labels`, the months' names over them (the first row only).
  */
 export function MonthBars({ months, labels = false }: { months: readonly RecordMonth[]; labels?: boolean }) {
   const theme = useTheme();
@@ -123,7 +124,7 @@ export function MonthBars({ months, labels = false }: { months: readonly RecordM
             <View
               key={month}
               testID="month-bar"
-              style={[styles.month, total === 0 ? { backgroundColor: theme.colors.secondary } : null]}
+              style={[styles.month, total === 0 ? { backgroundColor: markColour(theme, 'none').fill } : null]}
             >
               {SPLIT_MARKS.map((m) =>
                 parts[m] ? (

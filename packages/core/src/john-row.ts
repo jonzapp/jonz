@@ -78,6 +78,11 @@ function tickSays(status: LiveStatus, words: Words): string {
   }
 }
 
+/** How long a tick is open to questions: "questions close tomorrow 18:40", or that it closes any minute. */
+export function questionsLine(standsAt: Date, { now, zone, words }: { now: Date; zone: string; words: Words }): string {
+  return standsAt > now ? words('john.sheet.questionsUntil', { when: dueInLine(standsAt, now, zone, words) }) : words('john.sheet.questionsSoon');
+}
+
 /** Someone by first name mid-sentence, or "a former housemate" once they've left (no name). */
 function called(name: string | null, words: Words): string {
   return name ? firstName(name) : words('today.nextUp.someoneGone');
@@ -114,7 +119,8 @@ function rowEnds(item: RowItem, viewerId: string): Pick<JohnRowPlan, "trailing" 
   const checking = status === "checking" || coverChecking;
   // Everyone but the ticker votes, so your own dispute opens on nothing in particular.
   const focus = myTick ? null : status === "disputed" ? "vote" : checking ? "dispute" : null;
-  if (checking) return { trailing: (coverChecking || item.crew ? myTick : mine) ? "undo" : "status", focus };
+  // Someone else's tick counts as done, so it shows its points as done does; its line says it's open to questions.
+  if (checking) return { trailing: (coverChecking || item.crew ? myTick : mine) ? "undo" : coverChecking ? "status" : "points", focus };
   if (status === "disputed") return { trailing: waitsForYourVote(item, viewerId) ? "vote" : "points", focus };
   if (status === "excused") return { trailing: null, focus };
   return { trailing: status === "upcoming" || status === "done" ? "points" : "status", focus };
@@ -207,7 +213,7 @@ function statusParts(item: MetaItem, viewing: RowViewing): string[] {
       // In a family a kid's tick has no closing time: it waits for a parent.
       if (item.awaitsOk) return [words('today.parentOk.waiting')];
       if (!item.standsAt) return [];
-      return [item.standsAt > now ? words('john.sheet.standsIn', { when: relative(item.standsAt, now, words) }) : words('john.sheet.standsSoon')];
+      return [questionsLine(item.standsAt, { now, zone, words })];
     case "overdue":
     case "missed":
       return [words('today.nextUp.wasDue', { when: sinceLabel(item.dueAt, now, zone, words) })];

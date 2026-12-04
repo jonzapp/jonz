@@ -19,13 +19,28 @@ import { BUTTON_MIN, INSET, ROW_GAP, SPACE, useTheme } from '@/theme';
  * opening the move's own "Are you sure?" sheet), or on an Ask Jonz card,
  * where MoveList puts the ticked rows that can't be undone in one. Its label
  * is "Danger zone" unless the zone is all there is (a card of nothing else
- * keeps the card's own label and meta).
+ * keeps the card's own label and meta), or it leads with rows that can
+ * change (`lead`, plain, above the edge), as Settings' Leave does.
  */
-export function DangerZone({ children, label, right, testID }: { children: ReactNode; label?: string; right?: string; testID?: string }) {
+export function DangerZone({
+  children,
+  label,
+  right,
+  lead,
+  testID,
+}: {
+  children: ReactNode;
+  label?: string;
+  right?: string;
+  /** Rows that can change again, in a plain group above the hazard one, in the same section (Settings' Moving out). */
+  lead?: ReactNode;
+  testID?: string;
+}) {
   const words = useWords();
   const { colors } = useTheme();
   return (
     <Section label={label ?? words('house.danger.label')} right={right} testID={testID} bare>
+      {lead ? <Group>{lead}</Group> : null}
       <Group style={[styles.edge, { borderColor: colors.hazard }]}>{children}</Group>
     </Section>
   );

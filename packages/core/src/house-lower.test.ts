@@ -217,6 +217,9 @@ describe("wallFeedRow", () => {
     // A family's Wall: someone joins the family.
     expect(row({ kind: "joined", data: {} }, { words: wordsFor("en", "family") }).title).toBe("Megan joined the family");
     expect(row({ kind: "joined", data: {} }, { words: wordsFor("en", "family") }).detail).toBe("New in the family");
+    // Whoever started the house didn't move in: they started it.
+    expect(row({ kind: "joined", data: { started: true } })).toMatchObject({ title: "Megan started the house on Jonz", detail: "A new house" });
+    expect(row({ kind: "joined", data: { started: true } }, { words: wordsFor("en", "family") }).title).toBe("Megan started the family on Jonz");
     expect(row({ kind: "moving_out", data: { on: "2026-11-11" } }).title).toBe("Megan moves out on Wed 11 Nov");
     expect(row({ kind: "moving_out", data: { on: "2026-11-11" } }).detail).toBe("Moving out");
     expect(row({ kind: "moving_out", data: { on: null } }).title).toBe("Megan is staying after all");

@@ -33,6 +33,8 @@ function LedgerMonth({ month }: { month: HistoryMonth }) {
             key={line.id}
             leading={<Icon size={24} color={hazard ? colors.hazard : colors.foreground} aria-hidden />}
             title={line.title}
+            // A John's name, or what came to you, shows whole on a phone too.
+            titleLines={2}
             meta={line.meta}
             trailing={line.amount != null ? <Money value={line.amount} losing={line.losing} marked={!hazard} /> : undefined}
             testID="ledger-entry"

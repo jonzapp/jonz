@@ -72,9 +72,11 @@
   button only opens the move's own sheet, which says what goes and what
   stays; resetting, deleting or leaving a house also asks for the house's
   name typed, and deleting your account for DELETE.
-- Your own moves have their own Danger zone at the foot of You, for
-  everyone: Leave the house and Delete my account (moving out, which can
-  change, stays above it). (You Danger zone B, 11 Nov)
+- Your own moves end Settings in one section, Leave, for everyone: Moving
+  out first, a plain row as it can change, then Leave the house and Delete
+  my account edged in hazard under it, with no second heading (`DangerZone`
+  with a `lead`). (You Danger zone B, 11 Nov; one Leave section, Review
+  card 4, 4 Dec; was a Leave section above a separate Danger zone)
 - On an Ask Jonz card (a house's or the owner's), `MoveList` puts the moves
   that can't be undone after the others, in their own Danger zone, and the
   card's button turns `hazard` with a warning icon while one is ticked. A
@@ -118,6 +120,13 @@
   Select A, 15 Nov; was a row that opened in place, `PickRow`, and grey
   switches on Start your house) A radio or checkbox in a list is a
   `ChoiceRow`.
+- **A choice of two or three that each need a line of explaining is
+  `ChoiceCards`:** a card each, its radio, its name and the line under it,
+  the chosen one edged in ink. Start your house's "Who lives here?" and
+  "Play for money?" (yes with the stake and fines in the house's own
+  currency sign, or points only). Something people agree to before they
+  start (money) is its own question, never small print beside Change.
+  (Review card 3, 4 Dec)
 - **The small Select** has no box and no name over it: the chosen words in
   bold ink with a small ⌄, sitting where a See all would, its words ending
   at the edge, beside a section's heading or at a row's end (Language, each

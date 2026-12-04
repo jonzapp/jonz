@@ -11,6 +11,8 @@ import { useTheme, WIDE } from '@/theme';
 /** One thing a screen's menu can do. `tone="hazard"` for one that strikes something out. */
 export interface MenuAction {
   label: string;
+  /** A line under it, where its name alone doesn't tell it from the one beside it. */
+  meta?: string;
   icon?: ButtonIcon;
   onPress: () => void;
   tone?: 'ink' | 'hazard';
@@ -51,10 +53,11 @@ export function ActionMenu({
   const drops = width >= WIDE && place != null;
   const rows = (
     <Group>
-      {actions.map(({ label, icon: Icon, onPress, tone = 'ink', testID: actionID }) => (
+      {actions.map(({ label, meta, icon: Icon, onPress, tone = 'ink', testID: actionID }) => (
         <Row
           key={label}
           title={label}
+          meta={meta}
           tone={tone}
           leading={Icon ? <Icon size={24} color={tone === 'hazard' ? colors.hazard : colors.foreground} aria-hidden /> : undefined}
           onPress={() => {

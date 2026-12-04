@@ -42,6 +42,34 @@ describe("create_house with a kind", () => {
     expect(data).toEqual({ kind: "housemates", stake_minor: 2000, late_forfeit_minor: 100, missed_forfeit_minor: 300 });
   });
 
+  it("starts housemates with no stake and no forfeits when they'd rather not play for money", async () => {
+    const who = await signedInUser("Pia");
+    const started = await who.db.rpc("create_house", { p_name: "Points only", p_timezone: ZONE, p_currency: "GBP", p_week_starts: 1, p_money: false });
+    expectOk(started);
+    track.house(started.data!);
+    const { data } = await db.from("houses").select("kind, stake_minor, late_forfeit_minor, missed_forfeit_minor, dispute_hours").eq("id", started.data!).single();
+    // Questions on ticks still have their day: only the money goes.
+    expect(data).toEqual({ kind: "housemates", stake_minor: 0, late_forfeit_minor: 0, missed_forfeit_minor: 0, dispute_hours: 24 });
+  });
+
+  it("posts that you started the house, not that you moved in", async () => {
+    const house = await makeHouse(["Ava", "Ben"]);
+    const { data } = await db.from("events").select("user_id, data").eq("house_id", house.id).eq("kind", "joined").order("created_at");
+    expect(data).toEqual([
+      { user_id: house.admin.userId, data: { started: true } },
+      { user_id: house.members[0].userId, data: {} },
+    ]);
+  });
+
+  it("never gives a family money, even asked to", async () => {
+    const who = await signedInUser("Ros");
+    const started = await who.db.rpc("create_house", { p_name: "The Ros", p_timezone: ZONE, p_currency: "GBP", p_week_starts: 1, p_kind: "family", p_money: true });
+    expectOk(started);
+    track.house(started.data!);
+    const { data } = await db.from("houses").select("stake_minor").eq("id", started.data!).single();
+    expect(data).toEqual({ stake_minor: 0 });
+  });
+
   it("refuses a kind it doesn't know", async () => {
     const who = await signedInUser("Odd");
     expectRule(

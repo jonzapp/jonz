@@ -1,5 +1,5 @@
-import { formatMoney, freeGroups, PASS_PRICES, passLine, passWords, type PassGroup } from '@app/core';
-import { CheckIcon, LockIcon, MinusIcon, TicketIcon } from 'lucide-react-native';
+import { freeGroups, passWords, type PassGroup } from '@app/core';
+import { CheckIcon, LockIcon, MinusIcon } from 'lucide-react-native';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { Group } from '@/components/group';
@@ -11,28 +11,16 @@ import { useWords } from '@/hooks/use-words';
 import { INSET, LABEL_GAP, TAP, useTheme } from '@/theme';
 
 /**
- * Free and House Pass on House (the Family Pass in a family): every group of
- * features once, in plain words, with a Free and a Pass column of ticks, so
- * what the Pass adds shows at a glance. Its last row is where the house
- * stands (and, while it hasn't paid, about what the Pass costs each person a
- * month), pushing the Pass page. Titles and lines wrap whole, never cut, so
- * a small phone reads every word beside the two tick columns.
+ * Free and House Pass, on the Pass page (the Family Pass in a family): every
+ * group of features once, in plain words, with a Free and a Pass column of
+ * ticks, so what the Pass adds shows at a glance. Titles and lines wrap
+ * whole, never cut, so a small phone reads every word beside the two tick
+ * columns.
  */
 export function PassSection({ view }: { view: HouseView }) {
   const words = useWords(view.snapshot.house.kind);
   const { colors, type } = useTheme();
-  const { house, rules, members } = view.snapshot;
-  const sign = passWords(house.kind, words);
-  const where = passLine(house.pass, view.now, rules.timezone, words);
-  // Only while the house hasn't paid: the free month, or once it has ended.
-  const selling = house.pass.plan === 'trial';
-  const each = Math.round(PASS_PRICES[rules.currency].yearly / 12 / Math.max(1, members.length));
-  const meta = selling
-    ? words('common.join.comma', {
-        first: words('house.pass.card.perPerson', { price: formatMoney(each, rules.currency, words) }),
-        second: where.charAt(0).toLocaleLowerCase(words.locale) + where.slice(1),
-      })
-    : where;
+  const sign = passWords(view.snapshot.house.kind, words);
   const free = words('house.pass.card.free');
   const pass = words('house.pass.card.passHead');
   const line = (group: PassGroup, inFree: boolean) => (
@@ -71,7 +59,6 @@ export function PassSection({ view }: { view: HouseView }) {
       <Group>
         {freeGroups(words).map((group) => line(group, true))}
         {sign.extras.map((group) => line(group, false))}
-        <Row leading={<RowIcon icon={TicketIcon} />} title={sign.unlock} meta={<Meta>{meta}</Meta>} href="/house/pass" chevron testID="to-pass" />
       </Group>
     </View>
   );

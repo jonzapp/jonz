@@ -1,4 +1,5 @@
-import type { HouseKind } from "./domain";
+import type { Currency, HouseKind } from "./domain";
+import { formatMoney } from "./money";
 import type { Words } from "./words-for";
 
 /**
@@ -35,6 +36,26 @@ export function newHouseWords(kind: HouseKind, words: Words) {
 /** A join link's line under the house's name. */
 export function joinLine(kind: HouseKind, people: number, words: Words): string {
   return kind === "family" ? words('house.family.livesHere', { people }) : words('door.join.livesHere', { people });
+}
+
+/** What a house's money rules are, as its invite says them before anyone joins. */
+export interface InviteMoney {
+  currency: Currency;
+  /** The monthly stake and the fines, in minor units; 0 is no money. */
+  stakeMinor: number;
+  lateMinor: number;
+  missedMinor: number;
+}
+
+/**
+ * What a house plays for, on its invite, so nobody joins a money game
+ * unaware: the stake and the fines, or that it keeps score in points.
+ */
+export function playsFor(money: InviteMoney, words: Words): string {
+  const { currency, stakeMinor, lateMinor, missedMinor } = money;
+  if (stakeMinor === 0 && lateMinor === 0 && missedMinor === 0) return words('door.join.noStake');
+  const say = (minor: number) => formatMoney(minor, currency, words);
+  return words('door.join.stake', { stake: say(stakeMinor), late: say(lateMinor), missed: say(missedMinor) });
 }
 
 /**

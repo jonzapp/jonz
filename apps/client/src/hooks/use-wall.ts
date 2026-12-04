@@ -2,7 +2,7 @@ import { toggled, type ReactionKind } from '@app/core';
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient, type InfiniteData, type QueryKey } from '@tanstack/react-query';
 import { useCallback, useState } from 'react';
 
-import { loadWall, loadWallEvents, setReaction, signPhoto, type Wall, type WallCursor } from '@/api/wall';
+import { loadWall, setReaction, signPhoto, type Wall, type WallCursor } from '@/api/wall';
 import { photoKey, wallKey } from '@/hooks/keys';
 
 /** How many events the whole Wall reads at a time. */
@@ -11,15 +11,6 @@ const WALL_PAGE = 40;
 /** One receipt, signed on its own (a settled John's sheet), whatever the Wall has read. */
 export function usePhoto(houseId: string, path: string) {
   return useQuery({ queryKey: photoKey(houseId, path), queryFn: () => signPhoto(path) });
-}
-
-/**
- * Just the latest few of the Wall, for House, with no photos signed (House
- * never shows them): kept under the Wall, so a reaction or a move reads it
- * again too.
- */
-export function useWallLatest(houseId: string, userId: string, count: number) {
-  return useQuery({ queryKey: [...wallKey(houseId), 'latest', count], queryFn: () => loadWallEvents(houseId, userId, count) });
 }
 
 /**

@@ -63,15 +63,26 @@ beforeEach(() => {
   mockMembership.refresh.mockResolvedValue(undefined);
 });
 
-it('names the house to leave, in the Danger zone with Delete my account', async () => {
+it('is one Leave section: your moving-out day first, then leaving and deleting your account edged in hazard', async () => {
   await open();
   const zone = within(screen.getByTestId('you-danger-zone'));
-  expect(zone.getByRole('header', { name: words('house.danger.label') })).toBeOnTheScreen();
+  expect(zone.getByRole('header', { name: words('people.delete.leave') })).toBeOnTheScreen();
+  expect(zone.queryByRole('header', { name: words('house.danger.label') })).toBeNull();
+  expect(zone.getByTestId('to-moving')).toHaveTextContent(new RegExp(`${words('house.moving.row')}.*${words('house.moving.notPlanned')}`));
+  const ids = zone.getAllByTestId(/^(to-moving|leave-row|to-delete-account-row)$/).map((r) => r.props.testID);
+  expect(ids).toEqual(['to-moving', 'leave-row', 'to-delete-account-row']);
   const row = within(zone.getByTestId('leave-row'));
   expect(row.getByText(words('house.lower.leave', { house: 'Flat 3' }))).toBeOnTheScreen();
   expect(row.getByText(words('house.lower.leaveMeta'))).toBeOnTheScreen();
   expect(row.getByRole('button', { name: words('house.lower.leaveButton') })).toBeOnTheScreen();
   expect(within(zone.getByTestId('to-delete-account-row')).getByRole('button', { name: words('people.delete.button') })).toBeOnTheScreen();
+});
+
+it('says your moving-out day once planned', async () => {
+  const base = twoAdmins();
+  (loadHouse as jest.Mock).mockResolvedValue({ ...base, members: base.members.map((m) => (m.userId === 'priya' ? { ...m, movingOutOn: '2026-11-11' } : m)) });
+  await open();
+  expect(screen.getByTestId('to-moving')).toHaveTextContent(/Wed 11 Nov/);
 });
 
 it('asks first, saying what leaving costs in money', async () => {

@@ -2,7 +2,6 @@ import { formatMoney, monthOf, wordsFor } from "@app/core";
 import { expect, test } from "@playwright/test";
 
 import { admin, CLIENT_URL, cleanUp, dealtHouseInClient } from "./auth";
-import { backToHouse } from "./house-pages";
 import { rightNow } from "../tests/support/clock";
 
 const words = wordsFor("en", "housemates");
@@ -52,7 +51,7 @@ test("a closed month's debt is settled once the person paid marks it received", 
   await expect(benPage.getByTestId("stake-screen").getByTestId("ledger-entry").filter({ hasText: words('house.stake.aJohn') })).toContainText(four);
 
   // Back on House, settling up says what he owes, with nothing to mark.
-  await backToHouse(benPage, benPage.getByTestId("stake-screen").getByTestId("back")).click();
+  await benPage.getByTestId("stake-screen").getByTestId("back").click();
   await expect(benPage).toHaveURL(/\/house$/);
   const owed = benPage.getByTestId("house-screen").getByTestId("settle-up").getByTestId("transfer");
   await expect(owed).toHaveCount(1);
@@ -74,8 +73,8 @@ test("a closed month's debt is settled once the person paid marks it received", 
 
   // Stake history says so once, from her side, however it's shown.
   await expect(avaHouse.getByTestId("settle-up")).toHaveCount(0);
-  // Her month's figure opens Stake history.
-  await avaHouse.getByTestId("figure-money").click();
+  // Money by month, under History, opens Stake history.
+  await avaHouse.getByTestId("to-stake").getByRole("link").click();
   await expect(avaPage).toHaveURL(/\/house\/stake$/);
   const stake = avaPage.getByTestId("stake-screen");
   const paid = stake.getByTestId("ledger-entry").filter({ hasText: words('house.stake.paid', { from: "Ben", to: words('house.stake.yourself') }) });

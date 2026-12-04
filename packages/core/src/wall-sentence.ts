@@ -408,7 +408,11 @@ const TELL: Record<string, Teller> = {
   okayed: parentAnswer,
   not_yet: parentAnswer,
   pocket_paid: pocketPaid,
-  joined: ({ say, who }) => ({ title: say("wall.feed.joined", { who: who.subject, you: who.you }), detail: say("wall.feed.newMember") }),
+  // Whoever started the house joined it first: that's starting it, not moving in (create_house marks it).
+  joined: ({ say, who, event }) =>
+    event.data.started === true
+      ? { title: say("wall.feed.started", { who: who.subject, you: who.you }), detail: say("wall.feed.startedDetail") }
+      : { title: say("wall.feed.joined", { who: who.subject, you: who.you }), detail: say("wall.feed.newMember") },
   moving_out: movingOut,
   moved_out: movedOut,
   // A message from Jonz itself: its subject, and its words to read in full.

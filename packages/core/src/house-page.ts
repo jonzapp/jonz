@@ -1,5 +1,4 @@
 import { currentOrNext, shiftMonth, type AwayPeriod } from "./away";
-import { weeklyEffort, type JohnDef } from "./board";
 import type { Currency, HouseRules, SettleIn } from "./domain";
 import { dateIn, dateRange, firstName, pointsLabel, STATUS_MARK, type StatusIcon } from "./format";
 import { formatMoney, formatSigned, moneyInput } from "./money";
@@ -7,7 +6,7 @@ import type { TableRow } from "./points";
 import type { LedgerRow, StakeView, Transfer } from "./stake";
 import { IMMUNITY_CAP, IMMUNITY_EVERY } from "./streak";
 import type { Words } from "./words-for";
-import { lateMissedLine, makeupKey, perWeekLine } from "./word-keys";
+import { lateMissedLine, makeupKey } from "./word-keys";
 
 // House's money half, shaped for its screens: the month card's lines,
 // settling up from your side, the Table's rows with points and money
@@ -107,109 +106,6 @@ export function monthsInWords(months: readonly string[], words: Words): string {
   const names = months.map((month) => monthWord(month, words));
   if (names.length <= 1) return names[0] ?? "";
   return `${names.slice(0, -1).join(", ")} ${words('house.page.and')} ${names[names.length - 1]}`;
-}
-
-// The month card --------------------------------------------------------------
-
-export interface MonthCardView {
-  /** "October so far". */
-  label: string;
-  /** The Lead's words before its figure: "You’re up". */
-  lead: string;
-  /** The figure after them, "£4.01", or none when there's nothing to say. */
-  figure: string | null;
-  /** The figure is green: only when you're up. */
-  good: boolean;
-  /** "Nothing forfeited, shared out 1 Nov". */
-  meta: string;
-}
-
-/** Your month so far, as if it ended now: up, down or nothing yet, and when it's shared out. */
-export function monthCard(stake: Pick<StakeView, "month" | "projection">, me: string, currency: Currency, words: Words): MonthCardView {
-  const mine = stake.projection.find((p) => p.userId === me);
-  const forfeited = mine?.forfeited ?? 0;
-  const net = mine?.net ?? 0;
-  const day = shareOutDay(stake.month, words);
-  const label = words('house.page.soFar', { month: monthWord(stake.month, words) });
-  const meta = [
-    forfeited > 0 ? words('house.page.forfeited', { amount: formatMoney(forfeited, currency, words) }) : words('house.page.nothingForfeited'),
-    words('house.page.sharedOut', { day }),
-  ].join(COMMA);
-  if (net > 0) return { label, lead: words('house.page.up'), figure: formatMoney(net, currency, words), good: true, meta };
-  if (net < 0) return { label, lead: words('house.page.down'), figure: formatMoney(-net, currency, words), good: false, meta };
-  if (forfeited === 0) {
-    return { label, lead: words('house.page.nothingYet'), figure: null, good: false, meta: words('house.page.sharedOutAlone', { day }) };
-  }
-  return { label, lead: words('house.page.even'), figure: null, good: false, meta };
-}
-
-// The Overview's figures --------------------------------------------------------
-
-/** One of the Overview's figures: the figure, what it counts, and a quieter line under them. */
-export interface OverviewFigure {
-  key: "money" | "stake" | "people" | "johns";
-  /** "£4.01", "4", or null while it's still being read. */
-  value: string | null;
-  label: string;
-  note: string | null;
-  /** The figure is green: only your month, and only when you're up. */
-  good: boolean;
-}
-
-/**
- * The Overview's four figures, left to right: your month so far (what
- * you're up or down, else what you've forfeited, and when it's shared
- * out), the stake, how many live here, and the John list with its effort
- * in an average week. Money lost is said in words, not in colour, as the
- * month card did.
- */
-export function overviewFigures(input: {
-  /** The Stake's month and projection, once read. */
-  stake?: Pick<StakeView, "month" | "projection">;
-  /** The month to name before the Stake is read, `yyyy-MM`. */
-  month: string;
-  me: string;
-  rules: Pick<HouseRules, "currency" | "stakeMinor">;
-  housemates: number;
-  /** The reader's words, which count the people. */
-  words: Words;
-  /** The John list, once read. */
-  johns?: readonly Pick<JohnDef, "points" | "everyWeeks">[];
-}, words: Words): OverviewFigure[] {
-  const { stake, me, rules, housemates, johns } = input;
-  const money = (minor: number) => formatMoney(minor, rules.currency, words);
-  const month = monthWord(stake?.month ?? input.month, words);
-  let mine: OverviewFigure = { key: "money", value: null, label: words('house.page.forfeitedIn', { month }), note: null, good: false };
-  if (stake) {
-    const card = monthCard(stake, me, rules.currency, words);
-    const own = stake.projection.find((p) => p.userId === me);
-    const net = own?.net ?? 0;
-    const forfeited = own?.forfeited ?? 0;
-    mine =
-      net > 0
-        ? { key: "money", value: money(net), label: words('house.page.upIn', { month }), note: card.meta, good: true }
-        : net < 0
-          ? { key: "money", value: money(-net), label: words('house.page.downIn', { month }), note: card.meta, good: false }
-          : {
-              key: "money",
-              value: money(forfeited),
-              label: words('house.page.forfeitedIn', { month }),
-              note: words('house.page.sharedOutAlone', { day: shareOutDay(stake.month, words) }),
-              good: false,
-            };
-  }
-  return [
-    mine,
-    { key: "stake", value: money(rules.stakeMinor), label: words('house.page.stakeEach'), note: null, good: false },
-    { key: "people", value: String(housemates), label: input.words("house.page.membersLabel", { count: housemates }), note: null, good: false },
-    {
-      key: "johns",
-      value: johns ? String(johns.length) : null,
-      label: words('house.page.johnsListed', { n: johns?.length ?? 0 }),
-      note: johns && johns.length > 0 ? perWeekLine(Math.round(weeklyEffort(johns)), words) : null,
-      good: false,
-    },
-  ];
 }
 
 // Settling up -----------------------------------------------------------------
@@ -471,6 +367,16 @@ export function tableLines(input: {
       losing: net !== null && net < 0,
     };
   });
+}
+
+/**
+ * What the standings' numbers mean, as one line under them: the points for
+ * the week or the month (or each one's share since they joined), then what
+ * the money beside them is, when there is any.
+ */
+export function standingsKey(span: "week" | "month" | "joined", money: "stake" | "pocket" | null, words: Words): string {
+  const points = words(`house.table.key.${span}`);
+  return money && span !== "joined" ? `${points} ${words(`house.table.key.${money}`)}` : points;
 }
 
 /** How points and the stake work, in plain words, from the house's own rules. */

@@ -209,8 +209,8 @@ test("Not now puts the offer away for good", async ({ context, page }) => {
   await expect(page.getByTestId("help-sheet")).toBeVisible();
 });
 
-test("on a phone, House's tour turns Setup back to Overview, and every card stays in the window when a page won't scroll", async ({ context, page }, info) => {
-  test.skip(info.project.name === "laptop-chrome" || info.project.name === "desktop-firefox", "House's halves are a phone's");
+test("on a phone, House's tour lights each part of its one page, and every card stays in the window when a page won't scroll", async ({ context, page }, info) => {
+  test.skip(info.project.name === "laptop-chrome" || info.project.name === "desktop-firefox", "A phone's long House page");
   test.setTimeout(120_000);
   const mate = await context.browser()!.newContext();
   const { userId, housemateIds } = await dealtHouseInClient(
@@ -223,10 +223,8 @@ test("on a phone, House's tour turns Setup back to Overview, and every card stay
   made.push(userId, ...housemateIds);
   const facts: TourFacts = { admin: true, wide: false, toCheck: false, hasJohns: true };
 
-  // With Setup showing, the Table and the Wall aren't drawn: the tour still has all its steps, and turns to Overview for them.
+  // Standings, History and The house down one long page: the tour scrolls to each.
   await page.goto("/house");
-  await page.getByTestId("house-screen").getByTestId("house-shows").getByText(words("house.shows.setup"), { exact: true }).click();
-  await expect(shown(page, "tour-spot-house.table")).toHaveCount(0);
   await startFromHelp(page, "house-screen", "house");
   await playTour(page, "house", facts);
 

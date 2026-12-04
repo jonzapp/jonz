@@ -60,7 +60,7 @@
   "ask.usage.house": "La maison",
   "ask.usage.houseNote": "{people, plural, =0 {Juste toi} =1 {Juste toi} =2 {À vous deux} other {Partagé entre # personnes}}",
   "ask.usage.you": "Toi",
-  "ask.usage.youNote": "Sur ta moitié : personne ne peut utiliser plus de la moitié du quota de la maison",
+  "ask.usage.youNote": "Tu peux utiliser jusqu’à la moitié du quota de la maison",
   "ask.usage.whoUsed": "Qui l’a utilisé",
   "ask.usage.used": "{used} % utilisés",
   "ask.usage.passMore": "Avec le House Pass, la maison en a cinq fois plus.",

@@ -604,6 +604,9 @@
                       "housemates",
                       "family"
                     ]
+                  },
+                  "money": {
+                    "type": "boolean"
                   }
                 },
                 "required": [

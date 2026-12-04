@@ -23,12 +23,11 @@ const SPLITWISE_URL = 'https://secure.splitwise.com/';
 /**
  * Settling up, on the Overview while anything from a closed month is still
  * to settle: each settle-up between you and a housemate, what's owed to
- * you with its "Mark received" (the first one the page's amber button),
- * then the way to Stake history. A house that settles up in Splitwise gets
- * each amount to copy across and "Added to Splitwise" in place of "Mark
- * received", with Open Splitwise under them. Nothing to settle, it isn't
- * there: the Overview's first figure says how your month stands and opens
- * Stake history.
+ * you with its "Mark received" (the first one the page's amber button). A
+ * house that settles up in Splitwise gets each amount to copy across and
+ * "Added to Splitwise" in place of "Mark received", with Open Splitwise
+ * under them. Nothing to settle, it isn't there: the months' money is under
+ * History, as Money by month.
  */
 export function SettleUpSection({
   houseId,
@@ -72,7 +71,6 @@ export function SettleUpSection({
           />
         </GroupItem>
       ) : null}
-      <Row title={words('house.page.history')} href="/house/stake" chevron testID="to-stake" />
     </Section>
   );
 }

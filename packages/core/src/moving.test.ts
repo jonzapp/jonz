@@ -53,7 +53,7 @@ describe("movingLine", () => {
   });
 
   it("says it's moving day on the day and after", () => {
-    expect(movingLine("2026-11-11", "2026-11-11", "Flat 4", words)).toBe("Moving day. Leave Flat 4 from House when you’re ready");
+    expect(movingLine("2026-11-11", "2026-11-11", "Flat 4", words)).toBe("Moving day. Leave Flat 4 from Settings when you’re ready");
     expect(movingLine("2026-11-11", "2026-11-20", "Flat 4", words)).toMatch(/^Moving day/);
   });
 

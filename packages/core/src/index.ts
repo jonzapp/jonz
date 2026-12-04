@@ -78,6 +78,7 @@ export * from "./promotions";
 export * from "./proof";
 export * from "./qr-shape";
 export * from "./record";
+export * from "./recent-record";
 export * from "./repeat";
 export * from "./reply-format";
 export * from "./reply-samples";

@@ -90,5 +90,7 @@ describe('the board', () => {
     await open();
     expect(await screen.findByText(words('today.board.parentsOnly'))).toBeOnTheScreen();
     expect(screen.queryByTestId('board-kid')).toBeNull();
+    // Never a dead end: the way back to House.
+    expect(screen.getByTestId('board-to-house')).toHaveTextContent(words('today.board.toHouse'));
   });
 });

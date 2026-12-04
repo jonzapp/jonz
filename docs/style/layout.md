@@ -46,13 +46,14 @@ still look right stretched (content capped, nothing pinned to far edges).
   (Focus, #17; #34) *Backed by* the HIG's tab bar guidance and Nielsen's
   "user control and freedom".
 - **A link someone was sent opens on what it's for, then asks them to sign
-  in.** A join link shows the invite first, signed out: the house's name
-  and how many live there (no more than the link's card in a chat shows),
-  one button, and a line saying sign-in comes next. Sign-in then names the
-  house. What the house plays for shows after sign-in, before Join. A link
-  that opens nothing says so without asking anyone to sign in. (Opening an
-  invite A, 10 Nov)
-- **Things you set together are on one page.** House's pages are Overview,
+  in.** A join link shows the invite first, signed out: the house's name,
+  how many live there and what it plays for (the stake and fines, or points
+  only), one button, and a line saying sign-in comes next, so nobody makes
+  an account before they know the house plays for money. Sign-in then names
+  the house, and the same line shows again before Join. A link that opens
+  nothing says so without asking anyone to sign in. (Opening an invite A,
+  10 Nov; money before sign-in, Review card 3, 4 Dec)
+- **Things you set together are on one page.** House's pages are House itself,
   The Wall, Johns (with their groups), Rules (with
   who the admins are), Time away (who's away, and booking yours) and House
   Pass. Nothing that is only yours sits under House. Settings, the fourth
@@ -63,20 +64,20 @@ still look right stretched (content capped, nothing pinned to far edges).
   the other on a phone. An old link to a merged page lands on the page it
   joined (History, gone, lands on the Wall).
   (House pages, 1 Nov)
-- **House's Overview is the house at a glance:** a row of four figures
-  (`Figures`: your month, the stake, the housemates, the John list), each
-  opening its page, then settling up while there's any, then the Table
-  beside the Wall's latest. Your own settings are on the Settings tab, not
-  the Overview. (House pages, 1 Nov)
-- **On a phone House is two halves under a switch,** "Overview" and
-  "Setup": the figures, settling up, the Table and the Wall, or the house's
-  setup and the House Pass. The switch stays where you left
-  it on the way back from a setup page. A laptop needs none: the list of
-  House's pages is beside the Overview. (House on a phone B, 10 Nov)
-- **A kid's House is one short page:** pocket money, the Table, the Wall,
-  then "How the family runs" (the Johns, the rules and time away to read,
-  "Set by your parents"). No invite, no Ask Jonz usage, no Pass, on
-  the page or in the laptop's list. (A kid's House B, 10 Nov)
+- **House is one page in three parts, every part showing:** settling up
+  while there's any, then Standings (the Table, for this week, this month
+  or since you joined); History (everyone's last 8 weeks, a bar a week with
+  its key as the grid's last line, then Money by month and the Wall); and
+  The house (the Johns, the rules, time away, inviting, Ask Jonz usage and
+  the House Pass, each a row that opens its page). Three columns on a
+  laptop (`ColumnStacks`), one after the other on a phone, with no switch
+  and no list of pages beside it. (House page A, 4 Dec; was four figures
+  over the Table and the Wall, with a list of House's pages on a laptop and
+  a switch on a phone)
+- **A kid's House is the same page, shorter:** pocket money, Standings,
+  History, then "How the family runs" (the Johns, the rules and time away to read,
+  "Set by your parents"). No invite, no Ask Jonz usage, no Pass. (A kid's
+  House B, 10 Nov; House page A, 4 Dec)
 
 ## The title bar
 
@@ -86,8 +87,7 @@ still look right stretched (content capped, nothing pinned to far edges).
 - The bar holds only the title, the sparkles, the question mark and `•••`. A page's actions sit
   next to what they change. (Owner admin, 30 Oct)
 - What a page says about itself (Today's date, Week's dates) is its first
-  line, under the bar; House says it in its figures. (#41; House pages,
-  1 Nov)
+  line, under the bar. (#41)
 - Pushed pages put "‹ House" above the title. (Focus, #17)
 - From `WIDE` the bar runs the full width of the content area; it isn't
   boxed to a centred column. (#59)
@@ -100,13 +100,20 @@ still look right stretched (content capped, nothing pinned to far edges).
   of their own, so the space between glyphs is the same everywhere and a
   long title like THIS WEEK fits on a phone. Without the sparkles (a
   housemate) the question mark takes the edge. (Bar buttons A, 5 Nov)
+- **A page's title is never cut off with "…".** Where it doesn't fit its
+  line at 28 (THIS WEEK beside three buttons at 320, a long house's name),
+  it goes a step smaller, the Lead's 22, still Black caps, over up to two
+  lines, and the bar grows to hold them. (Review card 4, 4 Dec)
+- **On a laptop the question mark and the sparkles say their names**
+  beside their icons, Help and Ask Jonz, as there is room and a sparkle alone
+  says nothing; on a phone they stay icons alone. (Review card 4, 4 Dec)
 - Ask Jonz's bar follows chat apps (ChatGPT, Claude) and Apple's toolbar
   rules: Your chats (a clock) is the one button on the leading edge, its
   glyph on the content's edge, before the title; New chat (a pencil) at the
   trailing edge. In the laptop panel Help follows New chat and Close is
   last, at the very edge: what puts a panel away is always the outermost
-  button (`TitleBar`'s `end`). Icons only: never words beside icons in a
-  bar. Your chats has "‹ Ask Jonz" above its title, back
+  button (`TitleBar`'s `end`). Icons only here: never words beside icons in
+  a chat's bar. Your chats has "‹ Ask Jonz" above its title, back
   to the chat. (Ask Jonz bar A, 7 Nov)
 - A panel docked beside the page (Ask Jonz, the owner's Ask Jonz) keeps
   its bar the page bar's 52 tall, so the two read as one strip across the
@@ -146,14 +153,17 @@ still look right stretched (content capped, nothing pinned to far edges).
   width B, 10 Nov)
 - **The owner's send pages are list first** (Messages, Notices,
   Promotions): everything sent or made as the page's list, and the way to
-  a new one over it (New message, New promotion, Notices' tiles). On a
+  a new one over it (New message, New promotion, New notice, a new notice
+  starting as Something's wrong, its kind the editor's first choice). On a
   laptop the new one is written in the side panel, what it will look like
   under the form, and a sent message opens there in the form's place, the
   form keeping its words; on a phone New is a page of its own (Notices'
   short editor a sheet) and a sent message a sheet. The old All sent and
   All promotions links land on the list. (Owner: Messages A, 10 Nov) *Not*
   the form as the page with the last few under it: three send pages then
-  had three layouts.
+  had three layouts. *Not* Notices' three tiles (Something's wrong, An
+  offer, News) in place of New notice: one page laid out unlike the other
+  two (Review card 4, 4 Dec).
 - **A page a phone pushes from a list opens beside the list on a laptop,**
   never in one column with the room blank beside it: an owner's house or
   report beside its table, a housemate's track record (you, to start)
@@ -187,9 +197,10 @@ still look right stretched (content capped, nothing pinned to far edges).
   column names stay pinned while rows scroll. (Owner admin, 31 Oct, #82)
 - One right-hand slot: Ask Jonz and an open John share it, and opening one
   closes the other. (#44)
-- The House tab is a workspace: its pages listed down the left, the open
-  page beside them. (House workspace B, #44)
-- **House's pages fill the room beside House's list** (`Screen` with
+- The House tab is one page; its other pages push from its rows, with
+  "‹ House" to come back. (House page A, 4 Dec; was a list of its pages
+  down the left, House workspace B, #44)
+- **House's pages fill the room** (`Screen` with
   `fills`), up to `FILL_MAX` (1600), with our own sections (the name above
   a grey group) side by side. `Flow` shares out a page's sections of one
   kind (a housemate's record) into as many columns
@@ -213,6 +224,9 @@ still look right stretched (content capped, nothing pinned to far edges).
 - **A phone page that runs past about two screens is split, not shortened:**
   a `Segmented` switch at the top shows one half at a time, each a whole
   thing to do (see what's going on; set it up). (House on a phone B, 10 Nov)
+  House is the exception: one page whose parts each show a few rows and
+  open the rest, so it reads top to bottom without a switch. (House page
+  A, 4 Dec)
 - What is a side panel on a laptop is a pushed page or a sheet on a phone.
   (Owner admin, 30 Oct)
 - Content keeps a 16pt gutter (`GUTTER`) and is capped at `CONTENT_MAX`

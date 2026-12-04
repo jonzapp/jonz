@@ -1,5 +1,5 @@
 import { callV1 } from './v1';
-import { loadWall, loadWallEvents, setReaction, signPhoto } from './wall';
+import { loadWall, setReaction, signPhoto } from './wall';
 
 jest.mock('./v1', () => ({ callV1: jest.fn() }));
 
@@ -59,12 +59,6 @@ describe('loadWall', () => {
     call.mockResolvedValueOnce(page([event({ photoPath: null })]));
     expect((await loadWall('h1', 'ava', 2, 'c-1')).older).toBeNull();
     expect(call).toHaveBeenLastCalledWith('house_wall', { houseId: 'h1', limit: 2, startingAfter: 'c-1' });
-  });
-
-  it('reads the latest few for House without signing photos', async () => {
-    call.mockResolvedValue(page([event()]));
-    expect((await loadWallEvents('h1', 'ava', 3)).photos).toEqual({});
-    expect(linked()).toBe(false);
   });
 });
 

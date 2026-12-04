@@ -1,8 +1,10 @@
 import { boardColumns, firstName, johnRow, memberCan, monthWord, pocketMoney, type BoardColumn, type BoardItem, type Currency } from '@app/core';
-import { UsersIcon } from 'lucide-react-native';
+import { HouseIcon, UsersIcon } from 'lucide-react-native';
 
 import { boardTick } from '@/api/johns';
 import { Alert } from '@/components/alert';
+import { Button } from '@/components/button';
+import { ButtonRow } from '@/components/button-row';
 import { EmptyState } from '@/components/empty-state';
 import { Group, GroupItem } from '@/components/group';
 import { HousePage } from '@/components/house/house-page';
@@ -53,7 +55,19 @@ function BoardFor({ houseId, userId }: { houseId: string; userId: string }) {
         const { snapshot, board, now } = view!;
         const { rules, members, house } = snapshot;
         if (house.kind !== 'family' || !memberCan(view!.me, 'ticks:write')) {
-          return <EmptyState icon={UsersIcon} title={words('today.board.title')} body={words('today.board.parentsOnly')} />;
+          // Never a dead end: the way back to House, where it was opened from.
+          return (
+            <EmptyState
+              icon={UsersIcon}
+              title={words('today.board.title')}
+              body={words('today.board.parentsOnly')}
+              action={
+                <ButtonRow atEdge>
+                  <Button variant="outline" icon={HouseIcon} label={words('today.board.toHouse')} href="/house" testID="board-to-house" />
+                </ButtonRow>
+              }
+            />
+          );
         }
         const kids = members.filter((m) => m.role !== 'admin').map((m) => ({ userId: m.userId, name: firstName(m.name) }));
         if (kids.length === 0) return <EmptyState icon={UsersIcon} title={words('today.board.title')} body={words('today.board.noKids')} />;

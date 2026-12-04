@@ -26,7 +26,7 @@ const ICON: Record<Point, LucideIcon> = {
 /** From this width the two ways in sit side by side. */
 const SIDE_BY_SIDE = 560;
 
-const kindChoices = (words: Words) => HOUSE_KINDS.map((kind) => ({ value: kind, label: words(`house.family.kinds.${kind}` as const) }));
+const kindChoices = (words: Words) => HOUSE_KINDS.map((kind) => ({ value: kind, label: words(`house.family.forKind.${kind}` as const) }));
 
 /**
  * The front door, signed out: the wordmark, the taped sign with the big caps

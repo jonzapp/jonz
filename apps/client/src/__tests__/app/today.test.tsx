@@ -183,7 +183,7 @@ describe('Next up', () => {
     // The tick waits for the house in the rest of the week, with Undo.
     const rows = within(screen.getByTestId('rest-of-week')).getAllByTestId('my-john');
     expect(rows[0]).toHaveTextContent(/Bins out/);
-    expect(rows[0]).toHaveTextContent(/Bins, stands in 2\dh/);
+    expect(rows[0]).toHaveTextContent(/Bins, questions close (today|tomorrow) \d\d:\d\d/);
   });
 
   it('ticks with a photo from the camera', async () => {
@@ -302,6 +302,19 @@ describe('what takes Next up’s place', () => {
     expect(screen.queryByTestId('mark-done')).toBeNull();
     // The finished ones are folded away.
     expect(screen.getByTestId('done-fold')).toHaveTextContent(words('common.shell.done', { count: 3 }));
+  });
+
+  it('says nothing else is due, not that you are clear, with an on-call John under it', async () => {
+    const done = { done_at: at(-40), outcome: 'done' as const };
+    read.mockResolvedValue(
+      snapshot({
+        assignments: snapshot().assignments.map((a) => (a.user_id === 'priya' ? { ...a, ...done } : a)),
+        onCall: [{ john_id: 'j-bins', user_id: 'priya', johns: { name: 'Empty the bins', kind_name: 'Bins' } }],
+      }),
+    );
+    const card = await open();
+    expect(within(card).getByText(/^Nothing else due until (Mon|Tue|Wed|Thu|Fri|Sat|Sun)$/)).toBeOnTheScreen();
+    expect(await screen.findByTestId('on-call')).toBeOnTheScreen();
   });
 
   it('says so when nothing on the list is yours this week', async () => {

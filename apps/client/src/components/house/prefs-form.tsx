@@ -1,6 +1,6 @@
 import { BEST_TIMES, withRather, type BestTime, type MyPrefs, type Words } from '@app/core';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { saveMyPrefs } from '@/api/my-prefs';
 import type { JohnList } from '@/api/settings';
@@ -14,7 +14,7 @@ import { Section } from '@/components/section';
 import { Segmented } from '@/components/segmented';
 import { Meta } from '@/components/text';
 import { useMove } from '@/hooks/use-move';
-import { INSET, LABEL_GAP, SECTION_GAP } from '@/theme';
+import { INSET, LABEL_GAP, NARROW, SECTION_GAP } from '@/theme';
 import { useWords } from '@/hooks/use-words';
 
 const timeOptions = (words: Words): readonly { value: BestTime | 'any'; label: string }[] => [
@@ -37,6 +37,8 @@ export function PrefsForm({ houseId, saved, list }: { houseId: string; saved: My
   const move = useMove(houseId);
   // What you've picked, ahead of the save that follows each change.
   const [prefs, setPrefs] = useState(saved);
+  // Four times of day don't fit one row on a small phone: two to a row there, never "Aftern…".
+  const narrow = useWindowDimensions().width < NARROW;
 
   function change(next: MyPrefs) {
     setPrefs(next);
@@ -64,6 +66,7 @@ export function PrefsForm({ houseId, saved, list }: { houseId: string; saved: My
                   onChange={(t) => change({ ...prefs, bestTime: t === 'any' ? null : t })}
                   label={words('week.steady.bestTime')}
                   equal
+                  perRow={narrow ? 2 : undefined}
                   testID="prefs-time"
                 />
                 <Meta>{words('week.steady.bestTimeHint')}</Meta>
@@ -79,6 +82,8 @@ export function PrefsForm({ houseId, saved, list }: { houseId: string; saved: My
                   <Row
                     key={john.id}
                     title={john.name}
+                    // A John's name shows whole beside its choice, on two lines on a small phone.
+                    titleLines={2}
                     trailing={
                       <Select small
                         options={ratherOptions(words)}

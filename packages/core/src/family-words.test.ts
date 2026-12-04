@@ -31,6 +31,7 @@ const HOUSEMATES_ONLY: Partial<Record<WordId, string>> = {
   "errors.ask_limit": "the owner's Ask Jonz limit, which points at the owner's admin pages",
   "door.newHouse.intro": "a family reads house.family.newIntro through newHouseWords",
   "house.family.kinds.housemates": "Rules' switch between the two kinds names both on purpose",
+  "house.family.forKind.housemates": "the front door's switch between the two kinds names both on purpose",
   "house.kindSwitch.keep": "Rules' switch between the two kinds names both on purpose",
   "house.kindSwitch.toFamilyNow": "Rules' switch between the two kinds names both on purpose",
   "house.kindSwitch.toFamilyLater": "Rules' switch between the two kinds names both on purpose",

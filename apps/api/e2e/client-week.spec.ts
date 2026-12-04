@@ -49,7 +49,7 @@ test("dispute a housemate's tick from the board, and the house of two decides wh
   const mine = benToday.getByTestId("rest-of-week").getByTestId("my-john").filter({ hasText: benJohn });
   await expect(mine.getByRole("img", { name: words('today.nextUp.stateLabel.checking') })).toBeVisible();
 
-  // Ava goes from Today to the board by its tab, and sees it being checked.
+  // Ava goes from Today to the board by its tab, and sees it done, still open to questions.
   const ava = await avaContext.newPage();
   await ava.goto("/today");
   await ava.getByRole("tab", { name: words('common.section.week') }).click();
@@ -58,7 +58,9 @@ test("dispute a housemate's tick from the board, and the house of two decides wh
   await expect(ava.getByTestId("week-screen").getByRole("heading", { name: words('common.title.week') })).toBeVisible();
   const theirs = onBoard(ava, benJohn);
   await expect(theirs.getByRole("img", { name: words('today.nextUp.stateLabel.checking') })).toBeVisible();
-  await expect(theirs.getByTestId("status-checking")).toBeVisible();
+  // It counts as done straight away: no mark of its own, and a line saying how long she can question it.
+  await expect(theirs.getByTestId("status-checking")).toHaveCount(0);
+  await expect(theirs).toContainText(words('john.sheet.questionsUntil', { when: "" }).trim());
 
   // The row opens its John sheet, where she disputes it. She's the only
   // voter, so it waits for the vote to close.

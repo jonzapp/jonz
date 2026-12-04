@@ -46,6 +46,21 @@ it('on a phone, opens as a sheet', async () => {
   expect(screen.queryByTestId('menu-menu')).toBeNull();
 });
 
+it('says what each one does under its name, where the names read alike', async () => {
+  await render(
+    <ActionMenu
+      visible
+      onClose={() => undefined}
+      actions={[
+        { label: 'Reset this week…', meta: 'Wipe ticks, keep who has what', onPress: () => undefined },
+        { label: 'Skip this week…', meta: 'No Johns this week', onPress: () => undefined },
+      ]}
+    />,
+  );
+  expect(screen.getByText('Wipe ticks, keep who has what')).toBeOnTheScreen();
+  expect(screen.getByText('No Johns this week')).toBeOnTheScreen();
+});
+
 describe('beside the page', () => {
   beforeEach(() => {
     (useWindowDimensions as jest.Mock).mockReturnValue({ width: WIDE + 416, height: 900, scale: 1, fontScale: 1 });

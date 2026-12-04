@@ -52,7 +52,7 @@ export function TourProvider({ facts, canAsk = false, children }: { facts: TourF
   const words = useWords();
   const pathname = usePathname();
   const window = useWindowDimensions();
-  const { spots, offers, registry } = useSpotRegistry();
+  const { spots, registry } = useSpotRegistry();
   const [running, setRunning] = useState<Running | null>(null);
   const [rect, setRect] = useState<TourRect | null>(null);
   // Still looking for this step's spot, before its card shows without it.
@@ -75,16 +75,13 @@ export function TourProvider({ facts, canAsk = false, children }: { facts: TourF
       // On the page you're on every spot that's drawn has signed in: leave out the ones that haven't
       // (nothing else this week, say), so the count is what you'll see. Other pages' are looked for as they open.
       const here = trimmed(pathname);
-      // A spot the page can bring out (behind a switch) counts as there.
-      const steps = tourSteps(id, facts, words).filter(
-        (s) => s.page !== here || (spots.current.get(s.spot)?.length ?? 0) > 0 || offers.current.has(s.spot),
-      );
+      const steps = tourSteps(id, facts, words).filter((s) => s.page !== here || (spots.current.get(s.spot)?.length ?? 0) > 0);
       if (steps.length === 0) return;
       setRect(null);
       setLooking(true);
       setRunning({ id, steps, index: 0 });
     },
-    [facts, pathname, words, spots, offers],
+    [facts, pathname, words, spots],
   );
 
   const move = useCallback(
@@ -106,7 +103,7 @@ export function TourProvider({ facts, canAsk = false, children }: { facts: TourF
   useEffect(() => {
     if (!step) return;
     if (trimmed(pathname) !== step.page) router.navigate(step.page);
-    return followSpot(step.spot, { spots: spots.current, offers: offers.current }, { lit: setRect, late: () => setLooking(false), missing: () => move(1) });
+    return followSpot(step.spot, spots.current, { lit: setRect, late: () => setLooking(false), missing: () => move(1) });
     // The step and the window's size: a turned phone or a resized window measures again.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stepKey, window.width, window.height]);
@@ -160,10 +157,9 @@ export function TourProvider({ facts, canAsk = false, children }: { facts: TourF
   );
 }
 
-/** The spots that have signed in, and the ones a page can bring out on asking (House's Table and Wall, behind a phone's switch). */
+/** The spots that have signed in. */
 function useSpotRegistry() {
   const spots = useRef(new Map<TourSpotId, SpotHandle[]>());
-  const offers = useRef(new Map<TourSpotId, () => void>());
   const registry = useMemo<SpotRegistry>(
     () => ({
       add(id, handle) {
@@ -171,14 +167,10 @@ function useSpotRegistry() {
         spots.current.set(id, [...list, handle]);
         return () => spots.current.set(id, (spots.current.get(id) ?? []).filter((h) => h !== handle));
       },
-      offer(ids, show) {
-        for (const id of ids) offers.current.set(id, show);
-        return () => ids.forEach((id) => offers.current.get(id) === show && offers.current.delete(id));
-      },
     }),
     [],
   );
-  return { spots, offers, registry };
+  return { spots, registry };
 }
 
 /** Which tours this account has seen: what the account says, until this device changes it, then what it changed it to, saved behind. */
@@ -194,14 +186,12 @@ function useToursKept() {
   return { saved, keep };
 }
 
-type Places = { spots: Map<TourSpotId, SpotHandle[]>; offers: Map<TourSpotId, () => void> };
-
 /**
  * One step's spot: find it, bring it into view, light it (`lit`), and keep
  * measuring it. `late` when its card should show without waiting any longer;
  * `missing` when it never showed. Returns the way to stop.
  */
-function followSpot(spot: TourSpotId, places: Places, on: { lit: (where: TourRect) => void; late: () => void; missing: () => void }): () => void {
+function followSpot(spot: TourSpotId, spots: Map<TourSpotId, SpotHandle[]>, on: { lit: (where: TourRect) => void; late: () => void; missing: () => void }): () => void {
   let live = true;
   const began = Date.now();
   const timers: ReturnType<typeof setTimeout>[] = [setTimeout(() => live && on.late(), CARD_AFTER)];
@@ -225,10 +215,8 @@ function followSpot(spot: TourSpotId, places: Places, on: { lit: (where: TourRec
   };
   const look = async (): Promise<void> => {
     if (!live) return;
-    const found = await showing(places.spots.get(spot) ?? []);
+    const found = await showing(spots.get(spot) ?? []);
     if (!live) return;
-    // Not drawn, but its page can bring it out: ask, and look again.
-    if (!found) places.offers.get(spot)?.();
     if (found) {
       found.handle.reveal();
       // Once the scroll has moved it, measure again where it ended up.

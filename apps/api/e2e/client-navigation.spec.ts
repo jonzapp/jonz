@@ -2,7 +2,7 @@ import { wordsFor } from "@app/core";
 import { expect, test, type Page } from "@playwright/test";
 
 import { CLIENT_URL, cleanUp, dealtHouseInClient, signInToClient } from "./auth";
-import { backToHouse, showHouseOverview, toHousePage } from "./house-pages";
+import { toHousePage } from "./house-pages";
 import { rightNow } from "../tests/support/clock";
 
 const words = wordsFor("en", "housemates");
@@ -44,13 +44,12 @@ async function expectOnHouse(page: Page, houseName: string, url: RegExp = /\/hou
   await expect(page.getByRole("heading", { name: houseName })).toBeVisible();
 }
 
-/** The title bar's back, which names where it goes ("House"); on a laptop, House's is Overview in the list of its pages. */
+/** The title bar's back, which names where it goes ("House"). */
 function backTo(page: Page, label: string) {
-  const back = page
+  return page
     .getByTestId("back")
     .filter({ visible: true })
     .and(page.getByRole("button", { name: `Back to ${label}` }));
-  return label === words('common.section.house') ? backToHouse(page, back) : back;
 }
 
 /**
@@ -118,9 +117,7 @@ test.describe("a house with its week dealt", () => {
       await expectOnHouse(page, houseName);
     }
 
-    // The setup rows were the switch's other half on a phone: back to the Table and the Wall.
-    await showHouseOverview(page);
-    await page.getByTestId("to-wall").getByRole("link").click();
+    await toHousePage(page, "to-wall").click();
     await expect(page).toHaveURL(/\/house\/wall$/);
     await tapBack(page, words('common.section.house'));
     await expectOnHouse(page, houseName);

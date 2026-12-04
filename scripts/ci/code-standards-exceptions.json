@@ -4,7 +4,7 @@
   },
   "functions": {
     "packages/core/src/steady-run.ts#steadyRun": 262,
-    "packages/core/src/steady.ts#steadyWeek": 366
+    "packages/core/src/steady.ts#steadyWeek": 360
   },
   "nesting": {
     "scripts/live-latency.mjs#(anon)": 5
@@ -108,7 +108,6 @@
     "packages/core/src/house-lower.ts#wallAge": 4,
     "packages/core/src/house-lower.ts#wallDays": 4,
     "packages/core/src/house-page.ts#called": 4,
-    "packages/core/src/house-page.ts#monthCard": 4,
     "packages/core/src/house-page.ts#settleMeta": 4,
     "packages/core/src/house-person.ts#awayLines": 4,
     "packages/core/src/house-person.ts#recordLine": 4,
@@ -131,7 +130,6 @@
     "packages/core/src/pass.ts#passPurchaseRefusal": 4,
     "packages/core/src/promotions.ts#offerSmallPrint": 4,
     "packages/core/src/record.ts#recordBreakdown": 5,
-    "packages/core/src/record.ts#spanRange": 5,
     "packages/core/src/record.ts#spanWeeks": 4,
     "packages/core/src/repeat.ts#comingUp": 4,
     "packages/core/src/repeat.ts#dueWords": 4,
@@ -158,7 +156,6 @@
     "packages/core/src/steady.ts#give": 4,
     "packages/core/src/tell.ts#tellOf": 5,
     "packages/core/src/today.ts#awayLine": 4,
-    "packages/core/src/today.ts#clearUntil": 4,
     "packages/core/src/tours.ts#placeTourCard": 4,
     "packages/core/src/wall-sentence.ts#named": 4,
     "packages/core/src/week-summary.ts#weekAwayLine": 4,

@@ -67,7 +67,12 @@ test("opens on the Overview, then finds a house and shows it, read only", async 
     await expect(page.getByTestId("admin-house")).toBeVisible();
   }
   const panel = page.getByTestId("house-panel");
-  await expect(panel).toContainText(houseName);
+  if (wide) await expect(panel).toContainText(houseName);
+  // On a phone the house is a page of its own, titled by its name, so the panel doesn't say it again.
+  else {
+    await expect(page.getByRole("heading", { name: houseName })).toBeVisible();
+    await expect(panel).not.toContainText(houseName);
+  }
   await expect(panel.getByTestId(`house-person-${housemate}`)).toContainText("Mia Elm");
   await expect(panel.getByTestId("house-pass")).toContainText("The free month");
   await shoot(page, "houses");

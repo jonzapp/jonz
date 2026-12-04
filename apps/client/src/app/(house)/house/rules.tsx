@@ -11,6 +11,7 @@ import { RulesFoot, RulesForm, useRulesForm, type RulesValues } from '@/componen
 import { Pair } from '@/components/page-columns';
 import { Row } from '@/components/row';
 import { Section } from '@/components/section';
+import { Meta } from '@/components/text';
 import { TextButton } from '@/components/text-button';
 import { useToast } from '@/components/toast';
 import { useHouse, type HouseView } from '@/hooks/use-house';
@@ -113,8 +114,8 @@ function RulesReadOut({ houseId, userId, view, onEdit }: { houseId: string; user
             snapshot.house.kind,
             snapshot.house.pocketCapMinor,
           ).map((rule) => (
-            // A rule and its value both show whole on a small phone, on two lines each if they must.
-            <Row key={rule.label} title={rule.label} titleLines={2} trailing={rule.value} testID="rule" />
+            // A rule and its value both show whole on a small phone, on two lines each if they must, with what it means under it, whole however many lines it takes.
+            <Row key={rule.label} title={rule.label} titleLines={2} meta={rule.about ? <Meta>{rule.about}</Meta> : undefined} trailing={rule.value} testID="rule" />
           ))}
         </Section>
         </TourSpot>

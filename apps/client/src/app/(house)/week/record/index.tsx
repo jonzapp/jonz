@@ -6,7 +6,6 @@ import { Pair, useSideBySide } from '@/components/page-columns';
 import { PageTitle } from '@/components/page-title';
 import { Screen } from '@/components/screen';
 import { Section } from '@/components/section';
-import { Meta } from '@/components/text';
 import { TitleBar } from '@/components/title-bar';
 import { PersonSections, RecordSpanPicker, usePersonRecord } from '@/components/week/person-record';
 import { RecordGrid, RecordKey } from '@/components/week/track-record';
@@ -26,7 +25,7 @@ const KEY: readonly RecordMark[] = ['clean', 'late', 'missed', 'covered', 'skipp
  * The track record, pushed from Week: Week, Month or Year, then one row per
  * person, best on time first, with a bar per week (on Week, per John)
  * coloured by the worst thing in it, or on Year a bar per month split by how
- * its Johns went, and the key under them. A row
+ * its Johns went, and the key as the grid's last line. A row
  * opens that person's breakdown, for the same span: on a phone as a page of
  * its own, on a laptop beside the grid (you, to start; ?open= names who).
  */
@@ -64,7 +63,6 @@ function RecordFor({ houseId, userId, span, open }: { houseId: string; userId: s
     >
       <PageTitle page={words('week.record.title')} />
       <View style={styles.top}>
-        <Meta>{words(span === 'week' ? 'week.record.introWeek' : span === 'year' ? 'week.record.introYear' : 'week.record.intro')}</Meta>
         <RecordSpanPicker span={span} />
       </View>
       {record ? (
@@ -88,7 +86,7 @@ function shows(row: RecordRow, mark: RecordMark): boolean {
 }
 
 /**
- * The grid and its key; on a laptop, with the chosen person's breakdown
+ * The grid, its key the last line in it; on a laptop, with the chosen person's breakdown
  * beside them, sharing a top edge, so you can click down the housemates
  * without going back and forth.
  */
@@ -113,10 +111,20 @@ function RecordBody({
   const beside = useSideBySide();
   // Someone who has left has no row to open: you, then.
   const chosen = open !== null && record.rows.some((r) => r.userId === open) ? open : userId;
+  const year = span === 'year';
+  const key = (
+    <RecordKey
+      about={words(span === 'week' ? 'week.record.introWeek' : year ? 'week.record.introYear' : 'week.record.intro')}
+      // Month's sentence says this week is outlined, so only Week names "Not done yet".
+      marks={span === 'week' ? shown : shown.filter((mark) => mark !== 'open')}
+      changed={!year && record.rows.some((r) => r.cells.some((c) => c.changed))}
+    />
+  );
   const grid = (
     <Section label={record.range} right={words('week.record.onTime')} testID="record-section">
       <RecordGrid
         rows={record.rows}
+        foot={key}
         viewerId={userId}
         nameOf={nameOf}
         chosenId={beside ? chosen : null}
@@ -126,28 +134,11 @@ function RecordBody({
       />
     </Section>
   );
-  const year = span === 'year';
-  const key =
-    shown.length > 0 ? (
-      <RecordKey marks={shown} parts={year} changed={!year && record.rows.some((r) => r.cells.some((c) => c.changed))} />
-    ) : null;
-  if (!beside) {
-    return (
-      <>
-        {grid}
-        {key}
-      </>
-    );
-  }
+  if (!beside) return grid;
   return (
     <Pair
       testID="record-pair"
-      start={
-        <>
-          {grid}
-          {key}
-        </>
-      }
+      start={grid}
       end={<PersonBeside key={chosen} houseId={houseId} userId={userId} personId={chosen} span={span} />}
     />
   );

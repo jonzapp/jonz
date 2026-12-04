@@ -187,17 +187,25 @@ describe("johnFacts", () => {
 describe("rulesRows", () => {
   it("reads the rules out in plain words", () => {
     expect(rulesRows(RULES, 100, words)).toEqual([
-      { label: "How you share Johns", value: "Smart" },
-      { label: "Effort each week", value: "Usual, 4 points each" },
-      { label: "Stake", value: "£20 a month" },
-      { label: "Late John", value: "−£1" },
-      { label: "Missed John", value: "−£3" },
-      { label: "Disputes", value: "within 24 hours" },
-      { label: "Done late", value: "up to 24 hours after it’s due" },
-      { label: "Covering", value: "3 hours after it’s due" },
-      { label: "Time away", value: "made up in full" },
-      { label: "Weeks start", value: "Monday, London time" },
+      { label: "How you share Johns", value: "Smart", about: "Each John goes to whoever is furthest behind on their fair share of the work." },
+      { label: "Effort each week", value: "Usual, 4 points each", about: "About how much work, in points, each person is dealt a week." },
+      { label: "Stake", value: "£20 a month", about: "What each of you puts in a month. Do your Johns on time and you keep it all." },
+      { label: "Late John", value: "−£1", about: "Taken from your stake for each John done late." },
+      { label: "Missed John", value: "−£3", about: "Taken from your stake for each John not done at all." },
+      { label: "Disputes", value: "within 24 hours", about: "How long the others can question a tick." },
+      { label: "Done late", value: "up to 24 hours after it’s due", about: "After that, a John counts as missed." },
+      { label: "Covering", value: "3 hours after it’s due", about: "When someone else can do an overdue John, and it counts as theirs." },
+      { label: "Time away", value: "made up in full", about: "Their share still counts, so they do a little extra each week when they’re back until it evens out." },
+      { label: "Weeks start", value: "Monday, London time", about: "When each week’s Johns are dealt." },
     ]);
+  });
+
+  it("says what Classic, no stake and a make-up rate of its own mean", () => {
+    const rows = rulesRows({ ...RULES, dealMode: "classic", stakeMinor: 0 }, 75, words);
+    expect(rows[0].about).toBe("Everyone takes turns at each John, in the same order.");
+    expect(rows[2]).toEqual({ label: "Stake", value: "None", about: "This house doesn’t play for money." });
+    expect(rows[8].about).toBe("How much of their share someone away makes up when they’re back.");
+    expect(rulesRows(RULES, 100, words, "splitwise")[5].about).toBe("At the end of each month, you copy who pays whom into Splitwise.");
   });
 
   it("says pence, other currencies, places and make-up rates as they are", () => {

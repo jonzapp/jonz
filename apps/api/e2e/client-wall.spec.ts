@@ -38,7 +38,7 @@ test("ticks land on the Wall with their photos, and take reactions", async ({ br
   expect(watcher).not.toBe(hobber);
   const them = firstName(names[hobber]);
 
-  // The watcher opens the whole Wall from House. So far it says who moved in.
+  // The watcher opens the whole Wall from House. So far it says who started the house and who moved in.
   const wall = await contexts[watcher].newPage();
   await wall.goto("/today");
   await wall.getByRole("tab", { name: words('common.section.house') }).click();
@@ -47,7 +47,7 @@ test("ticks land on the Wall with their photos, and take reactions", async ({ br
   await expect(wall.getByRole("heading", { name: words('wall.page.title'), level: 1 })).toBeVisible();
   // (House stays laid out under the pushed page, with its own latest rows: look on the Wall's.)
   const events = wall.getByTestId("wall-screen").getByTestId("wall-event");
-  await expect(events.filter({ hasText: words("wall.feed.joined", { who: them }) })).toBeVisible();
+  await expect(events.filter({ hasText: words(hobber === "ava" ? "wall.feed.started" : "wall.feed.joined", { who: them }) })).toBeVisible();
 
   // The hob is the hobber's one John, so it's their Next up. Ticked, it lands
   // on the Wall without a reload.

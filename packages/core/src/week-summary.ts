@@ -14,23 +14,23 @@ import type { Words } from "./words-for";
 // `now` included.
 
 /** The summary's parts, in the bar's order. Every John is in exactly one. */
-export const WEEK_PARTS = ["done", "checking", "disputed", "overdue", "toGo"] as const;
+export const WEEK_PARTS = ["done", "disputed", "overdue", "toGo"] as const;
 export type WeekPart = (typeof WEEK_PARTS)[number];
 
 /**
  * The part a John's status counts towards. Done takes everything finished
- * (late, excused and covered too), and overdue takes missed, so the parts never
- * overlap and always add up.
+ * (late, excused and covered too, and a tick still open to questions: it
+ * counts as done straight away), and overdue takes missed, so the parts
+ * never overlap and always add up.
  */
 export function weekPart(status: LiveStatus): WeekPart {
   switch (status) {
     case "done":
+    case "checking":
     case "late":
     case "excused":
     case "covered":
       return "done";
-    case "checking":
-      return "checking";
     case "disputed":
       return "disputed";
     case "overdue":
@@ -41,20 +41,24 @@ export function weekPart(status: LiveStatus): WeekPart {
   }
 }
 
-/** Finished and folded away: done, done late, excused, or covered by a housemate. */
+/**
+ * Finished and folded away: done, done late, excused, or covered by a
+ * housemate. A tick still open to questions counts as done (weekPart) but
+ * stays out, where its Undo and Dispute are, until the question closes.
+ */
 export function weekFinished(status: LiveStatus): boolean {
   return status === "done" || status === "late" || status === "excused" || status === "covered";
 }
 
 export interface WeekSummary {
   total: number;
-  /** All five parts, in order, zeros included: they add up to `total`. */
+  /** All four parts, in order, zeros included: they add up to `total`. */
   parts: { part: WeekPart; count: number; label: string }[];
-  /** The bar, spoken: "11 Johns: 5 done, 2 checking, 1 disputed, 1 overdue, 2 to go". */
+  /** The bar, spoken: "11 Johns: 7 done, 1 disputed, 1 overdue, 2 to go". */
   spoken: string;
 }
 
-/** The week in five parts that add up to its Johns. */
+/** The week in four parts that add up to its Johns. */
 export function weekSummary(items: readonly { status: LiveStatus }[], words: Words): WeekSummary {
   const counts = new Map<WeekPart, number>(WEEK_PARTS.map((p) => [p, 0]));
   for (const item of items) {
@@ -141,7 +145,7 @@ export function weekPeople<T extends { userId: string; status: LiveStatus; dueAt
       // A John done together has its own row under Together (weekTogether), but counts here.
       ...weekList(theirs.filter((i) => !i.jobId), filter),
       total: theirs.length,
-      done: theirs.filter((i) => weekFinished(i.status)).length,
+      done: theirs.filter((i) => weekPart(i.status) === "done").length,
     };
   });
   return filter ? people.filter((p) => p.rows.length > 0) : people;

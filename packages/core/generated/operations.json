@@ -485,7 +485,8 @@
           "timezone": "p_timezone",
           "currency": "p_currency",
           "weekStarts": "p_week_starts",
-          "kind": "p_kind"
+          "kind": "p_kind",
+          "money": "p_money"
         }
       },
       "tables": [],
@@ -519,6 +520,9 @@
               "housemates",
               "family"
             ]
+          },
+          "money": {
+            "type": "boolean"
           }
         },
         "required": [
