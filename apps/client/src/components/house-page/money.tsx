@@ -12,9 +12,11 @@ import { useWords } from '@/hooks/use-words';
  * hazard words after their 14pt hazard mark (the status map's clock or X).
  * Hazard words need the card colour behind them: on a `tinted` row (your
  * own, on the Table) they are ink, and the mark alone carries the hazard.
+ * Never cut off: what follows the mark wraps onto a second line under
+ * itself ("2 missed in Dec, away / 9–16 Dec").
  */
 export function MetaLine({ parts, tinted = false }: { parts: readonly MetaPart[]; tinted?: boolean }) {
-  const { colors } = useTheme();
+  const { colors, type } = useTheme();
   const words = (some: readonly MetaPart[]) =>
     some.map((part, i) => (
       <Text key={i} style={part.hazard && !tinted ? { color: colors.hazard } : undefined}>
@@ -22,7 +24,7 @@ export function MetaLine({ parts, tinted = false }: { parts: readonly MetaPart[]
       </Text>
     ));
   const first = parts.findIndex((part) => part.hazard);
-  if (first < 0) return <Meta numberOfLines={1}>{words(parts)}</Meta>;
+  if (first < 0) return <Meta numberOfLines={2}>{words(parts)}</Meta>;
 
   const Mark = STATUS_ICON[parts[first].icon ?? 'triangle'];
   // What comes before the hazard words keeps its room, its last separator
@@ -35,8 +37,10 @@ export function MetaLine({ parts, tinted = false }: { parts: readonly MetaPart[]
           {words(before)}
         </Meta>
       ) : null}
-      <Mark size={14} color={colors.hazard} aria-hidden />
-      <Meta numberOfLines={1} style={styles.after}>
+      <View style={[styles.mark, { height: type.meta.lineHeight }]}>
+        <Mark size={14} color={colors.hazard} aria-hidden />
+      </View>
+      <Meta numberOfLines={2} style={styles.after}>
         {words(parts.slice(first))}
       </Meta>
     </View>
@@ -85,7 +89,9 @@ export function Money({
 const styles = StyleSheet.create({
   // The gap stands in for the space after the last separator before the mark,
   // which a line drops at its end.
-  line: { flexDirection: 'row', alignItems: 'center', gap: SPACE.xs },
+  line: { flexDirection: 'row', alignItems: 'flex-start', gap: SPACE.xs },
+  // The mark sits on the first line's middle, a Meta line tall.
+  mark: { justifyContent: 'center' },
   before: { flexShrink: 0 },
   after: { flexShrink: 1, minWidth: 0 },
   value: { flexShrink: 0, ...TABULAR },
