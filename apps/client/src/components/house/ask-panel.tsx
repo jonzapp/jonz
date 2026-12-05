@@ -31,9 +31,10 @@ export function AskPanel({ houseId, userId }: { houseId: string; userId: string 
       <AskJonz
         houseId={houseId}
         userId={userId}
-        bar={({ title, lead, actions, back }) => (
+        bar={({ title, unseen, lead, actions, back }) => (
           <TitleBar
             title={title}
+            unseen={unseen}
             lead={lead}
             onBack={back?.onPress}
             backLabel={back?.label}

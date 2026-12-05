@@ -1,4 +1,4 @@
-import { askWhosMovingIn, dayLabel, localDate, memberCan, monthWord, movingLine, onCallItems, hasPass, pocketMoney, rulesAsStaked, todayPage, type HouseRules, type PocketView, type StakeView, switchChoices } from '@app/core';
+import { askWhosMovingIn, dayLabel, localDate, monthWord, movingLine, onCallItems, hasPass, pocketMoney, rulesAsStaked, todayPage, type HouseRules, type PocketView, type StakeView, switchChoices } from '@app/core';
 import { useState, type ReactNode } from 'react';
 
 import type { AwayView } from '@/api/away';
@@ -73,7 +73,6 @@ function TodayFor({ houseId, userId: me }: { houseId: string; userId: string }) 
       bar={
         <TitleBar
           title={words('common.title.today')}
-          ask={userId === me && memberCan(view?.me, 'house:read')}
           right={
             choices.length > 0 ? (
               <Select small options={choices} value={userId} onChange={setViewing} label={words('people.kids.switchLabel')} testID="kid-switch" />

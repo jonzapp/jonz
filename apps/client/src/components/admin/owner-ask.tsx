@@ -107,8 +107,8 @@ function OwnerChats({ initial, onClose, store }: { initial: OwnerTurn[]; onClose
     <View style={[styles.screen, { backgroundColor: colors.background }]} testID="owner-ask">
       <TitleBar
         title={all ? words('ask.chats.all') : words('admin.ask.title')}
-        // Docked, the bar keeps to one line like the page's; the Owner label goes just under it.
-        sub={docked ? undefined : words('admin.ask.label')}
+        // The chat's bar shows no Title, as the house's chat's doesn't; the Owner label goes just under it.
+        unseen={!all}
         docked={docked}
         lead={
           all ? undefined : (
@@ -127,11 +127,9 @@ function OwnerChats({ initial, onClose, store }: { initial: OwnerTurn[]; onClose
         backLabel={all ? words('admin.ask.title') : undefined}
         right={tools}
       />
-      {docked ? (
-        <View style={styles.owner}>
-          <Chip label={words('admin.ask.label')} testID="owner-ask-label" />
-        </View>
-      ) : null}
+      <View style={styles.owner}>
+        <Chip label={words('admin.ask.label')} testID="owner-ask-label" />
+      </View>
       {problem ? (
         <View style={styles.problem}>
           <Alert message={problem} />
@@ -284,6 +282,6 @@ const styles = StyleSheet.create({
   screen: { flex: 1 },
   tools: { flexDirection: 'row', alignItems: 'center', gap: SPACE.xs },
   problem: { padding: GUTTER },
-  // The Owner label under a docked bar, on the chat's leading edge, as far down as the page's first line.
+  // The Owner label under the chat's bar, on its leading edge, as far down as the page's first line.
   owner: { flexDirection: 'row', paddingHorizontal: GUTTER, paddingTop: SPACE.lg },
 });

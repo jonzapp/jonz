@@ -80,7 +80,7 @@ export default function HouseLayout() {
           bottom={wide ? SPACE.xl : TAB_BAR + insets.bottom + SPACE.lg}
         >
           <JohnSheetProvider houseId={house!.id} userId={session!.user.id}>
-            <AskPanelProvider>
+            <AskPanelProvider canAsk={memberCan(view?.me, "house:read")}>
               <TourProvider facts={facts} canAsk={memberCan(view?.me, "house:read")}>
               <CommandProvider houseId={house!.id} userId={session!.user.id}>
               <View style={styles.row}>

@@ -1,4 +1,4 @@
-import { familyHides, memberCan, hasPass } from '@app/core';
+import { familyHides, hasPass } from '@app/core';
 
 import { HistorySection } from '@/components/house-page/history-section';
 import { PassLocked } from '@/components/house-page/pass-section';
@@ -55,7 +55,7 @@ function HouseFor({ houseId, userId }: { houseId: string; userId: string }) {
   );
 
   const snapshot = view?.snapshot;
-  const bar = <TitleBar title={snapshot?.house.name ?? words('common.title.house')} ask={memberCan(view?.me, 'house:read')} />;
+  const bar = <TitleBar title={snapshot?.house.name ?? words('common.title.house')} />;
 
   return (
     <Screen bar={bar} fills refreshing={refreshing} onRefresh={pull} testID="house-screen">

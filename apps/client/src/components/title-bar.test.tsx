@@ -1,9 +1,12 @@
 import { Link } from 'expo-router';
 import { fireEvent, renderRouter, screen, within } from 'expo-router/testing-library';
+import type { ReactElement } from 'react';
 import { useWindowDimensions, View } from 'react-native';
 
-import { TAP, WIDE } from '@/theme';
+import { AskPanelContext } from '@/hooks/use-ask-jonz';
+import { TAP } from '@/theme';
 
+import { TourContext, type TourControls } from './tour/tour-context';
 import { MoreButton, TitleBar } from './title-bar';
 import { wordsFor } from '@app/core';
 
@@ -70,14 +73,91 @@ it("keeps the sparkles at the edge on every tab, with the screen's menu inside t
   expect(within(screen.getByTestId('title-bar')).getAllByTestId(/^(more|ask-jonz)$/)).toHaveLength(2);
 });
 
-it('names Ask Jonz beside its sparkles on a laptop, where a sparkle alone says nothing', async () => {
-  (useWindowDimensions as jest.Mock).mockReturnValue({ width: WIDE + 200, height: 900, scale: 1, fontScale: 1 });
-  await renderRouter(routes, { initialUrl: '/today' });
-  expect(screen.getByTestId('ask-jonz')).toHaveTextContent(words('ask.draft.open'));
+it('keeps Help and the sparkles their icons alone on a laptop and a phone, named for a screen reader', async () => {
+  const tours = { start: jest.fn(), openHelp: jest.fn(), running: false, dismissOffer: jest.fn() } as unknown as TourControls;
+  const page = {
+    today: () => (
+      <TourContext.Provider value={tours}>
+        <TitleBar title="Today" ask />
+      </TourContext.Provider>
+    ),
+  };
+  for (const width of [1440, 390]) {
+    (useWindowDimensions as jest.Mock).mockReturnValue({ width, height: 900, scale: 1, fontScale: 1 });
+    await renderRouter(page, { initialUrl: '/today' });
+    expect(screen.getByLabelText(words('ask.draft.open'))).toBeOnTheScreen();
+    expect(screen.getByTestId('ask-jonz')).not.toHaveTextContent(words('ask.draft.open'));
+    expect(screen.getByLabelText(words('door.tour.open'))).toBeOnTheScreen();
+    expect(screen.getByTestId('help-button')).not.toHaveTextContent(words('door.tour.open'));
+  }
   (useWindowDimensions as jest.Mock).mockReturnValue({ width: 390, height: 844, scale: 1, fontScale: 1 });
-  // On a phone, the sparkles alone, named for a screen reader.
-  await renderRouter(routes, { initialUrl: '/today' });
-  expect(screen.getByTestId('ask-jonz')).not.toHaveTextContent(words('ask.draft.open'));
+});
+
+it('steps a title a size smaller on one line where that fits, so the bar keeps its height', async () => {
+  await renderRouter(routes, { initialUrl: '/week' });
+  const title = screen.getByRole('header', { name: 'This week' });
+  // 165 wide at its own size is about 130 a step smaller: it fits a room of 140 on one line.
+  await fireEvent(screen.getByTestId('title-room'), 'layout', { nativeEvent: { layout: { width: 140, height: 36 } } });
+  await fireEvent(screen.getByTestId('title-measure', { includeHiddenElements: true }), 'layout', { nativeEvent: { layout: { width: 165, height: 32 } } });
+  expect(title).toHaveProp('numberOfLines', 1);
+  expect(title).toHaveStyle({ fontSize: 22 });
+});
+
+it('fits a word too long for its line even a step smaller, whole and smaller still, never broken', async () => {
+  await renderRouter({ prefs: () => <TitleBar title="Preferences" back="/you" /> }, { initialUrl: '/prefs' });
+  const title = screen.getByRole('header', { name: 'Preferences' });
+  // 220 wide at 28 is about 173 at 22, too wide for 140: 17 fits it.
+  await fireEvent(screen.getByTestId('title-room'), 'layout', { nativeEvent: { layout: { width: 140, height: 36 } } });
+  await fireEvent(screen.getByTestId('title-measure', { includeHiddenElements: true }), 'layout', { nativeEvent: { layout: { width: 220, height: 32 } } });
+  expect(title).toHaveProp('numberOfLines', 1);
+  expect(title).toHaveStyle({ fontSize: 17 });
+});
+
+it('measures a long title\'s longest word too, so two lines never break one', async () => {
+  await renderRouter({ long: () => <TitleBar title="Floors vacuuming" back="/house" /> }, { initialUrl: '/long' });
+  const title = screen.getByRole('header', { name: 'Floors vacuuming' });
+  await fireEvent(screen.getByTestId('title-room'), 'layout', { nativeEvent: { layout: { width: 140, height: 36 } } });
+  await fireEvent(screen.getByTestId('title-measure', { includeHiddenElements: true }), 'layout', { nativeEvent: { layout: { width: 300, height: 32 } } });
+  await fireEvent(screen.getByTestId('title-measure-word', { includeHiddenElements: true }), 'layout', { nativeEvent: { layout: { width: 200, height: 32 } } });
+  // VACUUMING alone is 200 at 28, about 157 at 22: too wide for 140, so both lines go to 19.
+  expect(title).toHaveProp('numberOfLines', 2);
+  expect(title).toHaveStyle({ fontSize: 19 });
+  expect(screen.queryByTestId('title-measure-word', { includeHiddenElements: true })).toBeNull();
+});
+
+describe('every page in a house', () => {
+  const tours = { start: jest.fn(), openHelp: jest.fn(), running: false, dismissOffer: jest.fn() } as unknown as TourControls;
+  const house = (canAsk: boolean, bar: () => ReactElement) => ({
+    page: () => (
+      <AskPanelContext.Provider value={{ open: false, setOpen: jest.fn(), canAsk }}>
+        <TourContext.Provider value={tours}>{bar()}</TourContext.Provider>
+      </AskPanelContext.Provider>
+    ),
+  });
+  const tools = () => within(screen.getByTestId('bar-tools')).getAllByTestId(/^(help-button|ask-jonz|close)$/).map((b) => b.props.testID);
+
+  it('carries Help and the sparkles, a pushed page as much as a tab', async () => {
+    await renderRouter(house(true, () => <TitleBar title="Preferences" back="/you" backLabel="Settings" />), { initialUrl: '/page' });
+    expect(tools()).toEqual(['help-button', 'ask-jonz']);
+  });
+
+  it('carries Help alone for someone who may not use the chat', async () => {
+    await renderRouter(house(false, () => <TitleBar title="Settings" />), { initialUrl: '/page' });
+    expect(tools()).toEqual(['help-button']);
+  });
+
+  it("leaves the sparkles off the chat's own bars: its page and the panel, with Close at the edge", async () => {
+    await renderRouter(house(true, () => <TitleBar title="Ask Jonz" ask={false} back="/house" />), { initialUrl: '/page' });
+    expect(tools()).toEqual(['help-button']);
+    await renderRouter(house(true, () => <TitleBar title="Ask Jonz" docked end={<MoreButton onPress={more} testID="close" />} />), { initialUrl: '/page' });
+    expect(tools()).toEqual(['help-button', 'close']);
+  });
+
+  it("keeps an unseen Title for a screen reader only, as the chat's bar does", async () => {
+    await renderRouter(house(true, () => <TitleBar title="Ask Jonz" unseen ask={false} />), { initialUrl: '/page' });
+    expect(screen.getByRole('header', { name: 'Ask Jonz' })).toBeOnTheScreen();
+    expect(screen.queryByTestId('title-room')).toBeNull();
+  });
 });
 
 it("holds its buttons in one group at the edge, the screen's own first", async () => {
@@ -136,7 +216,7 @@ it('puts a leading button before the Title, as chat apps put Your chats', async 
   expect(chats).toHaveBeenCalledTimes(1);
 });
 
-it('goes back without leaving the page when given onBack, and shows no Help there', async () => {
+it('goes back without leaving the page when given onBack', async () => {
   await renderRouter(routes, { initialUrl: '/chats' });
   await fireEvent.press(screen.getByRole('button', { name: words('common.shell.backTo', { place: 'Ask Jonz' }) }));
   expect(toChat).toHaveBeenCalledTimes(1);
