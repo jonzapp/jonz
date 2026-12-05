@@ -10,7 +10,7 @@ import { ColumnStacks } from '@/components/page-columns';
 import { PageTitle } from '@/components/page-title';
 import { ReadFailed } from '@/components/read-state';
 import { Screen } from '@/components/screen';
-import { TitleBar } from '@/components/title-bar';
+import { PageName, TitleBar } from '@/components/title-bar';
 import { TourSpot } from '@/components/tour/tour-spot';
 import { useAway } from '@/hooks/use-away';
 import { useHouse, type HouseView } from '@/hooks/use-house';
@@ -55,11 +55,13 @@ function HouseFor({ houseId, userId }: { houseId: string; userId: string }) {
   );
 
   const snapshot = view?.snapshot;
-  const bar = <TitleBar title={snapshot?.house.name ?? words('common.title.house')} />;
+  // The bar names the tab, short enough to sit on one line beside Help and the sparkles; the house's own name heads the page.
+  const bar = <TitleBar title={words('common.title.house')} />;
 
   return (
     <Screen bar={bar} fills refreshing={refreshing} onRefresh={pull} testID="house-screen">
       <PageTitle page={words('common.title.house')} />
+      {snapshot ? <PageName>{snapshot.house.name}</PageName> : null}
       <Waiting ready={view != null} failed={query.isError} onRetry={() => void query.refetch()} outline={<HouseOutline />}>
         {() => <HouseSections houseId={houseId} userId={userId} view={view!} table={table} stake={stake} away={away} pocket={pocket} />}
       </Waiting>

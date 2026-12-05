@@ -89,6 +89,10 @@ still look right stretched (content capped, nothing pinned to far edges).
 - What a page says about itself (Today's date, Week's dates) is its first
   line, under the bar. (#41)
 - Pushed pages put "‹ House" above the title. (Focus, #17)
+- **A tab's bar names the tab.** House's bar says HOUSE, as its tab does,
+  so it sits on one line beside Help and the sparkles; the house's own name
+  is the page's first line, under the bar, in the Lead's 22 as typed, over
+  as many lines as it needs (`PageName`). (Glyn, 5 Dec)
 - From `WIDE` the bar runs the full width of the content area; it isn't
   boxed to a centred column. (#59)
 - **Every page's bar in a house has Help and the sparkles**, tabs and
@@ -104,7 +108,7 @@ still look right stretched (content capped, nothing pinned to far edges).
   long title like THIS WEEK fits on a phone. Without the sparkles (a
   housemate) the question mark takes the edge. (Bar buttons A, 5 Nov)
 - **A page's title is never cut off with "…".** Where it doesn't fit its
-  line at 28 (THIS WEEK beside three buttons at 320, a long house's name),
+  line at 28 (THIS WEEK beside three buttons at 320, a housemate's long name),
   it goes a step smaller, the Lead's 22, still Black caps, on one line, so
   the bar keeps its 52 and lines up with the Ask Jonz panel's beside it;
   only where that won't fit either does it take two lines, and the bar

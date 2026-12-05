@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { measurePlace, type MenuPlace } from '@/components/drop-menu';
 import { MeasureWidth } from '@/components/measure-width';
 import { useContentWidth } from '@/components/screen';
-import { Meta, Title } from '@/components/text';
+import { Lead, Meta, Title } from '@/components/text';
 import { IconButton } from '@/components/icon-button';
 import { useTour } from '@/components/tour/tour-context';
 import { TourSpot } from '@/components/tour/tour-spot';
@@ -238,6 +238,20 @@ export function TopLine({ children }: { children: string }) {
 }
 
 /**
+ * The page's own name, first on the page under a bar that names the tab:
+ * House's bar says HOUSE, like its tab, and the house's name ("29D Upper
+ * Clapton Road") is this, the Lead's 22 Bold as typed, over as many lines as
+ * it needs, never cut off. Announced as the page's heading.
+ */
+export function PageName({ children }: { children: string }) {
+  return (
+    <View testID="page-name" style={styles.pageName}>
+      <Lead header>{children}</Lead>
+    </View>
+  );
+}
+
+/**
  * Back to the place it names: a chevron and the place's name in Body Bold,
  * the chevron hanging just left of the leading edge. Spoken as "Back to
  * House". It pops the stack down to `to` when that's under this page, and
@@ -349,5 +363,6 @@ const styles = StyleSheet.create({
   },
   backWords: { fontFamily: FONT.bold },
   pressed: { opacity: 0.6 },
+  pageName: { paddingHorizontal: INSET, marginBottom: SPACE.sm - SECTION_GAP },
   topLine: { minHeight: 24, justifyContent: 'center', paddingHorizontal: INSET, marginBottom: SPACE.sm - SECTION_GAP },
 });
