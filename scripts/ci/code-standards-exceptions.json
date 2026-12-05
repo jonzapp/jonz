@@ -81,7 +81,6 @@
     "apps/client/src/api/wall.ts#setReaction": 4,
     "apps/client/src/components/john-row.tsx#trailingFor": 5,
     "apps/client/src/components/reset-sheet.tsx#useReset": 4,
-    "apps/client/src/components/week/person-record.tsx#usePersonRecord": 4,
     "packages/core/src/admin-list.ts#at": 4,
     "packages/core/src/admin-list.ts#listSuggestions": 5,
     "packages/core/src/admin-list.ts#listTags": 5,

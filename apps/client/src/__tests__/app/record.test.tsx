@@ -174,3 +174,63 @@ it("on a laptop, a link to someone's page opens them beside the grid", async () 
   expect(await within(screen.getByTestId('record-pair-end')).findByTestId('record-total')).toHaveTextContent(/−2$/);
   expect(screen.queryByTestId('record-person-screen')).toBeNull();
 });
+
+/** The two weeks, and one in October before them: Sam missed his, Priya did hers on time. */
+function withOctober(): RecordRows {
+  const base = rows();
+  const oct = week('wo', -24 * 30);
+  const john = (id: string, userId: string, outcome: string) => ({
+    id, week_id: 'wo', user_id: userId, name: `John ${id}`, points: 2, due_at: at(-24 * 29), done_at: null, outcome, excused: false, covered_by: null,
+  });
+  return { ...base, weeks: [...base.weeks, oct], johns: [...base.johns, john('o1', 'priya', 'done'), john('o2', 'sam', 'missed')] };
+}
+
+/** Picks one from the Select beside the grid's heading. */
+async function pickPeriod(name: string) {
+  await fireEvent.press(screen.getByTestId('record-at'));
+  await fireEvent.press(screen.getByRole('radio', { name }));
+}
+
+it('goes back to an earlier month from the Select beside the heading', async () => {
+  (loadRecord as jest.Mock).mockResolvedValue(withOctober());
+  await renderPages(PAGES, '/week/record?span=month');
+  await untilRead(words);
+  expect(within(screen.getByTestId('record-section')).getByText(words('week.record.everyone'))).toBeOnTheScreen();
+  expect(screen.getByTestId('record-at')).toHaveTextContent('November 2026');
+
+  await pickPeriod('October 2026');
+  expect(screen).toHavePathname('/week/record');
+  await waitFor(() => expect(screen.getByTestId('record-at')).toHaveTextContent('October 2026'));
+  const records = screen.getAllByTestId('record-row');
+  expect(records.map((r) => r.props.accessibilityLabel)).toEqual([
+    `${words('week.record.you', { name: 'Priya' })}, 100% on time, 1 on time`,
+    'Sam, 0% on time, 0 on time, 1 missed',
+  ]);
+  // A past month has no week going on, so the key doesn't speak of one outlined.
+  expect(within(screen.getByTestId('record-key')).getByText(words('week.record.introPast'))).toBeOnTheScreen();
+});
+
+it('starts the new span from now when the span changes', async () => {
+  (loadRecord as jest.Mock).mockResolvedValue(withOctober());
+  await renderPages(PAGES, '/week/record?span=month&at=2026-10');
+  await untilRead(words);
+  await waitFor(() => expect(screen.getByTestId('record-at')).toHaveTextContent('October 2026'));
+  await fireEvent.press(within(screen.getByTestId('record-span')).getByRole('radio', { name: words('week.record.spans.year') }));
+  expect(screen).toHaveSearchParams({ span: 'year' });
+  // All three weeks are this year's: no earlier year to pick, so the heading names the span.
+  await waitFor(() => expect(screen.getByTestId('record-section')).toHaveTextContent(/Last 12 months, 3 weeks/));
+});
+
+it("shows a person's own bars over the span on their page, with which month beside the heading", async () => {
+  (loadRecord as jest.Mock).mockResolvedValue(withOctober());
+  await renderPages(PAGES, '/week/record/sam?span=month&at=2026-10');
+  await untilRead(words);
+  const theirs = within(await screen.findByTestId('their-weeks'));
+  expect(theirs.getByTestId('record-at')).toHaveTextContent('October 2026');
+  // Their own row, only to read: it opens nothing.
+  const [row] = theirs.getAllByTestId('record-row');
+  expect(row.props.accessibilityLabel).toBe('Sam, 0% on time, 0 on time, 1 missed');
+  expect(row.props.accessibilityRole).toBeUndefined();
+  expect(within(screen.getByTestId('title-bar')).getByText('October 2026')).toBeOnTheScreen();
+  expect(await screen.findByTestId('record-total')).toHaveTextContent(/October 20260$/);
+});

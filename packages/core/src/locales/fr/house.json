@@ -773,5 +773,7 @@
   "house.zone.yourPhone": "Celui de ton téléphone, {offset}",
   "house.zone.all": "Tous les fuseaux, de A à Z",
   "house.zone.found": "{n, plural, one {# trouvé} other {# trouvés}}",
-  "house.zone.none": "Rien ne correspond à « {query} ». Essaie la ville la plus proche, ou le pays."
+  "house.zone.none": "Rien ne correspond à « {query} ». Essaie la ville la plus proche, ou le pays.",
+  "house.history.record": "Historique des résultats",
+  "house.history.recordMeta": "Chaque semaine depuis {month}, pour tous"
 }
