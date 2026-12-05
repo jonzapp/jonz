@@ -91,6 +91,29 @@ accounts: never run it without being asked (see "Hosting and deploys").
   CLI flag; all of them change faster than your training data. For Next.js,
   that means `node_modules/next/dist/docs/`.
 
+## Product principles
+
+Every screen, word and change is held to five standards, set out in
+`docs/style/principles.md` with the outside guides that back them. Read it
+before any change people will see, and before reviewing the app.
+
+1. **Consistent.** The same thing looks, reads and works the same
+   everywhere: one word, one component, one way to show each fact. When two
+   screens disagree, fix the one that breaks the style guide; never make a
+   third way.
+2. **Say each thing once.** Each fact has one home and is said one way. A
+   screen never shows the same thing twice, and a question the app answers
+   ("how am I doing?") gets one figure, not several that can disagree.
+3. **Simple to understand.** Plain words; every number says what it means;
+   a newcomer gets it without being taught.
+4. **Easy to use.** The next thing to do is obvious and quick on a small
+   phone; nothing cut off; every mistake undone where it was made.
+5. **Change on purpose.** Glyn likes the app as it is. A fix makes a screen
+   follow a rule already in `docs/style/` and names that rule; anything
+   that changes how the app works or looks beyond that is Glyn's pick,
+   offered as options first. No sweeping restyles, no "while I'm here"
+   edits, and never a rule rewritten to excuse a screen that breaks it.
+
 ## Words
 
 A chore is a **John**; the plural is **Johns**, and **Jonz** is only the

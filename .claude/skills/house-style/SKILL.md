@@ -10,12 +10,17 @@ the checklist that goes with them. Work through it for every UI change.
 
 ## Before you start
 
-1. Read the guide's page for each topic you touch: `feel.md` always, then
-   `layout.md`, `lists.md`, `controls.md`, `states.md` or `words.md`.
-2. Use the shared components in `apps/client/src/components/` (listed in
+1. Read `principles.md` and `feel.md` always, then the guide's page for each
+   topic you touch: `layout.md`, `lists.md`, `controls.md`, `states.md` or
+   `words.md`.
+2. Say whether the work is a **fix** (a screen made to follow a rule
+   already in the guide, or a bug) or a **change** (anything else people
+   would notice). A change needs Glyn's pick first (principle 5). Touch only
+   the screens the work names.
+3. Use the shared components in `apps/client/src/components/` (listed in
    `apps/client/AGENTS.md`). If one is missing, add it there, not inside a
    screen.
-3. Take every value from the theme: `useTheme()` colours and text roles,
+4. Take every value from the theme: `useTheme()` colours and text roles,
    `SPACE`, `TAP`, `RADIUS`, `GUTTER`, `INSET` and the other sizes in
    `apps/client/src/theme.ts`. No colour, font size or spacing typed by hand.
 
@@ -48,13 +53,19 @@ the checklist that goes with them. Work through it for every UI change.
 
 ## Before you say it's done
 
-1. `npm run lint`, `npm run typecheck`, `npm test`.
-2. Look at the change at 320 (small phone), 390 (phone), a laptop with the
+1. Hold it to the five principles (`principles.md`): it shows and words
+   things as the rest of the app does; nothing on the page says the same
+   thing twice, and no new figure repeats one the app already shows; a
+   newcomer would understand it; it's quick on a 320 phone; and it changed
+   only what the work named. In the PR, name the rule or pick each change
+   follows.
+2. `npm run lint`, `npm run typecheck`, `npm test`.
+3. Look at the change at 320 (small phone), 390 (phone), a laptop with the
    Ask Jonz panel open, and 1440, each in Day and Night. Check: nothing cut
    off or overlapping, buttons in a row equal, columns sharing a top edge,
    targets at least 48. The style page (`/style`, `/style?panel=1`) shows
    every building block at once; add any new block to it.
-3. Put those pictures in the PR (its Pictures section). If the style page's
+4. Put those pictures in the PR (its Pictures section). If the style page's
    pictures changed on purpose, make them again (docs/style/README.md, "What
    checks it") and say why in the PR.
 
