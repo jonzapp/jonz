@@ -4,6 +4,7 @@ import { useWindowDimensions } from 'react-native';
 
 import { loadRecord, type RecordRows } from '@/api/record';
 import { HistorySection } from '@/components/house-page/history-section';
+import { CHANGED_FADE } from '@/components/week/week-strip';
 import type { HouseView } from '@/hooks/use-house';
 import { hoursFromNow as at, NOW } from '@/testing/clock';
 import { snapshot } from '@/testing/house';
@@ -18,7 +19,7 @@ jest.mock('@/hooks/use-membership', () => ({
   useMembership: () => ({ session: { user: { id: 'priya' } }, house: { id: 'h1', name: 'Flat 3' } }),
 }));
 
-/** Last week: Priya on time, Sam's one missed, unless `changed`, when an admin changed Sam's. */
+/** Last week: Priya on time and Sam's one missed, which an admin changed when `changed`. */
 function rows(changed: boolean): RecordRows {
   const john = (id: string, userId: string, extra: object) => ({
     id,
@@ -54,17 +55,24 @@ beforeEach(() => {
   (useWindowDimensions as jest.Mock).mockReturnValue({ width: 390, height: 844, scale: 1, fontScale: 1 });
 });
 
-it("names the amber dot in History's key when an admin changed a result", async () => {
+/** Sam's missed week's bar on the grid, not the key's. */
+async function samsMissedBar() {
+  const rows = await screen.findAllByTestId('record-row');
+  return within(rows[rows.length - 1]!).getByTestId('bar-missed', { includeHiddenElements: true });
+}
+
+it("draws a week an admin changed paler, and names a paler bar in History's key", async () => {
   (loadRecord as jest.Mock).mockResolvedValue(rows(true));
   await renderPages({ index: History }, '/');
   const key = within(await screen.findByTestId('record-key'));
-  expect(screen.getAllByTestId('bar-changed', { includeHiddenElements: true }).length).toBeGreaterThan(0);
+  expect(await samsMissedBar()).toHaveStyle({ opacity: CHANGED_FADE });
   expect(key.getByText(words('week.record.changed'))).toBeOnTheScreen();
 });
 
-it('leaves the dot out of the key when nothing was changed', async () => {
+it('draws every bar at full strength, with nothing about changes in the key, when nothing was changed', async () => {
   (loadRecord as jest.Mock).mockResolvedValue(rows(false));
   await renderPages({ index: History }, '/');
   const key = within(await screen.findByTestId('record-key'));
+  expect(await samsMissedBar()).not.toHaveStyle({ opacity: CHANGED_FADE });
   expect(key.queryByText(words('week.record.changed'))).toBeNull();
 });

@@ -46,7 +46,7 @@ export function HistorySection({
     ? recentRecord({ ...read.data, memberIds: members.map((m) => m.userId), now: view.now, zone: view.snapshot.rules.timezone }, words)
     : null;
   const shown = record ? KEY.filter((mark) => record.rows.some((r) => r.cells.some((c) => c.mark === mark))) : [];
-  // The small amber dot on a bar an admin changed (a reset, a let off) is named in the key when one shows.
+  // A paler bar, a week an admin changed (a reset, a let off), is named in the key when one shows.
   const changed = record ? record.rows.some((r) => r.cells.some((c) => c.changed)) : false;
   // The last two months shared out, earliest first.
   const closed = stake ? [...stake.closedMonths].sort().slice(-2) : [];
