@@ -9,7 +9,7 @@ import { Meta } from '@/components/text';
 import { Waiting } from '@/components/waiting';
 import { RecordOutline } from '@/components/page-outlines';
 import { recordInput, RecordPeriodSelect, recordThen } from '@/components/week/record-period';
-import { RecordGrid, RecordKey } from '@/components/week/track-record';
+import { changedOther, RecordGrid, RecordKey } from '@/components/week/track-record';
 import { useHouse } from '@/hooks/use-house';
 import { usePull } from '@/hooks/use-refresh';
 import { useRecord } from '@/hooks/use-record';
@@ -153,7 +153,7 @@ export function RecordSpanPicker({ span }: { span: RecordSpan }) {
 }
 
 /** The key's marks, in the order they read. */
-const KEY: readonly RecordMark[] = ['clean', 'late', 'missed', 'covered', 'skipped', 'away', 'open'];
+const KEY: readonly RecordMark[] = ['clean', 'late', 'missed', 'covered', 'letOff', 'skipped', 'away', 'open'];
 
 /** The key's sentence for a span: on Month, whether this week is in it, outlined. */
 export function keyAbout(span: RecordSpan, past: boolean): 'week.record.introWeek' | 'week.record.introYear' | 'week.record.introPast' | 'week.record.intro' {
@@ -191,7 +191,7 @@ export function TheirWeeks({ record, span, userId }: { record: PersonRecord; spa
           <RecordKey
             about={words(keyAbout(span, record.at !== null))}
             marks={keyMarks([row], span)}
-            changed={span !== 'year' && row.cells.some((c) => c.changed)}
+            changed={span !== 'year' && row.cells.some(changedOther)}
           />
         }
       />

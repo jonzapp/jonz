@@ -14,6 +14,7 @@ import {
   type RecordWeek,
 } from "./record";
 import { recentRecord } from "./recent-record";
+import { recordCounts } from "./word-keys";
 import { wordsFor } from "./words-for";
 
 const words = wordsFor("en", "housemates");
@@ -98,6 +99,7 @@ describe("heldMark", () => {
     expect(heldMark({ outcome: null, covered_by: "ana", excused: false, done_at: "x" })).toBe("missed");
     expect(heldMark({ outcome: "late", covered_by: null, excused: false, done_at: "x" })).toBe("late");
     expect(heldMark({ outcome: "excused", covered_by: null, excused: true, done_at: null })).toBe("skipped");
+    expect(heldMark({ outcome: "excused", covered_by: null, excused: true, done_at: null, changed_by: "ana" })).toBe("letOff");
     expect(heldMark({ outcome: null, covered_by: null, excused: false, done_at: null })).toBe("open");
   });
 });
@@ -146,7 +148,7 @@ describe("trackRecord", () => {
       ["ana", ["clean", "clean", "covered"], 100],
       ["sam", ["clean", "late", "missed"], 50],
     ]);
-    expect(record.rows[1].counts).toEqual({ onTime: 2, late: 1, missed: 1, skipped: 0, covered: 0, helped: 0 });
+    expect(record.rows[1].counts).toEqual({ onTime: 2, late: 1, missed: 1, letOff: 0, skipped: 0, covered: 0, helped: 0 });
     expect(record.rows[0].counts.covered).toBe(1);
   });
 
@@ -183,15 +185,24 @@ describe("trackRecord", () => {
     expect(record.rows.find((r) => r.userId === "sam")!.cells.map((c) => c.mark)).toEqual(["open", "late", "covered"]);
   });
 
-  it("on Week, gives a John an admin let off no square, but still counts it", () => {
+  it("on Week, gives a John an admin let off its own square, apart from a skip used", () => {
     const record = trackRecord(
-      input([john(W3, "sam", { outcome: "missed" }), john(W3, "sam", { outcome: "excused", excused: true, changed_by: "ana" })]),
+      input([
+        john(W3, "sam", { outcome: "missed" }),
+        john(W3, "sam", { outcome: "excused", excused: true, changed_by: "ana" }),
+        john(W3, "sam", { outcome: "excused", excused: true }),
+      ]),
       "week",
       words,
     );
     const sam = record.rows.find((r) => r.userId === "sam")!;
-    expect(sam.cells.map((c) => c.mark)).toEqual(["missed"]);
-    expect(sam.counts).toMatchObject({ missed: 1, skipped: 1 });
+    expect(sam.cells.map((c) => [c.mark, c.changed])).toEqual([
+      ["missed", false],
+      ["letOff", true],
+      ["skipped", false],
+    ]);
+    expect(sam.counts).toMatchObject({ missed: 1, letOff: 1, skipped: 1 });
+    expect(recordCounts(sam.counts, words)).toBe("0 on time, 1 missed, 1 let off by an admin, 1 skipped");
   });
 });
 
@@ -222,6 +233,25 @@ describe("recordBreakdown", () => {
     expect(b.total).toBe(5);
     expect(b.lines.find((l) => l.key === "missed")!.johns.map((j) => j.note)).toEqual([words('week.record.coveredIt', { name: "Ana" }), null]);
     expect(b.lines.find((l) => l.key === "covered")!.johns[0].note).toBe(words('week.record.coveredFor', { name: "Ana" }));
+  });
+
+  it("says who let a John off, and why one was skipped", () => {
+    const b = recordBreakdown(
+      input(
+        [
+          john(W3, "sam", { outcome: "excused", excused: true, changed_by: "ana" }),
+          john(W3, "sam", { outcome: "excused", excused: true }),
+          john(W2, "sam", { outcome: null, excused: true }),
+        ],
+        { away: [{ id: "a", userId: "sam", startsOn: "2026-10-05", endsOn: "2026-10-11", note: null }] },
+      ),
+      "month",
+      "sam",
+      nameOf,
+      words,
+    );
+    expect(b.lines.find((l) => l.key === "letOff")!.johns.map((j) => j.note)).toEqual([words('week.record.letOffBy', { name: "Ana" })]);
+    expect(b.lines.find((l) => l.key === "skipped")!.johns.map((j) => j.note)).toEqual([words('week.record.skippedAway'), words('week.record.skippedSkip')]);
   });
 
   it("is just the share, with nothing handed", () => {

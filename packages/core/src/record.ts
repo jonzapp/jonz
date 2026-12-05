@@ -37,7 +37,8 @@ export function readSpan(param: unknown): RecordSpan {
 }
 
 /** A square's colour, by the worst thing in it. */
-export type RecordMark = "missed" | "late" | "covered" | "clean" | "skipped" | "open" | "away" | "none";
+/** `letOff`: an admin let them off it (a reset); `skipped`: a skip used, a week an admin skipped, or away with nobody home to take it. */
+export type RecordMark = "missed" | "late" | "covered" | "clean" | "letOff" | "skipped" | "open" | "away" | "none";
 
 export interface RecordWeek {
   id: string;
@@ -89,17 +90,17 @@ export interface RecordInput {
 }
 
 /** How one John went for whoever held it: a cover by someone else is the holder's miss. */
-export type HeldMark = "clean" | "late" | "missed" | "skipped" | "open";
+export type HeldMark = "clean" | "late" | "missed" | "letOff" | "skipped" | "open";
 
-export function heldMark(j: Pick<RecordJohn, "outcome" | "excused" | "covered_by" | "done_at" | "absent_at">): HeldMark {
+export function heldMark(j: Pick<RecordJohn, "outcome" | "excused" | "covered_by" | "done_at" | "absent_at" | "changed_by">): HeldMark {
   if (j.outcome === "missed" || j.outcome === "covered" || j.covered_by || j.absent_at) return "missed";
   if (j.outcome === "late") return "late";
-  if (j.outcome === "excused" || j.excused) return "skipped";
+  if (j.outcome === "excused" || j.excused) return j.changed_by ? "letOff" : "skipped";
   if (j.outcome === "done") return "clean";
   return "open";
 }
 
-const WORST: readonly RecordMark[] = ["missed", "late", "covered", "clean", "skipped", "open"];
+const WORST: readonly RecordMark[] = ["missed", "late", "covered", "clean", "letOff", "skipped", "open"];
 
 export interface RecordCell {
   key: string;
@@ -112,6 +113,8 @@ export interface RecordCounts {
   onTime: number;
   late: number;
   missed: number;
+  /** An admin let them off. */
+  letOff: number;
   skipped: number;
   /** Housemates' Johns they covered. */
   covered: number;
@@ -120,7 +123,7 @@ export interface RecordCounts {
 }
 
 /** What a month's split bar is made of, bottom up: on time first. */
-export const SPLIT_MARKS = ["clean", "covered", "late", "missed", "skipped", "away"] as const;
+export const SPLIT_MARKS = ["clean", "covered", "late", "missed", "letOff", "skipped", "away"] as const;
 export type SplitMark = (typeof SPLIT_MARKS)[number];
 
 /**
@@ -232,24 +235,21 @@ export function recordRows(input: RecordInput, weeks: readonly RecordWeek[], spa
 
   const rows = input.memberIds.map((userId): RecordRow => {
     const held = johns.filter((j) => j.user_id === userId).sort((a, b) => a.due_at.localeCompare(b.due_at));
-    const counts: RecordCounts = { onTime: 0, late: 0, missed: 0, skipped: 0, covered: 0, helped: 0 };
+    const counts: RecordCounts = { onTime: 0, late: 0, missed: 0, letOff: 0, skipped: 0, covered: 0, helped: 0 };
     for (const j of held) {
       const m = heldMark(j);
       if (m === "clean") counts.onTime += 1;
-      else if (m === "late") counts.late += 1;
-      else if (m === "missed") counts.missed += 1;
-      else if (m === "skipped") counts.skipped += 1;
+      else if (m !== "open") counts[m] += 1;
     }
     const coveredFor = johns.filter((j) => j.covered_by === userId && j.user_id !== userId);
     counts.covered = coveredFor.length;
     counts.helped = (input.crew ?? []).filter((c) => c.helper && c.user_id === userId && johns.some((j) => j.id === c.assignment_id)).length;
     const settled = counts.onTime + counts.late + counts.missed;
 
-    // On Week a John an admin let off gets no bar: it counts for nothing (the counts line still says how many).
     const cells: RecordCell[] =
       span === "week"
         ? [
-            ...held.filter((j) => heldMark(j) !== "skipped").map((j) => ({ key: j.id, mark: heldMark(j) as RecordMark, changed: Boolean(j.changed_by) })),
+            ...held.map((j) => ({ key: j.id, mark: heldMark(j) as RecordMark, changed: Boolean(j.changed_by) })),
             ...coveredFor.map((j) => ({ key: `covered:${j.id}`, mark: "covered" as const })),
           ]
         : weeks.map((w) => ({
@@ -348,7 +348,7 @@ export interface BreakdownJohn {
   note: string | null;
 }
 
-export type BreakdownKey = "share" | "onTime" | "late" | "skipped" | "open" | "missed" | "covered" | "helped";
+export type BreakdownKey = "share" | "onTime" | "late" | "letOff" | "skipped" | "open" | "missed" | "covered" | "helped";
 
 export interface BreakdownLine {
   key: BreakdownKey;
@@ -368,7 +368,7 @@ export interface Breakdown {
   total: number;
 }
 
-const BREAKDOWN_ORDER: readonly BreakdownKey[] = ["share", "onTime", "late", "skipped", "open", "missed", "covered", "helped"];
+const BREAKDOWN_ORDER: readonly BreakdownKey[] = ["share", "onTime", "late", "letOff", "skipped", "open", "missed", "covered", "helped"];
 
 /** The share of the span's Johns that was one person's to do, and the weeks skipped in it. */
 function spanShare(input: RecordInput, weeks: ReturnType<typeof spanWeeks>, userId: string): { share: number; skipped: Set<string> } {
@@ -436,8 +436,16 @@ function addHeld(tally: Tally, j: RecordJohn) {
     addJohn(tally, j, { key: "missed", note });
   } else if (m === "clean") addJohn(tally, j, { key: "onTime", note: doneWith(tally, j) });
   else if (m === "late") addJohn(tally, j, { key: "late", note: doneWith(tally, j) });
-  else if (m === "skipped") addJohn(tally, j, { key: "skipped", note: null });
+  else if (m === "letOff") addJohn(tally, j, { key: "letOff", note: words('week.record.letOffBy', { name: nameOf(j.changed_by!) }) });
+  else if (m === "skipped") addJohn(tally, j, { key: "skipped", note: skippedWhy(tally, j) });
   else addJohn(tally, j, { key: "open", note: doneWith(tally, j) });
+}
+
+/** Why a John counts for nothing: away with nobody home to take it, or a skip used. */
+function skippedWhy({ input, userId, words }: Tally, j: RecordJohn): string | null {
+  const day = localDate(new Date(j.due_at), input.zone);
+  if (awayDays(input.away, userId, day, day).length > 0) return words('week.record.skippedAway');
+  return j.outcome === "excused" ? words('week.record.skippedSkip') : null;
 }
 
 /** A line's points with its sign: "+10", "−15", "0"; to a tenth, since shares come in thirds. */

@@ -64,7 +64,7 @@ const ALLOWED: Record<string, RegExp[]> = {
   "history.ts": [/\bimmunity\b/i],
 };
 
-/** The same, for lines in the words files: the Stake's "Let off" is a month an admin waived. */
+/** The same, for lines in the words files: the Stake's "Let off" is a month an admin waived, the Track record's a John an admin let off. */
 const ALLOWED_IDS: Record<string, RegExp[]> = {
   "house.stake.letOff": [/\blet (it |\w+ )?off\b/i],
   // An admin's reset that waived someone's John, or a month's forfeits (resets.ts).
@@ -82,6 +82,11 @@ const ALLOWED_IDS: Record<string, RegExp[]> = {
   "wall.history.reset.excused": [/\blet (it |\w+ )?off\b/i],
   "wall.history.reset.letoff": [/\blet (it |\w+ )?off\b/i],
   "wall.history.reset.letoffAny": [/\blet (it |\w+ )?off\b/i],
+  "week.record.marks.letOff": [/\blet (it |\w+ )?off\b/i],
+  "week.record.parts.letOff": [/\blet (it |\w+ )?off\b/i],
+  "week.record.lines.letOff": [/\blet (it |\w+ )?off\b/i],
+  "week.record.counts.letOff": [/\blet (it |\w+ )?off\b/i],
+  "week.record.letOffBy": [/\blet (it |\w+ )?off\b/i],
 };
 
 describe("the Jonz words", () => {

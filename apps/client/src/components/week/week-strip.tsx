@@ -20,7 +20,7 @@ const LABEL_ROOM = 30;
 
 /**
  * Each mark's colour, as Week's summary colours its parts: on time green,
- * late hi-vis, missed hazard, covering for someone in ink, skipped and away
+ * late hi-vis, missed hazard, covering for someone in ink, let off, skipped and away
  * grey (muted ink at 40%), not done yet an outline, nothing dealt a fainter
  * grey (muted ink at 25%), which still shows on a Night card where the
  * hairline colour almost vanished.
@@ -35,6 +35,7 @@ function markColour({ colors }: Theme, mark: RecordMark): { fill: string; edge?:
       return { fill: colors.hazard };
     case 'covered':
       return { fill: colors.foreground };
+    case 'letOff':
     case 'skipped':
     case 'away':
       return { fill: withAlpha(colors.mutedForeground, 0.4) };

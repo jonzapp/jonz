@@ -1,4 +1,4 @@
-import { recordCounts, recordPct, type RecordMark, type RecordRow, type Words } from '@app/core';
+import { recordCounts, recordPct, type RecordCell, type RecordMark, type RecordRow, type Words } from '@app/core';
 import { useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
@@ -99,12 +99,15 @@ function RecordLine({
         </RowTitle>
         <Text style={[type.rowTitle, styles.pct]}>{pct}</Text>
       </View>
-      {/* With nothing to show yet, just the name and its dash: no empty strip, no "0 on time". A week of Johns all let off has no bars, but its count. */}
+      {/* With nothing to show yet, just the name and its dash: no empty strip, no "0 on time". */}
       {row.months ? <MonthBars months={row.months} labels={first} /> : row.cells.length > 0 ? <WeekStrip cells={row.cells} /> : null}
-      {row.months || row.cells.length > 0 || row.counts.skipped > 0 ? <Meta numberOfLines={2}>{counts}</Meta> : null}
+      {row.months || row.cells.length > 0 ? <Meta numberOfLines={2}>{counts}</Meta> : null}
     </Pressable>
   );
 }
+
+/** A bar an admin changed other than by letting it off: "Let off by an admin" already names those in the key. */
+export const changedOther = (c: RecordCell) => Boolean(c.changed) && c.mark !== 'letOff';
 
 /**
  * What the bars mean, as a grid's last line (its `foot`): a sentence on what
@@ -122,7 +125,7 @@ export function RecordKey({ about, marks, changed = false }: { about: string; ma
           <View accessibilityRole="list" accessibilityLabel={words('week.record.key')} style={styles.key}>
             {marks.map((mark) => (
               <View key={mark} style={styles.keyItem}>
-                <KeyBar mark={mark} />
+                <KeyBar mark={mark} changed={mark === 'letOff'} />
                 <Meta>{keyWord(mark, words)}</Meta>
               </View>
             ))}
