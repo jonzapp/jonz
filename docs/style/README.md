@@ -5,10 +5,14 @@ one Glyn has decided (it names where) or one he approved with this guide
 (marked **New**, 31 October 2026). When this guide and an older spec or PR
 description disagree, this guide wins; fix the older one.
 
-Read the page for the topic you're working on before you change a screen:
+Start with [principles.md](principles.md): the five standards every rule
+here serves (consistent, say each thing once, simple to understand, easy to
+use, change on purpose) and how to review the app against them. Then read
+the page for the topic you're working on before you change a screen:
 
 | Topic | What it covers |
 | --- | --- |
+| [principles.md](principles.md) | The five standards behind every rule, and how to review the app |
 | [feel.md](feel.md) | Bin Night: colour, signage, voice, icons, Day and Night, drafts |
 | [words.md](words.md) | The six text roles, caps, cut-off labels, text size |
 | [words-fr.md](words-fr.md) | Jonz in French: tu, French typography, and the glossary |
@@ -30,7 +34,8 @@ A rule ends with its source in brackets: a PR (`#59`), a decision date, or
 **New**. "Backed by" names the outside guide that agrees with it: Apple's
 Human Interface Guidelines (HIG), Google's Material Design, the web's
 accessibility standard WCAG 2.2, Nielsen Norman Group (NN/g) or the
-GOV.UK Design System. "Differs" says where Jonz chose otherwise and why.
+GOV.UK Design System; the principles also lean on Shneiderman's golden
+rules, ISO 9241-110 and Google's research on change aversion. "Differs" says where Jonz chose otherwise and why.
 
 ## Changing a rule
 
