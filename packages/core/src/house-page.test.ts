@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { wordsFor } from "./words-for";
 
 import type { AwayPeriod } from "./away";
-import { awayLines, moneyLines, owingLines, perkLines, recordLines, shareLine, sinceJoinedLines, stakeHistory, type HistoryRow } from "./house-person";
+import { awayLines, moneyLines, moneyMonths, owingLines, perkLines, recordLines, shareLine, sinceJoinedLines, stakeHistory, type HistoryRow } from "./house-person";
 import { joinParts, monthAbbr, monthsInWords, monthWord, owedMonths, settleRows, shareOutDay, stakeRules, standingsKey, tableLines, tableMetaFit, type PageMember } from "./house-page";
 import type { TableRow } from "./points";
 import { buildStake, type LedgerRow } from "./stake";
@@ -628,5 +628,47 @@ describe("standingsKey", () => {
     expect(standingsKey("joined", "stake", words)).toBe(
       "How far ahead of or behind their fair share of the work each of you is, since you joined.",
     );
+  });
+});
+
+describe("moneyMonths", () => {
+  const h = (row: LedgerRow, john: HistoryRow["john"] = null): HistoryRow => ({ ...row, john });
+  const ledger: HistoryRow[] = [
+    // Half past midnight in London is the next day there, though it's still the 20th in UTC.
+    h(entry("tom", "forfeit", -100, "2026-10", { created_at: "2026-10-20T23:30:00Z" }), { name: "Descale the kettle", outcome: "late" }),
+    h(entry("tom", "forfeit", -300, "2026-10", { created_at: "2026-10-18T09:00:00Z" }), { name: "Bins out", outcome: "missed" }),
+    h(entry("priya", "forfeit", -300, "2026-10", { created_at: "2026-10-18T10:00:00Z" }), { name: "Wipe the hob", outcome: "missed" }),
+    h(entry("sam", "forfeit", -100, "2026-10", { created_at: "2026-10-03T10:00:00Z" }), { name: "Floors", outcome: "late" }),
+    h(entry("tom", "payment", 266, "2026-10", { counterparty_user_id: "megan", created_at: "2026-10-12T10:00:00Z" })),
+    h(entry("megan", "payment", -266, "2026-10", { counterparty_user_id: "tom", created_at: "2026-10-12T10:00:00Z" })),
+    h(entry("sam", "share", 401, "2026-09", { created_at: "2026-10-01T00:05:00Z" })),
+  ];
+  const months = moneyMonths({ ledger, members: MEMBERS, currency: "GBP", zone: "Europe/London", me: "sam" }, words);
+
+  it("puts each late or missed John on its day in the house's zone, saying whose", () => {
+    expect(months.map((m) => m.month)).toEqual(["2026-10", "2026-09"]);
+    const days = months[0].days;
+    expect(Object.keys(days).sort()).toEqual(["2026-10-03", "2026-10-18", "2026-10-21"]);
+    expect(days["2026-10-18"].map((m) => [m.kind, m.line.title, m.meta])).toEqual([
+      ["missed", "Bins out", "Tom, missed"],
+      ["missed", "Wipe the hob", "Priya, missed"],
+    ]);
+    expect(days["2026-10-21"].map((m) => [m.kind, m.meta])).toEqual([["late", "Tom, late"]]);
+    expect(days["2026-10-03"].map((m) => m.meta)).toEqual(["You, late"]);
+  });
+
+  it("tallies who lost what, most first, with their whole name for their picture", () => {
+    expect(months[0].people).toEqual([
+      { userId: "tom", name: "Tom", fullName: "Tom Reilly", late: 1, missed: 1, lost: "−£4" },
+      { userId: "priya", name: "Priya", fullName: "Priya Shah", late: 0, missed: 1, lost: "−£3" },
+      { userId: "sam", name: "You", fullName: "Sam Carter", late: 1, missed: 0, lost: "−£1" },
+    ]);
+  });
+
+  it("keeps the rest of the month in words, and a month with no forfeits has no marks", () => {
+    expect(months[0].others.map((l) => l.title)).toEqual(["Tom paid Megan"]);
+    expect(months[1].days).toEqual({});
+    expect(months[1].people).toEqual([]);
+    expect(months[1].others.map((l) => [l.title, l.amount])).toEqual([[words("house.stake.share"), "+£4.01"]]);
   });
 });

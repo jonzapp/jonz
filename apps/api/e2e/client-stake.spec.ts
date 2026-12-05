@@ -1,4 +1,4 @@
-import { formatMoney, monthOf, wordsFor } from "@app/core";
+import { formatMoney, monthLabel, monthOf, wordsFor } from "@app/core";
 import { expect, test } from "@playwright/test";
 
 import { admin, CLIENT_URL, cleanUp, dealtHouseInClient } from "./auth";
@@ -48,7 +48,12 @@ test("a closed month's debt is settled once the person paid marks it received", 
   await benPage.goto("/stake");
   await expect(benPage).toHaveURL(/\/house\/stake$/);
   await expect(benPage.getByRole("heading", { name: words('house.stake.title') })).toBeVisible();
-  await expect(benPage.getByTestId("stake-screen").getByTestId("ledger-entry").filter({ hasText: words('house.stake.aJohn') })).toContainText(four);
+  // It opens on this month, as Who's away does; a step back is last month, his loss in its words.
+  const benStake = benPage.getByTestId("stake-screen");
+  await benStake.getByRole("button", { name: words("house.away.earlierMonth") }).click();
+  await expect(benStake.getByTestId("money-shown")).toHaveText(monthLabel(month, words));
+  await expect(benStake.getByTestId("money-person")).toContainText(words("house.page.missedCount", { n: 1 }));
+  await expect(benStake.getByTestId("money-person")).toContainText(four);
 
   // Back on House, settling up says what he owes, with nothing to mark.
   await benPage.getByTestId("stake-screen").getByTestId("back").click();
@@ -76,6 +81,7 @@ test("a closed month's debt is settled once the person paid marks it received", 
   // Money by month, under History, opens Stake history.
   await avaHouse.getByTestId("to-stake").getByRole("link").click();
   await expect(avaPage).toHaveURL(/\/house\/stake$/);
+  // The payment is this month's, on the month it opens on.
   const stake = avaPage.getByTestId("stake-screen");
   const paid = stake.getByTestId("ledger-entry").filter({ hasText: words('house.stake.paid', { from: "Ben", to: words('house.stake.yourself') }) });
   await expect(paid).toHaveCount(1);

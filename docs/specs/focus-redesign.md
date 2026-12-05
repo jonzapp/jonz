@@ -35,7 +35,7 @@ shape what they show (each with Vitest tests).
 | `/today` (tab) | Next up, Needs you, The rest of your week, the standing line |
 | `/week` (tab) | The summary bar, one group per person, the fair-share footer, the `•••` menu |
 | `/house` (tab) | The month card, the Table, the Wall's latest, House setup, You, Leave |
-| `/house/stake` | Money by month: the whole house's ledger by month, no switch, a month's shares on one line |
+| `/house/stake` | Money by month: a month calendar you page through (Who's away's), late and missed Johns as dots on their days, the month in words beside it |
 | `/house/wall` | The whole Wall, by day, with older events on request |
 | `/house/people/[userId]` | A housemate's page (and the admin's Make admin and Remove) |
 | `/house/johns`, `/house/rules`, `/house/away`, `/house/groups` | House setup, one page each, with the editors that exist |

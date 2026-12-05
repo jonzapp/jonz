@@ -1,14 +1,10 @@
-import { dayName, monthLabel, monthWeeks, shiftMonth, weekdayName, type IsoDow } from '@app/core';
-import { ChevronLeftIcon, ChevronRightIcon } from 'lucide-react-native';
+import { dayName, monthWeeks, type IsoDow } from '@app/core';
 import { useState } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { IconButton } from '@/components/icon-button';
-import { FONT, HAIR, RADIUS, SPACE, useTheme } from '@/theme';
+import { DAY_HEIGHT, MonthHead } from '@/components/month-grid';
+import { FONT, HAIR, RADIUS, useTheme } from '@/theme';
 import { useWords } from '@/hooks/use-words';
-
-/** A calendar day's height, the same in Who's away and here, so the two calendars are one shape. */
-export const DAY_HEIGHT = 52;
 
 /** A run of days being picked: neither end yet, the first, or both. */
 export interface DateRange {
@@ -47,7 +43,6 @@ export function Calendar({
   const [month, setMonth] = useState((value.from && value.from > today ? value.from : today).slice(0, 7));
   const [picking, setPicking] = useState(false);
   const weeks = monthWeeks(month, weekStarts);
-  const days = Array.from({ length: 7 }, (_, i) => (((weekStarts - 1 + i) % 7) + 1) as IsoDow);
 
   function tap(date: string) {
     if (single) {
@@ -63,25 +58,7 @@ export function Calendar({
 
   return (
     <View style={styles.calendar} testID={testID}>
-      <View style={styles.head}>
-        <IconButton
-          icon={ChevronLeftIcon}
-          label={words('house.away.earlierMonth')}
-          disabled={month <= today.slice(0, 7)}
-          onPress={() => setMonth((was) => shiftMonth(was, -1))}
-        />
-        <Text style={[type.rowTitle, styles.span]} accessibilityLiveRegion="polite">
-          {monthLabel(month, words)}
-        </Text>
-        <IconButton icon={ChevronRightIcon} label={words('house.away.laterMonth')} onPress={() => setMonth((was) => shiftMonth(was, 1))} />
-      </View>
-      <View style={styles.week} aria-hidden>
-        {days.map((d) => (
-          <Text key={d} style={[type.caps, styles.dow]}>
-            {weekdayName(d, words, 'narrow')}
-          </Text>
-        ))}
-      </View>
+      <MonthHead month={month} onMonth={setMonth} canBack={month > today.slice(0, 7)} canOn weekStarts={weekStarts} testID={testID} />
       {weeks.map((week) => (
         <View key={week[0]} style={styles.week}>
           {week.map((date) => {
@@ -122,10 +99,7 @@ export function Calendar({
 
 const styles = StyleSheet.create({
   calendar: { gap: HAIR },
-  head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  span: { flexShrink: 1, textAlign: 'center' },
   week: { flexDirection: 'row', gap: HAIR },
-  dow: { flex: 1, textAlign: 'center', paddingVertical: SPACE.xs },
   day: { flex: 1, minHeight: DAY_HEIGHT, alignItems: 'center', justifyContent: 'center', borderRadius: RADIUS },
   date: { fontFamily: FONT.bold },
   pastDate: { fontFamily: FONT.regular },

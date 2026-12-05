@@ -1,9 +1,9 @@
-import { formatMoney, memberCan, monthLabel, stakeHistory } from '@app/core';
+import { formatMoney, localDate, memberCan, moneyMonths, monthLabel } from '@app/core';
 import { CoinsIcon, RotateCcwIcon } from 'lucide-react-native';
 import { useState } from 'react';
 
 import { EmptyState } from '@/components/empty-state';
-import { StakeHistory } from '@/components/house-page/stake-history';
+import { MoneyCalendar } from '@/components/house-page/money-calendar';
 import { PageTitle } from '@/components/page-title';
 import { ReadFailed } from '@/components/read-state';
 import { ResetSheet } from '@/components/reset-sheet';
@@ -19,11 +19,12 @@ import { StakeOutline } from '@/components/page-outlines';
 import { useWords } from '@/hooks/use-words';
 
 /**
- * Money by month, pushed from House's History: the whole house's ledger by
- * month on one page, with no switch: every forfeit naming its John and who
- * lost it, payments in words, and the month's shares on one line. The month
- * so far and settling up live on House. An admin can let everyone off one
- * of the last two months from the foot of its card, through the reset sheet.
+ * Money by month, pushed from House's History: the house's month calendar
+ * (the one Who's away draws), each day marked for the Johns done late or
+ * missed on it, paged back month by month, and beside it the month in
+ * words: who lost what, the shares on one line, payments. The month so far
+ * and settling up live on House. An admin can let everyone off one of the
+ * last two months from the foot of its words, through the reset sheet.
  */
 export default function StakeScreen() {
   const { session, house } = useMembership();
@@ -41,15 +42,9 @@ function StakeFor({ houseId, userId }: { houseId: string; userId: string }) {
   const rules = view?.snapshot.rules;
   const months =
     view && rules && stake.data
-      ? stakeHistory({
-          ledger: stake.data.ledger,
-          me: userId,
-          whole: true,
-          members: view.snapshot.members,
-          currency: rules.currency,
-          zone: rules.timezone,
-        }, words)
+      ? moneyMonths({ ledger: stake.data.ledger, me: userId, members: view.snapshot.members, currency: rules.currency, zone: rules.timezone }, words)
       : null;
+  const today = view && rules ? localDate(view.now, rules.timezone) : '';
   const empty = months?.length === 0;
   const nothingAtAll = stake.data?.ledger.length === 0;
   // The two latest months with forfeits in them, for an admin to let off.
@@ -99,7 +94,7 @@ function StakeFor({ houseId, userId }: { houseId: string; userId: string }) {
       ) : nothingAtAll || empty ? (
         <EmptyState icon={CoinsIcon} title={words('house.stake.empty')} body={words('house.stake.emptyBody')} />
       ) : (
-        <StakeHistory months={months} footOf={letOffRow} />
+        <MoneyCalendar months={months} weekStarts={rules?.weekStarts ?? 1} today={today} me={userId} footOf={letOffRow} />
       )}
       <ResetSheet
         ask={letOff ? { houseId, kind: 'letoff', month: letOff } : null}
