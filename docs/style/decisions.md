@@ -6,6 +6,8 @@ pages are private artifacts on claude.ai.
 
 | Date | Decision | Where | Rule |
 | --- | --- | --- | --- |
+| 2026-12-05 | Back is a chevron alone at the left of the bar, then any button the page keeps there, then the title: every bar one line, the same height as the tabs, on every page with a back, admin included; what a page said in a second line in its bar is its first line on the page (Glyn picked a chevron at the left over the chevron with its word and a bar naming where you came from) | this PR | [layout](layout.md#the-title-bar) |
+| 2026-12-05 | An icon alone has no wash behind it under a finger or the mouse, only its glyph fainter (Glyn picked No fill over a round wash and the rounded square) | this PR | [controls](controls.md) |
 | 2026-12-05 | No row is filled to stand out: your own row says You beside your ink plate, one picked from several has a tick, the one open beside its list an ink edge; the grey only under the mouse or a finger (Glyn picked No fill over lines edge to edge as shadcn's Table, a rounded fill as shadcn's sidebar, and the fill as it was) | this PR | [lists](lists.md#rows) |
 | 2026-12-05 | A week an admin changed is drawn paler on History, Track record and Your weeks, in place of the small amber dot, and the key names a paler bar "Changed by an admin" (Glyn picked Paler bar over words with a pencil, a striped bar and a line under the bar) | this PR | [lists](lists.md#calendars-and-grids) |
 | 2026-12-05 | House's bar says HOUSE, like its tab, with the house's name as the page's first line under it (a long name wrapped over two lines beside Help and the sparkles); History's key names a changed week, "Changed by an admin", where one shows (Glyn) | #297 | [layout](layout.md#the-title-bar) |

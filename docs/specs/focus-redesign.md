@@ -88,7 +88,7 @@ waits for your vote.
   right, the sparkles that open Jonz (admins) always at the edge with the
   screen's own `•••` just inside them. What a tab says about itself (Today's
   date, House's housemates) is the page's first line, under the bar, as
-  Week's range line already is. Pushed pages put "‹ House" above the title. Content capped at 680pt on a phone; from `WIDE` the main column runs to 1040 beside a docked side panel (#59).
+  Week's range line already is. Pushed pages put a back chevron at the bar's leading edge, before the title (5 Dec; was "‹ House" above it). Content capped at 680pt on a phone; from `WIDE` the main column runs to 1040 beside a docked side panel (#59).
 
 ### Today
 

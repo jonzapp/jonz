@@ -1,7 +1,7 @@
 import { useRouter, type Href } from 'expo-router';
 import { ChevronLeftIcon, CircleQuestionMarkIcon, EllipsisIcon, SparklesIcon } from 'lucide-react-native';
 import { createContext, useContext, useRef, useState, type ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, useWindowDimensions, View, type HostInstance, type TextStyle } from 'react-native';
+import { StyleSheet, useWindowDimensions, View, type HostInstance, type TextStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { measurePlace, type MenuPlace } from '@/components/drop-menu';
@@ -12,7 +12,7 @@ import { IconButton } from '@/components/icon-button';
 import { useTour } from '@/components/tour/tour-context';
 import { TourSpot } from '@/components/tour/tour-spot';
 import { AskPanelContext, useAskJonz, useAskPanelOpen } from '@/hooks/use-ask-jonz';
-import { FONT, GUTTER, HAIR, INSET, SECTION_GAP, SPACE, TAP, TITLE_BAR, useTheme, WIDE } from '@/theme';
+import { GUTTER, HAIR, INSET, SECTION_GAP, SPACE, TITLE_BAR, useTheme, WIDE } from '@/theme';
 import { useWords } from '@/hooks/use-words';
 
 /**
@@ -31,34 +31,31 @@ export const BarEdgeContext = createContext<ReactNode>(null);
  * once there's a list) at the edge. Every page in a house carries Help and
  * the sparkles (the sparkles for whoever may use the chat), icons alone, so
  * every bar is alike. The buttons' squares touch, so the
- * gaps between them are even, and switching tabs moves nothing: every tab's bar
- * is the same 52 tall. What a tab says about itself (Today's date, House's
- * housemates) is its page's TopLine, not a second line here. A pushed page
- * passes `back`, the page its back goes to, whatever came before it: a
- * link-like "‹ House" (`backLabel`, the place it goes back to) sits on its
- * own line above the Title, which stays on the leading edge, and may carry
- * `sub` as a Meta line under the Title (74 tall, with its own room above
- * the Title and under the sub). It keeps clear of the notch. On a phone it
- * lines up with the content below it; from WIDE it holds the edges of the
- * page beside the rail, as a desktop app's toolbar does: the Title where the
- * page's words start, the sparkles at the window's right edge.
+ * gaps between them are even, and switching tabs moves nothing. Every bar,
+ * a tab's or a pushed page's, is the same one line, 52 tall, so opening a
+ * page never moves what's under the bar. What a page says about itself
+ * (Today's date, House's housemates, the Wall's "What's happened") is its
+ * page's TopLine, not a second line here. A pushed page passes `back`, the
+ * page its back goes to, whatever came before it, or `onBack` for a back
+ * that stays on the page (Your chats back to the chat): either way it's a
+ * chevron alone at the leading edge, its glyph on the content's edge, spoken
+ * as "Back to House" (`backLabel`, the place it goes back to). Anything else
+ * on the leading edge (`lead`, Ask Jonz's Your chats, where chat apps put
+ * the way to your chats) moves along after it, before the Title. It keeps
+ * clear of the notch. On a phone it lines up with the content below it;
+ * from WIDE it holds the edges of the page beside the rail, as a desktop
+ * app's toolbar does: the Title where the page's words start, the sparkles
+ * at the window's right edge.
  * Every bar inside the tour player carries Help's question mark just inside
  * the sparkles, or at the edge without them: it opens the Help sheet, with a
  * tour of the page. `unseen` keeps the Title for a screen reader only: the
  * chat's bar, which needs no name over it, as chat apps' bars don't.
- * `lead` is a button on the leading edge before the Title, its glyph on the
- * content's edge as the last one's is on the trailing edge: Ask Jonz's Your
- * chats, where chat apps put the way to your chats. `onBack` is a back link
- * that doesn't leave the page (Your chats back to the chat), in place of `back`.
  * `end` is a panel's Close, the last thing at the edge, after Help: what puts
- * the panel away is always the outermost button.
- * `docked` is a panel's bar beside the page: it stays the page bar's 52 so
- * the two read as one strip across the window, so its back (`onBack`) is a
- * chevron on the leading edge rather than a line of its own above the Title.
+ * the panel away is always the outermost button. `docked` is a panel's bar
+ * beside the page, with its Close where the sparkles go.
  */
 export function TitleBar({
   title,
-  sub,
   right,
   back,
   backLabel,
@@ -70,8 +67,6 @@ export function TitleBar({
   docked = false,
 }: {
   title: string;
-  /** A pushed page's line under the Title ("Sam, admin"). */
-  sub?: string;
   /** The screen's own button, just inside the sparkles. */
   right?: ReactNode;
   back?: Href;
@@ -83,11 +78,11 @@ export function TitleBar({
   unseen?: boolean;
   /** One button on the leading edge, before the Title. */
   lead?: ReactNode;
-  /** A back link (named by `backLabel`) that stays on this page, in place of `back`. */
+  /** A back (named by `backLabel`) that stays on this page, in place of `back`. */
   onBack?: () => void;
   /** A panel's Close: at the very edge, after Help. */
   end?: ReactNode;
-  /** A panel beside the page: always 52 tall, its back a chevron before the Title. */
+  /** A panel beside the page: its Close where the sparkles go. */
   docked?: boolean;
 }) {
   const words = useWords();
@@ -103,36 +98,24 @@ export function TitleBar({
   const sparkles = ask ?? (canAsk && !docked);
   const tours = useTour();
   const help = tours != null;
-  // A docked panel's back is a chevron on the leading edge, in the bar's one line.
-  const inlineBack = docked && onBack != null;
-  const pushed = back != null || (onBack != null && !inlineBack);
   const edge = useContext(BarEdgeContext);
-  const leading = inlineBack ? (
-    <IconButton
-      icon={ChevronLeftIcon}
-      label={backLabel === words('common.shell.back') ? backLabel : words('common.shell.backTo', { place: backLabel })}
-      onPress={onBack}
-      testID="back"
-    />
-  ) : (
-    lead
-  );
+  const backButton = back != null || onBack != null ? <BackButton to={back} onPress={onBack} label={backLabel} /> : null;
   return (
     <View
       testID="title-bar"
       style={[styles.bar, { paddingTop: insets.top, backgroundColor: colors.background, borderBottomColor: colors.border }]}
     >
       <View style={[styles.inner, { maxWidth }]}>
-        {back != null ? <BackLink to={back} label={backLabel} /> : onBack && !inlineBack ? <BackLink onPress={onBack} label={backLabel} /> : null}
-        <View style={[styles.line, sub ? styles.withSub : null, pushed && styles.pushed]}>
-          {leading != null ? (
+        <View style={styles.line}>
+          {backButton != null || lead != null ? (
+            // Back first, at the edge, then the page's own leading button; their squares touch.
             <View testID="bar-lead" style={[styles.tools, styles.lead]}>
-              {leading}
+              {backButton}
+              {lead}
             </View>
           ) : null}
           <View style={styles.words}>
             {unseen ? <Title style={styles.unseen}>{title}</Title> : <BarTitle title={title} />}
-            {sub ? <Meta>{sub}</Meta> : null}
           </View>
           {right != null || help || sparkles || edge != null || end != null ? (
             // One group at the edge, in a fixed order with no gaps of its own: the
@@ -155,15 +138,17 @@ export function TitleBar({
 }
 
 /**
- * The page's Title, never cut off with "…" or broken mid-word: on one line
- * at its own size where it fits; where it doesn't (This week at 320 beside
- * three buttons, a long house's name), a step smaller on one line, so the
- * bar keeps its 52 and lines up with the panel's beside it; where that
- * won't fit either, a step smaller over two lines; and a word too long for
- * a line even then (PREFERENCES beside Help and the sparkles at 320) as
- * small as it must be to fit whole. Its own width, and its longest word's,
- * are measured once, unseen, for each title; after that, which way it goes
- * follows the room alone.
+ * The page's Title, never cut off with "…" or broken mid-word, and never
+ * making the bar taller than its 52: on one line at its own size where it
+ * fits; where it doesn't (This week at 320 beside three buttons, a pushed
+ * page's title beside its back), a step smaller on one line, the Lead's 22;
+ * where that won't fit either, as small as it must be on one line, down to
+ * the RowTitle's 17 (PREFERENCES beside back, Help and the sparkles at
+ * 320); and past that, over two lines of TWO_LINES' size, which sit inside
+ * the bar's height (MONEY BY MONTH at 320), smaller still for a word too
+ * long for a line. Its own width, and its longest word's, are measured
+ * once, unseen, for each title; after that, which way it goes follows the
+ * room alone.
  */
 function BarTitle({ title }: { title: string }) {
   const { type } = useTheme();
@@ -174,13 +159,15 @@ function BarTitle({ title }: { title: string }) {
   const width = known.whole ?? null;
   const wordWidth = word === title ? width : (known.word ?? null);
   const measure = (part: 'whole' | 'word') => (w: number) => setMeasured((was) => ({ ...(was.title === title ? was : { title }), [part]: w }));
-  const fontSize = barTitleSize({ room, width, wordWidth }, type);
+  const fit = barTitleFit({ room, width, wordWidth }, type);
+  const lineHeight =
+    fit.size === null ? undefined : fit.lines === 2 ? Math.round((fit.size * TWO_LINES.apart) / TWO_LINES.size) : Math.round((fit.size * Number(type.lead.lineHeight)) / Number(type.lead.fontSize));
   return (
     <View style={styles.titleRoom} onLayout={(event) => setRoom(event.nativeEvent.layout?.width ?? 0)} testID="title-room">
       <Title
-        numberOfLines={fontSize === null || (width ?? 0) * (fontSize / titleSize(type)) + SMALL_SPARE <= room ? 1 : 2}
-        // A step down from 28 for a title too long for its line, still Black caps: the Lead's size, or less for a long word.
-        style={[styles.title, fontSize !== null && { fontSize, lineHeight: Math.round((fontSize * Number(type.lead.lineHeight)) / Number(type.lead.fontSize)) }]}
+        numberOfLines={fit.lines}
+        // Smaller than 28 for a title too long for its line, still Black caps.
+        style={[styles.title, fit.size !== null && { fontSize: fit.size, lineHeight }, fit.lines === 2 && styles.twoLines]}
       >
         {title}
       </Title>
@@ -208,19 +195,28 @@ function longestWord(title: string): string {
 }
 
 /**
- * The size a bar's Title takes: null for its own 28 where it fits the room;
- * else the Lead's 22; else, for a word too long for a line at 22, as small as
- * fits it whole (widths are measured at 28, and scale with the size).
+ * The size and lines a bar's Title takes: its own 28 on one line where it
+ * fits the room; else the Lead's 22 on one line; else as small as fits one
+ * line, down to ONE_LINE_MIN; else two lines of TWO_LINES' size (or less,
+ * so the whole fits two lines and its longest word one), which stay inside
+ * the bar's 52. Widths are measured at 28 and scale with the size.
  */
-function barTitleSize(
+function barTitleFit(
   { room, width, wordWidth }: { room: number; width: number | null; wordWidth: number | null },
   type: { title: TextStyle; lead: TextStyle },
-): number | null {
-  if (width === null || room <= 0 || width <= room) return null;
+): { size: number | null; lines: 1 | 2 } {
+  if (width === null || room <= 0 || width <= room) return { size: null, lines: 1 };
+  const full = titleSize(type);
   const lead = Number(type.lead.fontSize);
-  const at = (w: number, size: number) => (w * size) / titleSize(type) + SMALL_SPARE;
-  if (wordWidth === null || at(wordWidth, lead) <= room) return lead;
-  return Math.floor(((room - SMALL_SPARE) * titleSize(type)) / wordWidth);
+  // The size at which `w` (measured at 28) fills `lines` lines of the room.
+  const filling = (w: number, lines: number) => Math.floor(((room - SMALL_SPARE) * lines * full) / w);
+  if ((width * lead) / full + SMALL_SPARE <= room) return { size: lead, lines: 1 };
+  const one = filling(width, 1);
+  if (one >= ONE_LINE_MIN) return { size: one, lines: 1 };
+  // Lines break between words, so two lines hold a little less than twice one.
+  const two = filling(width, TWO_LINE_ROOM);
+  const longest = wordWidth === null ? TWO_LINES.size : filling(wordWidth, 1);
+  return { size: Math.min(TWO_LINES.size, two, longest), lines: 2 };
 }
 
 /**
@@ -252,30 +248,23 @@ export function PageName({ children }: { children: string }) {
 }
 
 /**
- * Back to the place it names: a chevron and the place's name in Body Bold,
- * the chevron hanging just left of the leading edge. Spoken as "Back to
- * House". It pops the stack down to `to` when that's under this page, and
- * puts `to` in this page's place when it isn't, so a page reached from
- * another tab (Today's setup card, say) still goes to House, not back to
- * the tab it came from.
+ * Back to the place it names: a chevron alone at the bar's leading edge,
+ * spoken as "Back to House". It pops the stack down to `to` when that's
+ * under this page, and puts `to` in this page's place when it isn't, so a
+ * page reached from another tab (Today's setup card, say) still goes to
+ * House, not back to the tab it came from. `onPress` is a back that stays
+ * on the page.
  */
-function BackLink({ to, onPress, label }: { to?: Href; onPress?: () => void; label: string }) {
+function BackButton({ to, onPress, label }: { to?: Href; onPress?: () => void; label: string }) {
   const words = useWords();
-  const { colors, type } = useTheme();
   const router = useRouter();
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={label === words('common.shell.back') ? label : words('common.shell.backTo', { place: label })}
+    <IconButton
+      icon={ChevronLeftIcon}
+      label={label === words('common.shell.back') ? label : words('common.shell.backTo', { place: label })}
       onPress={onPress ?? (() => to && router.dismissTo(to))}
       testID="back"
-      style={({ pressed }) => [styles.back, pressed && styles.pressed]}
-    >
-      <ChevronLeftIcon size={20} color={colors.foreground} aria-hidden />
-      <Text numberOfLines={1} style={[type.body, styles.backWords]}>
-        {label}
-      </Text>
-    </Pressable>
+    />
   );
 }
 
@@ -322,6 +311,12 @@ export function MoreButton({ onPress, testID = 'more' }: { onPress: (place: Menu
 
 /** What a step-smaller Title keeps to spare on its one line. */
 const SMALL_SPARE = 4;
+/** The smallest a Title goes on one line before it takes two: the RowTitle's 17. */
+const ONE_LINE_MIN = 17;
+/** A Title over two lines: two of these, with the Title's 4 above, fit the bar's 52 inside its own 4 above and below. */
+const TWO_LINES = { size: 16, apart: 19 };
+/** How much of two lines' room a title over two can count on, as lines break between words. */
+const TWO_LINE_ROOM = 1.7;
 
 const styles = StyleSheet.create({
   bar: { borderBottomWidth: StyleSheet.hairlineWidth },
@@ -333,13 +328,11 @@ const styles = StyleSheet.create({
     gap: SPACE.md,
     paddingVertical: SPACE.xs,
   },
-  // With a sub line: the kit's 10 above (the Title's own 4 comes on top) and 8 under it.
-  withSub: { paddingTop: SPACE.sm + HAIR, paddingBottom: SPACE.sm },
-  // Under a back link: no 52 of its own, and a little room under the Title.
-  pushed: { minHeight: 0, paddingTop: 0, paddingBottom: SPACE.sm },
   words: { flex: 1, minWidth: 0 },
   // Overpass's caps sit high in their line, so the title comes down a little.
   title: { paddingTop: SPACE.xs },
+  // Two small lines sit closer under the bar's top, so both fit its 52.
+  twoLines: { paddingTop: HAIR },
   // The Title's room, clipping its measure.
   titleRoom: { overflow: 'hidden' },
   // Heard, not seen: a point of nothing, as a web page's visually hidden heading.
@@ -349,20 +342,8 @@ const styles = StyleSheet.create({
   // bar's own 4 above and below.
   tools: { flexShrink: 0, flexDirection: 'row', alignItems: 'center', marginVertical: -SPACE.xs },
   trail: { marginRight: -SPACE.md },
-  // The leading button's glyph on the content's edge, and the Title 4 after its square (the line's gap less 8).
+  // The first leading button's glyph on the content's edge, and the Title 4 after the last square (the line's gap less 8).
   lead: { marginLeft: -SPACE.md, marginRight: -SPACE.sm },
-  back: {
-    alignSelf: 'flex-start',
-    minHeight: TAP,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: HAIR,
-    // The chevron's own margin hangs it left of the leading edge.
-    marginLeft: -SPACE.sm,
-    paddingRight: SPACE.sm,
-  },
-  backWords: { fontFamily: FONT.bold },
-  pressed: { opacity: 0.6 },
   pageName: { paddingHorizontal: INSET, marginBottom: SPACE.sm - SECTION_GAP },
   topLine: { minHeight: 24, justifyContent: 'center', paddingHorizontal: INSET, marginBottom: SPACE.sm - SECTION_GAP },
 });

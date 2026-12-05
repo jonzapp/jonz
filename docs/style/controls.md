@@ -251,7 +251,12 @@ the John sheet, opened by tapping that John anywhere. (Focus, #17)
   (`FocusRings`, the browser's `:focus-visible`). (Look A, 15 Nov) *Backed
   by* WCAG 2.4.7 and 1.4.11, and the browser's focus-visible behaviour.
 - **A hover tint on a laptop:** under the mouse, a row, a menu's line, a
-  table's row or a button with no fill takes the same light wash of ink as a
-  press (`pressTint`); a filled button lightens a little. A phone never shows
-  it. (Look A, 15 Nov) *Backed by* Material's hover state and NN/g on
+  table's row or a button with words and no fill takes the same light wash
+  of ink as a press (`pressTint`); a filled button lightens a little. A phone
+  never shows it. (Look A, 15 Nov)
+- **An icon alone is never filled under a finger or the mouse:** the bar's
+  back, Help, the sparkles, a Close, ••• and the show-password eye fade
+  their glyph (`ICON_PRESS_FADE`) with nothing behind them, as no row is
+  filled to stand out. On a laptop the name under it still shows. (Glyn
+  picked No fill over a round wash and the rounded square, 5 Dec) *Backed by* Material's hover state and NN/g on
   clickability signifiers.

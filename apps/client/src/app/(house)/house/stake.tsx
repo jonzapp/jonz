@@ -9,7 +9,7 @@ import { ReadFailed } from '@/components/read-state';
 import { ResetSheet } from '@/components/reset-sheet';
 import { Row, RowIcon } from '@/components/row';
 import { Screen } from '@/components/screen';
-import { TitleBar } from '@/components/title-bar';
+import { TitleBar, TopLine } from '@/components/title-bar';
 import { useHouse } from '@/hooks/use-house';
 import { useMembership } from '@/hooks/use-membership';
 import { usePull } from '@/hooks/use-refresh';
@@ -71,7 +71,6 @@ function StakeFor({ houseId, userId }: { houseId: string; userId: string }) {
       bar={
         <TitleBar
           title={words('house.stake.title')}
-          sub={rules ? words('house.stake.sub', { stake: formatMoney(rules.stakeMinor, rules.currency, words) }) : undefined}
           back="/house"
           backLabel={words('common.section.house')}
         />
@@ -82,6 +81,7 @@ function StakeFor({ houseId, userId }: { houseId: string; userId: string }) {
       testID="stake-screen"
     >
       <PageTitle page={words('house.stake.title')} />
+      {rules ? <TopLine>{words('house.stake.sub', { stake: formatMoney(rules.stakeMinor, rules.currency, words) })}</TopLine> : null}
       {!months ? (
         query.isError || stake.isError ? (
           <ReadFailed
