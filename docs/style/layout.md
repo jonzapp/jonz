@@ -92,7 +92,8 @@ still look right stretched (content capped, nothing pinned to far edges).
   5 Dec)
 - **Every bar is one line, the same 52 tall**, tabs and pushed pages alike,
   so opening a page moves nothing under the bar. A pushed page's back is a
-  chevron alone at the bar's leading edge, its glyph on the content's edge,
+  chevron alone at the bar's leading edge, hanging out to the cards' edge
+  (`GUTTER`), left of where the words start, as a phone's back does,
   then any button the page keeps on that edge (Ask Jonz's Your chats), then
   the title. It says where it goes to a screen reader ("Back to House") and,
   on a laptop, in the name under it when the mouse is on it. The same on

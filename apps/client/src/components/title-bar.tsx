@@ -38,7 +38,7 @@ export const BarEdgeContext = createContext<ReactNode>(null);
  * page's TopLine, not a second line here. A pushed page passes `back`, the
  * page its back goes to, whatever came before it, or `onBack` for a back
  * that stays on the page (Your chats back to the chat): either way it's a
- * chevron alone at the leading edge, its glyph on the content's edge, spoken
+ * chevron alone at the leading edge, hanging out to the cards' edge, spoken
  * as "Back to House" (`backLabel`, the place it goes back to). Anything else
  * on the leading edge (`lead`, Ask Jonz's Your chats, where chat apps put
  * the way to your chats) moves along after it, before the Title. It keeps
@@ -109,7 +109,7 @@ export function TitleBar({
         <View style={styles.line}>
           {backButton != null || lead != null ? (
             // Back first, at the edge, then the page's own leading button; their squares touch.
-            <View testID="bar-lead" style={[styles.tools, styles.lead]}>
+            <View testID="bar-lead" style={[styles.tools, styles.lead, backButton != null && styles.leadBack, backButton != null && lead == null && styles.backAlone]}>
               {backButton}
               {lead}
             </View>
@@ -344,6 +344,11 @@ const styles = StyleSheet.create({
   trail: { marginRight: -SPACE.md },
   // The first leading button's glyph on the content's edge, and the Title 4 after the last square (the line's gap less 8).
   lead: { marginLeft: -SPACE.md, marginRight: -SPACE.sm },
+  // Back's chevron hangs out to the cards' edge (GUTTER), left of where the words start, as a phone's back does:
+  // its square's own room, the line's inset, and the 8 the chevron's stroke sits inside its glyph.
+  leadBack: { marginLeft: -SPACE.md - INSET - SPACE.sm },
+  // A chevron alone ends well inside its square, so the Title comes in to its square's edge.
+  backAlone: { marginRight: -SPACE.md },
   pageName: { paddingHorizontal: INSET, marginBottom: SPACE.sm - SECTION_GAP },
   topLine: { minHeight: 24, justifyContent: 'center', paddingHorizontal: INSET, marginBottom: SPACE.sm - SECTION_GAP },
 });
