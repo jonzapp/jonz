@@ -63,7 +63,7 @@ export interface RecordJohn {
   job_id?: string | null;
   /** When its roll call left its holder off, when read. */
   absent_at?: string | null;
-  /** An admin changed its result (a reset): the square gets an amber dot. */
+  /** An admin changed its result (a reset): its bar is drawn paler. */
   changed_by?: string | null;
 }
 

@@ -135,7 +135,7 @@ export function RecordKey({ about, marks, changed = false }: { about: string; ma
             ))}
             {changed ? (
               <View style={styles.keyItem}>
-                <KeyBar mark="none" changed />
+                <KeyBar mark="clean" changed />
                 <Meta>{words('week.record.changed')}</Meta>
               </View>
             ) : null}

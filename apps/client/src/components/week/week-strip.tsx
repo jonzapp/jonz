@@ -45,9 +45,12 @@ function markColour({ colors }: Theme, mark: RecordMark): { fill: string; edge?:
   }
 }
 
+/** How strong a week's bar is drawn when an admin changed something in it: paler, in its own colour. */
+export const CHANGED_FADE = 0.45;
+
 export interface StripCell {
   mark: RecordMark;
-  /** An admin changed something in it: a small amber dot on its corner. */
+  /** An admin changed something in it: the bar is drawn paler (CHANGED_FADE). */
   changed?: boolean;
 }
 
@@ -60,12 +63,8 @@ function Bar({ cell, keyed = false }: { cell: StripCell | null; keyed?: boolean 
     <View
       aria-hidden
       testID={`bar-${cell.mark}`}
-      style={[keyed ? styles.keyBar : styles.bar, { backgroundColor: fill }, edge ? { borderWidth: 1.5, borderColor: edge } : null]}
-    >
-      {cell.changed ? (
-        <View testID="bar-changed" style={[styles.dot, { backgroundColor: theme.colors.hivis, borderColor: theme.colors.background }]} />
-      ) : null}
-    </View>
+      style={[keyed ? styles.keyBar : styles.bar, { backgroundColor: fill }, edge ? { borderWidth: 1.5, borderColor: edge } : null, cell.changed ? { opacity: CHANGED_FADE } : null]}
+    />
   );
 }
 
@@ -172,6 +171,4 @@ const styles = StyleSheet.create({
   // Parts stack from the bottom: on time first.
   month: { flex: 1, height: MONTH_BAR, borderRadius: BAR_RADIUS, overflow: 'hidden', flexDirection: 'column-reverse' },
   label: { flex: 1, textAlign: 'center' },
-  // The amber dot of a changed result, edged in the page colour so it reads on any mark.
-  dot: { position: 'absolute', top: -3, right: -3, width: 7, height: 7, borderRadius: MARK_RADIUS * 2, borderWidth: 1 },
 });

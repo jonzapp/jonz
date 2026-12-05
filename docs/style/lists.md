@@ -157,6 +157,9 @@ Built for very many rows from the start. (Admin lists, 31 Oct)
   with the months named over the first row; never a whole history, and
   never a day-by-day grid. The breakdown is one tap away. (Fair shares, 28
   Oct, #35; Your weeks and Year split month bars, 14 Nov)
+- A week an admin changed (a reset, a let off) is drawn paler, in its own
+  colour, and the key names a paler bar "Changed by an admin" when one
+  shows. No dot or other mark on a bar. (Glyn, changed weeks, 5 Dec)
 - Today's Your weeks card draws the same strip: always 8 bars across, the
   weeks still to come in grey, laid out as your Track record row (a kind
   line and your on-time figure, the bars, what your streak earns next).
