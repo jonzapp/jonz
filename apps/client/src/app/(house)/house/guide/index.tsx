@@ -22,7 +22,7 @@ import { useWords } from '@/hooks/use-words';
  * so reading and asking agree. On a phone a topic is a page of its own, and
  * Ask Jonz is at the list's foot for what isn't here. On a laptop the topic
  * you click (?topic=, the first to start) opens beside the list, with Ask
- * Jonz about this under its words.
+ * Jonz about this under its words, and stays in view as the list scrolls.
  */
 export default function GuideScreen() {
   const words = useWords();
@@ -76,6 +76,8 @@ function Guide({ view, open }: { view: HouseView; open: string | null }) {
   return (
     <Pair
       testID="guide-pair"
+      stays="end"
+      showing={chosen}
       start={list}
       end={
         <View style={styles.stack} testID="guide-open">

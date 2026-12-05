@@ -18,6 +18,8 @@ const TwoColumns = createContext(false);
 const Filled = createContext<number | null>(null);
 /** The page's own width, for `Columns` to share out before its main column has measured itself. */
 const PageWidth = createContext<number | null>(null);
+/** How tall the page's scrolling part is on screen, under its title bar, once it has measured itself. */
+const PageHeight = createContext<number | null>(null);
 
 /** What scrolling the page does, handed to the main column when two columns each scroll on their own. */
 interface PageScroll {
@@ -53,6 +55,16 @@ export function useColumns(): boolean {
  */
 export function useFilled(): number | null {
   return useContext(Filled);
+}
+
+/**
+ * How tall a page that fills the room scrolls in on screen (the window under
+ * its title bar), for a column that stays in view as the page scrolls
+ * (`Pair`'s `stays`) to fit itself to; null until the page has measured
+ * itself, and on a page that doesn't fill the room.
+ */
+export function usePageHeight(): number | null {
+  return useContext(PageHeight);
 }
 
 /**
@@ -102,6 +114,8 @@ export function Screen({
   const windowWidth = useWindowDimensions().width;
   // Until the page has measured itself, the window less the rail.
   const [measured, setMeasured] = useState<number | null>(null);
+  // How tall its scrolling part is, for a column beside a list that stays in view.
+  const [height, setHeight] = useState<number | null>(null);
   const width = measured ?? roomFor(windowWidth);
   const two = spreads && width >= COLUMNS_MIN;
   // From WIDE a page that fills, or one that spreads with no room for its panel, runs its content across the room.
@@ -123,6 +137,7 @@ export function Screen({
                 ref={scroll}
                 testID="page-scroll"
                 style={styles.scroll}
+                onLayout={filled === null ? undefined : (e) => setHeight(e.nativeEvent.layout.height)}
                 scrollEventThrottle={onNearEnd ? 200 : undefined}
                 onScroll={nearEnd(onNearEnd)}
                 contentContainerStyle={[styles.page, { maxWidth: max }, windowWidth >= WIDE && styles.leading, two && styles.filled]}
@@ -134,7 +149,9 @@ export function Screen({
                 }
               >
                 <TourScrollContext.Provider value={scroll}>
-                  <PageScrollContext.Provider value={{ onNearEnd, refreshing, onRefresh }}>{children}</PageScrollContext.Provider>
+                  <PageScrollContext.Provider value={{ onNearEnd, refreshing, onRefresh }}>
+                    <PageHeight.Provider value={filled === null ? null : height}>{children}</PageHeight.Provider>
+                  </PageScrollContext.Provider>
                 </TourScrollContext.Provider>
               </ScrollView>
             </View>

@@ -199,11 +199,21 @@ still look right stretched (content capped, nothing pinned to far edges).
   to the pushed page lands on the list with it open; on a phone it's still
   a page of its own. (Owner admin, 7 Nov; Laptop width B, 10 Nov) *Backed
   by* Material's list-detail layout and the HIG's split view.
+- **What's open beside a list stays in view as the list scrolls** (a
+  Guide topic, a housemate's track record): it rides up with the page to
+  a `GUTTER` under the bar and holds there (`Pair`'s `stays`), so scrolling
+  down a long list never carries it away. One taller than the window ends
+  at the window's foot and scrolls on its own, and something new opened
+  there starts at its top. The owner's lists already do this, as their side
+  panel is its own column (`Columns`). (Glyn, 5 Dec) *Backed by* Material's
+  list-detail layout, whose two panes scroll on their own.
 - **A page to read lists its sections beside the words on a laptop** (Help,
   the Privacy Policy, the Terms): On this page, a row per heading, and the
   words beside it in one column in their order, about a phone's width; a
-  heading jumps to its section. On a phone, the words alone. (Laptop width
-  B, 10 Nov) *Not* the sections as cards in columns: a page meant to be
+  heading jumps to its section. On this page stays in view as the words
+  scroll, as what's open beside a list does, scrolling on its own where
+  it's taller than the window (the Privacy Policy's 15 rows). On a phone,
+  the words alone. (Laptop width B, 10 Nov; stays in view, Glyn, 5 Dec) *Not* the sections as cards in columns: a page meant to be
   read in order then reads across and down.
 - **A page to read is written in Markdown** and drawn as Ask Jonz's replies
   are (`Doc` in components/reply): steps as a numbered list, the names of
