@@ -10,7 +10,7 @@ const words = wordsFor("en", "housemates");
 // step's spot lit on screen. A page that changes so a tour's spot goes
 // missing fails here, rather than leaving a dim page with nothing lit.
 // Today offers its tour once to someone new, and Not now puts it away for good.
-// SHOTS=<folder> also saves a step of each tour and the Help sheet, in daylight and after dark.
+// SHOTS=<folder> also saves every step of each tour and the Help sheet, in daylight and after dark.
 test.use({ baseURL: CLIENT_URL });
 
 const made: string[] = [];
@@ -66,7 +66,7 @@ async function playTour(page: Page, id: TourId, facts: TourFacts, shotName?: str
         cardBox.x < box!.x + box!.width && box!.x < cardBox.x + cardBox.width && cardBox.y < box!.y + box!.height && box!.y < cardBox.y + cardBox.height;
       expect(overlaps, `${id}: step ${i + 1}'s card is clear of ${step.spot}`).toBe(false);
     }
-    if (i === 0 && shotName) await shoot(page, shotName);
+    if (shotName) await shoot(page, `${shotName}-${i + 1}`);
     await page.getByTestId("tour-next").click();
   }
   await expect(page.getByTestId("tour")).toHaveCount(0);
@@ -141,6 +141,13 @@ test("every tour plays through, each step lit on screen", async ({ context, page
   await startFromHelp(page, "week-screen", "week");
   await playTour(page, "week", facts, `week-${wide ? "laptop" : "phone"}`);
 
+  // Track record, from the foot of Week: Help puts its own tour first.
+  await page.getByTestId("week-screen").getByTestId("week-record").click();
+  await helpButton(page, "record-screen").click();
+  await expect(page.getByTestId("help-sheet").getByTestId("help-guides").getByTestId(/^help-tour-/).first()).toContainText(tourName("record", words));
+  await page.getByTestId("help-sheet").getByTestId("help-tour-record").click();
+  await playTour(page, "record", facts, `record-${wide ? "laptop" : "phone"}`);
+
   await page.getByTestId("tab-house").click();
   await startFromHelp(page, "house-screen", "house");
   await playTour(page, "house", facts, `house-${wide ? "laptop" : "phone"}`);
@@ -152,7 +159,7 @@ test("every tour plays through, each step lit on screen", async ({ context, page
   // Each is saved as seen on the account, and Help says so.
   await expect
     .poll(async () => (await admin().auth.admin.getUserById(userId)).data.user?.user_metadata.tours.seen)
-    .toEqual(expect.arrayContaining(["today", "week", "house", "setUp"]));
+    .toEqual(expect.arrayContaining(["today", "week", "record", "house", "setUp"]));
   await helpButton(page, "today-screen").click();
   await expect(page.getByTestId("help-sheet").getByTestId("help-tour-week")).toContainText(words('door.tour.seen'));
   await mate.close();

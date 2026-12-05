@@ -27,8 +27,10 @@ once, on Today; Not now puts it away for good.
 - Which tours you've seen, and whether you've been offered Today's, are
   saved on your account (`user_metadata.tours = { seen, offerDone }`). No
   table and no migration.
-- The first four tours: Today, Week, House, and Setting up your house (for
-  admins, across the John list, the rules, Week and Today).
+- The tours: Today, Week, House, Track record (its span, everyone's bars,
+  and on a laptop the breakdown open beside them), and Setting up your
+  house (for admins, across the John list, the rules, Week and Today).
+  Help on Today, Week, Track record and House puts that page's tour first.
 
 ## The guide
 
@@ -38,8 +40,10 @@ once, on Today; Not now puts it away for good.
 - A page's words are `howItWorks(topic, …)` from core's `how-it-works.ts`,
   with the house's own Stake, hours and prices: the very words Ask Jonz
   reads with its `how_it_works` tool, so reading and asking agree. Today,
-  Week and House are written from their tours' steps, so the guide and the
-  tour say the same.
+  Week and House are written from their tours' steps (House's with Track
+  record's and Setting up's under it), so the guide and the tour say the
+  same; a step's words read the same without the spot lit (no "from here").
+  Getting started has a page for each of the four tabs, Settings last.
 - Every guide page ends with Ask Jonz about this (when you may ask), and
   Jonz can point to the Guide with a page chip.
 - Adding a topic: add it to `HOW_TOPICS`, `howItWorks`, its `door.guide.topic.<topic>` words and a

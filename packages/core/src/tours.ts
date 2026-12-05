@@ -25,13 +25,16 @@ export const TOUR_SPOTS = [
   "house.table",
   "house.history",
   "house.setup",
+  "record.span",
+  "record.grid",
+  "record.person",
   "johns.list",
   "rules.form",
 ] as const;
 export type TourSpotId = (typeof TOUR_SPOTS)[number];
 
 /** Where a page lives, for a tour or a step that starts on it. */
-export type TourPage = "/today" | "/week" | "/house" | "/house/johns" | "/house/rules";
+export type TourPage = "/today" | "/week" | "/week/record" | "/house" | "/house/johns" | "/house/rules";
 
 /**
  * What a step can depend on, read when the tour starts: a step whose `when`
@@ -134,6 +137,22 @@ export const TOURS = {
       },
     ],
   },
+  record: {
+    page: "/week/record",
+    steps: [
+      {
+        spot: "record.span",
+      },
+      {
+        spot: "record.grid",
+      },
+      {
+        // On a phone a name opens a page of its own; on a laptop it opens beside the grid.
+        spot: "record.person",
+        when: "laptop",
+      },
+    ],
+  },
   setUp: {
     forWhom: "admin",
     page: "/house/johns",
@@ -205,10 +224,12 @@ export function toursFor(facts: TourFacts): TourId[] {
   });
 }
 
-/** The tour for the page you're on (Today, Week or House), for the Help sheet's first button. */
+/** The pages with a tour of their own, for the Help sheet's first button. */
+const PAGE_TOURS: Partial<Record<string, TourId>> = { "/": "today", "/today": "today", "/week": "week", "/week/record": "record", "/house": "house" };
+
+/** The tour for the page you're on (Today, Week, Track record or House), for the Help sheet's first button. */
 export function tourForPage(path: string): TourId | null {
-  const page = path.replace(/\/+$/, "") || "/";
-  return page === "/today" || page === "/" ? "today" : page === "/week" ? "week" : page === "/house" ? "house" : null;
+  return PAGE_TOURS[path.replace(/\/+$/, "") || "/"] ?? null;
 }
 
 /** "2 of 4". */
