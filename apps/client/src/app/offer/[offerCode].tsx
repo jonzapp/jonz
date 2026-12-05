@@ -12,7 +12,7 @@ import { ButtonRow } from '@/components/button-row';
 import { Door, Sign, SignHeading } from '@/components/front-door/door';
 import { PageTitle } from '@/components/page-title';
 import { ReadFailed } from '@/components/read-state';
-import { Row } from '@/components/row';
+import { Row, RowTick } from '@/components/row';
 import { SignInPanel } from '@/components/sign-in-panel';
 import { Body, Meta } from '@/components/text';
 import { useMembership } from '@/hooks/use-membership';
@@ -100,7 +100,16 @@ function LiveOffer({ view, signedIn, onSignIn }: { view: OfferView; signedIn: bo
               key={p.plan}
               title={p.label}
               meta={p.then ?? undefined}
-              trailing={p.first}
+              trailing={
+                view.prices.length > 1 && signedIn ? (
+                  <View style={styles.price}>
+                    <Body>{p.first}</Body>
+                    <RowTick on={plan === p.plan} />
+                  </View>
+                ) : (
+                  p.first
+                )
+              }
               selected={view.prices.length > 1 && signedIn ? plan === p.plan : undefined}
               onPress={view.prices.length > 1 && signedIn ? () => setPlan(p.plan) : undefined}
               testID={`offer-price-${p.plan}`}
@@ -151,6 +160,7 @@ function LiveOffer({ view, signedIn, onSignIn }: { view: OfferView; signedIn: bo
 }
 
 const styles = StyleSheet.create({
+  price: { flexDirection: 'row', alignItems: 'center', gap: SPACE.sm },
   prices: { gap: SPACE.xs },
   group: { gap: SPACE.sm },
 });

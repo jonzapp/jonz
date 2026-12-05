@@ -86,8 +86,8 @@ export function TableHead({ columns, inside = false, spoken = false, testID }: {
 /**
  * One row of a Table: a cell for each column, in order. A string is set
  * in Body (muted where `quiet` names its column), anything else as it is.
- * The whole row is one button that opens the entry; the chosen one is on
- * the tint with an ink edge, as a picked row is in the side panel's list.
+ * The whole row is one button that opens the entry; the chosen one has an
+ * ink edge and no fill, as the open row of any list beside its panel.
  */
 export function TableRow({
   columns,
@@ -120,7 +120,7 @@ export function TableRow({
   const ring = (set: object) => (onPress && Platform.OS === 'web' ? ({ dataSet: set } as object) : {});
   const line = <TableCells columns={columns} cells={cells} quiet={quiet} strong={strong} />;
   return (
-    <View style={[chosen && { backgroundColor: colors.secondary }]} testID={testID} {...ring(RING_ROW_HOLDER)}>
+    <View testID={testID} {...ring(RING_ROW_HOLDER)}>
       <Hairline />
       {chosen ? <View aria-hidden pointerEvents="none" style={[styles.edge, { backgroundColor: colors.foreground }]} /> : null}
       {onPress ? (
