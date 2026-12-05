@@ -75,7 +75,7 @@ it("lets an app in through Jonz's consent page, and then only through /mcp", asy
   const person = await signedInUser("Connecting");
   const { data: details, error } = await person.db.auth.oauth.getAuthorizationDetails(authorizationId);
   expect(error).toBeNull();
-  expect(details).toMatchObject({ client: { id: clientId, name: "Test MCP client" }, redirect_uri: BACK });
+  expect(details).toMatchObject({ client: { id: clientId, name: app.client_name }, redirect_uri: BACK });
   const { data: allowed } = await person.db.auth.oauth.approveAuthorization(authorizationId, { skipBrowserRedirect: true });
   const back = new URL(allowed!.redirect_url);
   expect(back.origin + back.pathname).toBe(BACK);
