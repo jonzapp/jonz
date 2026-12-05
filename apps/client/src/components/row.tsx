@@ -1,7 +1,7 @@
 import { withAlpha } from '@app/core';
 import { Link, type Href } from 'expo-router';
-import { ChevronRightIcon, type LucideIcon } from 'lucide-react-native';
-import { createContext, isValidElement, useContext, useState, type ReactNode } from 'react';
+import { CheckIcon, ChevronRightIcon, type LucideIcon } from 'lucide-react-native';
+import { isValidElement, useState, type ReactNode } from 'react';
 import { Platform, Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { RING_ROW, RING_ROW_HOLDER } from '@/components/focus-rings';
@@ -13,14 +13,6 @@ import { HAIR, LEADING, MARK_GAP, pressTint, ROW_GAP, ROW_MIN, SPACE, TABULAR, T
 
 /** A row with a meta line comes out this tall; one without, ROW_MIN. */
 const TWO_LINES = 64;
-
-/** Whether the row drawing this sits on the tint (yours, or the one picked). */
-const TintContext = createContext(false);
-
-/** Whether what's drawing sits on a tinted row: a housemate's plate, the tint itself, would vanish there. */
-export function useOnTint(): boolean {
-  return useContext(TintContext);
-}
 
 /**
  * Whether a slot holds its own control (a TickBox, a TextButton, a
@@ -54,16 +46,18 @@ interface RowProps {
   href?: Href;
   /** Pushes a page: a muted chevron at the end. */
   chevron?: boolean;
-  /** The neutral tint behind your own row (the Table's "You"); `hivis`, a faint amber, behind a Wall flag still open. */
-  tint?: boolean | 'hivis';
+  /** `hivis`, a faint amber, behind a Wall flag still open. No other row is filled: yours, a chosen one and the open one say so in their words, a tick or an ink edge. */
+  tint?: 'hivis';
+  /** The one the keys will open (a search's suggestion under the arrows): the same wash as the mouse over it. */
+  lit?: boolean;
   /** The 4pt hazard-tape edge of an overdue or missed John: the only coloured edge in the app. */
   hazardEdge?: boolean;
   /** `hazard` sets the title in hazard: a destructive row (Leave, Remove), on the card colour only. */
   tone?: 'ink' | 'hazard';
   disabled?: boolean;
-  /** One of several to choose from: a radio, checked and tinted when chosen. Needs `onPress`. */
+  /** One of several to choose from: a radio, checked when chosen. Needs `onPress`; the caller shows the tick (no fill). */
   selected?: boolean;
-  /** The one of a list that's open beside it on a laptop: on the tint with an ink edge, `aria-current`. */
+  /** The one of a list that's open beside it on a laptop: an ink edge, no fill, `aria-current`. */
   current?: boolean;
   /** How many lines the title may take before it's cut short: 2 for a John's name or a sentence (a Wall row). */
   titleLines?: 1 | 2;
@@ -97,9 +91,10 @@ interface RowProps {
  * never squeezes the title out. With `onPress` or `href` it is a button or a link a whole
  * thumb tall, `chevron` when it pushes a page. `selected` (true or false)
  * makes it one of several to choose from, a radio (`aria-checked`), the
- * chosen one on the tint; put the rows in a radiogroup. `current` marks the
- * one open beside its list on a laptop (a guide topic), on the tint with an
- * ink edge, as a chosen row of an owner's table is. A `leading` or
+ * chosen one with a tick the caller gives it; put the rows in a radiogroup.
+ * `current` marks the one open beside its list on a laptop with an ink edge,
+ * as a chosen row of an owner's table is. No row is filled to stand out: a
+ * fill would run past the inset hairlines (Highlighted rows B, 5 Dec). A `leading` or
  * `trailing` element that has its own `onPress`, `href`, `onChange` or
  * `onValueChange` is its own control and sits beside the row's press target,
  * never inside it; `leadingControl` / `trailingControl` say so outright for
@@ -118,7 +113,8 @@ export function Row({
   onLongPress,
   href,
   chevron = false,
-  tint = false,
+  tint,
+  lit = false,
   hazardEdge = false,
   tone = 'ink',
   disabled = false,
@@ -142,7 +138,6 @@ export function Row({
   const leadingOutside = pressable && (leadingControl ?? looksLikeControl(leading));
   const trailingOutside = pressable && (trailingControl ?? looksLikeControl(trailing));
   const hasMeta = (meta != null && meta !== '') || lid != null;
-  const tinted = tint === true || selected === true || current;
 
   const leadingSlot = leading != null ? <View style={styles.leading}>{leading}</View> : null;
   // On a top-lined row, how far the words' first line sits below the slot's top, to share its centre.
@@ -191,11 +186,10 @@ export function Row({
         styles.row,
         top && styles.topped,
         { minHeight: hasMeta ? TWO_LINES : ROW_MIN, paddingHorizontal: inset },
-        tinted && { backgroundColor: colors.secondary },
         tint === 'hivis' && { backgroundColor: withAlpha(colors.hivis, scheme === 'dark' ? 0.12 : 0.16) },
       ]}
     >
-      {pressed || (hovered && !disabled) ? (
+      {pressed || lit || (hovered && !disabled) ? (
         <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: pressTint(colors) }]} testID={testID ? `${testID}-tint` : undefined} />
       ) : null}
       <Hairline />
@@ -205,11 +199,9 @@ export function Row({
           <HazardTape tone="hazard" width={4} height="100%" />
         </View>
       ) : null}
-      <TintContext.Provider value={tinted}>
-        {leadingOutside ? leadingSlot : null}
-        {body}
-        {trailingOutside ? trailingItem : null}
-      </TintContext.Provider>
+      {leadingOutside ? leadingSlot : null}
+      {body}
+      {trailingOutside ? trailingItem : null}
     </View>
   );
 }
@@ -295,6 +287,16 @@ function RowTarget({
   );
 }
 
+/**
+ * The tick that says which of several rows is chosen, as a Select's list
+ * does: ink, at the trailing end, or an empty slot as wide so the others'
+ * values line up. A chosen row has no fill.
+ */
+export function RowTick({ on }: { on: boolean }) {
+  const { colors } = useTheme();
+  return on ? <CheckIcon size={20} color={colors.foreground} aria-hidden testID="row-tick" /> : <View style={styles.noTick} />;
+}
+
 /** A row's leading icon: 24pt ink, centred in the 32pt slot, silent to a screen reader. */
 export function RowIcon({ icon: Icon }: { icon: LucideIcon }) {
   const { colors } = useTheme();
@@ -323,6 +325,7 @@ const styles = StyleSheet.create({
   metaText: { flexShrink: 1, minWidth: 0 },
   value: { flexShrink: 1, maxWidth: '60%', textAlign: 'right', ...TABULAR },
   edge: { position: 'absolute', left: 0, top: 0, bottom: 0, width: 4 },
+  noTick: { width: 20 },
   // The open one's ink edge, as on a chosen row of an owner's table.
   current: { position: 'absolute', left: 0, top: 0, bottom: 0, width: 3 },
 });

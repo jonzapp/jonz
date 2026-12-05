@@ -3,7 +3,6 @@ import { useState } from 'react';
 import { Animated, Image, StyleSheet, Text, View } from 'react-native';
 
 import { useFadeIn } from '@/components/photo';
-import { useOnTint } from '@/components/row';
 import { usePhoto } from '@/hooks/photos';
 import { HAIR, useTheme } from '@/theme';
 
@@ -14,8 +13,7 @@ const SMALLEST = 24;
  * A housemate on a round plate: the photo from the account they signed in
  * with (Google's, or Microsoft's), found by `userId` among the house's
  * people. Without one, or while it won't load, their initials: theirs on the
- * neutral tint (on the card colour where the row itself is tinted, so the
- * plate still shows), yours on an ink plate with light letters (never
+ * neutral tint, yours on an ink plate with light letters (never
  * amber). 32 in a row's leading slot, 24 in a header, and never smaller
  * than 24.
  */
@@ -31,7 +29,6 @@ export function Avatar({
   size?: number;
 }) {
   const { colors, type } = useTheme();
-  const onTint = useOnTint();
   const size = Math.max(asked, SMALLEST);
   const photo = usePhoto(userId);
   // The address that failed, so a new photo gets its own try.
@@ -47,7 +44,7 @@ export function Avatar({
           width: size,
           height: size,
           borderRadius: size / 2,
-          backgroundColor: me ? colors.foreground : onTint ? colors.card : colors.secondary,
+          backgroundColor: me ? colors.foreground : colors.secondary,
         },
       ]}
     >

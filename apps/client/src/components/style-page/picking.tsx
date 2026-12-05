@@ -6,7 +6,7 @@ import { Combobox } from '@/components/combobox';
 import { CommandCard } from '@/components/command-box';
 import { Field } from '@/components/field';
 import { GroupItem } from '@/components/group';
-import { Row } from '@/components/row';
+import { Row, RowTick } from '@/components/row';
 import { Select } from '@/components/select';
 import { commandGroups, type CommandHouse } from '@/components/shell/command-hits';
 import { Slider } from '@/components/slider';
@@ -66,6 +66,7 @@ export function Picking() {
               <Row
                 key={c}
                 title={c}
+                trailing={<RowTick on={c === city} />}
                 selected={c === city}
                 onPress={() => {
                   setCity(c);

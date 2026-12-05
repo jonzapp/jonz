@@ -348,11 +348,11 @@ describe('your open John', () => {
 
       await fireEvent.press(choice);
       expect(choice).toBeChecked();
-      // Ticked at the end of its row, which takes the tint; the owner's initials keep a plate that shows on it.
+      // Ticked at the end of its row, never filled; the owner's initials keep their plate.
       expect(within(choice).getByTestId('swap-chosen')).toBeOnTheScreen();
       const row = within(body).getByTestId('swap-choice');
-      expect(row).toHaveStyle({ backgroundColor: BIN_NIGHT.light.secondary });
-      expect(within(row).getByTestId('avatar', { includeHiddenElements: true })).toHaveStyle({ backgroundColor: BIN_NIGHT.light.card });
+      expect(row).not.toHaveStyle({ backgroundColor: BIN_NIGHT.light.secondary });
+      expect(within(row).getByTestId('avatar', { includeHiddenElements: true })).toHaveStyle({ backgroundColor: BIN_NIGHT.light.secondary });
       await fireEvent.press(within(body).getByRole('button', { name: words('john.swap.swap') }));
       expect(spendSwap).toHaveBeenCalledWith('a1', 'a4');
       // The John is Sam's now: the sheet goes.

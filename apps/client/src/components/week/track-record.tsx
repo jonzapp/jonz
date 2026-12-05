@@ -19,8 +19,8 @@ const MIN_COLUMNS = 5;
  * columns, as many as the longest row holds (at least a month's worth, so
  * two weeks aren't two slabs; at most a quarter's), so they line up down
  * the page. A row opens that person's breakdown: on a phone as a page of its
- * own, on a laptop beside the grid, where `chosenId`'s row is on the tint
- * with an ink edge. `foot` is the grid's last line, inside it: its key.
+ * own, on a laptop beside the grid, where `chosenId`'s row has an ink edge
+ * and no fill. `foot` is the grid's last line, inside it: its key.
  */
 export function RecordGrid({
   rows,
@@ -95,7 +95,7 @@ function RecordLine({
       onPressIn={() => setPressed(true)}
       onPressOut={() => setPressed(false)}
       testID="record-row"
-      style={[styles.row, { paddingHorizontal: inset }, (pressed || chosen) && { backgroundColor: colors.secondary }]}
+      style={[styles.row, { paddingHorizontal: inset }, pressed && { backgroundColor: colors.secondary }]}
     >
       <Hairline />
       {chosen ? <View aria-hidden pointerEvents="none" style={[styles.chosen, { backgroundColor: colors.foreground }]} /> : null}
