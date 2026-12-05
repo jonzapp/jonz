@@ -122,8 +122,8 @@ describe("periodChoices", () => {
 
 describe("periodLabel", () => {
   it("names a past span as its Select does, and nothing for now", () => {
-    expect(periodLabel("year", "2025-12", input(), words)).toBe("2025");
-    expect(periodLabel("month", "2026-09", input(), words)).toBe("September 2026");
-    expect(periodLabel("month", null, input(), words)).toBeNull();
+    expect(periodLabel(periodChoices("year", input(), words), "2025-12")).toBe("2025");
+    expect(periodLabel(periodChoices("month", input(), words), "2026-09")).toBe("September 2026");
+    expect(periodLabel(periodChoices("month", input(), words), null)).toBeNull();
   });
 });

@@ -41,7 +41,7 @@ export function usePersonRecord(houseId: string, userId: string, { personId, spa
   const nameOf = (id: string) => members.find((m) => m.userId === id)?.name ?? words('week.record.someoneGone');
   const name = you ? words('week.record.you', { name: nameOf(personId) }) : nameOf(personId);
   const input = view && rows.data ? recordInput(rows.data, view) : null;
-  const then = input ? recordThen(input, span, param, words) : null;
+  const then = input ? recordThen(input, { span, param }, words) : null;
   const breakdown =
     input && then
       ? recordBreakdown(then.input, span, personId, (id) => (id === userId ? words('week.record.you', { name: nameOf(id) }) : nameOf(id)), words)

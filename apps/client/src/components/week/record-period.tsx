@@ -16,9 +16,9 @@ export function recordInput(rows: RecordRows, view: HouseView): RecordInput {
  * input to add up, the span it names (null for the one going on now), and
  * what a past one is called ("September 2026", "2025").
  */
-export function recordThen(input: RecordInput, span: RecordSpan, param: string | null, words: Words) {
+export function recordThen(input: RecordInput, { span, param }: { span: RecordSpan; param: string | null }, words: Words) {
   const at = readAt(span, param, input);
-  return { input: recordAt(input, span, at), at, label: periodLabel(span, at, input, words) };
+  return { input: recordAt(input, span, at), at, label: periodLabel(periodChoices(span, input, words), at) };
 }
 
 /**

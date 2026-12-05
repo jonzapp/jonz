@@ -45,7 +45,7 @@ function RecordFor({ houseId, userId, span, open, at: param }: { houseId: string
   const members = view?.snapshot.members ?? [];
   const nameOf = (id: string) => members.find((m) => m.userId === id)?.name ?? words('week.record.someoneGone');
   const input = view && rows.data ? recordInput(rows.data, view) : null;
-  const then = input ? recordThen(input, span, param, words) : null;
+  const then = input ? recordThen(input, { span, param }, words) : null;
   const record = then ? trackRecord(then.input, span, words) : null;
 
   return (

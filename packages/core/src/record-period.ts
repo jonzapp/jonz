@@ -73,7 +73,7 @@ export function periodChoices(span: RecordSpan, input: Dated, words: Words): Per
 }
 
 /** What a past span is called, as its Select names it ("November 2026", "2025"); null for now, which names itself. */
-export function periodLabel(span: RecordSpan, at: string | null, input: Dated, words: Words): string | null {
+export function periodLabel(choices: PeriodChoice[], at: string | null): string | null {
   if (at === null) return null;
-  return periodChoices(span, input, words).find((c) => c.at === at)?.label ?? null;
+  return choices.find((c) => c.at === at)?.label ?? null;
 }
