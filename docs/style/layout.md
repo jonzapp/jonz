@@ -122,8 +122,10 @@ still look right stretched (content capped, nothing pinned to far edges).
   line at 28 (THIS WEEK beside three buttons at 320, a housemate's long name),
   it goes a step smaller, the Lead's 22, still Black caps, on one line, so
   the bar keeps its 52 and lines up with the Ask Jonz panel's beside it;
-  only where that won't fit either does it take two lines, and the bar
-  grows to hold them. (Review card 4, 4 Dec)
+  where that won't fit either, as small as it must be on one line, down to
+  the RowTitle's 17; and only past that two lines of 16, which still sit
+  inside the bar's 52, so the bar never grows. (Review card 4, 4 Dec; never
+  grows, Glyn, 5 Dec)
 - **The question mark and the sparkles are icons alone**, on a phone and a
   laptop, named only for a screen reader: no "Help" or "Ask Jonz" beside
   them. (Glyn, 4 Dec, in place of review card 4's names)
