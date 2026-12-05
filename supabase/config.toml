@@ -381,12 +381,12 @@ enabled = false
 # Supabase's OAuth 2.1 server, for apps people connect to Jonz over MCP
 # (docs/specs/operation-registry.md, "MCP"). The consent page is the app's
 # own, at site_url + this path; production's settings are Provision's
-# (scripts/provision/lib.mjs, OAUTH_SERVER). Any MCP client may register
-# itself, as MCP's authorization spec expects.
+# (scripts/provision/lib.mjs, OAUTH_SERVER). Supabase's open registration is
+# off: apps register through the API's /oauth/register (apps/api/lib/mcp/oauth.ts).
 [auth.oauth_server]
 enabled = true
 authorization_url_path = "/oauth/consent"
-allow_dynamic_registration = true
+allow_dynamic_registration = false
 
 [edge_runtime]
 enabled = true

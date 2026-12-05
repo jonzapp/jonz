@@ -1,7 +1,7 @@
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 
 import { OPERATIONS, wordsFor } from "@app/core";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
 import postgres from "postgres";
 
 import { CLIENT_URL, cleanUp, undealtHouseInClient } from "./auth";
@@ -24,6 +24,8 @@ const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL!;
 const ANON_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
 const DB_URL = process.env.DB_URL ?? "postgresql://postgres:postgres@127.0.0.1:54342/postgres";
 const BACK = "http://localhost:9999/callback";
+/** The API itself (playwright.config.ts's first server), where apps register. */
+const API_URL = "http://localhost:3205";
 
 const made: string[] = [];
 test.afterAll(async () => {
@@ -41,22 +43,41 @@ async function shoot(page: Page, name: string) {
   await page.emulateMedia({ colorScheme: "light" });
 }
 
-/** An app registers itself and asks to sign in: the consent page's authorization_id. */
-async function anAppAsks(name: string): Promise<string> {
+/**
+ * An app registers itself and asks to sign in: the consent page's
+ * authorization_id. It registers as Claude does, at the registration
+ * endpoint the API's own sign-in metadata names (Supabase's open
+ * registration is off), and asking twice gets the same app back.
+ */
+async function anAppAsks(name: string, request: APIRequestContext): Promise<string> {
   const auth = (path: string, init: RequestInit = {}) =>
     fetch(`${SUPABASE_URL}/auth/v1${path}`, { ...init, redirect: "manual", headers: { apikey: ANON_KEY, ...(init.headers ?? {}) } });
-  const registered = await auth("/oauth/clients/register", {
+  const meta = (await (await request.get(`${API_URL}/.well-known/oauth-authorization-server`)).json()) as { registration_endpoint: string };
+  expect(new URL(meta.registration_endpoint).pathname).toBe("/oauth/register");
+  const register = async () => {
+    const res = await request.post(`${API_URL}/oauth/register`, {
+      data: { client_name: name, client_uri: "https://example.com", redirect_uris: [BACK], token_endpoint_auth_method: "none", grant_types: ["authorization_code"], response_types: ["code"] },
+    });
+    expect(res.status()).toBe(201);
+    return ((await res.json()) as { client_id: string }).client_id;
+  };
+  const clientId = await register();
+  expect(await register()).toBe(clientId);
+  // Anywhere but Claude, ChatGPT or this computer is turned away, and so is Supabase's own registration.
+  const elsewhere = await request.post(`${API_URL}/oauth/register`, { data: { client_name: name, redirect_uris: ["https://evil.example/cb"], token_endpoint_auth_method: "none" } });
+  expect(elsewhere.status()).toBe(400);
+  const direct = await auth("/oauth/clients/register", {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ client_name: name, client_uri: "https://example.com", redirect_uris: [BACK], token_endpoint_auth_method: "none", grant_types: ["authorization_code"], response_types: ["code"] }),
+    body: JSON.stringify({ client_name: name, redirect_uris: [BACK], token_endpoint_auth_method: "none" }),
   });
-  const { client_id: clientId } = (await registered.json()) as { client_id: string };
+  expect(direct.ok).toBe(false);
   const challenge = createHash("sha256").update(randomBytes(32).toString("base64url")).digest("base64url");
   const asked = await auth(`/oauth/authorize?response_type=code&client_id=${clientId}&redirect_uri=${encodeURIComponent(BACK)}&state=s1&code_challenge=${challenge}&code_challenge_method=S256`);
   return new URL(asked.headers.get("location")!).searchParams.get("authorization_id")!;
 }
 
-test("connects an app on Jonz's consent page, lists it on You, and approves what it can't undo", async ({ browser }) => {
+test("connects an app on Jonz's consent page, lists it on You, and approves what it can't undo", async ({ browser, request }) => {
   const context = await browser.newContext();
   const { userId, houseId } = await undealtHouseInClient(context, "Sam Okafor", "Okafor House", ["Bins"]);
   made.push(userId);
@@ -64,7 +85,7 @@ test("connects an app on Jonz's consent page, lists it on You, and approves what
 
   // The consent page: the app by name, and Allow back to it with a code.
   const app = `Notes ${randomUUID().slice(0, 4)}`;
-  const authorizationId = await anAppAsks(app);
+  const authorizationId = await anAppAsks(app, request);
   await page.route(`${BACK}**`, (route) => route.fulfill({ status: 200, body: "back in the app" }));
   await page.goto(`/oauth/consent?authorization_id=${authorizationId}`);
   await expect(page.getByRole("heading", { name: words('people.consent.heading', { app }) })).toBeVisible();

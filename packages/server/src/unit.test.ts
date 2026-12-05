@@ -4,6 +4,7 @@ import { z } from "zod";
 
 import { tokenVerifier } from "./auth";
 import { checkClient, parseClient } from "./client";
+import { allowedClientIds, clientAllowed } from "./clients";
 import { defaultRpcArgs, fromDatabase, requestHash, type ApiOperation } from "./executor";
 import { openApi, pathKeys } from "./openapi";
 import { answersSafely, Problem, problemResponse } from "./problem";
@@ -147,5 +148,20 @@ describe("OpenAPI", () => {
     expect(post["x-jonz-permission"]).toBe("johns:write");
     expect(post["x-jonz-destructive"]).toBe(true);
     expect(post.responses["201"]).toBeDefined();
+  });
+});
+
+describe("the connected apps allow-list (MCP_CLIENT_IDS)", () => {
+  it("reads comma-separated ids, and nothing set as no list", () => {
+    expect(allowedClientIds(" a, b ,,c ")).toEqual(["a", "b", "c"]);
+    expect(allowedClientIds("")).toBeNull();
+    expect(allowedClientIds(undefined)).toBeNull();
+  });
+
+  it("lets Jonz's own sign-in through always, and an app only when listed or with no list", () => {
+    expect(clientAllowed(null, ["a"])).toBe(true);
+    expect(clientAllowed("a", ["a"])).toBe(true);
+    expect(clientAllowed("b", ["a"])).toBe(false);
+    expect(clientAllowed("b", null)).toBe(true);
   });
 });

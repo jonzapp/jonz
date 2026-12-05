@@ -182,10 +182,11 @@ describe("/mcp", () => {
   });
 
   it("names Supabase Auth as where to sign in, and only scopes it can issue", () => {
-    const meta = protectedResource("https://api.jonz.app", "https://x.supabase.co/");
+    const meta = protectedResource("https://api.jonz.app");
     expect(meta.resource).toBe("https://api.jonz.app/mcp");
     expect(meta.resource).toBe(MCP_ADDRESS); // what jonz.app/help and You tell people to paste
-    expect(meta.authorization_servers).toEqual(["https://x.supabase.co/auth/v1"]);
+    // api.jonz.app is its own authorization server, so apps register there, not with Supabase (lib/mcp/oauth.ts).
+    expect(meta.authorization_servers).toEqual(["https://api.jonz.app"]);
     // Supabase's OAuth server turns a sign-in away over any scope not in this list
     // (supabase/auth internal/models/oauth_scope.go), and Claude asks for all we name.
     const supabaseScopes = ["openid", "email", "profile", "phone", "offline_access"];
