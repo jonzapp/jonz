@@ -23,11 +23,14 @@ export default function DescribeScreen() {
     <AskJonz
       houseId={house!.id}
       userId={session!.user.id}
-      bar={({ title, lead, actions, back }) => (
+      bar={({ title, unseen, lead, actions, back }) => (
         <>
           {/* Your chats goes back to the chat, which goes back to House. */}
           <TitleBar
             title={title}
+            unseen={unseen}
+            // The chat's own page: no sparkles to open it again.
+            ask={false}
             lead={lead}
             back={back ? undefined : '/house'}
             onBack={back?.onPress}

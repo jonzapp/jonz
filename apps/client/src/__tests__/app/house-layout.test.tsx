@@ -33,11 +33,11 @@ jest.mock('@/hooks/use-membership', () => ({
 }));
 // The chat with Jonz itself, which the side panel holds from laptop width.
 jest.mock('@/components/house/ask-jonz', () => ({
-  AskJonz: ({ bar }: { bar: (title: string) => React.ReactNode }) => {
+  AskJonz: ({ bar }: { bar: (bar: import('@/components/house/ask-jonz').AskBar) => React.ReactNode }) => {
     const { Text: Words, View: Box } = jest.requireActual('react-native');
     return (
       <Box>
-        {bar('Ask Jonz')}
+        {bar({ title: 'Ask Jonz', unseen: true, lead: null, actions: null, back: null })}
         <Words>Chat with Jonz</Words>
       </Box>
     );

@@ -13,12 +13,13 @@ export function askPanelWidth(windowWidth: number): number {
   return Math.min(PANEL, windowWidth * PANEL_SHARE);
 }
 
-export const AskPanelContext = createContext<{ open: boolean; setOpen: (open: boolean) => void } | null>(null);
+/** `canAsk`: whether this person may use the chat, so every page's bar carries the sparkles. */
+export const AskPanelContext = createContext<{ open: boolean; setOpen: (open: boolean) => void; canAsk?: boolean } | null>(null);
 
 /** Whether the chat with Jonz is open beside the page; the house layout holds it for every tab. */
-export function AskPanelProvider({ children }: { children: ReactNode }) {
+export function AskPanelProvider({ canAsk = false, children }: { canAsk?: boolean; children: ReactNode }) {
   const [open, setOpen] = useState(false);
-  const value = useMemo(() => ({ open, setOpen }), [open]);
+  const value = useMemo(() => ({ open, setOpen, canAsk }), [open, canAsk]);
   return <AskPanelContext.Provider value={value}>{children}</AskPanelContext.Provider>;
 }
 
