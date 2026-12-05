@@ -1,9 +1,10 @@
+import { withAlpha } from '@app/core';
 import { useState, type ReactNode } from 'react';
 import { Platform, Pressable, StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
 
 import type { ButtonIcon } from '@/components/button';
 import { RING_EDGE, RING_PART_SHOWN } from '@/components/focus-rings';
-import { focusRing, FONT, pressTint, RADIUS, SPACE, TAP, useTheme } from '@/theme';
+import { focusRing, FONT, ICON_PRESS_FADE, pressTint, RADIUS, SPACE, TAP, useTheme } from '@/theme';
 
 /**
  * The edged box a text box is (shadcn's Input group), with something at its
@@ -92,8 +93,9 @@ export function InputGroup({
 /**
  * A button inside an InputBox, at its end: its icon (and `label`, when it
  * has words, as Copy has), as tall as the box inside its edge and a thumb
- * wide at least, washed with ink under the finger or the mouse. `spoken` is
- * what a screen reader hears.
+ * wide at least. Under the finger or the mouse one with words is washed
+ * with ink; an icon alone (show the password) only fades its glyph, as every
+ * icon alone does (ICON_PRESS_FADE). `spoken` is what a screen reader hears.
  */
 export function InputButton({
   icon: Icon,
@@ -121,9 +123,9 @@ export function InputButton({
       onHoverOut={() => setLit(false)}
       testID={testID}
       {...(Platform.OS === 'web' ? ({ dataSet: RING_EDGE } as object) : {})}
-      style={[styles.button, lit && { backgroundColor: pressTint(colors) }]}
+      style={[styles.button, lit && label ? { backgroundColor: pressTint(colors) } : null]}
     >
-      <Icon size={20} color={colors.foreground} aria-hidden />
+      <Icon size={20} color={lit && !label ? withAlpha(colors.foreground, ICON_PRESS_FADE) : colors.foreground} aria-hidden />
       {label ? <Text style={[type.body, styles.bold, { color: colors.foreground }]}>{label}</Text> : null}
     </Pressable>
   );

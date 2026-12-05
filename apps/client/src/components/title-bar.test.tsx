@@ -4,7 +4,6 @@ import type { ReactElement } from 'react';
 import { useWindowDimensions, View } from 'react-native';
 
 import { AskPanelContext } from '@/hooks/use-ask-jonz';
-import { TAP } from '@/theme';
 
 import { TourContext, type TourControls } from './tour/tour-context';
 import { MoreButton, TitleBar } from './title-bar';
@@ -24,7 +23,7 @@ const toChat = jest.fn();
 const routes = {
   'house/index': () => (
     <View>
-      <TitleBar title="Flat 3" sub="2 housemates" right={<MoreButton onPress={more} />} />
+      <TitleBar title="Flat 3" right={<MoreButton onPress={more} />} />
       <Link href="/house/wall">To the Wall</Link>
     </View>
   ),
@@ -44,7 +43,7 @@ it("is the screen's one heading", async () => {
   expect(bar.queryByRole('button', { name: words('common.shell.back') })).toBeNull();
 });
 
-it('never cuts a title off: one too long for its line goes a step smaller over two lines, and back when there is room', async () => {
+it('never cuts a title off: one too long for its line goes smaller on its one line, and back when there is room', async () => {
   await renderRouter(routes, { initialUrl: '/week' });
   const title = screen.getByRole('header', { name: 'This week' });
   expect(title).toHaveProp('numberOfLines', 1);
@@ -53,8 +52,9 @@ it('never cuts a title off: one too long for its line goes a step smaller over t
   await fireEvent(screen.getByTestId('title-measure', { includeHiddenElements: true }), 'layout', { nativeEvent: { layout: { width: 165, height: 32 } } });
   expect(screen.queryByTestId('title-measure', { includeHiddenElements: true })).toBeNull();
   expect(screen.getAllByText('This week')).toHaveLength(1);
-  expect(title).toHaveProp('numberOfLines', 2);
-  expect(title).toHaveStyle({ fontSize: 22 });
+  // 165 at 28 is about 130 at 22, still too wide for 132 with its spare: 21 fills it, on one line.
+  expect(title).toHaveProp('numberOfLines', 1);
+  expect(title).toHaveStyle({ fontSize: 21 });
   // Turned to a laptop's width, it fits on one line at its own size again.
   await fireEvent(screen.getByTestId('title-room'), 'layout', { nativeEvent: { layout: { width: 600, height: 36 } } });
   expect(title).toHaveProp('numberOfLines', 1);
@@ -113,15 +113,19 @@ it('fits a word too long for its line even a step smaller, whole and smaller sti
   expect(title).toHaveStyle({ fontSize: 17 });
 });
 
-it('measures a long title\'s longest word too, so two lines never break one', async () => {
+it('takes two small lines inside the bar for a title too long for one line at 17, its longest word whole', async () => {
   await renderRouter({ long: () => <TitleBar title="Floors vacuuming" back="/house" /> }, { initialUrl: '/long' });
   const title = screen.getByRole('header', { name: 'Floors vacuuming' });
   await fireEvent(screen.getByTestId('title-room'), 'layout', { nativeEvent: { layout: { width: 140, height: 36 } } });
   await fireEvent(screen.getByTestId('title-measure', { includeHiddenElements: true }), 'layout', { nativeEvent: { layout: { width: 300, height: 32 } } });
   await fireEvent(screen.getByTestId('title-measure-word', { includeHiddenElements: true }), 'layout', { nativeEvent: { layout: { width: 200, height: 32 } } });
-  // VACUUMING alone is 200 at 28, about 157 at 22: too wide for 140, so both lines go to 19.
+  // 300 at 28 needs 12 to fit 140 on one line, under 17: two lines of 16 (19 apart, so both fit the bar's 52).
   expect(title).toHaveProp('numberOfLines', 2);
-  expect(title).toHaveStyle({ fontSize: 19 });
+  expect(title).toHaveStyle({ fontSize: 16, lineHeight: 19 });
+  // VACUUMING alone is 200 at 28: in a room of 100 even 16 is too wide for it, so both lines go to 13.
+  await fireEvent(screen.getByTestId('title-room'), 'layout', { nativeEvent: { layout: { width: 100, height: 36 } } });
+  expect(title).toHaveProp('numberOfLines', 2);
+  expect(title).toHaveStyle({ fontSize: 13 });
   expect(screen.queryByTestId('title-measure-word', { includeHiddenElements: true })).toBeNull();
 });
 
@@ -171,9 +175,8 @@ it('has no group on a pushed page with nothing to show', async () => {
   expect(screen.queryByTestId('bar-tools')).toBeNull();
 });
 
-it('carries a sub line and the screen menu', async () => {
+it('carries the screen menu', async () => {
   await renderRouter(routes, { initialUrl: '/house' });
-  expect(screen.getByText('2 housemates')).toBeOnTheScreen();
   await fireEvent.press(screen.getByRole('button', { name: words('common.shell.more') }));
   expect(more).toHaveBeenCalledTimes(1);
 });
@@ -193,19 +196,28 @@ it('goes to its fallback from a page opened cold', async () => {
   expect(screen.getByText('Flat 3')).toBeOnTheScreen();
 });
 
-it('names the place back goes to, above the title, a thumb tall', async () => {
+it('puts back at the leading edge, a chevron named for where it goes, in the one line every bar has', async () => {
   await renderRouter(
     { 'house/stake': () => <TitleBar title="The Stake" back="/house" backLabel={words('common.section.house')} /> },
     { initialUrl: '/house/stake' },
   );
   const bar = within(screen.getByTestId('title-bar'));
-  const back = bar.getByRole('button', { name: words('common.shell.backTo', { place: words('common.section.house') }) });
-  expect(back).toHaveStyle({ minHeight: TAP });
-  expect(within(back).getByText(words('common.section.house'))).toBeOnTheScreen();
-  // The title is still the bar's one heading, on its own line.
+  const lead = within(screen.getByTestId('bar-lead'));
+  const back = lead.getByRole('button', { name: words('common.shell.backTo', { place: words('common.section.house') }) });
+  expect(back).toBeOnTheScreen();
+  // A chevron alone: the place is said to a screen reader, not shown.
+  expect(bar.queryByText(words('common.section.house'))).toBeNull();
   expect(bar.getAllByRole('header')).toHaveLength(1);
-  expect(within(back).queryByRole('header')).toBeNull();
   expect(bar.getByRole('header', { name: 'The Stake' })).toBeOnTheScreen();
+});
+
+it("puts back first and a page's own leading button after it", async () => {
+  await renderRouter(
+    { ask: () => <TitleBar title="Ask Jonz" unseen back="/house" backLabel="House" lead={<MoreButton onPress={chats} testID="chats" />} /> },
+    { initialUrl: '/ask' },
+  );
+  const lead = within(screen.getByTestId('bar-lead'));
+  expect(lead.getAllByTestId(/^(back|chats)$/).map((b) => b.props.testID)).toEqual(['back', 'chats']);
 });
 
 it('puts a leading button before the Title, as chat apps put Your chats', async () => {

@@ -157,7 +157,7 @@ test("run a house from nothing on the phone", async ({ browser }) => {
   await expect(page).toHaveURL(new RegExp(`/house/people/${ben}$`));
   const person = page.getByTestId("person-screen");
   await person.getByTestId("toggle-admin").getByRole("button", { name: words("people.person.makeAdmin") }).click();
-  await expect(person.getByTestId("title-bar")).toContainText(words("people.person.role", { role: "admin" }));
+  await expect(person.getByTestId("top-line")).toContainText(words("people.person.role", { role: "admin" }));
   await expect(person.getByTestId("toggle-admin")).toContainText(words("people.person.makeMember"));
   await person.getByRole("button", { name: words('common.shell.backTo', { place: words('common.section.house') }) }).click();
   await expect(page).toHaveURL(/\/house$/);

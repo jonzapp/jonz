@@ -12,7 +12,7 @@ import { ReadFailed } from '@/components/read-state';
 import { Screen } from '@/components/screen';
 import { Section } from '@/components/section';
 import { Meta } from '@/components/text';
-import { TitleBar } from '@/components/title-bar';
+import { TitleBar, TopLine } from '@/components/title-bar';
 import { WallEventSheet } from '@/components/wall/event-sheet';
 import { WallEventRow, WallPhoto, wallScene } from '@/components/wall/wall-row';
 import { useUndoable } from '@/hooks/use-undoable';
@@ -137,7 +137,7 @@ function WallFor({ houseId, userId }: { houseId: string; userId: string }) {
 
   return (
     <Screen
-      bar={<TitleBar title={words('wall.page.title')} sub={words('wall.page.sub')} back="/house" backLabel={words('common.section.house')} />}
+      bar={<TitleBar title={words('wall.page.title')} back="/house" backLabel={words('common.section.house')} />}
       refreshing={refreshing}
       onRefresh={pull}
       onNearEnd={nearEnd(more)}
@@ -145,6 +145,7 @@ function WallFor({ houseId, userId }: { houseId: string; userId: string }) {
       testID="wall-screen"
     >
       <PageTitle page={words('wall.page.title')} />
+      <TopLine>{words('wall.page.sub')}</TopLine>
       {body}
       <WallEventSheet
         row={openRow ?? null}
