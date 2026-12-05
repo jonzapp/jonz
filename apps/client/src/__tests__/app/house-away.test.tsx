@@ -87,7 +87,7 @@ it('shows the month, each day saying how many are away', async () => {
   expect(panel.getByRole('button', { name: 'Monday 26 October, 2 away' })).toBeOnTheScreen();
   expect(panel.getByRole('button', { name: 'Wednesday 28 October, 1 away' })).toBeOnTheScreen();
   expect(panel.getByRole('button', { name: 'Thursday 29 October, everyone home' })).toBeOnTheScreen();
-  expect(panel.getByText(words('house.away.tapADay'))).toBeOnTheScreen();
+  expect(within(panel.getByTestId('away-key')).getByText(words('house.away.keyIntro'))).toBeOnTheScreen();
   // What was read starts a week back, so there's no going to September.
   expect(panel.getByRole('button', { name: words('house.away.earlierMonth') })).toBeDisabled();
   await fireEvent.press(panel.getByRole('button', { name: words('house.away.laterMonth') }));
@@ -146,18 +146,31 @@ it('calls your own trip yours on the calendar, and says when everyone is away', 
   expect(sheet.getByText(words('house.away.nobodyHome'))).toBeOnTheScreen();
 });
 
-it("says when nobody's away, and has no trips of yours to show", async () => {
+it("says when nobody's away, on the calendar and in Coming up", async () => {
   await open();
   expect(within(screen.getByTestId('away-panel')).getByText(words('house.away.nobody'))).toBeOnTheScreen();
-  expect(screen.queryByTestId('my-trips')).toBeNull();
+  expect(within(screen.getByTestId('house-trips')).getByText(words('house.away.nobodyAhead'))).toBeOnTheScreen();
+  expect(screen.queryByTestId('my-trip')).toBeNull();
+});
+
+it("lists everyone's trips to come, soonest first, with Cancel on yours only", async () => {
+  (loadAway as jest.Mock).mockResolvedValue({
+    today: '2026-10-21',
+    periods: [trip({ userId: 'priya' }), trip({ id: 'p2', startsOn: '2026-10-22', endsOn: '2026-10-23', note: null })],
+  });
+  await open();
+  const coming = within(screen.getByTestId('house-trips'));
+  expect(coming.getByText(words('house.away.comingUp'))).toBeOnTheScreen();
+  expect(coming.getByTestId('house-trip')).toHaveTextContent(/Sam.*22–23 Oct$/);
+  expect(within(coming.getByTestId('house-trip')).queryByRole('button')).toBeNull();
+  expect(coming.getByTestId('my-trip')).toHaveTextContent(new RegExp(`${words('house.away.you')}.*26–28 Oct, Lisbon`));
 });
 
 describe('your own trips', () => {
   it('cancels one that has not started', async () => {
     (loadAway as jest.Mock).mockResolvedValue({ today: '2026-10-21', periods: [trip({ userId: 'priya' })] });
     await open();
-    const mine = within(screen.getByTestId('my-trips'));
-    expect(mine.getByText(words('house.away.yours'))).toBeOnTheScreen();
+    const mine = within(screen.getByTestId('house-trips'));
     expect(mine.getByTestId('my-trip')).toHaveTextContent(/26–28 Oct.*Lisbon/);
     await fireEvent.press(mine.getByRole('button', { name: `${words('house.away.cancel')}, 26–28 Oct` }));
     expect(cancelAway).toHaveBeenCalledWith('p1');
@@ -180,7 +193,7 @@ describe('your own trips', () => {
     (cancelAway as jest.Mock).mockRejectedValue(new Error('That trip has already ended.'));
     await open();
     await fireEvent.press(screen.getByRole('button', { name: `${words('house.away.cancel')}, 26–28 Oct` }));
-    expect(await within(screen.getByTestId('my-trips')).findByRole('alert')).toHaveTextContent('That trip has already ended.');
+    expect(await within(screen.getByTestId('house-trips')).findByRole('alert')).toHaveTextContent('That trip has already ended.');
   });
 
   it('leaves out trips that are over', async () => {
@@ -189,7 +202,7 @@ describe('your own trips', () => {
       periods: [trip({ userId: 'priya', startsOn: '2026-10-10', endsOn: '2026-10-12' })],
     });
     await open();
-    expect(screen.queryByTestId('my-trips')).toBeNull();
+    expect(screen.queryByTestId('my-trip')).toBeNull();
     expect(within(screen.getByTestId('away-panel')).getByText(words('house.away.nobody'))).toBeOnTheScreen();
   });
 });

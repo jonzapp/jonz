@@ -276,16 +276,16 @@ describe('Tabs by job, on a phone', () => {
     expect(within(screen.getByTestId('admin-switch')).getByText('Audit log')).toBeVisible();
   });
 
-  it('shows no switch on a laptop, where the open tab unfolds its pages and the others stay folded', async () => {
+  it('shows no switch on a laptop, where every page is listed under its tab, open or not', async () => {
     (useWindowDimensions as jest.Mock).mockReturnValue(LAPTOP);
     await renderPages(ROUTES, '/admin/deletions');
     await untilRead(words);
     expect(screen.queryByTestId('admin-switch')).toBeNull();
-    expect(screen.getByTestId('admin-group-inbox')).toBeSelected();
     expect(screen.getByTestId('admin-nav-deletions')).toBeSelected();
-    expect(screen.getByTestId('admin-nav-inbox')).toBeVisible();
+    // Inbox is its own first page: its tab, not a second Inbox under it.
+    expect(screen.getByTestId('admin-group-inbox')).not.toBeSelected();
+    expect(screen.queryByTestId('admin-nav-inbox')).toBeNull();
     for (const key of ['overview', 'houses', 'send']) expect(screen.getByTestId(`admin-group-${key}`)).toBeVisible();
-    expect(screen.queryByTestId('admin-nav-audit')).toBeNull();
-    expect(screen.queryByTestId('admin-nav-messages')).toBeNull();
+    for (const key of ['audit', 'messages', 'notices', 'promotions']) expect(screen.getByTestId(`admin-nav-${key}`)).toBeVisible();
   });
 });

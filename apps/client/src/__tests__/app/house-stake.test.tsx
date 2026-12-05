@@ -1,4 +1,4 @@
-import { buildStake, type HistoryRow, wordsFor } from '@app/core';
+import { buildStake, dayName, type HistoryRow, wordsFor } from '@app/core';
 import { fireEvent, screen, waitFor, within } from 'expo-router/testing-library';
 
 import { loadHouse } from '@/api/board';
@@ -82,31 +82,66 @@ it('names the page and the stake, with the way back to House', async () => {
   expect(bar.getByRole('button', { name: words('common.shell.backTo', { place: words('common.section.house') }) })).toBeOnTheScreen();
 });
 
-it('starts on yours: your entries by month, each said in words', async () => {
+/** Pages the calendar back from this month (November, the pretend now's) to October. */
+async function toOctober() {
+  await fireEvent.press(screen.getByRole('button', { name: words('house.away.earlierMonth') }));
+  expect(screen.getByTestId('money-shown')).toHaveTextContent('October 2026');
+}
+
+it('opens on this month, as Who\'s away does, and says when nothing was late or missed in it', async () => {
   await open();
-  expect(screen.getAllByTestId('ledger-month').map((month) => within(month).getByRole('header').props.children)).toEqual([
-    'October 2026',
-    'September 2026',
-  ]);
-  const [missed, payment, share] = screen.getAllByTestId('ledger-entry');
-  expect(missed).toHaveTextContent(new RegExp(`Wipe the hob${words('house.stake.missed')}, Sun 18 Oct−£3`));
-  // A payment's amount unsigned: the ledger's sign would read being paid as a loss.
-  expect(payment).toHaveTextContent(
-    new RegExp(`${words('house.stake.paid', { from: 'Sam', to: words('house.stake.yourself') })}${words('house.stake.received', { day: 'Mon 12 Oct' })}£4$`),
-  );
-  expect(share).toHaveTextContent(new RegExp(`${words('house.stake.share')}Thu 1 Oct\\+£4`));
+  expect(screen.queryByRole('radio')).toBeNull();
+  expect(screen.getByTestId('money-shown')).toHaveTextContent('November 2026');
+  expect(screen.getByTestId('money-today')).toBeOnTheScreen();
+  expect(within(screen.getByTestId('money-key')).getByText(words('house.stake.cleanMonth'))).toBeOnTheScreen();
+  expect(within(screen.getByTestId('money-people')).getByTestId('money-clean')).toBeOnTheScreen();
+  // Nothing after this month, and nothing before the first month with money in it.
+  expect(screen.getByRole('button', { name: words('house.away.laterMonth') })).toBeDisabled();
+  await toOctober();
+  await fireEvent.press(screen.getByRole('button', { name: words('house.away.earlierMonth') }));
+  expect(screen.getByTestId('money-shown')).toHaveTextContent('September 2026');
+  expect(screen.getByRole('button', { name: words('house.away.earlierMonth') })).toBeDisabled();
 });
 
-it("shows the whole house's, each entry naming whose it is and a payment once", async () => {
+it('marks each late or missed John on its day, and the day opens on whose it was', async () => {
   await open();
-  await fireEvent.press(screen.getByRole('radio', { name: words('house.stake.whole') }));
+  await toOctober();
+  const sunday = screen.getByRole('button', { name: words('house.stake.dayLabel', { day: dayName('2026-10-18', words), count: 1 }) });
+  expect(screen.getByRole('button', { name: words('house.stake.dayLabel', { day: dayName('2026-10-20', words), count: 1 }) })).toBeOnTheScreen();
+  expect(screen.getByRole('button', { name: words('house.stake.dayLabel', { day: dayName('2026-10-19', words), count: 0 }) })).toBeOnTheScreen();
+  expect(within(screen.getByTestId('money-key')).getByText(words('house.stake.keyIntro'))).toBeOnTheScreen();
+  await fireEvent.press(sunday);
+  const sheet = within(screen.getByTestId('money-day-sheet'));
+  expect(sheet.getByTestId('money-day-entry')).toHaveTextContent(`Wipe the hobYou, ${words('house.stake.missed').toLowerCase()}−£3`);
+  // The day after walks on, as Who's away's day sheet does: Monday had nothing.
+  await fireEvent.press(sheet.getByRole('button', { name: words('house.away.dayAfter') }));
+  expect(within(screen.getByTestId('money-day-sheet')).getByText(words('house.stake.cleanDay'))).toBeOnTheScreen();
+});
+
+it('says the month in words beside it: who lost what, then a payment once', async () => {
+  await open();
+  await toOctober();
+  const people = screen.getAllByTestId('money-person');
+  // Most lost first.
+  expect(people[0]).toHaveTextContent(new RegExp(`You${words('house.page.missedCount', { n: 1 })}−£3$`));
+  expect(people[1]).toHaveTextContent(new RegExp(`Sam${words('house.page.lateCount', { n: 1 })}−£1$`));
   const entries = screen.getAllByTestId('ledger-entry');
-  expect(entries[0]).toHaveTextContent(new RegExp(`Bins outSam, ${words('house.stake.late').toLowerCase()}, Tue 20 Oct−£1`));
-  expect(entries[1]).toHaveTextContent(/Wipe the hobYou, missed, Sun 18 Oct−£3/);
-  // A payment you're in, from your side.
-  expect(entries[2]).toHaveTextContent(new RegExp(`${words('house.stake.paid', { from: 'Sam', to: words('house.stake.yourself') })}${words('house.stake.received', { day: 'Mon 12 Oct' })}£4$`));
+  // A payment you're in, from your side, its amount unsigned: the ledger's sign would read being paid as a loss.
+  expect(entries[0]).toHaveTextContent(new RegExp(`${words('house.stake.paid', { from: 'Sam', to: words('house.stake.yourself') })}${words('house.stake.received', { day: 'Mon 12 Oct' })}£4$`));
   // The payment's other side isn't a second entry.
-  expect(entries).toHaveLength(4);
+  expect(entries).toHaveLength(1);
+  // September's own share is still yours.
+  await fireEvent.press(screen.getByRole('button', { name: words('house.away.earlierMonth') }));
+  expect(screen.getByTestId('ledger-entry')).toHaveTextContent(new RegExp(`${words('house.stake.share')}You, Thu 1 Oct\\+£4`));
+});
+
+it("puts a month's shares on one line, yours first", async () => {
+  (loadStake as jest.Mock).mockResolvedValue(stakeRead([entry(2, 'sam', 'share', 250, '2026-09'), entry(1, 'priya', 'share', 400, '2026-09')], ['2026-09']));
+  await open();
+  await fireEvent.press(screen.getByRole('button', { name: words('house.away.earlierMonth') }));
+  await fireEvent.press(screen.getByRole('button', { name: words('house.away.earlierMonth') }));
+  const shares = screen.getByTestId('ledger-entry');
+  expect(shares).toHaveTextContent(`${words('house.stake.sharedOut')}You +£4, Sam +£2.50`);
 });
 
 it("keeps the amount of a payment between two others to them", async () => {
@@ -117,26 +152,17 @@ it("keeps the amount of a payment between two others to them", async () => {
     ]),
   );
   await open();
-  await fireEvent.press(screen.getByRole('radio', { name: words('house.stake.whole') }));
+  await toOctober();
   const payment = screen.getByTestId('ledger-entry');
   expect(payment).toHaveTextContent(new RegExp(`^${words('house.stake.paid', { from: 'Sam', to: words('house.page.formerHousemate') })}`));
   expect(payment).not.toHaveTextContent(/£/);
 });
 
-it('says when nothing of yours is in the ledger, and the whole house still is', async () => {
-  (loadStake as jest.Mock).mockResolvedValue(stakeRead([LEDGER[0]]));
-  await open();
-  expect(screen.getByText(words('house.stake.emptyMine'))).toBeOnTheScreen();
-  await fireEvent.press(screen.getByRole('radio', { name: words('house.stake.whole') }));
-  expect(screen.getByTestId('ledger-entry')).toHaveTextContent(/Bins out/);
-});
-
-it('says when the ledger is empty, with nothing to switch', async () => {
+it('says when the ledger is empty', async () => {
   (loadStake as jest.Mock).mockResolvedValue(stakeRead([]));
   await open();
   expect(screen.getByText(words('house.stake.empty'))).toBeOnTheScreen();
   expect(screen.getByText(words('house.stake.emptyBody'))).toBeOnTheScreen();
-  expect(screen.queryByTestId('stake-span')).toBeNull();
 });
 
 it("says when it can't read the Stake, and tries again", async () => {
@@ -144,5 +170,14 @@ it("says when it can't read the Stake, and tries again", async () => {
   await renderPages({ 'house/stake': StakeScreen }, '/house/stake');
   expect(await screen.findByRole('alert')).toHaveTextContent(words('house.page.stakeUnreadable'));
   await fireEvent.press(screen.getByRole('button', { name: words('common.shell.retry') }));
-  expect(await screen.findAllByTestId('ledger-entry')).not.toHaveLength(0);
+  expect(await screen.findByTestId('money-calendar')).toBeOnTheScreen();
+});
+
+it("gives an admin Let everyone off as the last row of that month's words", async () => {
+  await open();
+  await toOctober();
+  expect(within(screen.getByTestId('money-people')).getByTestId('let-off-2026-10')).toBeOnTheScreen();
+  // September had no forfeits, so nothing to let off.
+  await fireEvent.press(screen.getByRole('button', { name: words('house.away.earlierMonth') }));
+  expect(screen.queryByTestId('let-off-2026-09')).toBeNull();
 });

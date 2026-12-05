@@ -1,7 +1,7 @@
-import { addDaysTo, awayMovedLine, awayShade, backOn, dateRange, dayName, weekdayName, firstName, monthLabel, nameList, monthWeeks, shiftMonth, tripMeta, tripStarted, tripsOn, upcomingTrips, withAlpha, type AwayPeriod, type IsoDow } from '@app/core';
-import { ChevronLeftIcon, ChevronRightIcon, PlaneIcon } from 'lucide-react-native';
+import { awayMovedLine, awayShade, backOn, dateRange, dayName, firstName, nameList, tripMeta, tripStarted, tripsOn, upcomingTrips, withAlpha, type AwayPeriod, type IsoDow } from '@app/core';
+import { PlaneIcon } from 'lucide-react-native';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { cancelAway, setAway, type Booked } from '@/api/away';
 import type { Housemate } from '@/api/board';
@@ -11,21 +11,18 @@ import { Button } from '@/components/button';
 import { Field } from '@/components/field';
 import { Group, GroupItem } from '@/components/group';
 import { HouseTimeNote, type HouseClock } from '@/components/house-time-note';
-import { Row, RowIcon } from '@/components/row';
+import { Row } from '@/components/row';
 import { Section } from '@/components/section';
-import { Calendar, DAY_HEIGHT, type DateRange } from '@/components/calendar';
+import { Calendar, type DateRange } from '@/components/calendar';
+import { CalendarKey, DayWalk, MonthGrid } from '@/components/month-grid';
 import { Sheet } from '@/components/sheet';
 import { Body, Meta } from '@/components/text';
 import { TextButton } from '@/components/text-button';
 import { ButtonRow } from '@/components/button-row';
-import { IconButton } from '@/components/icon-button';
 import { useMove } from '@/hooks/use-move';
 import { useUndoOffer } from '@/hooks/use-undo-offer';
-import { FONT, HAIR, MARK_RADIUS, RADIUS, SPACE, type Theme, useTheme } from '@/theme';
+import { SPACE, type Theme, useTheme } from '@/theme';
 import { useWords } from '@/hooks/use-words';
-
-/** Holds a line's height where there's nothing to say; not words. */
-const BLANK = ' ';
 
 /**
  * Who's away, on a month calendar for a group: weeks from the house's first
@@ -55,11 +52,9 @@ export function AwayMonth({
   clock: HouseClock;
 }) {
   const words = useWords();
-  const { colors, type } = useTheme();
+  const { colors } = useTheme();
   const [month, setMonth] = useState(today.slice(0, 7));
   const [day, setDay] = useState<string | null>(null);
-  const weeks = monthWeeks(month, weekStarts);
-  const days = Array.from({ length: 7 }, (_, i) => (((weekStarts - 1 + i) % 7) + 1) as IsoDow);
   const nobody = upcomingTrips(periods, today).length === 0;
 
   function open(date: string) {
@@ -70,73 +65,31 @@ export function AwayMonth({
   return (
     <>
       <GroupItem testID="away-month">
-        <View style={styles.calendar}>
-          <View style={styles.head}>
-            <IconButton
-              icon={ChevronLeftIcon}
-              label={words('house.away.earlierMonth')}
-              disabled={month <= today.slice(0, 7)}
-              onPress={() => setMonth((was) => shiftMonth(was, -1))}
-            />
-            <Text style={[type.rowTitle, styles.month]} accessibilityLiveRegion="polite">
-              {monthLabel(month, words)}
-            </Text>
-            <IconButton
-              icon={ChevronRightIcon}
-              label={words('house.away.laterMonth')}
-              onPress={() => setMonth((was) => shiftMonth(was, 1))}
-            />
-          </View>
-          <View style={styles.week} aria-hidden>
-            {days.map((d) => (
-              <Text key={d} style={[type.caps, styles.dow]}>
-                {weekdayName(d, words, 'narrow')}
-              </Text>
-            ))}
-          </View>
-          {weeks.map((week) => (
-            <View key={week[0]} style={styles.week}>
-              {week.map((date) => {
-                const away = tripsOn(periods, date).length;
-                const shade = shadeOf(colors, away);
-                // Another month's days and the days gone by are lighter, as the booking calendar's are.
-                const faint = date.slice(0, 7) !== month || date < today;
-                const ink = away >= 3 ? colors.card : faint && away < 2 ? colors.mutedForeground : colors.foreground;
-                return (
-                  <Pressable
-                    key={date}
-                    accessibilityRole="button"
-                    accessibilityLabel={words('house.away.dayLabel', { day: dayName(date, words), away })}
-                    onPress={() => open(date)}
-                    style={[styles.day, { backgroundColor: shade }]}
-                    testID="away-day"
-                  >
-                    {date === today ? (
-                      <View pointerEvents="none" style={[styles.today, { borderColor: colors.foreground }]} testID="away-today">
-                        {away >= 3 ? <View style={[styles.todayInner, { borderColor: colors.card }]} /> : null}
-                      </View>
-                    ) : null}
-                    <View style={styles.date}>
-                      <Text style={[type.body, styles.number, faint && styles.faint, date === today && styles.todayNumber, { color: ink }]}>
-                        {Number(date.slice(8))}
-                      </Text>
-                    </View>
-                    <Text style={[type.initials, { color: ink }]}>{away > 0 ? away : BLANK}</Text>
-                  </Pressable>
-                );
-              })}
-            </View>
-          ))}
-        </View>
-        <View style={styles.key} aria-hidden>
-          {[1, 2, 3].map((n) => (
-            <View key={n} style={styles.keyItem}>
-              <View style={[styles.swatch, { backgroundColor: shadeOf(colors, n) }]} />
-              <Meta>{awayShade(n, words)}</Meta>
-            </View>
-          ))}
-        </View>
-        {nobody ? <Body>{words('house.away.nobody')}</Body> : <Meta>{words('house.away.tapADay')}</Meta>}
+        <MonthGrid
+          month={month}
+          onMonth={setMonth}
+          first={today.slice(0, 7)}
+          today={today}
+          weekStarts={weekStarts}
+          pastFaint
+          dayOf={(date) => {
+            const away = tripsOn(periods, date).length;
+            return {
+              label: words('house.away.dayLabel', { day: dayName(date, words), away }),
+              shade: away > 0 ? shadeOf(colors, away) : undefined,
+              solid: away >= 3,
+              under: away > 0 ? away : undefined,
+            };
+          }}
+          onDay={open}
+          testID="away"
+        />
+        {/* The key is the card's last words before Book: what the shades mean, then the shades on one line. */}
+        <CalendarKey
+          intro={nobody ? words('house.away.nobody') : words('house.away.keyIntro')}
+          swatches={[1, 2, 3].map((n) => ({ colour: shadeOf(colors, n), label: awayShade(n, words) }))}
+          testID="away-key"
+        />
         <BookAway houseId={houseId} today={today} weekStarts={weekStarts} periods={periods} people={people} me={me} clock={clock} />
       </GroupItem>
       <DaySheet day={day} periods={periods} people={people} me={me} onDay={open} onClose={() => setDay(null)} />
@@ -227,48 +180,68 @@ function DaySheet({
         </Group>
       </Section>
       {day ? (
-        <ButtonRow>
-          <Button variant="ghost" icon={ChevronLeftIcon} label={words('house.away.dayBefore')} onPress={() => onDay(addDaysTo(day, -1))} />
-          <Button variant="ghost" icon={ChevronRightIcon} label={words('house.away.dayAfter')} iconAfter onPress={() => onDay(addDaysTo(day, 1))} />
-        </ButtonRow>
+        <DayWalk day={day} onDay={onDay} />
       ) : null}
     </Sheet>
   );
 }
 
-/** Your own trips still to come, as rows for a group, each with a way to cancel it or to come back early. */
-export function MyTrips({ houseId, periods, today }: { houseId: string; periods: AwayPeriod[]; today: string }) {
-  if (periods.length === 0) return null;
+/**
+ * Everyone's time away still to come, soonest first, as rows for a group:
+ * who, when and where, and whether they're away now. Your own have Cancel
+ * (or I'm back, once you've gone) at the end of the row. With nobody away
+ * ahead, one line says so.
+ */
+export function HouseTrips({
+  houseId,
+  periods,
+  people,
+  me,
+  today,
+}: {
+  houseId: string;
+  periods: AwayPeriod[];
+  people: Housemate[];
+  me: string;
+  today: string;
+}) {
+  const words = useWords();
+  const trips = upcomingTrips(periods, today);
+  if (trips.length === 0) return <Row title={words('house.away.nobodyAhead')} testID="no-trips" />;
   return (
     <>
-      {periods.map((p) => (
-        <TripRow key={p.id} houseId={houseId} period={p} today={today} />
+      {trips.map((p) => (
+        <TripRow key={p.id} houseId={houseId} period={p} today={today} me={me} people={people} />
       ))}
     </>
   );
 }
 
-function TripRow({ houseId, period, today }: { houseId: string; period: AwayPeriod; today: string }) {
+function TripRow({ houseId, period, today, me, people }: { houseId: string; period: AwayPeriod; today: string; me: string; people: Housemate[] }) {
   const words = useWords();
   const move = useMove(houseId);
+  const mine = period.userId === me;
   const range = dateRange(period.startsOn, period.endsOn, words);
   const label = tripStarted(period, today) ? words('house.away.back') : words('house.away.cancel');
+  const name = people.find((p) => p.userId === period.userId)?.name ?? words('common.shell.formerHousemate');
   return (
     <>
       <Row
-        leading={<RowIcon icon={PlaneIcon} />}
-        title={range}
-        meta={tripMeta(period, today, words) || undefined}
+        leading={<Avatar name={name} userId={period.userId} me={mine} />}
+        title={mine ? words('house.away.you') : name}
+        meta={[range, tripMeta(period, today, words)].filter(Boolean).join(', ')}
         trailing={
-          <TextButton
-            label={label}
-            align="end"
-            accessibilityLabel={`${label}, ${range}`}
-            disabled={move.pending}
-            onPress={() => void move.run(() => cancelAway(period.id))}
-          />
+          mine ? (
+            <TextButton
+              label={label}
+              align="end"
+              accessibilityLabel={`${label}, ${range}`}
+              disabled={move.pending}
+              onPress={() => void move.run(() => cancelAway(period.id))}
+            />
+          ) : undefined
         }
-        testID="my-trip"
+        testID={mine ? 'my-trip' : 'house-trip'}
       />
       {move.problem ? (
         <GroupItem>
@@ -439,23 +412,6 @@ function awayAlongside({ periods, people, me }: { periods: AwayPeriod[]; people:
 }
 
 const styles = StyleSheet.create({
-  calendar: { gap: HAIR },
-  head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  month: { flexShrink: 1, textAlign: 'center' },
-  week: { flexDirection: 'row', gap: HAIR },
-  dow: { flex: 1, textAlign: 'center', paddingVertical: SPACE.xs },
-  day: { flex: 1, minHeight: DAY_HEIGHT, alignItems: 'center', paddingTop: SPACE.xs, borderRadius: RADIUS },
-  date: { width: 26, height: 26, alignItems: 'center', justifyContent: 'center' },
-  number: { fontFamily: FONT.bold, lineHeight: 20 },
-  faint: { fontFamily: FONT.regular },
-  // Today is outlined, not filled, because a solid day already means three or more away. On a
-  // solid day a card-coloured line inside the outline keeps it showing.
-  today: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, borderRadius: RADIUS, borderWidth: 2 },
-  todayInner: { flex: 1, borderRadius: RADIUS - 2, borderWidth: 2 },
-  todayNumber: { fontFamily: FONT.extrabold },
-  key: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: SPACE.lg },
-  keyItem: { flexDirection: 'row', alignItems: 'center', gap: SPACE.xs + 2 },
-  swatch: { width: 14, height: 14, borderRadius: MARK_RADIUS * 2 },
   home: { flexDirection: 'row', flexWrap: 'wrap', gap: SPACE.md },
   homeItem: { flexDirection: 'row', alignItems: 'center', gap: SPACE.sm },
 });
