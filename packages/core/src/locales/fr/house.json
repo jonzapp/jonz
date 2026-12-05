@@ -645,7 +645,7 @@
   "house.pass.card.setup": "Prêt en une minute",
   "house.pass.card.setupMeta": "Décris ta maison et Jonz écrit la liste des tâches.",
   "house.pass.card.money": "Mettre de l’argent en jeu",
-  "house.pass.card.moneyMeta": "Chacun met un peu. Les tâches en retard ou sautées paient les autres.",
+  "house.pass.card.moneyMeta": "Chacun met un peu. Les tâches en retard ou oubliées paient les autres.",
   "house.pass.card.proof": "Des preuves, pas des disputes",
   "house.pass.card.proofMeta": "Photos en preuve, et tout l’historique de qui a fait quoi.",
   "house.pass.card.help": "Plus d’aide de Jonz",
@@ -775,5 +775,6 @@
   "house.zone.found": "{n, plural, one {# trouvé} other {# trouvés}}",
   "house.zone.none": "Rien ne correspond à « {query} ». Essaie la ville la plus proche, ou le pays.",
   "house.history.record": "Historique des résultats",
-  "house.history.recordMeta": "Chaque semaine depuis {month}, pour tous"
+  "house.history.recordMeta": "Chaque semaine depuis {month}, pour tous",
+  "house.lower.familyRules": "{mode, select, classic {Chacun son tour} other {Partagé équitablement}}{pocket, select, none {} other {, jusqu’à {cap} d’argent de poche par mois}}"
 }

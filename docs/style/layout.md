@@ -272,7 +272,9 @@ still look right stretched (content capped, nothing pinned to far edges).
   section's label, a panel's title, a list's count, a note, a link) start
   on that same inner line, never out at the card's edge. Boxes (a card, a
   search box, a field, a button) start at the gutter. (UI review small
-  fixes, 10 Nov)
+  fixes, 10 Nov) Every key starts on that line too: History's, Track
+  record's and Money by month's sit there, and Week's spreads from it to
+  the bar's right end, never centred in the card. (Glyn, keys, 5 Dec)
 
 ## Sheets and menus
 

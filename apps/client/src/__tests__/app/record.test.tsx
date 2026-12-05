@@ -91,7 +91,7 @@ it('shows everyone a split bar a month over the last year, best on time first, w
 
   const records = await screen.findAllByTestId('record-row');
   expect(records.map((r) => r.props.accessibilityLabel)).toEqual([
-    `${words('week.record.you', { name: 'Priya' })}, 100% on time, 1 on time, covered 1`,
+    `${words('house.page.you')}, 100% on time, 1 on time, covered 1`,
     'Sam, 0% on time, 0 on time, 1 late, 1 missed',
   ]);
   const parts = (row: (typeof records)[number]) =>
@@ -203,7 +203,7 @@ it('goes back to an earlier month from the Select beside the heading', async () 
   await waitFor(() => expect(screen.getByTestId('record-at')).toHaveTextContent('October 2026'));
   const records = screen.getAllByTestId('record-row');
   expect(records.map((r) => r.props.accessibilityLabel)).toEqual([
-    `${words('week.record.you', { name: 'Priya' })}, 100% on time, 1 on time`,
+    `${words('house.page.you')}, 100% on time, 1 on time`,
     'Sam, 0% on time, 0 on time, 1 missed',
   ]);
   // A past month has no week going on, so the key doesn't speak of one outlined.

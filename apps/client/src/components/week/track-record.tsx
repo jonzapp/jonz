@@ -1,4 +1,4 @@
-import { recordCounts, recordPct, type RecordCell, type RecordMark, type RecordRow, type Words } from '@app/core';
+import { firstName, recordCounts, recordPct, type RecordCell, type RecordMark, type RecordRow, type Words } from '@app/core';
 import { useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
@@ -75,7 +75,8 @@ function RecordLine({
   const { colors, type } = useTheme();
   const inset = useRowInset();
   const [pressed, setPressed] = useState(false);
-  const title = you ? words('week.record.you', { name }) : name;
+  // A list (rows that open) says You and first names, as Standings and Week do; one person's own page, their whole name.
+  const title = onOpen ? (you ? words('house.page.you') : firstName(name)) : you ? words('week.record.you', { name }) : name;
   const pct = recordPct(row.onTimePct, words);
   const counts = recordCounts(row.counts, words);
   return (

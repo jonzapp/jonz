@@ -43,8 +43,10 @@ export function HistorySection({
   const read = useRecord(houseId);
   const members = view.snapshot.members;
   const nameOf = (id: string) => members.find((m) => m.userId === id)?.name ?? words('week.record.someoneGone');
+  // In a family only the kids are scored, as in Standings.
+  const scored = view.snapshot.house.kind === 'family' ? members.filter((m) => m.role !== 'admin') : members;
   const record = read.data
-    ? recentRecord({ ...read.data, memberIds: members.map((m) => m.userId), now: view.now, zone: view.snapshot.rules.timezone }, words)
+    ? recentRecord({ ...read.data, memberIds: scored.map((m) => m.userId), now: view.now, zone: view.snapshot.rules.timezone }, words)
     : null;
   const first = read.data ? startedWeeks(read.data.weeks, view.now)[0] : undefined;
   const shown = record ? KEY.filter((mark) => record.rows.some((r) => r.cells.some((c) => c.mark === mark))) : [];

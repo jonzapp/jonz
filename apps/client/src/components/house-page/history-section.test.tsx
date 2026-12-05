@@ -70,7 +70,8 @@ it("shows everyone's last 8 weeks, best on time first, a bar a week", async () =
   expect(rows.map((row) => row.props.accessibilityLabel)).toEqual([
     'Sam, 100% on time, 7 on time',
     // The two missed weeks at the start are older than 8 weeks, so they don't count.
-    'Priya (you), 71% on time, 5 on time, 1 late, 1 missed',
+    // A list says You and first names, as Standings and Week do.
+    'You, 71% on time, 5 on time, 1 late, 1 missed',
   ]);
   expect(within(rows[1]).getAllByTestId(/^bar-/, { includeHiddenElements: true }).map((b) => b.props.testID)).toEqual([
     'bar-late', 'bar-clean', 'bar-clean', 'bar-clean', 'bar-missed', 'bar-clean', 'bar-clean', 'bar-open',

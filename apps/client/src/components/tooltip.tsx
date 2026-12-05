@@ -40,6 +40,9 @@ export function useTooltip(label: string, control: TipControl) {
     timer.current = null;
   };
   useEffect(() => stop, []);
+  useEffect(() => {
+    if (live) listen();
+  }, [live]);
   const show = () => measureBox(box, ({ x, width }) => setSide(x + width / 2 > win.width / 2 ? 'end' : 'start'));
   const hide = () => {
     stop();
@@ -53,7 +56,7 @@ export function useTooltip(label: string, control: TipControl) {
     onPressOut: () => pressed(false),
     onHoverIn: () => {
       hovered(true);
-      if (!live) return;
+      if (!live || !tipInput.movedSincePress) return;
       stop();
       timer.current = setTimeout(show, TIP_DELAY);
     },
@@ -69,8 +72,42 @@ export function useTooltip(label: string, control: TipControl) {
   return { handlers, tip: side ? <Tip text={label} side={side} /> : null };
 }
 
-/** Whether focus came from the keyboard (the browser's :focus-visible), not a click. */
+/**
+ * What the person did last, as a tooltip needs it: whether it was a key
+ * (focus the app moves after a click or a tap, a panel opening onto its
+ * close button, shows no label even where the browser counts it as
+ * :focus-visible), and whether the mouse has moved since the last click (a
+ * control that comes up under a resting pointer shows no label until it
+ * does). The window's own key, pointer and move events feed it on the web.
+ */
+export const tipInput = {
+  keyedLast: false,
+  movedSincePress: true,
+  key() {
+    tipInput.keyedLast = true;
+  },
+  press() {
+    tipInput.keyedLast = false;
+    tipInput.movedSincePress = false;
+  },
+  move(dx: number, dy: number) {
+    if (dx || dy) tipInput.movedSincePress = true;
+  },
+};
+
+let listening = false;
+/** Starts feeding tipInput from the window, once, where there is one to listen to. */
+function listen() {
+  if (listening || typeof window === 'undefined' || typeof window.addEventListener !== 'function') return;
+  listening = true;
+  window.addEventListener('keydown', tipInput.key, true);
+  window.addEventListener('pointerdown', tipInput.press, true);
+  window.addEventListener('pointermove', (event) => tipInput.move(event.movementX, event.movementY), true);
+}
+
+/** Whether focus came from the keyboard (the browser's :focus-visible, after a key), not a click. */
 function fromKeyboard(event: unknown): boolean {
+  if (!tipInput.keyedLast) return false;
   const target = (event as { nativeEvent?: { target?: { matches?: (query: string) => boolean } } }).nativeEvent?.target;
   try {
     return target?.matches?.(':focus-visible') === true;

@@ -145,10 +145,11 @@ describe('the summary', () => {
   it('adds up to the week: done (a fresh tick too), disputed, overdue and to go, never counting a John twice', async () => {
     await open();
     expect(screen.getByRole('image', { name: '5 Johns: 2 done, 1 disputed, 2 to go' })).toBeOnTheScreen();
-    for (const name of ['2 done', '1 disputed', '0 overdue', '2 to go']) {
+    for (const name of ['2 done', '1 disputed', '2 to go']) {
       expect(screen.getByRole('button', { name })).toBeOnTheScreen();
     }
-    expect(screen.getByRole('button', { name: '0 overdue' })).toBeDisabled();
+    // Only the parts the week has, as Track record's key: no "0 overdue".
+    expect(screen.queryByRole('button', { name: '0 overdue' })).toBeNull();
     // No stat tiles and no Table card any more.
     expect(screen.queryByTestId(`stat-${words('week.table.done')}`)).toBeNull();
     expect(screen.queryByTestId('standing')).toBeNull();
@@ -191,7 +192,7 @@ describe('the summary', () => {
     decided.assignments[4] = { ...decided.assignments[4], outcome: 'done' };
     read.mockResolvedValue(decided);
     await act(() => client.invalidateQueries());
-    await waitFor(() => expect(screen.getByRole('button', { name: '0 disputed' })).toBeDisabled());
+    await waitFor(() => expect(screen.queryByRole('button', { name: /disputed/ })).toBeNull());
     expect(screen.getAllByTestId('week-row')).toHaveLength(3);
 
     // Later another dispute comes in. Nobody pressed anything, so the list stays whole.
@@ -202,12 +203,9 @@ describe('the summary', () => {
     expect(screen.getAllByTestId('week-row')).toHaveLength(4);
   });
 
-  it('mutes a part with nothing in it, and it filters nothing', async () => {
+  it('leaves out a part with nothing in it, so there is nothing to press that filters nothing', async () => {
     await open();
-    const overdue = screen.getByRole('button', { name: '0 overdue' });
-    expect(overdue).toBeDisabled();
-    await fireEvent.press(overdue);
-    expect(overdue).not.toBeSelected();
+    expect(screen.queryByRole('button', { name: /overdue/ })).toBeNull();
     expect(screen.getAllByTestId('week-row')).toHaveLength(4);
   });
 });

@@ -572,6 +572,14 @@ describe("houseSetupValues", () => {
     );
   });
 
+  it("says a family's rules in plain words: how Johns are shared and the pocket money, no game names", () => {
+    const family = wordsFor("en", "family");
+    expect(houseSetupValues({ ...base, kind: "family", pocketCapMinor: 500, rules: { ...RULES, dealMode: "smart", dealBudget: 4 } }, family).rules).toBe(
+      "Shared fairly, up to £5 pocket money a month",
+    );
+    expect(houseSetupValues({ ...base, kind: "family", pocketCapMinor: 0, rules: { ...RULES, dealMode: "classic" } }, family).rules).toBe("Taking turns");
+  });
+
   it("names who is away next, today's included, and nobody when nobody is", () => {
     const away = [period("megan", "2026-10-29", "2026-11-01"), period("tom", "2026-11-05", "2026-11-06")];
     expect(houseSetupValues({ ...base, away }, words).away).toBe("Megan, 29 Oct–1 Nov");

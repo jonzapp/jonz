@@ -95,7 +95,10 @@
   while it's on. (Sparkles A, #48)
 - **An icon-only control names itself on a laptop:** its name in a small
   ink label under it (a `Tooltip`), once the mouse has rested on it for half
-  a second, or straight away when the keyboard lands on it. It runs toward
+  a second, or straight away when the keyboard lands on it. A control
+  that comes up under a resting pointer (a panel's close button where its
+  open button was) shows none until the mouse moves, and focus the app
+  moves after a click or a tap shows none either. (Screen review, 5 Dec) It runs toward
   the middle of the window, never off its side, and goes when the mouse
   leaves, it's pressed or focus moves on. Every `IconButton` has one, from
   its spoken name; a phone has none, as a finger can't hover. (Kit plan,

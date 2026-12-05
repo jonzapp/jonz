@@ -401,7 +401,7 @@
   "house.lower.loseShare": "you’ll lose the {amount} coming to you from this month’s forfeits",
   "house.lower.owesYou": "{who} still owes you {amount}",
   "house.lower.youOwe": "you still owe {whom} {amount}",
-  "house.lower.costsNothing": "You’re square with everyone, so it costs you nothing.",
+  "house.lower.costsNothing": "You’re even on money with everyone, so it costs you nothing.",
   "house.lower.lastOne": "Nobody will be left, and the house’s invite will stop working.",
   "house.lower.costReading": "Working out what leaving costs you…",
   "house.lower.costUnread": "Couldn’t read the Stake, so this can’t say what leaving costs you.",
@@ -645,7 +645,7 @@
   "house.pass.card.setup": "Set up in a minute",
   "house.pass.card.setupMeta": "Describe your house and Jonz writes the chore list.",
   "house.pass.card.money": "Put money on it",
-  "house.pass.card.moneyMeta": "Everyone chips in. Late or skipped chores pay the others.",
+  "house.pass.card.moneyMeta": "Everyone chips in. Late or missed chores pay the others.",
   "house.pass.card.proof": "Proof, not arguments",
   "house.pass.card.proofMeta": "Photo proof, and a full record of who did what.",
   "house.pass.card.help": "More help from Jonz",
@@ -775,5 +775,6 @@
   "house.zone.found": "{n, plural, one {# found} other {# found}}",
   "house.zone.none": "Nothing matches “{query}”. Try the nearest city, or the country.",
   "house.history.record": "Track record",
-  "house.history.recordMeta": "Every week since {month}, everyone’s"
+  "house.history.recordMeta": "Every week since {month}, everyone’s",
+  "house.lower.familyRules": "{mode, select, classic {Taking turns} other {Shared fairly}}{pocket, select, none {} other {, up to {cap} pocket money a month}}"
 }

@@ -6,7 +6,7 @@ import { Platform, Pressable, StyleSheet, Text, useWindowDimensions } from 'reac
 import { Button } from '@/components/button';
 import { IconButton } from '@/components/icon-button';
 import { Popover } from '@/components/popover';
-import { TIP_DELAY } from '@/components/tooltip';
+import { TIP_DELAY, tipInput } from '@/components/tooltip';
 import { SPACE } from '@/theme';
 
 const words = wordsFor('en', 'housemates');
@@ -68,6 +68,8 @@ describe('Tooltip', () => {
   beforeEach(() => {
     jest.useFakeTimers();
     jest.replaceProperty(Platform, 'OS', 'web');
+    tipInput.keyedLast = false;
+    tipInput.movedSincePress = true;
   });
   afterEach(() => jest.useRealTimers());
 
@@ -89,6 +91,11 @@ describe('Tooltip', () => {
     await render(<IconButton icon={XIcon} label={words('common.shell.close')} onPress={() => {}} testID="close" />);
     await fireEvent(screen.getByTestId('close'), 'focus', { nativeEvent: { target: { matches: () => false } } });
     expect(screen.queryByTestId('tooltip', HIDDEN)).toBeNull();
+    // Focus the app moves after a click shows nothing, even where the browser calls it :focus-visible.
+    await fireEvent(screen.getByTestId('close'), 'focus', { nativeEvent: { target: { matches: (q: string) => q === ':focus-visible' } } });
+    expect(screen.queryByTestId('tooltip', HIDDEN)).toBeNull();
+    // A key, then focus landing on it: the label shows straight away.
+    tipInput.key();
     await fireEvent(screen.getByTestId('close'), 'focus', { nativeEvent: { target: { matches: (q: string) => q === ':focus-visible' } } });
     expect(screen.getByTestId('tooltip', HIDDEN)).toBeOnTheScreen();
     await fireEvent(screen.getByTestId('close'), 'blur');

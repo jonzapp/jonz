@@ -323,8 +323,10 @@ export interface HouseSetupValues {
 export function houseSetupValues(input: {
   rules: Pick<HouseRules, "currency" | "stakeMinor" | "lateForfeitMinor" | "missedForfeitMinor"> &
     Partial<Pick<HouseRules, "dealMode" | "dealBudget">>;
-  /** A family has no stake, so its Rules row says how Johns are shared instead. */
+  /** A family has no stake, so its Rules row says how Johns are shared and the pocket money instead. */
   kind?: HouseKind;
+  /** A family's most pocket money a month for each kid. */
+  pocketCapMinor?: number;
   /** The John list, once read. */
   johns?: readonly Pick<JohnDef, "points" | "everyWeeks">[];
   /** How many groups, once read. */
@@ -366,7 +368,7 @@ export function houseSetupValues(input: {
     johns: johnsValue,
     rules:
       input.kind === "family"
-        ? `${words(`week.steady.modeName.${rules.dealMode ?? "smart"}`)}, ${words('week.steady.budgetEach', { budget: rules.dealBudget ?? 4 })}`
+        ? words('house.lower.familyRules', { mode: rules.dealMode ?? "smart", pocket: input.pocketCapMinor ? "some" : "none", cap: money(input.pocketCapMinor ?? 0) })
         : rulesLine(
             rules.stakeMinor > 0 ? money(rules.stakeMinor) : null,
             money(rules.lateForfeitMinor),

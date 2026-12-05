@@ -92,15 +92,18 @@ export interface RecordInput {
 /** How one John went for whoever held it: a cover by someone else is the holder's miss. */
 export type HeldMark = "clean" | "late" | "missed" | "letOff" | "skipped" | "open";
 
-export function heldMark(j: Pick<RecordJohn, "outcome" | "excused" | "covered_by" | "done_at" | "absent_at" | "changed_by">): HeldMark {
+export function heldMark(j: Pick<RecordJohn, "outcome" | "excused" | "covered_by" | "done_at" | "absent_at" | "changed_by"> & Partial<Pick<RecordJohn, "due_at">>): HeldMark {
   if (j.outcome === "missed" || j.outcome === "covered" || j.covered_by || j.absent_at) return "missed";
   if (j.outcome === "late") return "late";
   if (j.outcome === "excused" || j.excused) return j.changed_by ? "letOff" : "skipped";
   if (j.outcome === "done") return "clean";
+  // A tick counts as done at once (4 Dec), before its questions close: on time, or late if it came after the due time.
+  if (j.done_at) return j.due_at && Date.parse(j.done_at) > Date.parse(j.due_at) ? "late" : "clean";
   return "open";
 }
 
 const WORST: readonly RecordMark[] = ["missed", "late", "covered", "clean", "letOff", "skipped", "open"];
+const SLIPPED: readonly RecordMark[] = ["late", "missed"];
 
 export interface RecordCell {
   key: string;
@@ -188,13 +191,17 @@ function worst(marks: readonly RecordMark[]): RecordMark {
   return "none";
 }
 
-/** Someone's mark for a week: the worst of their Johns, covering for someone, or away when they had none. */
+/**
+ * Someone's mark for a week: the worst of their Johns, covering for someone, or away when they had none. The
+ * week that's running is an outline, on Today and every record alike, until something in it slips.
+ */
 function weekMark(input: RecordInput, week: RecordWeek, userId: string): RecordMark {
   const theirs = input.johns.filter((j) => j.week_id === week.id && j.user_id === userId).map((j) => heldMark(j) as RecordMark);
-  if (week.skipped_at && theirs.length > 0) return "skipped";
+  const running = new Date(week.ends_at).getTime() > input.now.getTime();
+  if (week.skipped_at && theirs.length > 0) return running ? "open" : "skipped";
   const covered = input.johns.some((j) => j.week_id === week.id && j.covered_by === userId && j.user_id !== userId);
   const marks: RecordMark[] = covered ? [...theirs, "covered"] : theirs;
-  if (marks.length > 0) return worst(marks);
+  if (marks.length > 0) return running && !marks.some((m) => SLIPPED.includes(m)) ? "open" : worst(marks);
   const lastDay = localDate(new Date(new Date(week.ends_at).getTime() - 1), input.zone);
   return awayDays(input.away, userId, week.starts_on, lastDay).length > 0 ? "away" : "none";
 }
@@ -281,7 +288,6 @@ export interface YourWeeks {
   meta: string;
 }
 
-const SLIPPED: readonly RecordMark[] = ["late", "missed"];
 const SETTLED: readonly RecordMark[] = ["clean", "covered", "late", "missed"];
 
 /**
@@ -307,8 +313,6 @@ export function yourWeeks(
   const shown = marks.slice(from).slice(-YOUR_WEEKS);
   const last = mine[mine.length - 1];
   const running = new Date(last.ends_at).getTime() > input.now.getTime();
-  // This week stays an outline while it's going, unless something in it has already slipped.
-  if (running && !SLIPPED.includes(shown[shown.length - 1])) shown[shown.length - 1] = "open";
 
   const ids = new Set(mine.map((w) => w.id));
   const held = input.johns.filter((j) => ids.has(j.week_id) && j.user_id === userId).map(heldMark);

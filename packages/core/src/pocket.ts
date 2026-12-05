@@ -177,6 +177,8 @@ export interface PocketHistoryLine {
   key: string;
   userId: string;
   name: string;
+  /** Their whole name, for the avatar's initials (KP, as on every other page). */
+  whole: string;
   /** What they earned that month. */
   value: string;
   /** So far, paid by whom and when, or what's still to pay. */
@@ -206,7 +208,8 @@ export function pocketHistory(input: {
             : last
               ? words('house.pocket.historyPaid', { parent: nameOf(last.paidBy), day: dateIn(new Date(last.at), "dayMonth", zone, words) })
               : words('house.pocket.historySoFar');
-      return { key: `${m.month} ${k.userId}`, userId: k.userId, name: nameOf(k.userId), value: pocketMoney(k.earned, currency, words), meta };
+      const whole = members.find((p) => p.userId === k.userId)?.name ?? words('house.pocket.someone');
+      return { key: `${m.month} ${k.userId}`, userId: k.userId, name: nameOf(k.userId), whole, value: pocketMoney(k.earned, currency, words), meta };
     }),
   }));
 }
