@@ -13,8 +13,8 @@ const MONTH_BAR = 28;
 const BAR_RADIUS = MARK_RADIUS + 1;
 /** The gap between bars. */
 const BAR_GAP = HAIR + 2;
-/** The most weeks on one line: a quarter of a year. */
-export const STRIP_ROW = 13;
+/** The most bars on one line before they wrap: half a year of weeks. */
+const MOST_PER_LINE = 26;
 /** Under this width a month's label is its first letter. */
 const LABEL_ROOM = 30;
 
@@ -69,12 +69,37 @@ function Bar({ cell, keyed = false }: { cell: StripCell | null; keyed?: boolean 
 }
 
 /**
+ * The strip's lines. With `columns`, each holds that many slots, and a short
+ * run leaves the rest empty (or grey, `toCome`). Without, the bars fill the
+ * width: one bar is the whole line, four share it in quarters, and past
+ * MOST_PER_LINE they wrap onto as few lines as fit, shared out evenly.
+ */
+function stripLines(cells: readonly StripCell[], columns: number | undefined, toCome: boolean): (StripCell | null)[][] {
+  if (columns === undefined) {
+    const count = Math.max(1, Math.ceil(cells.length / MOST_PER_LINE));
+    const lines: StripCell[][] = [];
+    for (let i = 0, at = 0; i < count; i++) {
+      const n = Math.ceil((cells.length - at) / (count - i));
+      lines.push(cells.slice(at, at + n));
+      at += n;
+    }
+    return lines;
+  }
+  const per = Math.max(1, columns);
+  const lines: (StripCell | null)[][] = [];
+  for (let i = 0; i < Math.max(cells.length, 1); i += per) {
+    lines.push(Array.from({ length: per }, (_, j) => cells[i + j] ?? (toCome ? { mark: 'none' as const } : null)));
+  }
+  return lines;
+}
+
+/**
  * Weeks as bars that share the width they're given, one per week (on the
  * Track record's Week, one per John), oldest first. Today's Your weeks card
- * and the Track record draw the same strip. `columns` fixes how many bars a
- * line holds, so rows line up and a short run keeps its bars the same size;
- * longer runs wrap onto lines of `columns`. With `toCome`, the slots past the
- * last week are grey, the weeks still to come (Today); without, empty.
+ * and the Track record draw the same strip. On the Track record the bars
+ * always fill the row, however few. `columns` instead fixes how many slots a
+ * line holds (Today's eight weeks), and with `toCome` the slots past the
+ * last week are grey, the weeks still to come.
  */
 export function WeekStrip({
   cells,
@@ -87,11 +112,7 @@ export function WeekStrip({
   toCome?: boolean;
   testID?: string;
 }) {
-  const per = Math.max(1, columns ?? Math.min(cells.length, STRIP_ROW));
-  const lines: (StripCell | null)[][] = [];
-  for (let i = 0; i < Math.max(cells.length, 1); i += per) {
-    lines.push(Array.from({ length: per }, (_, j) => cells[i + j] ?? (toCome ? { mark: 'none' as const } : null)));
-  }
+  const lines = stripLines(cells, columns, toCome);
   return (
     <View style={styles.strip} aria-hidden testID={testID}>
       {lines.map((line, i) => (

@@ -65,7 +65,6 @@
   "week.record.spans.year": "Année",
   "week.record.nothingYet": "Rien de distribué pour l’instant",
   "week.record.startsOn": "La semaine 1 commence {day}",
-  "week.record.nothingInMonth": "Rien encore en {month}",
   "week.record.yearRange": "Les 12 derniers mois, {weeks, plural, one {# semaine} other {# semaines}}",
   "week.record.onTime": "À l’heure",
   "week.record.pct": "{pct} %",

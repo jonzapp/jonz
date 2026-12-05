@@ -150,16 +150,19 @@ describe("trackRecord", () => {
     expect(record.rows[0].counts.covered).toBe(1);
   });
 
-  it("says when week 1 starts, or that nothing has started this month, rather than nothing dealt", () => {
+  it("says when week 1 starts rather than nothing dealt, and never opens on an empty month", () => {
     // Week 1 dealt to start on the 19th: it says so.
     expect(trackRecord(input([], { weeks: [NEXT] }), "month", words).range).toBe("Week 1 starts Mon 19 Oct");
     // Nothing dealt at all.
     expect(trackRecord(input([], { weeks: [] }), "year", words).range).toBe("Nothing dealt yet");
-    // On 2 October, September's last week is the only one under way: nothing yet in October's.
+    // On 2 October the week going on started in September, so it counts there: Month is September, with this week in it.
     const early = trackRecord(input([], { now: new Date("2026-10-02T09:00:00Z") }), "month", words);
-    expect(early.weeks).toEqual([]);
-    expect(early.range).toBe("Nothing yet in October");
+    expect(early.weeks).toEqual([W1]);
+    expect(early.range).toBe("September 2026");
     expect(trackRecord(input([], { now: new Date("2026-10-02T09:00:00Z") }), "week", words).weeks).toEqual([W1]);
+    // Its year ends with September too.
+    const year = trackRecord(input([john(W1, "sam")], { now: new Date("2026-10-02T09:00:00Z") }), "year", words);
+    expect(year.rows.find((r) => r.userId === "sam")!.months!.at(-1)!.month).toBe("2026-09");
   });
 
   it("marks a week with nothing handed as away when they were, blank when not", () => {
@@ -178,6 +181,17 @@ describe("trackRecord", () => {
      words);
     expect(record.range).toBe("12–18 Oct");
     expect(record.rows.find((r) => r.userId === "sam")!.cells.map((c) => c.mark)).toEqual(["open", "late", "covered"]);
+  });
+
+  it("on Week, gives a John an admin let off no square, but still counts it", () => {
+    const record = trackRecord(
+      input([john(W3, "sam", { outcome: "missed" }), john(W3, "sam", { outcome: "excused", excused: true, changed_by: "ana" })]),
+      "week",
+      words,
+    );
+    const sam = record.rows.find((r) => r.userId === "sam")!;
+    expect(sam.cells.map((c) => c.mark)).toEqual(["missed"]);
+    expect(sam.counts).toMatchObject({ missed: 1, skipped: 1 });
   });
 });
 
@@ -266,7 +280,7 @@ describe("the Year view's month bars", () => {
       words,
     );
     const sam = record.rows.find((r) => r.userId === "sam")!;
-    expect(sam.months!.map((m) => m.month)).toEqual(lastTwelveMonths(now, ZONE));
+    expect(sam.months!.map((m) => m.month)).toEqual(lastTwelveMonths("2026-10"));
     expect(sam.months![0].month).toBe("2025-11");
     // September: one week, all on time.
     expect(sam.months![10].parts).toEqual({ clean: 1 });

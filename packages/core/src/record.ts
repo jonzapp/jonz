@@ -20,12 +20,12 @@ import { awayDays, type AwayPeriod } from "./away";
 import { andNames } from "./crew";
 import { creditedTo, excusedJohn, keptOfWeek } from "./deal";
 import { dayLabel } from "./format";
-import { noWeeksLine, spanRange, startedWeeks } from "./record-range";
+import { noWeeksLine, recordMonth, spanRange, startedWeeks } from "./record-range";
 import { IMMUNITY_CAP, IMMUNITY_EVERY } from "./streak";
 import { localDate, monthOf } from "./week";
 import type { Words } from "./words-for";
 
-export { noWeeksLine, startedWeeks } from "./record-range";
+export { noWeeksLine, recordMonth, startedWeeks } from "./record-range";
 
 /** This week, this month, or the last 12 months (no further back: a whole history grows without end). */
 export const RECORD_SPANS = ["week", "month", "year"] as const;
@@ -163,19 +163,18 @@ function addMonths(month: string, by: number): string {
   return `${Math.floor(i / 12)}-${String((i % 12) + 1).padStart(2, "0")}`;
 }
 
-/** The 12 months up to this one, earliest first. */
-export function lastTwelveMonths(now: Date, zone: string): string[] {
-  const month = monthOf(now, zone);
+/** The 12 months up to and including `month`, earliest first. */
+export function lastTwelveMonths(month: string): string[] {
   return Array.from({ length: 12 }, (_, i) => addMonths(month, i - 11));
 }
 
 const weekMonth = (w: RecordWeek, zone: string) => monthOf(new Date(w.starts_at), zone);
 
-/** The weeks a span covers, earliest first: this week, this month's, or the last 12 months'. */
+/** The weeks a span covers, earliest first: this week, this month's, or the last 12 months' (months as recordMonth counts them). */
 export function spanWeeks(weeks: readonly RecordWeek[], span: RecordSpan, now: Date, zone: string): RecordWeek[] {
   const started = startedWeeks(weeks, now);
   if (span === "week") return started.slice(-1);
-  const month = monthOf(now, zone);
+  const month = recordMonth(weeks, now, zone);
   if (span === "month") return started.filter((w) => weekMonth(w, zone) === month);
   const first = addMonths(month, -11);
   return started.filter((w) => weekMonth(w, zone) >= first);
@@ -211,7 +210,7 @@ function weekParts(input: RecordInput, week: RecordWeek, userId: string): Partia
 
 /** Someone's last 12 months, each split by how its weeks went. */
 function monthBars(input: RecordInput, weeks: readonly RecordWeek[], userId: string): RecordMonth[] {
-  return lastTwelveMonths(input.now, input.zone).map((month) => {
+  return lastTwelveMonths(recordMonth(input.weeks, input.now, input.zone)).map((month) => {
     const parts: Partial<Record<SplitMark, number>> = {};
     for (const w of weeks.filter((x) => weekMonth(x, input.zone) === month)) {
       for (const [m, n] of Object.entries(weekParts(input, w, userId)) as [SplitMark, number][]) parts[m] = (parts[m] ?? 0) + n;
@@ -222,7 +221,7 @@ function monthBars(input: RecordInput, weeks: readonly RecordWeek[], userId: str
 
 export function trackRecord(input: RecordInput, span: RecordSpan, words: Words): TrackRecord {
   const weeks = spanWeeks(input.weeks, span, input.now, input.zone);
-  const range = weeks.length > 0 ? spanRange(span, { weeks, now: input.now, zone: input.zone }, words) : noWeeksLine(input, words);
+  const range = weeks.length > 0 ? spanRange(span, { weeks, zone: input.zone }, words) : noWeeksLine(input, words);
   return { span, range, weeks, rows: recordRows(input, weeks, span) };
 }
 
@@ -246,10 +245,11 @@ export function recordRows(input: RecordInput, weeks: readonly RecordWeek[], spa
     counts.helped = (input.crew ?? []).filter((c) => c.helper && c.user_id === userId && johns.some((j) => j.id === c.assignment_id)).length;
     const settled = counts.onTime + counts.late + counts.missed;
 
+    // On Week a John an admin let off gets no bar: it counts for nothing (the counts line still says how many).
     const cells: RecordCell[] =
       span === "week"
         ? [
-            ...held.map((j) => ({ key: j.id, mark: heldMark(j) as RecordMark, changed: Boolean(j.changed_by) })),
+            ...held.filter((j) => heldMark(j) !== "skipped").map((j) => ({ key: j.id, mark: heldMark(j) as RecordMark, changed: Boolean(j.changed_by) })),
             ...coveredFor.map((j) => ({ key: `covered:${j.id}`, mark: "covered" as const })),
           ]
         : weeks.map((w) => ({
@@ -480,7 +480,7 @@ export function recordBreakdown(
   const kept = BREAKDOWN_ORDER.map((key) => lines.get(key)!).filter((l) => l.key === "share" || l.johns.length > 0);
   return {
     userId,
-    range: weeks.length > 0 ? spanRange(span, { weeks, now: input.now, zone: input.zone }, words) : noWeeksLine(input, words),
+    range: weeks.length > 0 ? spanRange(span, { weeks, zone: input.zone }, words) : noWeeksLine(input, words),
     weeks: weeks.length,
     lines: kept,
     total: round(kept.reduce((sum, l) => sum + l.points, 0)),

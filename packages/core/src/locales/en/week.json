@@ -65,7 +65,6 @@
   "week.record.spans.year": "Year",
   "week.record.nothingYet": "Nothing dealt yet",
   "week.record.startsOn": "Week 1 starts {day}",
-  "week.record.nothingInMonth": "Nothing yet in {month}",
   "week.record.yearRange": "Last 12 months, {weeks, plural, one {# week} other {# weeks}}",
   "week.record.onTime": "On time",
   "week.record.pct": "{pct}%",
