@@ -10,14 +10,14 @@ import { Row, RowIcon } from '@/components/row';
 import { Section } from '@/components/section';
 import { TourSpot } from '@/components/tour/tour-spot';
 import { Waiting } from '@/components/waiting';
-import { RecordGrid, RecordKey } from '@/components/week/track-record';
+import { changedOther, RecordGrid, RecordKey } from '@/components/week/track-record';
 import type { HouseView } from '@/hooks/use-house';
 import { useRecord } from '@/hooks/use-record';
 import { useWords } from '@/hooks/use-words';
 import { SPACE } from '@/theme';
 
 /** The key's colours, in the order they read. This week's outline is in its sentence. */
-const KEY: readonly RecordMark[] = ['clean', 'late', 'missed', 'covered', 'skipped', 'away'];
+const KEY: readonly RecordMark[] = ['clean', 'late', 'missed', 'covered', 'letOff', 'skipped', 'away'];
 
 /**
  * History on House: everyone's last few weeks (recentRecord), a bar a week
@@ -48,8 +48,8 @@ export function HistorySection({
     : null;
   const first = read.data ? startedWeeks(read.data.weeks, view.now)[0] : undefined;
   const shown = record ? KEY.filter((mark) => record.rows.some((r) => r.cells.some((c) => c.mark === mark))) : [];
-  // A paler bar, a week an admin changed (a reset, a let off), is named in the key when one shows.
-  const changed = record ? record.rows.some((r) => r.cells.some((c) => c.changed)) : false;
+  // A paler bar, a week an admin changed (a reset), is named in the key when one shows; a let-off one has its own word.
+  const changed = record ? record.rows.some((r) => r.cells.some(changedOther)) : false;
   // The last two months shared out, earliest first.
   const closed = stake ? [...stake.closedMonths].sort().slice(-2) : [];
   return (

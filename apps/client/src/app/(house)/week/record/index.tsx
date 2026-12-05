@@ -9,7 +9,7 @@ import { Section } from '@/components/section';
 import { TitleBar } from '@/components/title-bar';
 import { keyAbout, keyMarks, PersonSections, RecordSpanPicker, usePersonRecord, type PersonSpan } from '@/components/week/person-record';
 import { recordInput, RecordPeriodSelect, recordThen } from '@/components/week/record-period';
-import { RecordGrid, RecordKey } from '@/components/week/track-record';
+import { changedOther, RecordGrid, RecordKey } from '@/components/week/track-record';
 import { useHouse } from '@/hooks/use-house';
 import { useMembership } from '@/hooks/use-membership';
 import { usePull } from '@/hooks/use-refresh';
@@ -115,7 +115,7 @@ function RecordBody({
     <RecordKey
       about={words(keyAbout(span, at !== null))}
       marks={keyMarks(record.rows, span)}
-      changed={span !== 'year' && record.rows.some((r) => r.cells.some((c) => c.changed))}
+      changed={span !== 'year' && record.rows.some((r) => r.cells.some(changedOther))}
     />
   );
   // With a choice of when, the Select beside the heading names it; before there is one, the heading says what's to come.

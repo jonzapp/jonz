@@ -6,7 +6,7 @@
  */
 
 import { monthLabel, weekRange } from "./format";
-import { startedWeeks } from "./record-range";
+import { recordMonth, startedWeeks } from "./record-range";
 import type { RecordInput, RecordSpan } from "./record";
 import { monthOf, monthWindow, previousMonth } from "./week";
 import type { Words } from "./words-for";
@@ -27,7 +27,7 @@ export function readAt(span: RecordSpan, param: unknown, input: Dated): string |
     return i >= 0 && i < started.length - 1 ? param : null;
   }
   if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(param)) return null;
-  return param < monthOf(input.now, input.zone) ? param : null;
+  return param < recordMonth(input.weeks, input.now, input.zone) ? param : null;
 }
 
 /** The record's input as it stood at the end of the span `at` names: as it is, with none. */
@@ -60,7 +60,7 @@ export function periodChoices(span: RecordSpan, input: Dated, words: Words): Per
       label: i === 0 ? words("week.record.thisWeek") : weekRange(new Date(w.starts_at), new Date(w.ends_at), input.zone, words),
     }));
   }
-  const nowMonth = monthOf(input.now, input.zone);
+  const nowMonth = recordMonth(input.weeks, input.now, input.zone);
   const firstMonth = monthOf(new Date(started[0].starts_at), input.zone);
   const choices: PeriodChoice[] = [];
   if (span === "month") {

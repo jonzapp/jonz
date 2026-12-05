@@ -118,6 +118,14 @@ describe("periodChoices", () => {
   it("lists nothing before the first week starts", () => {
     expect(periodChoices("month", input({ weeks: [NEXT] }), words)).toEqual([]);
   });
+
+  it("starts with the month the week going on began in, so never an empty one", () => {
+    // Friday 2 Oct: the week going on began on Monday 28 Sep, so it counts in September, and October isn't there yet.
+    const sep28 = week("2026-09-28");
+    const early = input({ weeks: [SEP, sep28, LAST], now: new Date("2026-10-02T11:00:00Z") });
+    expect(periodChoices("month", early, words)).toEqual([{ at: "", label: "September 2026" }]);
+    expect(readAt("month", "2026-09", early)).toBeNull();
+  });
 });
 
 describe("periodLabel", () => {

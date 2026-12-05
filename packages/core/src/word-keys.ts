@@ -83,7 +83,7 @@ export function recordPct(pct: number | null, words: Words): string {
 
 /** A Track record row's meta: "6 on time, 1 late, 1 missed, covered 2", leaving out the noughts after on time. */
 export function recordCounts(c: RecordCounts, words: Words): string {
-  const keys = ["late", "missed", "skipped", "covered", "helped"] as const;
+  const keys = ["late", "missed", "letOff", "skipped", "covered", "helped"] as const;
   return [words("week.record.counts.onTime", { n: c.onTime }), ...keys.filter((k) => c[k]).map((k) => words(`week.record.counts.${k}`, { n: c[k] }))].join(", ");
 }
 

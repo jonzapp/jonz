@@ -14,6 +14,7 @@ import {
   type RecordWeek,
 } from "./record";
 import { recentRecord } from "./recent-record";
+import { recordCounts } from "./word-keys";
 import { wordsFor } from "./words-for";
 
 const words = wordsFor("en", "housemates");
@@ -98,6 +99,7 @@ describe("heldMark", () => {
     expect(heldMark({ outcome: null, covered_by: "ana", excused: false, done_at: "x" })).toBe("missed");
     expect(heldMark({ outcome: "late", covered_by: null, excused: false, done_at: "x" })).toBe("late");
     expect(heldMark({ outcome: "excused", covered_by: null, excused: true, done_at: null })).toBe("skipped");
+    expect(heldMark({ outcome: "excused", covered_by: null, excused: true, done_at: null, changed_by: "ana" })).toBe("letOff");
     expect(heldMark({ outcome: null, covered_by: null, excused: false, done_at: null })).toBe("open");
   });
 });
@@ -146,20 +148,23 @@ describe("trackRecord", () => {
       ["ana", ["clean", "clean", "covered"], 100],
       ["sam", ["clean", "late", "missed"], 50],
     ]);
-    expect(record.rows[1].counts).toEqual({ onTime: 2, late: 1, missed: 1, skipped: 0, covered: 0, helped: 0 });
+    expect(record.rows[1].counts).toEqual({ onTime: 2, late: 1, missed: 1, letOff: 0, skipped: 0, covered: 0, helped: 0 });
     expect(record.rows[0].counts.covered).toBe(1);
   });
 
-  it("says when week 1 starts, or that nothing has started this month, rather than nothing dealt", () => {
+  it("says when week 1 starts rather than nothing dealt, and never opens on an empty month", () => {
     // Week 1 dealt to start on the 19th: it says so.
     expect(trackRecord(input([], { weeks: [NEXT] }), "month", words).range).toBe("Week 1 starts Mon 19 Oct");
     // Nothing dealt at all.
     expect(trackRecord(input([], { weeks: [] }), "year", words).range).toBe("Nothing dealt yet");
-    // On 2 October, September's last week is the only one under way: nothing yet in October's.
+    // On 2 October the week going on started in September, so it counts there: Month is September, with this week in it.
     const early = trackRecord(input([], { now: new Date("2026-10-02T09:00:00Z") }), "month", words);
-    expect(early.weeks).toEqual([]);
-    expect(early.range).toBe("Nothing yet in October");
+    expect(early.weeks).toEqual([W1]);
+    expect(early.range).toBe("September 2026");
     expect(trackRecord(input([], { now: new Date("2026-10-02T09:00:00Z") }), "week", words).weeks).toEqual([W1]);
+    // Its year ends with September too.
+    const year = trackRecord(input([john(W1, "sam")], { now: new Date("2026-10-02T09:00:00Z") }), "year", words);
+    expect(year.rows.find((r) => r.userId === "sam")!.months!.at(-1)!.month).toBe("2026-09");
   });
 
   it("marks a week with nothing handed as away when they were, blank when not", () => {
@@ -178,6 +183,26 @@ describe("trackRecord", () => {
      words);
     expect(record.range).toBe("12–18 Oct");
     expect(record.rows.find((r) => r.userId === "sam")!.cells.map((c) => c.mark)).toEqual(["open", "late", "covered"]);
+  });
+
+  it("on Week, gives a John an admin let off its own square, apart from a skip used", () => {
+    const record = trackRecord(
+      input([
+        john(W3, "sam", { outcome: "missed" }),
+        john(W3, "sam", { outcome: "excused", excused: true, changed_by: "ana" }),
+        john(W3, "sam", { outcome: "excused", excused: true }),
+      ]),
+      "week",
+      words,
+    );
+    const sam = record.rows.find((r) => r.userId === "sam")!;
+    expect(sam.cells.map((c) => [c.mark, c.changed])).toEqual([
+      ["missed", false],
+      ["letOff", true],
+      ["skipped", false],
+    ]);
+    expect(sam.counts).toMatchObject({ missed: 1, letOff: 1, skipped: 1 });
+    expect(recordCounts(sam.counts, words)).toBe("0 on time, 1 missed, 1 doesn’t count, 1 skipped");
   });
 });
 
@@ -208,6 +233,25 @@ describe("recordBreakdown", () => {
     expect(b.total).toBe(5);
     expect(b.lines.find((l) => l.key === "missed")!.johns.map((j) => j.note)).toEqual([words('week.record.coveredIt', { name: "Ana" }), null]);
     expect(b.lines.find((l) => l.key === "covered")!.johns[0].note).toBe(words('week.record.coveredFor', { name: "Ana" }));
+  });
+
+  it("says who let a John off, and why one was skipped", () => {
+    const b = recordBreakdown(
+      input(
+        [
+          john(W3, "sam", { outcome: "excused", excused: true, changed_by: "ana" }),
+          john(W3, "sam", { outcome: "excused", excused: true }),
+          john(W2, "sam", { outcome: null, excused: true }),
+        ],
+        { away: [{ id: "a", userId: "sam", startsOn: "2026-10-05", endsOn: "2026-10-11", note: null }] },
+      ),
+      "month",
+      "sam",
+      nameOf,
+      words,
+    );
+    expect(b.lines.find((l) => l.key === "letOff")!.johns.map((j) => j.note)).toEqual([words('week.record.letOffBy', { name: "Ana" })]);
+    expect(b.lines.find((l) => l.key === "skipped")!.johns.map((j) => j.note)).toEqual([words('week.record.skippedAway'), words('week.record.skippedSkip')]);
   });
 
   it("is just the share, with nothing handed", () => {
@@ -266,7 +310,7 @@ describe("the Year view's month bars", () => {
       words,
     );
     const sam = record.rows.find((r) => r.userId === "sam")!;
-    expect(sam.months!.map((m) => m.month)).toEqual(lastTwelveMonths(now, ZONE));
+    expect(sam.months!.map((m) => m.month)).toEqual(lastTwelveMonths("2026-10"));
     expect(sam.months![0].month).toBe("2025-11");
     // September: one week, all on time.
     expect(sam.months![10].parts).toEqual({ clean: 1 });

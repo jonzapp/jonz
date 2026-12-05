@@ -1,26 +1,22 @@
-import { recordCounts, recordPct, type RecordMark, type RecordRow, type Words } from '@app/core';
+import { recordCounts, recordPct, type RecordCell, type RecordMark, type RecordRow, type Words } from '@app/core';
 import { useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Avatar } from '@/components/avatar';
 import { Group, GroupItem, Hairline, useRowInset } from '@/components/group';
 import { Meta, RowTitle } from '@/components/text';
-import { KeyBar, MonthBars, STRIP_ROW, WeekStrip } from '@/components/week/week-strip';
+import { KeyBar, MonthBars, WeekStrip } from '@/components/week/week-strip';
 import { useWords } from '@/hooks/use-words';
 import { ROW_GAP, SPACE, useTheme } from '@/theme';
-
-/** The fewest columns a grid has: a month of weeks. */
-const MIN_COLUMNS = 5;
 
 /**
  * The track record's grid: one row per person, their on-time share as the
  * figure, their bars under their name (on Year, a split bar a month), and
- * what they add up to under those. Every row's bars share one set of
- * columns, as many as the longest row holds (at least a month's worth, so
- * two weeks aren't two slabs; at most a quarter's), so they line up down
- * the page. A row opens that person's breakdown: on a phone as a page of its
- * own, on a laptop beside the grid, where `chosenId`'s row has an ink edge
- * and no fill. `foot` is the grid's last line, inside it: its key.
+ * what they add up to under those. Each row's bars fill its width, however
+ * few: one John is one bar across the row. A row opens that person's
+ * breakdown: on a phone as a page of its own, on a laptop beside the grid,
+ * where `chosenId`'s row has an ink edge and no fill. `foot` is the grid's
+ * last line, inside it: its key.
  */
 export function RecordGrid({
   rows,
@@ -41,14 +37,12 @@ export function RecordGrid({
   /** The grid's last line, inside it: its key. */
   foot?: ReactNode;
 }) {
-  const columns = Math.min(Math.max(MIN_COLUMNS, ...rows.map((r) => r.cells.length)), STRIP_ROW);
   return (
     <Group testID="record-grid">
       {rows.map((row, i) => (
         <RecordLine
           key={row.userId}
           row={row}
-          columns={columns}
           first={i === 0}
           you={row.userId === viewerId}
           name={nameOf(row.userId)}
@@ -63,7 +57,6 @@ export function RecordGrid({
 
 function RecordLine({
   row,
-  columns,
   first,
   you,
   name,
@@ -71,8 +64,6 @@ function RecordLine({
   chosen,
 }: {
   row: RecordRow;
-  /** How many bars a line holds. */
-  columns: number;
   /** The top row, which names the months on Year. */
   first: boolean;
   you: boolean;
@@ -108,12 +99,15 @@ function RecordLine({
         </RowTitle>
         <Text style={[type.rowTitle, styles.pct]}>{pct}</Text>
       </View>
-      {/* With no week to show yet, just the name and its dash: no empty strip, no "0 on time". */}
-      {row.months ? <MonthBars months={row.months} labels={first} /> : row.cells.length > 0 ? <WeekStrip cells={row.cells} columns={columns} /> : null}
+      {/* With nothing to show yet, just the name and its dash: no empty strip, no "0 on time". */}
+      {row.months ? <MonthBars months={row.months} labels={first} /> : row.cells.length > 0 ? <WeekStrip cells={row.cells} /> : null}
       {row.months || row.cells.length > 0 ? <Meta numberOfLines={2}>{counts}</Meta> : null}
     </Pressable>
   );
 }
+
+/** A bar an admin changed other than by letting it off: "Let off by an admin" already names those in the key. */
+export const changedOther = (c: RecordCell) => Boolean(c.changed) && c.mark !== 'letOff';
 
 /**
  * What the bars mean, as a grid's last line (its `foot`): a sentence on what
@@ -131,7 +125,7 @@ export function RecordKey({ about, marks, changed = false }: { about: string; ma
           <View accessibilityRole="list" accessibilityLabel={words('week.record.key')} style={styles.key}>
             {marks.map((mark) => (
               <View key={mark} style={styles.keyItem}>
-                <KeyBar mark={mark} />
+                <KeyBar mark={mark} changed={mark === 'letOff'} />
                 <Meta>{keyWord(mark, words)}</Meta>
               </View>
             ))}
