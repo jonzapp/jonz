@@ -202,7 +202,7 @@ describe("trackRecord", () => {
       ["skipped", false],
     ]);
     expect(sam.counts).toMatchObject({ missed: 1, letOff: 1, skipped: 1 });
-    expect(recordCounts(sam.counts, words)).toBe("0 on time, 1 missed, 1 let off by an admin, 1 skipped");
+    expect(recordCounts(sam.counts, words)).toBe("0 on time, 1 missed, 1 doesn’t count, 1 skipped");
   });
 });
 

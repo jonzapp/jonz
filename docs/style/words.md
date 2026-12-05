@@ -116,8 +116,9 @@ back into the shared copy.
 - The phone's own **Share** button ("Share invite") stays. It isn't a game
   word.
 - An admin can still **let off** a result or a month (a John's Fix the result):
-  that is the admin waiving it, not a skip. The Track record says so in
-  those words, "let off by an admin" and who did it, never "skipped".
+  that is the admin waiving it, not a skip. The Track record says what it
+  means for the score, "Doesn’t count", and who took it off, never
+  "skipped".
 
 
 ## Ask Jonz's replies

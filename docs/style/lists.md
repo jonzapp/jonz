@@ -164,11 +164,11 @@ Built for very many rows from the start. (Admin lists, 31 Oct)
   `WeekStrip`. Each row's bars fill its width, however few: one is the
   whole row, four share it in quarters, and past 26 they wrap onto as few
   lines as fit, shared out evenly. A John an admin let off keeps its
-  grey bar, drawn paler, and is called "Let off by an admin" in the key
-  and the line under ("6 let off by an admin"), never "skipped", which is
-  only a skip used, a week skipped or a John nobody was home to take; one
-  person's breakdown names who let each one off ("Glyn let it off") and
-  why each skipped one was ("used a skip"). A week counts in the month it began in, as Money by month counts it, so
+  grey bar, drawn paler, and says "Doesn’t count" in the key and on the
+  line under ("6 don’t count"), never "skipped", which is only a skip
+  used, a week skipped or a John nobody was home to take; one person's
+  breakdown names who took each one off ("Glyn took it off") and why
+  each skipped one was ("used a skip"). A week counts in the month it began in, as Money by month counts it, so
   Month is the month the week going on began in and never opens empty
   (on 5 December, with this week begun on 30 November, it shows
   November). A year is 12 taller month bars
@@ -181,7 +181,7 @@ Built for very many rows from the start. (Admin lists, 31 Oct)
   over it, for the same span. House's History leads to the whole record
   ("Every week since July 2025"). (Fair shares, 28 Oct, #35; Your weeks
   and Year split month bars, 14 Nov; Glyn, older history, 5 Dec; Glyn,
-  bars that fill the row and let-off Johns in words, 5 Dec)
+  bars that fill the row and "Doesn’t count", 5 Dec)
 - A week an admin changed (a reset, a let off) is drawn paler, in its own
   colour, and the key names a paler bar "Changed by an admin" when one
   shows, other than a let-off one, which its own word names. No dot or

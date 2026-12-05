@@ -77,7 +77,7 @@ it('draws every bar at full strength, with nothing about changes in the key, whe
   expect(key.queryByText(words('week.record.changed'))).toBeNull();
 });
 
-it('says a week an admin let off was let off by an admin, without a second line about changes', async () => {
+it('says a week an admin let off doesn\'t count, without a second line about changes', async () => {
   const letOff = rows(false);
   letOff.johns = [letOff.johns[0]!, { ...letOff.johns[1]!, outcome: 'excused', excused: true, changed_by: 'priya' }];
   (loadRecord as jest.Mock).mockResolvedValue(letOff);
@@ -85,5 +85,5 @@ it('says a week an admin let off was let off by an admin, without a second line 
   const key = within(await screen.findByTestId('record-key'));
   expect(key.getByText(words('week.record.parts.letOff'))).toBeOnTheScreen();
   expect(key.queryByText(words('week.record.changed'))).toBeNull();
-  expect(screen.getByText(/1 let off by an admin/)).toBeOnTheScreen();
+  expect(screen.getByText(/1 doesn’t count/)).toBeOnTheScreen();
 });
