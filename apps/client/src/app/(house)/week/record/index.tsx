@@ -90,8 +90,8 @@ interface Shown {
 
 /**
  * The grid, its key the last line in it; on a laptop, with the chosen person's breakdown
- * beside them, sharing a top edge, so you can click down the housemates
- * without going back and forth.
+ * beside them, sharing a top edge and staying in view as the grid scrolls,
+ * so you can click down the housemates without going back and forth.
  */
 function RecordBody({
   houseId,
@@ -144,6 +144,8 @@ function RecordBody({
   return (
     <Pair
       testID="record-pair"
+      stays="end"
+      showing={chosen}
       start={grid}
       end={<PersonBeside key={chosen} houseId={houseId} userId={userId} of={{ personId: chosen, span, at }} />}
     />

@@ -66,6 +66,11 @@ test("a page to read lists its sections beside the words on a laptop, each jumpi
   await contents.getByRole("button", { name: last, exact: true }).click();
   await expect(heading).toBeInViewport();
   await expect(page).toHaveURL(/\/privacy$/);
+  // The list stays in view as the words scroll past it, its last row within reach though it's taller than the window.
+  await expect(contents.getByRole("button", { name: last, exact: true })).toBeInViewport();
+  const scrolled = await page.getByTestId("legal-pair-start").boundingBox();
+  expect(scrolled?.y ?? 0).toBeGreaterThan(0);
+  expect((scrolled?.y ?? 0) + (scrolled?.height ?? 0)).toBeLessThanOrEqual(900);
 
   for (const [path, sections] of [["/terms", TERMS.sections], ["/help", HELP_PAGE.sections]] as const) {
     await page.goto(path);
