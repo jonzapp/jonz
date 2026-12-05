@@ -9,8 +9,8 @@ export const MCP_ADDRESS = "https://api.jonz.app/mcp";
  * assistant, add it here and give it those words; nothing else changes.
  */
 export const ASSISTANTS = [
-  { id: "claude", name: "Claude", settings: "https://claude.ai/settings/connectors" },
-  { id: "chatgpt", name: "ChatGPT", settings: "https://chatgpt.com/#settings" },
+  { id: "claude", name: "Claude", settings: "https://claude.ai/customize/connectors" },
+  { id: "chatgpt", name: "ChatGPT", settings: "https://chatgpt.com/plugins" },
 ] as const;
 
 export type Assistant = (typeof ASSISTANTS)[number];

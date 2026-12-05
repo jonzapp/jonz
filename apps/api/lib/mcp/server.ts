@@ -17,8 +17,15 @@ import { V1_HANDLERS } from "@/lib/v1/handlers";
 // answer any request. The pool and executor are the instance's one, shared
 // with /v1 (v1Instance).
 
-/** The MCP server's name and version, as clients see it. */
-const MCP_INFO = { name: "jonz", version: "1.0.0" } as const;
+/** Jonz's logo, as MCP clients show it next to the server (MCP 2025-11-25 `icons`): the site's own icons. */
+const MCP_ICONS = [
+  { src: "https://jonz.app/icon-512.png", mimeType: "image/png", sizes: ["512x512"] },
+  { src: "https://jonz.app/icon-192.png", mimeType: "image/png", sizes: ["192x192"] },
+  { src: "https://jonz.app/favicon.svg", mimeType: "image/svg+xml", sizes: ["any"] },
+];
+
+/** The MCP server's name, version and logo, as clients see them. */
+const MCP_INFO = { name: "jonz", title: "Jonz", version: "1.0.0", websiteUrl: "https://jonz.app", icons: MCP_ICONS };
 
 /**
  * What a client such as Claude or ChatGPT reads before it calls a tool: what

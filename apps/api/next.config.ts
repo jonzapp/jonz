@@ -15,8 +15,8 @@ const SECURITY_HEADERS = [
 /** The site. Everything here that is not the API belongs to it. */
 const SITE = "https://jonz.app";
 
-/** Any other path outside `/api`, `/v1`, `/files`, `/auth/v1`, `/mcp`, `/.well-known` and `/oauth/register` (MCP sign-in) (the bare origin has its own rule). */
-const NOT_API = "/:path((?!(?:api|v1|files|auth/v1|mcp|oauth/register|\\.well-known)(?:/|$)).*)";
+/** Any other path outside `/api`, `/v1`, `/files`, `/auth/v1`, `/mcp`, `/.well-known` and `/oauth/register` (MCP sign-in) and `/favicon.ico` (the logo an MCP client shows for api.jonz.app) (the bare origin has its own rule). */
+const NOT_API = "/:path((?!(?:api|v1|files|auth/v1|mcp|oauth/register|favicon\\.ico|\\.well-known)(?:/|$)).*)";
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
