@@ -10,7 +10,7 @@ export const MCP_ADDRESS = "https://api.jonz.app/mcp";
  */
 export const ASSISTANTS = [
   { id: "claude", name: "Claude", settings: "https://claude.ai/settings/connectors" },
-  { id: "chatgpt", name: "ChatGPT", settings: "https://chatgpt.com/#settings" },
+  { id: "chatgpt", name: "ChatGPT", settings: "https://chatgpt.com/plugins" },
 ] as const;
 
 export type Assistant = (typeof ASSISTANTS)[number];
