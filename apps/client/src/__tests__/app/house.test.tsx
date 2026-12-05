@@ -154,10 +154,13 @@ beforeEach(() => {
 // Undoes the web's Platform.OS and Share's stand-in.
 afterEach(() => jest.restoreAllMocks());
 
-it('names the house in the title bar, then runs settling up, Standings, History and The house down one page', async () => {
+it('names the tab in the title bar and the house under it, then runs settling up, Standings, History and The house down one page', async () => {
   await open();
   const bar = within(screen.getByTestId('title-bar'));
-  expect(bar.getByRole('header', { name: 'Flat 3' })).toBeOnTheScreen();
+  // The bar says House, like the tab, so a long name never crowds Help and the sparkles; the house's own name heads the page.
+  expect(bar.getByRole('header', { name: words('common.title.house') })).toBeOnTheScreen();
+  expect(bar.queryByText('Flat 3')).toBeNull();
+  expect(within(screen.getByTestId('page-name')).getByRole('header', { name: 'Flat 3' })).toBeOnTheScreen();
   // House is a tab's top: there's no way back from it.
   expect(bar.queryByRole('button', { name: words('common.shell.back') })).toBeNull();
   expect(screen.getByTestId('settle-up')).toBeOnTheScreen();
