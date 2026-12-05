@@ -122,11 +122,12 @@ describe("what a family hides", () => {
 });
 
 describe("a family's House setup", () => {
-  it("says how Johns are shared on the Rules row, not the money", async () => {
+  it("says how Johns are shared and the pocket money on the Rules row, in plain words, not the stake", async () => {
     const { houseSetupValues } = await import("./house-lower");
     const rules = { currency: "USD" as const, stakeMinor: 0, lateForfeitMinor: 0, missedForfeitMinor: 0, dealMode: "smart" as const, dealBudget: 4 };
     const base = { rules, today: "2026-11-04", members: [], me: "sam", admin: true };
-    expect(houseSetupValues({ ...base, kind: "family" }, words).rules).toBe("Smart, Usual, 4 points each");
+    expect(houseSetupValues({ ...base, kind: "family" }, words).rules).toBe("Shared fairly");
+    expect(houseSetupValues({ ...base, kind: "family", pocketCapMinor: 500 }, words).rules).toBe("Shared fairly, up to $5 pocket money a month");
     expect(houseSetupValues(base, words).rules).toContain("$0 late");
   });
 });

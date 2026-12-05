@@ -102,6 +102,12 @@ describe("heldMark", () => {
     expect(heldMark({ outcome: "excused", covered_by: null, excused: true, done_at: null, changed_by: "ana" })).toBe("letOff");
     expect(heldMark({ outcome: null, covered_by: null, excused: false, done_at: null })).toBe("open");
   });
+
+  it("counts a tick as done at once, before its questions close: on time, or late after the due time", () => {
+    const due = "2026-10-13T18:00:00Z";
+    expect(heldMark({ outcome: null, covered_by: null, excused: false, done_at: "2026-10-13T17:00:00Z", due_at: due })).toBe("clean");
+    expect(heldMark({ outcome: null, covered_by: null, excused: false, done_at: "2026-10-13T19:00:00Z", due_at: due })).toBe("late");
+  });
 });
 
 describe("recentRecord", () => {
@@ -144,8 +150,8 @@ describe("trackRecord", () => {
      words);
     expect(record.range).toBe("Last 12 months, 3 weeks");
     expect(record.rows.map((r) => [r.userId, r.cells.map((c) => c.mark), r.onTimePct])).toEqual([
-      // Ana covered Sam's this week: her square says so over her open John.
-      ["ana", ["clean", "clean", "covered"], 100],
+      // This week is still going and nothing of Ana's has slipped, so it's an outline, as on Today, though she covered Sam's.
+      ["ana", ["clean", "clean", "open"], 100],
       ["sam", ["clean", "late", "missed"], 50],
     ]);
     expect(record.rows[1].counts).toEqual({ onTime: 2, late: 1, missed: 1, letOff: 0, skipped: 0, covered: 0, helped: 0 });
@@ -165,6 +171,24 @@ describe("trackRecord", () => {
     // Its year ends with September too.
     const year = trackRecord(input([john(W1, "sam")], { now: new Date("2026-10-02T09:00:00Z") }), "year", words);
     expect(year.rows.find((r) => r.userId === "sam")!.months!.at(-1)!.month).toBe("2026-09");
+  });
+
+  it("keeps this week an outline while it runs, as Today does, unless something in it has slipped", () => {
+    const due = new Date(new Date(W3.starts_at).getTime() + 86_400_000);
+    const record = trackRecord(
+      input([
+        john(W2, "sam"),
+        // Sam's fresh tick, its questions still open: done, so the week stays an outline.
+        john(W3, "sam", { outcome: null, done_at: new Date(due.getTime() - 3_600_000).toISOString() }),
+        john(W2, "ana"),
+        // Ana ticked hers an hour late: it has slipped, so the week shows it now.
+        john(W3, "ana", { outcome: null, done_at: new Date(due.getTime() + 3_600_000).toISOString() }),
+      ]),
+      "month",
+      words);
+    expect(record.rows.find((r) => r.userId === "sam")!.cells.map((c) => c.mark)).toEqual(["clean", "open"]);
+    expect(record.rows.find((r) => r.userId === "sam")!.counts.onTime).toBe(2);
+    expect(record.rows.find((r) => r.userId === "ana")!.cells.map((c) => c.mark)).toEqual(["clean", "late"]);
   });
 
   it("marks a week with nothing handed as away when they were, blank when not", () => {

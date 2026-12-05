@@ -86,7 +86,8 @@ export function WeekSummaryBar({
         </Meta>
       ) : (
         <View style={styles.legend}>
-          {summary.parts.map((p) => {
+          {/* Only the parts this week has, as Track record's key: no "0 disputed". */}
+          {summary.parts.filter((p) => p.count > 0 || p.part === filter).map((p) => {
             const chosen = filter === p.part;
             const empty = p.count === 0;
             // A toggle's state: the web hears aria-pressed, which React Native lacks.
@@ -106,7 +107,7 @@ export function WeekSummaryBar({
               >
                 {({ pressed }) => (
                   <>
-                    {/* The tint reaches past the words, so they keep to the leading edge and their full width. */}
+                    {/* The tint reaches past the words, so they keep their full width. */}
                     {chosen || pressed ? (
                       <View
                         pointerEvents="none"
@@ -154,13 +155,15 @@ const styles = StyleSheet.create({
   bar: { flexDirection: 'row', gap: HAIR, height: BAR, marginTop: SPACE.sm, borderRadius: BAR / 2, overflow: 'hidden' },
   segment: { flexGrow: 1, flexBasis: 0 },
   faded: { opacity: 0.3 },
-  legend: { flexDirection: 'row', marginTop: SPACE.xs, columnGap: SPACE.xs },
-  // Each part as wide as its words, sharing what's left: "disputed" and "overdue" stay whole on a small phone.
+  // Spread from the words' line to the bar's right end: the first part starts where the date and the bar
+  // start, the last ends where the bar ends, as every key starts on the words' line (Glyn, 5 Dec).
+  legend: { flexDirection: 'row', justifyContent: 'space-between', marginTop: SPACE.xs, columnGap: SPACE.xs },
+  // Each part as wide as its words (a thumb wide at least): "disputed" and "overdue" stay whole on a small phone.
   part: {
-    flexGrow: 1,
+    flexGrow: 0,
     flexShrink: 1,
     flexBasis: 'auto',
-    minWidth: 0,
+    minWidth: TAP,
     minHeight: TAP + SPACE.xs,
     justifyContent: 'center',
     paddingVertical: SPACE.xs,

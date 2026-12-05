@@ -282,7 +282,7 @@ test("each place spreads out on a laptop, and a narrow window keeps the phone's 
   expect(await topOf(record.getByTestId("record-pair-start"))).toBeCloseTo(await topOf(record.getByTestId("record-pair-end")), 0);
   await fillsTheRoom(page, record.getByTestId("record-pair-end"));
   // Click down the housemates: each opens beside the grid, on the same page, its row marked.
-  const someone = record.getByTestId("record-row").filter({ hasNotText: "(you)" }).first();
+  const someone = record.getByTestId("record-row").filter({ hasNot: page.getByText(words('house.page.you'), { exact: true }) }).first();
   await someone.click();
   await expect(someone).toHaveAttribute("aria-current", "true");
   await expect(record.getByTestId("record-pair-end").getByTestId("record-breakdown")).not.toContainText("(you)");

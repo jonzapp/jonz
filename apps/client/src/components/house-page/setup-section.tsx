@@ -47,6 +47,7 @@ export function SetupSection({
   const values = houseSetupValues({
     rules: view.snapshot.rules,
     kind: view.snapshot.house.kind,
+    pocketCapMinor: view.snapshot.house.pocketCapMinor ?? 0,
     johns: list.data?.johns,
     groups: list.data?.groups.length,
     away: away.data?.periods,
@@ -90,7 +91,8 @@ export function SetupSection({
         <Row
           leading={<RowIcon icon={GaugeIcon} />}
           title={words('ask.usage.title')}
-          meta={usage.data ? words('ask.usage.rowMeta', { left: wholePercent(usage.data.left) }) : pending}
+          // The figure its page leads with: yours where the house shares it out in halves, else the house's.
+          meta={usage.data ? words('ask.usage.rowMeta', { used: wholePercent(usage.data.people >= 2 ? usage.data.mineUsed : usage.data.houseUsed) }) : pending}
           href="/house/ask-usage"
           chevron
           testID="to-ask-usage"

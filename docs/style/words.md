@@ -43,6 +43,11 @@
   family sentence: `{kind, select, family {Invite your family} other {Invite
   housemates}}`. `family-words.test.ts` reads every line as a family would
   and fails on housemate, flatmate or admin. (Family houses; translation, PR 1)
+  A family has no stake, so it reads no money words but its pocket money:
+  its Rules row says how Johns are shared and the pocket money ("Shared
+  fairly, up to £5 pocket money a month"), never the game's names (Smart,
+  Usual), and History scores only the kids, as Standings does. (Screen
+  review, families, 5 Dec)
 
 ## Our own words, said where they show
 
@@ -94,7 +99,7 @@ back into the shared copy.
 | Trading a John with a housemate | a swap | trade, swap token |
 | How you earn a swap | top the week | top the table |
 | Paying each other after the month | settle up | |
-| Nobody owes anybody | square | even |
+| Nobody owes anybody | even on money | square |
 | What you send to get housemates in | an invite | join link |
 | Its eight letters and numbers | the code | join code, invite code |
 | Making a new house | start a house | set up a house |

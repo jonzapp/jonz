@@ -118,9 +118,10 @@ it.each([
   expect(screen.getByText(page)).toBeOnTheScreen();
 });
 
-it("shows what's left of your Ask Jonz this week and opens the usage page", async () => {
+it('shows how much of your Ask Jonz is used this week, as its page leads with, and opens the usage page', async () => {
   await open();
-  await rowSays('to-ask-usage', /62% of yours left this week/);
+  // Two people: the page's You bar, 38% used, not the 62% left the row used to say.
+  await rowSays('to-ask-usage', /38% used this week/);
 });
 
 it('ends with where the house stands on the House Pass', async () => {

@@ -56,7 +56,7 @@ function PocketFor({ houseId, userId }: { houseId: string; userId: string }) {
                   {m.lines.map((line) => (
                     <Row
                       key={line.key}
-                      leading={<Avatar name={line.name} userId={line.userId} me={line.userId === userId} />}
+                      leading={<Avatar name={line.whole} userId={line.userId} me={line.userId === userId} />}
                       title={line.name}
                       meta={line.meta}
                       trailing={line.value}

@@ -54,7 +54,7 @@
   "ask.draft.passNeeded": "Changing your list with Jonz comes with the House Pass",
   "ask.draft.seePass": "See the House Pass",
   "ask.usage.title": "Ask Jonz usage",
-  "ask.usage.rowMeta": "{left}% of yours left this week",
+  "ask.usage.rowMeta": "{used}% used this week",
   "ask.usage.thisWeek": "This week",
   "ask.usage.resets": "Resets {backOn}",
   "ask.usage.house": "The house",

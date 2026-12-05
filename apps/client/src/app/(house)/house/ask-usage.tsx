@@ -1,4 +1,5 @@
 
+import { firstNameIn } from '@app/core';
 import { UsageDetail } from '@/components/chat/ask-usage';
 import { PageTitle } from '@/components/page-title';
 import { Screen } from '@/components/screen';
@@ -28,7 +29,8 @@ function AskUsageFor({ houseId, userId }: { houseId: string; userId: string }) {
   const usage = useAskUsage(houseId);
   const { refreshing, pull } = usePull(houseId, () => Promise.all([query.refetch(), usage.refetch()]));
   const members = view?.snapshot.members ?? [];
-  const nameOf = (id: string) => members.find((m) => m.userId === id)?.name ?? '';
+  // A list of people says first names, as Standings and Week do.
+  const nameOf = (id: string) => firstNameIn(members, id, words);
 
   return (
     <Screen

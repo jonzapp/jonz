@@ -46,7 +46,7 @@ const RETIRED: [RegExp, string][] = [
   [/\bphoto receipts?\b/i, "photos"],
   [/\beffort score\b/i, "points"],
   [/\bshared by\b/i, "Who it’s for"],
-  [/\byou[’']re even\b/i, "square"],
+  [/\bsquare\b/i, "even on money"],
   [/\bset up (your|the|a) house\b/i, "start a house"],
   [/\btop(ped)? the table\b/i, "top the week"],
   [/\brota\b/i, "take turns"],

@@ -52,7 +52,10 @@
   the window.
 - **No row is filled to stand out,** so no fill ever runs past the
   hairlines, which start at the words. Your own row says You beside your ink
-  plate; one picked from several has a tick at its end (`RowTick`), as a
+  plate, and everyone else is their first name, in every list of people
+  (Standings, Week, History, Track record, Ask Jonz usage); a person's own
+  page uses their whole name, and an avatar's initials always come from
+  the whole name (KP, never KI). (Screen review, names, 5 Dec) one picked from several has a tick at its end (`RowTick`), as a
   Select's list does; the one open beside its list on a laptop has a 3pt
   ink edge. The grey under the mouse or a finger, or the one the arrow keys
   will open, stays: it is there only while you point. A Wall flag still open
@@ -160,8 +163,11 @@ Built for very many rows from the start. (Admin lists, 31 Oct)
   (time away) or one (moving out, a `DateField`'s), opening on the month
   of the day picked. (Kit to shadcn's breadth, 15 Nov)
 - Records over time are bars that share the width, one per week (on Week,
-  one per John), coloured by the worst thing in it, this week an outline:
-  `WeekStrip`. Each row's bars fill its width, however few: one is the
+  one per John), coloured by the worst thing in it: `WeekStrip`. The week
+  going on is an outline on Today, History and Track record alike until
+  something in it slips (late or missed), and a tick counts as done the
+  moment it's made, before its questions close. (Screen review, this
+  week's bar, 5 Dec) Each row's bars fill its width, however few: one is the
   whole row, four share it in quarters, and past 26 they wrap onto as few
   lines as fit, shared out evenly. A John an admin let off keeps its
   grey bar, drawn paler, and says "Doesn’t count" in the key and on the
@@ -206,7 +212,9 @@ Built for very many rows from the start. (Admin lists, 31 Oct)
   its percentage beside it), green once it's complete; never amber. A new
   house's setup steps, the Pass's free month and Ask Jonz's week use it.
   The Week's coloured bar (done, disputed, overdue, to go) is a
-  different job and stays its own, as do the `WeekStrip` bars. (Kit plan,
+  different job and stays its own, as do the `WeekStrip` bars. Its key
+  lists only the parts the week has, as Track record's does (no "0
+  disputed"), spread from the words' line to the bar's right end. (Kit plan,
   Progress, 15 Nov) *Backed by* WAI-ARIA's progressbar role and shadcn's
   Progress.
 
