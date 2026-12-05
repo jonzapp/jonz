@@ -1,9 +1,8 @@
-import { currentOrNext, shiftMonth, type AwayPeriod } from "./away";
+import { shiftMonth } from "./away";
 import type { Currency, HouseRules, SettleIn } from "./domain";
-import { dateIn, dateRange, firstName, pointsLabel, STATUS_MARK, type StatusIcon } from "./format";
-import { formatMoney, formatSigned, moneyInput } from "./money";
-import type { TableRow } from "./points";
-import type { LedgerRow, StakeView, Transfer } from "./stake";
+import { dateIn, firstName, STATUS_MARK, type StatusIcon } from "./format";
+import { formatMoney, moneyInput } from "./money";
+import type { LedgerRow, Transfer } from "./stake";
 import { IMMUNITY_CAP, IMMUNITY_EVERY } from "./streak";
 import type { Words } from "./words-for";
 import { lateMissedLine, makeupKey } from "./word-keys";
@@ -265,119 +264,6 @@ export function settleRows(input: SettleInput, words: Words): SettleRow[] {
 }
 
 // The Table -------------------------------------------------------------------
-
-export interface TableLine {
-  userId: string;
-  me: boolean;
-  /** "You", or their first name. */
-  title: string;
-  /** Their whole name, for the avatar's initials. */
-  name: string;
-  /** Points first, then what fits of: late and missed this month, time away, streak, tokens. */
-  meta: MetaPart[];
-  /** The month's money so far with its sign, "+£4.01"; null until the Stake is read. */
-  money: string | null;
-  /** Losing money this month: the figure goes in hazard. */
-  losing: boolean;
-}
-
-/** A Table row's meta line says at most this many things after the points... */
-const TABLE_EXTRAS = 2;
-/** ...and no more letters than fit beside the money, in a column as wide as the narrowest phone's when it isn't said. */
-const NARROWEST = 360;
-/** A hazard mark takes about as much room as this many letters. */
-const MARK_LETTERS = 3;
-/** About how wide a letter of Meta (Overpass 14) is, and a character of the money in tabular Body. */
-const META_LETTER = 7;
-const MONEY_CHARACTER = 10;
-/** Room kept for the money before the Stake is read, so the line doesn't lose its end when it lands: "+£4.01". */
-const MONEY_GUESS = 6;
-
-/** How long a meta line runs, in letters, its hazard mark included. */
-function letters(parts: readonly MetaPart[]): number {
-  return parts.reduce((n, part) => n + part.text.length + (part.icon ? MARK_LETTERS : 0), 0);
-}
-
-/**
- * How many letters of meta a Table row holds beside its money, in a content
- * column this wide: less the gutters and the group's inset each side (64),
- * the avatar and the gaps either side of the words (56), and the money
- * itself (`money`, as it's drawn; the room for a usual figure while it's
- * unread), at about 7 to a letter of Meta.
- */
-export function tableMetaFit(columnWidth: number, money: string | null = null): number {
-  const room = columnWidth - 120 - (money?.length ?? MONEY_GUESS) * MONEY_CHARACTER;
-  return Math.max(0, Math.floor(room / META_LETTER));
-}
-
-/**
- * The Table's rows, in the standings' order (most points first): this week's
- * or the month's points, then what matters most about each housemate, and
- * the month's money trailing. Late and missed are always the month's.
- */
-export function tableLines(input: {
-  rows: readonly TableRow[];
-  members: readonly PageMember[];
-  me: string;
-  /** `yyyy-MM`, for "in Oct". */
-  month: string;
-  /** The month's standings, for late and missed; null until read. */
-  monthRows?: readonly TableRow[] | null;
-  projection?: StakeView["projection"] | null;
-  currency: Currency;
-  away?: readonly AwayPeriod[] | null;
-  /** Today in the house's zone, `yyyy-MM-dd`. */
-  today: string;
-  /** How wide the content column is, for how much of the meta line fits (`tableMetaFit`); the narrowest phone's when left out. */
-  column?: number;
-}, words: Words): TableLine[] {
-  const { members, me, projection } = input;
-  return input.rows.map((row) => {
-    const member = members.find((m) => m.userId === row.userId);
-    const name = nameIn(members, row.userId, words);
-    const record = input.monthRows?.find((r) => r.userId === row.userId);
-    const period = input.away ? currentOrNext(input.away, row.userId, input.today) : null;
-    const extras: MetaPart[][] = [
-      record && (record.late || record.missed)
-        ? [lateMissedPart(record.late, record.missed, words), { text: words('house.page.inMonth', { month: monthAbbr(input.month, words) }) }]
-        : [],
-      record && record.covered ? [{ text: words('house.page.covered', { n: record.covered }) }] : [],
-      period ? [{ text: words('house.page.away', { range: dateRange(period.startsOn, period.endsOn, words) }) }] : [],
-      member && member.streak > 0 ? [{ text: words('house.page.streak', { weeks: member.streak }) }] : [],
-      member && member.immunityTokens > 0 ? [{ text: words('house.page.immunity', { skips: member.immunityTokens }) }] : [],
-      member && member.swapTokens > 0 ? [{ text: words('house.page.swap') }] : [],
-    ].filter((parts) => parts.length > 0);
-    const net = projection ? (projection.find((p) => p.userId === row.userId)?.net ?? 0) : null;
-    const money = net === null ? null : formatSigned(net, input.currency, words);
-    const fit = tableMetaFit(input.column ?? NARROWEST, money);
-    // The most important first; after the first, only what still fits.
-    const said: MetaPart[][] = [[{ text: pointsLabel(row.points, words) }]];
-    for (const extra of extras) {
-      if (said.length > TABLE_EXTRAS) break;
-      if (said.length > 1 && letters(joinParts([...said, extra])) > fit) break;
-      said.push(extra);
-    }
-    return {
-      userId: row.userId,
-      me: row.userId === me,
-      title: called(members, row.userId, me, words),
-      name,
-      meta: joinParts(said),
-      money,
-      losing: net !== null && net < 0,
-    };
-  });
-}
-
-/**
- * What the standings' numbers mean, as one line under them: the points for
- * the week or the month (or each one's share since they joined), then what
- * the money beside them is, when there is any.
- */
-export function standingsKey(span: "week" | "month" | "joined", money: "stake" | "pocket" | null, words: Words): string {
-  const points = words(`house.table.key.${span}`);
-  return money && span !== "joined" ? `${points} ${words(`house.table.key.${money}`)}` : points;
-}
 
 /** How points and the stake work, in plain words, from the house's own rules. */
 export function stakeRules(

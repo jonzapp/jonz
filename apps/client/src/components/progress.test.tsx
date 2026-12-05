@@ -57,5 +57,20 @@ describe('Ask Jonz usage', () => {
     expect(screen.getByTestId('usage-house-progress-fill')).toHaveStyle({ backgroundColor: light.foreground });
     expect(screen.getByTestId('usage-mine-progress-fill')).toHaveStyle({ backgroundColor: light.hazard });
   });
+
+  it('shows you once, out of your half, and lists everyone else under Who used it, out of the house\'s', async () => {
+    const sam = '00000000-0000-4000-8000-000000000002';
+    await render(
+      <UsageDetail
+        usage={{ ...usage, usedBy: [...usage.usedBy, { userId: sam, used: 0.24 }] }}
+        zone="Europe/London"
+        me="00000000-0000-4000-8000-000000000001"
+        nameOf={() => 'Sam'}
+      />,
+    );
+    expect(screen.getAllByRole('progressbar', { name: words('ask.usage.you') })).toHaveLength(1);
+    expect(screen.queryByTestId('usage-00000000-0000-4000-8000-000000000001')).toBeNull();
+    expect(screen.getByRole('progressbar', { name: 'Sam' })).toHaveProp('aria-valuenow', 24);
+  });
 });
 

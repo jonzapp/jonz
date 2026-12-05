@@ -3,10 +3,9 @@ import { describe, expect, it } from "vitest";
 import type { AwayPeriod } from "./away";
 import { buildWeekBoard, type BoardItem, type DisputeView, type WeekBoard } from "./board";
 import { DEFAULT_RULES, type HouseRules } from "./domain";
-import type { TableRow } from "./points";
 import { buildStake } from "./stake";
 import { canSwap, cantOptions, coverOffer, coverTitle, johnSheetMode, settledLine, sheetKind, sheetWhen, swapChoice, swapMeta, tickedLine, undoWarning, voteCloses, voteMeta, voteTally, voteTitle } from "./john-sheet";
-import { awayShare, awayLine, awayTodayUntil, clearUntil, forfeitRoom, nextUp, nextUpMeta, nextUpState, restOfWeek, setupChecklist, standingLine, standingPlace, todayPage, whoDeals } from "./today";
+import { awayShare, awayLine, awayTodayUntil, clearUntil, forfeitRoom, nextUp, nextUpMeta, nextUpState, restOfWeek, setupChecklist, todayPage, whoDeals } from "./today";
 import { wordsFor } from "./words-for";
 
 const words = wordsFor("en", "housemates");
@@ -352,61 +351,6 @@ describe("forfeitRoom", () => {
   it("isn't known before the Stake is read, or for a John in another month", () => {
     expect(forfeitRoom(null, ME, "2026-10")).toBeNull();
     expect(forfeitRoom(stake([]), ME, "2026-09")).toBeNull();
-  });
-});
-
-describe("standingPlace", () => {
-  it("writes places as ordinals, the teens included", () => {
-    expect([1, 2, 3, 4, 11, 12, 13, 21, 22, 23, 101, 111, 112].map((n) => standingPlace(n, false, words))).toEqual([
-      "1st",
-      "2nd",
-      "3rd",
-      "4th",
-      "11th",
-      "12th",
-      "13th",
-      "21st",
-      "22nd",
-      "23rd",
-      "101st",
-      "111th",
-      "112th",
-    ]);
-  });
-
-  it("says joint on a tie", () => {
-    expect(standingPlace(2, true, words)).toBe("Joint 2nd");
-  });
-});
-
-describe("standingLine", () => {
-  const row = (userId: string, points: number, rank: number): TableRow => ({ userId, points, rank, done: 0, late: 0, missed: 0, covered: 0, helped: 0 });
-  const table = [row("priya", 9, 1), row(ME, 6, 2), row("megan", 6, 2), row("tom", 1, 4)];
-  const share = (userId: string, net: number) => ({ userId, forfeitedRaw: 0, forfeited: 0, received: 0, net });
-  const stake = (net: number, month = "2026-10") => ({ month, projection: [share("priya", -net), share(ME, net)] });
-  const line = (overrides: Partial<Parameters<typeof standingLine>[0]> = {}) =>
-    standingLine({ table, userId: ME, stake: stake(401), currency: "GBP", ...overrides }, words);
-
-  it("puts your place this week beside the month's money", () => {
-    expect(line()).toBe("Joint 2nd this week, up £4.01 in October");
-    expect(line({ table: [row(ME, 9, 1), row("priya", 6, 2)], stake: stake(-300) })).toBe("1st this week, down £3 in October");
-    expect(line({ stake: stake(0) })).toBe("Joint 2nd this week, even on money in October");
-    expect(line({ stake: stake(5, "2027-01"), currency: "CAD" })).toBe("Joint 2nd this week, up $0.05 in January");
-  });
-
-  it("leaves out the money until the Stake is read, or while you aren't in it", () => {
-    expect(line({ stake: null })).toBe("Joint 2nd this week");
-    expect(line({ stake: { month: "2026-10", projection: [] } })).toBe("Joint 2nd this week");
-  });
-
-  it("leaves out the place while nobody has scored, alone in the house, or off the table", () => {
-    expect(line({ table: [row(ME, 0, 1), row("priya", 0, 1)] })).toBe("Up £4.01 in October");
-    expect(line({ table: [row(ME, 4, 1)] })).toBe("Up £4.01 in October");
-    expect(line({ table: [row("priya", 4, 1), row("megan", 2, 2)] })).toBe("Up £4.01 in October");
-  });
-
-  it("is nothing when neither is known", () => {
-    expect(line({ table: [], stake: null })).toBeNull();
   });
 });
 
@@ -770,15 +714,6 @@ describe("todayPage", () => {
       page({ board: board([], { week: null }), away: { today: "2026-10-14", periods: [trip("2026-10-13", "2026-10-16")] } }).away,
     ).toBe("You’re away until Fri 16 Oct");
     expect(page({ away: null }).away).toBeNull();
-  });
-
-  it("says where you stand once the week is out", () => {
-    const table: TableRow[] = [
-      { userId: ME, points: 4, rank: 1, done: 2, late: 0, missed: 0, covered: 0, helped: 0 },
-      { userId: "priya", points: 2, rank: 2, done: 1, late: 0, missed: 0, covered: 0, helped: 0 },
-    ];
-    expect(page({ board: board([], { table }), stake }).standing).toBe("1st this week, even on money in October");
-    expect(page({ board: board([], { week: null, table }), stake }).standing).toBeNull();
   });
 });
 

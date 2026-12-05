@@ -109,7 +109,7 @@ test("run a house from nothing on the phone", async ({ browser }) => {
   // Ava hands out the week from the John list, by House's Johns row: two
   // Johns, two people, one each.
   await page.reload();
-  await expect(house.getByTestId("standing")).toHaveCount(2);
+  await expect(house.getByTestId("house-table").getByTestId("record-row")).toHaveCount(2);
   await toHousePage(page, "to-johns").click();
   await expect(page).toHaveURL(/\/house\/johns$/);
   await list.getByTestId("deal-week").click();
@@ -151,9 +151,9 @@ test("run a house from nothing on the phone", async ({ browser }) => {
   await expect(benPage.getByTestId("johns-screen").getByTestId("john-def")).toHaveCount(2);
   await expect(benPage.getByTestId("johns-screen").getByTestId("add-john")).toHaveCount(0);
 
-  // Ava makes Ben an admin too, from his page off the Table, and renames herself on House.
+  // Ava makes Ben an admin too, from his page off Standings, and renames herself on House.
   await page.goto("/house");
-  await house.getByTestId("standing").filter({ hasText: "Ben" }).getByRole("link").click();
+  await house.getByTestId("house-table").getByTestId("record-row").filter({ hasText: "Ben" }).click();
   await expect(page).toHaveURL(new RegExp(`/house/people/${ben}$`));
   const person = page.getByTestId("person-screen");
   await person.getByTestId("toggle-admin").getByRole("button", { name: words("people.person.makeAdmin") }).click();

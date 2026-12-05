@@ -1,4 +1,4 @@
-import { RECORD_SPANS, recordBreakdown, shareLine, signedPoints, trackRecord, type BreakdownLine, type RecordMark, type RecordRow, type RecordSpan } from '@app/core';
+import { RECORD_SPANS, recordBreakdown, signedPoints, trackRecord, type BreakdownLine, type RecordMark, type RecordRow, type RecordSpan } from '@app/core';
 import { router } from 'expo-router';
 import { useState } from 'react';
 
@@ -14,7 +14,6 @@ import { changedOther, RecordGrid, RecordKey } from '@/components/week/track-rec
 import { useHouse } from '@/hooks/use-house';
 import { usePull } from '@/hooks/use-refresh';
 import { useRecord } from '@/hooks/use-record';
-import { useTable } from '@/hooks/use-table';
 import { useWords } from '@/hooks/use-words';
 
 /** Whose record, over which span, and where it ends (a page's `?at=`: null for now). */
@@ -27,15 +26,15 @@ export interface PersonSpan {
 /**
  * One person's track record over a span, now or back in time, read for
  * their page on a phone or for beside the grid on a laptop: their name
- * ("Glyn (you)" for you), their row of the grid, where their points come
- * from, and what the deal does about where they stand.
+ * ("Glyn (you)" for you), their row of the grid and where their points
+ * come from. Where they stand against their fair share is Week's to say,
+ * once (5 Dec).
  */
 export function usePersonRecord(houseId: string, userId: string, { personId, span, at: param }: PersonSpan) {
   const words = useWords();
   const { query, view } = useHouse(houseId, userId);
   const rows = useRecord(houseId);
-  const table = useTable(houseId, query.data);
-  const { refreshing, pull } = usePull(houseId, () => Promise.all([query.refetch(), rows.refetch(), table.refetch()]));
+  const { refreshing, pull } = usePull(houseId, () => Promise.all([query.refetch(), rows.refetch()]));
 
   const members = view?.snapshot.members ?? [];
   const you = personId === userId;
@@ -48,8 +47,6 @@ export function usePersonRecord(houseId: string, userId: string, { personId, spa
       ? recordBreakdown(then.input, span, personId, (id) => (id === userId ? words('week.record.you', { name: nameOf(id) }) : nameOf(id)), words)
       : null;
   const row = then ? (trackRecord(then.input, span, words).rows.find((r) => r.userId === personId) ?? null) : null;
-  const balance = table.data?.balances.find((b) => b.userId === personId) ?? null;
-  const next = table.data ? shareLine(balance, you, words) : null;
   return {
     you,
     name,
@@ -60,7 +57,6 @@ export function usePersonRecord(houseId: string, userId: string, { personId, spa
     row,
     input,
     at: then?.at ?? null,
-    next,
     failed: query.isError || rows.isError,
     retry: () => void Promise.all([query.refetch(), rows.refetch()]),
     refreshing,
@@ -74,13 +70,12 @@ export type PersonRecord = ReturnType<typeof usePersonRecord>;
  * Where a person's points come from over the span, line by line in the order
  * they add up (their share off first, then each kind of John, a miss adding
  * nothing), each line opening onto its Johns, and the sum at the bottom.
- * Then what the deal does about where they stand over the weeks it
- * remembers. Beside the grid on a laptop, the first section names whose it
+ * Beside the grid on a laptop, the first section names whose it
  * is at its right, as the grid's names "On time".
  */
 export function PersonSections({ record, beside = false }: { record: PersonRecord; beside?: boolean }) {
   const words = useWords();
-  const { you, name, total, breakdown, next } = record;
+  const { you, name, total, breakdown } = record;
   if (!breakdown) {
     return <Waiting ready={false} failed={record.failed} onRetry={record.retry} outline={<RecordOutline />} />;
   }
@@ -92,17 +87,8 @@ export function PersonSections({ record, beside = false }: { record: PersonRecor
       <Row title={total} meta={record.range} trailing={signedPoints(breakdown.total)} testID="record-total" />
     </Section>
   );
-  return (
-    <>
-      {/* Beside the grid, Track record's tour lights it; on a person's own page it's the page. */}
-      {beside ? <TourSpot id="record.person">{whereFrom}</TourSpot> : whereFrom}
-      {next ? (
-        <Section label={words('week.record.next')} testID="record-next">
-          <Row title={next.title} meta={next.meta.map((m) => m.text).join(', ')} titleLines={2} metaLines={2} />
-        </Section>
-      ) : null}
-    </>
-  );
+  // Beside the grid, Track record's tour lights it; on a person's own page it's the page.
+  return beside ? <TourSpot id="record.person">{whereFrom}</TourSpot> : whereFrom;
 }
 
 /** A line of the breakdown, which opens onto its Johns (the share has none). */

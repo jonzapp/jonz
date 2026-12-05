@@ -1,13 +1,15 @@
-import { buildStake, type HistoryRow, wordsFor, lateMissedLine } from '@app/core';
+import { buildStake, type HistoryRow, wordsFor } from '@app/core';
 import { fireEvent, screen, waitFor, within } from 'expo-router/testing-library';
 
 import { loadAway } from '@/api/away';
+import { loadRecord } from '@/api/record';
 import { loadHouse } from '@/api/board';
 import { catchUp } from '@/api/house';
 import { removeMember, setRole } from '@/api/settings';
 import { loadStake, type StakeRead } from '@/api/stake';
 import { loadTable } from '@/api/table';
 import PersonScreen from '@/app/(house)/house/people/[userId]';
+import { hoursFromNow as at } from '@/testing/clock';
 import { snapshot } from '@/testing/house';
 import { renderPages, untilRead } from '@/testing/pages';
 
@@ -19,6 +21,7 @@ jest.mock('@/api/house', () => ({ catchUp: jest.fn() }));
 jest.mock('@/api/settings', () => ({ setRole: jest.fn(), removeMember: jest.fn() }));
 jest.mock('@/api/stake', () => ({ loadStake: jest.fn(), confirmPayment: jest.fn() }));
 jest.mock('@/api/table', () => ({ loadTable: jest.fn() }));
+jest.mock('@/api/record', () => ({ loadRecord: jest.fn() }));
 jest.mock('@/api/resets', () => ({ previewReset: jest.fn(), applyReset: jest.fn() }));
 jest.mock('@/api/supabase', () => ({ supabase: {} }));
 
@@ -73,6 +76,12 @@ beforeEach(() => {
   });
   (loadStake as jest.Mock).mockResolvedValue(stakeRead());
   (loadAway as jest.Mock).mockResolvedValue({ today: '2026-10-26', periods: [] });
+  // Last week: Priya's John on time, Sam's late.
+  const week = { id: 'w0', starts_on: at(-216).slice(0, 10), starts_at: at(-216), ends_at: at(-48) };
+  const john = (userId: string, outcome: string) => ({
+    id: userId, week_id: 'w0', user_id: userId, name: 'Bins', points: 2, due_at: at(-150), done_at: null, outcome, excused: false, covered_by: null,
+  });
+  (loadRecord as jest.Mock).mockResolvedValue({ weeks: [week], shares: [], johns: [john('priya', 'done'), john('sam', 'late')], crew: [], away: [] });
   for (const move of [setRole, removeMember]) (move as jest.Mock).mockResolvedValue(undefined);
 });
 
@@ -84,27 +93,21 @@ it('names the housemate in the title bar, with the way back to House, and their 
   expect(bar.getByRole('button', { name: words('common.shell.backTo', { place: words('common.section.house') }) })).toBeOnTheScreen();
 });
 
-it('shows their week and month, and where they stand against their share', async () => {
+it('opens with their percent on time and a bar a week, as Standings has them, and the way to their whole Track record', async () => {
   await open('sam');
   const record = within(screen.getByTestId('person-record'));
-  expect(record.getByText(words('people.person.thisWeek'))).toBeOnTheScreen();
-  expect(record.getByText(lateMissedLine(1, 1, words))).toBeOnTheScreen();
-  const share = within(screen.getByTestId('person-share'));
-  expect(share.getByText(words('people.person.behind', { points: '3', you: false }))).toBeOnTheScreen();
-  expect(share.getByText(words('people.person.catchingUp', { weeks: 2 }))).toBeOnTheScreen();
+  expect(record.getByText(words('house.history.lastWeeks', { weeks: 8 }))).toBeOnTheScreen();
+  // One person's own page: their whole name, here as in the title bar.
+  expect(record.getByTestId('record-row').props.accessibilityLabel).toBe('Sam, 0% on time, 0 on time, 1 late');
+  expect(within(record.getByTestId('person-to-record')).getByRole('link')).toBeOnTheScreen();
+  expect(record.getByText(words('people.person.trackRecordMeta'))).toBeOnTheScreen();
 });
 
-it('says being level with your share in words alone, with no bare figure after them', async () => {
-  await open('priya');
-  expect(screen.getByTestId('person-share')).toHaveTextContent(new RegExp(`${words('people.person.level', { you: true })}${words('people.person.sinceJoining')}$`));
-});
-
-it('counts someone dealt nothing lately as level, rather than reading for ever', async () => {
-  (loadTable as jest.Mock).mockResolvedValue({ month: '2026-10', monthTable: [], balances: [] });
+it("leaves where they stand against their fair share to Week, which explains the deal", async () => {
   await open('sam');
-  const share = within(screen.getByTestId('person-share'));
-  expect(share.getByText(words('people.person.level', { you: false }))).toBeOnTheScreen();
-  expect(share.queryByLabelText(words('house.page.readingTable'))).toBeNull();
+  await screen.findByTestId('record-row');
+  expect(screen.queryByTestId('person-share')).toBeNull();
+  expect(screen.queryByText(/the average/)).toBeNull();
 });
 
 it('shows the month’s money, and apart from it what they owe from a closed month', async () => {

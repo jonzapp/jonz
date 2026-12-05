@@ -4,16 +4,13 @@ import { differenceInCalendarDays } from "date-fns";
 import { currentOrNext, type AwayPeriod } from "./away";
 import { byDoneLatest, isOpen, TODAY_ORDER } from "./board-views";
 import { type BoardItem, type WeekBoard } from "./board";
-import type { Currency, HouseRules, IsoDow } from "./domain";
+import type { HouseRules, IsoDow } from "./domain";
 import { dateIn, dateRange, dueInLine, firstName, sinceLabel } from "./format";
-import { monthWord } from "./house-page";
 import { johnKind } from "./john-row";
 import { cantOptions } from "./john-sheet";
-import { formatMoney } from "./money";
 import { type LiveStatus } from "./outcome";
 import { can, type HouseRole } from "./permissions";
 import { pocketMoney } from "./pocket";
-import type { TableRow } from "./points";
 import type { StakeView } from "./stake";
 import { NO_PREFS, type MyPrefs } from "./steady-prefs";
 import { swapAsk, swapOffersToYou, type SwapAsk, type SwapOfferRow, type SwapOfferToYou } from "./steady-swap";
@@ -206,58 +203,6 @@ export function nextUpMeta(item: BoardItem, { rules, now, zone, words }: Pick<Vi
   return { kind, due: [due, cost ?? earns].filter(Boolean).join(", "), overdue: null };
 }
 
-/** "1st", "2nd", "3rd", "4th", "11th", "22nd". */
-function ordinal(n: number): string {
-  const tens = n % 100;
-  const suffix = tens >= 11 && tens <= 13 ? "th" : ({ 1: "st", 2: "nd", 3: "rd" } as Record<number, string>)[n % 10] ?? "th";
-  return `${n}${suffix}`;
-}
-
-/** Where you are on a table, in words: "2nd", or "Joint 2nd" on a tie. */
-export function standingPlace(rank: number, joint: boolean, words: Words): string {
-  return joint ? words('today.nextUp.joint', { place: ordinal(rank) }) : ordinal(rank);
-}
-
-/** "October" from "2026-10". */
-function monthName(month: string, words: Words): string {
-  return monthWord(month, words);
-}
-
-/**
- * Today's one standing line: "Joint 2nd this week, up £4.01 in October".
- * The place is from this week's Table (joint on a tie), left out while
- * nobody has scored or there's nobody to beat; the money is your net this
- * month from the Stake's projection, left out until it's read or while
- * you aren't in it. Null when neither is known.
- */
-export function standingLine(input: {
-  table: readonly TableRow[];
-  userId: string;
-  /** The Stake, or null until it's read. */
-  stake: Pick<StakeView, "month" | "projection"> | null;
-  currency: Currency;
-}, words: Words): string | null {
-  const { table, userId, stake, currency } = input;
-  const me = table.find((r) => r.userId === userId);
-  const scored = table.some((r) => r.points > 0);
-  const place =
-    me && table.length > 1 && scored
-      ? words('today.nextUp.thisWeek', { place: standingPlace(me.rank, table.some((r) => r.userId !== userId && r.rank === me.rank), words) })
-      : null;
-  const net = stake?.projection.find((p) => p.userId === userId)?.net ?? null;
-  const month = stake ? monthName(stake.month, words) : null;
-  const money =
-    net === null || month === null
-      ? null
-      : net > 0
-        ? words('today.nextUp.up', { amount: formatMoney(net, currency, words), month })
-        : net < 0
-          ? words('today.nextUp.down', { amount: formatMoney(-net, currency, words), month })
-          : words('today.nextUp.square', { month });
-  const line = [place, money].filter(Boolean).join(", ");
-  return line ? line[0].toUpperCase() + line.slice(1) : null;
-}
-
 /** An admin's first steps, before anything is dealt: each one done or not, and whether the deal is ready. */
 export interface SetupChecklist {
   /** How many Johns are on the list; null while it's being read. */
@@ -289,8 +234,6 @@ export interface TodayPage {
   room: number | null;
   /** Your time away, when the card isn't already saying so (awayLine). */
   away: string | null;
-  /** Where you stand (standingLine), once the week is out. */
-  standing: string | null;
   /** A John you'd rather not that someone would rather do, or your ask about it (steady-swap.ts). */
   swap: SwapAsk<BoardItem> | null;
   /** Asks to swap made to you, still open. */
@@ -331,7 +274,6 @@ export function todayPage(input: {
     cant: { immunity: (cant?.immunity ?? 0) > 0, swap: (cant?.swapFor.length ?? 0) > 0 },
     room: shown ? forfeitRoom(stake, userId, monthOf(shown.dueAt, rules.timezone)) : null,
     away: away && state.kind !== "away" ? awayLine(away.periods, userId, away.today, words) : null,
-    standing: board.week ? standingLine({ table: board.table, userId, stake, currency: rules.currency }, words) : null,
     ...swapsFor(input, words),
   };
 }

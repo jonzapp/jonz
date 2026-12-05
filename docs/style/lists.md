@@ -53,7 +53,7 @@
 - **No row is filled to stand out,** so no fill ever runs past the
   hairlines, which start at the words. Your own row says You beside your ink
   plate, and everyone else is their first name, in every list of people
-  (Standings, Week, History, Track record, Ask Jonz usage); a person's own
+  (Standings, Week, Track record, Ask Jonz usage); a person's own
   page uses their whole name, and an avatar's initials always come from
   the whole name (KP, never KI). (Screen review, names, 5 Dec) one picked from several has a tick at its end (`RowTick`), as a
   Select's list does; the one open beside its list on a laptop has a 3pt
@@ -108,7 +108,14 @@
   notices are read first. (The Wall A, 10 Nov)
 - One home per thing: a John, a person, a setting each have one page or
   sheet; other places link to it rather than repeat it. (Focus, #17; fair
-  shares, 28 Oct)
+  shares, 28 Oct) A John shows once on a page: a bin flagged for whoever
+  is on call shows under On call, not again under what's still to do. A
+  list of people shows you once: Ask Jonz usage has your share as its
+  figure and lists only the others under "Who used it". An empty part of
+  a page says so once: a month at Money by month with nothing late or
+  missed says so in its words beside the calendar, and the calendar's key
+  says only what its dots mean. (Screen review, say each
+  thing once, 5 Dec)
 
 ## Long lists
 
@@ -164,7 +171,7 @@ Built for very many rows from the start. (Admin lists, 31 Oct)
   of the day picked. (Kit to shadcn's breadth, 15 Nov)
 - Records over time are bars that share the width, one per week (on Week,
   one per John), coloured by the worst thing in it: `WeekStrip`. The week
-  going on is an outline on Today, History and Track record alike until
+  going on is an outline on Today, Standings and Track record alike until
   something in it slips (late or missed), and a tick counts as done the
   moment it's made, before its questions close. (Screen review, this
   week's bar, 5 Dec) Each row's bars fill its width, however few: one is the
@@ -195,7 +202,21 @@ Built for very many rows from the start. (Admin lists, 31 Oct)
 - Today's Your weeks card draws the same strip: always 8 bars across, the
   weeks still to come in grey, laid out as your Track record row (a kind
   line and your on-time figure, the bars, what your streak earns next).
-  (Your weeks A, 14 Nov)
+  (Your weeks A, 14 Nov) Its line under starts with the weeks it counts
+  ("Last 5 weeks, next skip in 1 week"). (Screen review, one number, 5 Dec)
+- **How someone is doing is one figure, their percent on time, and it
+  always says its weeks** ("Last 8 weeks", "This week", "Every week since
+  July 2025"). Standings is one row each, the Track record row: the name,
+  the percent, a bar a week, then on the line under how their weeks went,
+  their streak, skips and swap ready, and the month's money (a family's
+  pocket money earned) at its end, best on time first. A housemate's page
+  opens with the same row, their whole name, then a row to their Track
+  record. Today has no place or money line; points and fair shares are
+  said only on Week (its popover). Never a second figure beside the
+  percent that could disagree with it (a place, a points total, "2 points
+  ahead of the average"). (Screen review, one number A, 5 Dec; was the
+  Table of points and money for this week, this month or since you
+  joined, a second grid under History, and Today's place and money line)
 - **Where everyone stands is one `BarChart`:** a line each, its face and
   name, a bar either side of a thin middle line (behind to the left, ahead
   to the right, as long as its share of the furthest), and its number in ink

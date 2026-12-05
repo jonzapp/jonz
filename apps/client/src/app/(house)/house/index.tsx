@@ -12,13 +12,12 @@ import { ReadFailed } from '@/components/read-state';
 import { Screen } from '@/components/screen';
 import { PageName, TitleBar } from '@/components/title-bar';
 import { TourSpot } from '@/components/tour/tour-spot';
-import { useAway } from '@/hooks/use-away';
 import { useHouse, type HouseView } from '@/hooks/use-house';
 import { useMembership } from '@/hooks/use-membership';
 import { usePocket } from '@/hooks/use-pocket';
+import { useRecord } from '@/hooks/use-record';
 import { usePull, useReadOnFocus } from '@/hooks/use-refresh';
 import { useStake } from '@/hooks/use-stake';
-import { useTable } from '@/hooks/use-table';
 import { Waiting } from '@/components/waiting';
 import { HouseOutline } from '@/components/page-outlines';
 import { useWords } from '@/hooks/use-words';
@@ -26,9 +25,9 @@ import { useWords } from '@/hooks/use-words';
 /**
  * House, the third tab: one page in four parts, under plain headings, with
  * nothing behind a switch. Settling up, while there's any (pocket money in
- * a family); Standings, this week, this month or since you joined; History,
- * everyone's last few weeks with the money by month and the Wall; and The
- * house, a row to each of its own pages and the Pass. On a laptop they sit
+ * a family); Standings, everyone's last 8 weeks on time with their perks
+ * and the month's money; History, rows to Track record, the money by month
+ * and the Wall; and The house, a row to each of its own pages and the Pass. On a laptop they sit
  * in three columns. A kid's is the same, with how the family runs to read.
  * Each part is its own component in components/house-page. Without the
  * Pass, Standings gives way to a row to the Pass page. The pages it pushes
@@ -43,15 +42,14 @@ export default function HouseScreen() {
 function HouseFor({ houseId, userId }: { houseId: string; userId: string }) {
   const words = useWords();
   const { query, view } = useHouse(houseId, userId);
-  const table = useTable(houseId, query.data);
   const stake = useStake(houseId, query.data);
-  const away = useAway(houseId, query.data);
+  const record = useRecord(houseId);
   const pocket = usePocket(houseId, query.data);
   // Who lives here, the rules and time away aren't sent over Realtime, so
   // read the house again each time House comes into view.
   useReadOnFocus(query.refetch);
   const { refreshing, pull } = usePull(houseId, () =>
-    Promise.all([query.refetch(), table.refetch(), stake.refetch(), away.refetch(), pocket.refetch()]),
+    Promise.all([query.refetch(), record.refetch(), stake.refetch(), pocket.refetch()]),
   );
 
   const snapshot = view?.snapshot;
@@ -63,7 +61,7 @@ function HouseFor({ houseId, userId }: { houseId: string; userId: string }) {
       <PageTitle page={words('common.title.house')} />
       {snapshot ? <PageName>{snapshot.house.name}</PageName> : null}
       <Waiting ready={view != null} failed={query.isError} onRetry={() => void query.refetch()} outline={<HouseOutline />}>
-        {() => <HouseSections houseId={houseId} userId={userId} view={view!} table={table} stake={stake} away={away} pocket={pocket} />}
+        {() => <HouseSections houseId={houseId} userId={userId} view={view!} stake={stake} pocket={pocket} />}
       </Waiting>
     </Screen>
   );
@@ -78,17 +76,13 @@ function HouseSections({
   houseId,
   userId,
   view,
-  table,
   stake,
-  away,
   pocket,
 }: {
   houseId: string;
   userId: string;
   view: HouseView;
-  table: ReturnType<typeof useTable>;
   stake: ReturnType<typeof useStake>;
-  away: ReturnType<typeof useAway>;
   pocket: ReturnType<typeof usePocket>;
 }) {
   const words = useWords(view.snapshot.house.kind);
@@ -107,7 +101,7 @@ function HouseSections({
     </>
   ) : null;
   const standings = unlocked ? (
-    <TableSection userId={userId} view={view} table={table} stake={stake} away={away} pocket={pocket} />
+    <TableSection userId={userId} view={view} stake={stake} pocket={pocket} />
   ) : (
     // Locked, the tour still lights where Standings would be.
     <TourSpot id="house.table">
@@ -119,7 +113,7 @@ function HouseSections({
       testID="house-columns"
       columns={[
         [top, standings],
-        [<HistorySection key="history" houseId={houseId} userId={userId} view={view} stake={money} />],
+        [<HistorySection key="history" houseId={houseId} view={view} stake={money} />],
         [<SetupSection key="house" houseId={houseId} userId={userId} view={view} kid={kid} />],
       ]}
     />

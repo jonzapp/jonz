@@ -15,16 +15,6 @@
   "people.me.stay": "Rester",
   "people.person.record": "Ses résultats",
   "people.person.yourRecord": "Tes résultats",
-  "people.person.thisWeek": "Cette semaine",
-  "people.person.onTime": "{n} à l’heure",
-  "people.person.coveredFor": "{n} faits à la place des autres",
-  "people.person.fairShare": "Juste part",
-  "people.person.behind": "{points, select, 1 {1 point de retard sur la moyenne} other {{points} points de retard sur la moyenne}}",
-  "people.person.ahead": "{points, select, 1 {1 point d’avance sur la moyenne} other {{points} points d’avance sur la moyenne}}",
-  "people.person.level": "Pile dans la moyenne",
-  "people.person.catchingUp": "Rattrapage en environ {weeks, plural, one {# semaine} other {# semaines}}",
-  "people.person.easier": "Les prochaines distributions seront un peu plus légères",
-  "people.person.sinceJoining": "Depuis l’arrivée dans la maison",
   "people.person.streakAndTokens": "Série et bonus",
   "people.person.streak": "Série de {weeks} semaines",
   "people.person.noStreak": "Pas encore de série",
@@ -159,5 +149,6 @@
   "people.approve.signIn": "Se connecter pour approuver",
   "people.approve.signInReason": "Connecte-toi pour approuver une demande d’une app que tu as connectée.",
   "people.approve.signedInAs": "Connecté en tant que {email}.",
-  "people.approve.goHome": "Aller sur Jonz"
+  "people.approve.goHome": "Aller sur Jonz",
+  "people.person.trackRecordMeta": "Chaque semaine, à l’heure ou pas"
 }

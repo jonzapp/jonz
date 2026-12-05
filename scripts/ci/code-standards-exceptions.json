@@ -1,6 +1,6 @@
 {
   "files": {
-    "scripts/provision/lib.mjs": 516
+    "scripts/provision/lib.mjs": 515
   },
   "functions": {
     "packages/core/src/steady-run.ts#steadyRun": 262,
@@ -109,8 +109,6 @@
     "packages/core/src/house-page.ts#called": 4,
     "packages/core/src/house-page.ts#settleMeta": 4,
     "packages/core/src/house-person.ts#awayLines": 4,
-    "packages/core/src/house-person.ts#recordLine": 4,
-    "packages/core/src/house-person.ts#recordLines": 4,
     "packages/core/src/john-sheet.ts#okWho": 5,
     "packages/core/src/john-sheet.ts#tickedAt": 4,
     "packages/core/src/john-sheet.ts#undoWarning": 5,

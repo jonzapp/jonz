@@ -1,14 +1,13 @@
 import { type AwayPeriod } from "./away";
-import type { BalanceRow } from "./deal";
 import type { Currency } from "./domain";
-import { dateRange, dayLabel, formatBalance, monthLabel, pointsLabel } from "./format";
+import { dateRange, dayLabel, monthLabel } from "./format";
 import { formatMoney, formatSigned } from "./money";
 import type { TableRow } from "./points";
 import type { LedgerRow, StakeView, Transfer } from "./stake";
 import { IMMUNITY_CAP, IMMUNITY_EVERY } from "./streak";
 import { localDate } from "./week";
 import type { Words } from "./words-for";
-import { called, COMMA, firstNameIn, firstNameMid, joinParts, lateMissedPart, LedgerMoney, MetaPart, monthAbbr, monthsInWords, monthWord, Named, owedMonths, PageMember, settleMeta, shareOutDay, type TableLine } from "./house-page";
+import { called, COMMA, firstNameIn, firstNameMid, lateMissedPart, LedgerMoney, MetaPart, monthAbbr, monthsInWords, Named, owedMonths, PageMember, settleMeta, shareOutDay } from "./house-page";
 
 // A person's page on House and the stake's history: their record, share,
 // perks, money and time away as lines, and each month's stake as it was settled.
@@ -21,65 +20,6 @@ export interface PersonLine {
   value?: string;
   /** The value is money lost: it goes in hazard. */
   losing?: boolean;
-}
-
-function recordLine(key: string, title: string, row: TableRow, words: Words): PersonLine {
-  return {
-    key,
-    title,
-    meta: joinParts([
-      [{ text: words('people.person.onTime', { n: row.done }) }],
-      row.late || row.missed ? [lateMissedPart(row.late, row.missed, words)] : [],
-      row.covered ? [{ text: words('people.person.coveredFor', { n: row.covered }) }] : [],
-    ]),
-    value: pointsLabel(row.points, words),
-  };
-}
-
-/** Their week and their month: points, how many on time, and late and missed when there were any. The month once it's read. */
-export function recordLines(
-  week: TableRow | null | undefined,
-  month: TableRow | null | undefined,
-  monthKey: string, words: Words,
-): PersonLine[] {
-  return [
-    week ? recordLine("week", words('people.person.thisWeek'), week, words) : null,
-    month ? recordLine("month", monthWord(monthKey, words), month, words) : null,
-  ].filter((line): line is PersonLine => line !== null);
-}
-
-/**
- * Where they stand against their fair share, in words and in points ("−3.5";
- * level has no figure). No balance means nothing has been dealt to them lately: level.
- */
-export function shareLine(balance: BalanceRow | null | undefined, you: boolean, words: Words): PersonLine {
-  const points = balance?.balance ?? 0;
-  const rounded = Math.round(points * 2) / 2;
-  const figure = Math.abs(rounded).toString();
-  const value = formatBalance(points, words);
-  const weeks = balance?.weeksToEven ?? 0;
-  if (rounded < 0) {
-    const meta = weeks > 0 ? words('people.person.catchingUp', { weeks }) : words('people.person.sinceJoining');
-    return { key: "share", title: words('people.person.behind', { points: figure, you }), meta: [{ text: meta }], value };
-  }
-  if (rounded > 0) return { key: "share", title: words('people.person.ahead', { points: figure, you }), meta: [{ text: words('people.person.easier') }], value };
-  // Level says it in the title, so no figure trails it: not the word again, nor a bare 0.
-  return { key: "share", title: words('people.person.level', { you }), meta: [{ text: words('people.person.sinceJoining') }] };
-}
-
-/**
- * The Table's Since you joined: each one's fair share against the house's
- * average (shareLine), furthest ahead first, its figure trailing where
- * there is one. Being behind isn't money lost, so no row is marked.
- */
-export function sinceJoinedLines(lines: readonly TableLine[], balances: readonly BalanceRow[], words: Words): TableLine[] {
-  const balance = (userId: string) => balances.find((b) => b.userId === userId);
-  return [...lines]
-    .sort((a, b) => (balance(b.userId)?.balance ?? 0) - (balance(a.userId)?.balance ?? 0))
-    .map((line) => {
-      const share = shareLine(balance(line.userId), line.me, words);
-      return { ...line, meta: [{ text: share.title }], money: share.value ?? null, losing: false };
-    });
 }
 
 /** Their streak (and how far to the next immunity token), then the tokens they hold. */

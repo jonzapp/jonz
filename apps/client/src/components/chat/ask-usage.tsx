@@ -98,6 +98,8 @@ export function UsageDetail({
 }) {
   const words = useWords();
   const halves = usage.people >= 2;
+  // You're in the card above, out of your half; Who used it is everyone else, out of the house's (5 Dec).
+  const others = usage.usedBy.filter((p) => p.userId !== me);
   return (
     <View style={styles.page}>
       <Section label={words('ask.usage.thisWeek')} right={words('ask.usage.resets', { backOn: askBackOn(usage.resetsAt, zone, words) })} testID="usage-week">
@@ -112,12 +114,12 @@ export function UsageDetail({
           ) : null}
         </Group>
       </Section>
-      {halves ? (
+      {halves && others.length > 0 ? (
         <Section label={words('ask.usage.whoUsed')} testID="usage-people">
           <Group>
-            {usage.usedBy.map((p) => (
+            {others.map((p) => (
               <GroupItem key={p.userId}>
-                <UsageBar label={p.userId === me ? words('ask.usage.you') : nameOf(p.userId)} used={p.used} testID={`usage-${p.userId}`} />
+                <UsageBar label={nameOf(p.userId)} used={p.used} testID={`usage-${p.userId}`} />
               </GroupItem>
             ))}
           </Group>
