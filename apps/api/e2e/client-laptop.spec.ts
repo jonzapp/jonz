@@ -310,8 +310,13 @@ test("each place spreads out on a laptop, and a narrow window keeps the phone's 
   await noScrollbars(page);
 
   // The John list, from The house, with its way back; and a John in the panel beside it.
+  const tabBar = (await house.getByTestId("title-bar").boundingBox())?.height ?? 0;
   await house.getByTestId("to-johns").getByRole("link").click();
   await expect(page.getByTestId("back").filter({ visible: true })).toBeVisible();
+  // Its back is a chevron at the bar's leading edge, in the one line every bar has: opening a page moves nothing under the bar.
+  const pushed = page.getByTestId("johns-screen").getByTestId("title-bar");
+  expect((await pushed.boundingBox())?.height ?? 0).toBeCloseTo(tabBar, 0);
+  await expect(pushed.getByTestId("bar-lead").getByTestId("back")).toBeVisible();
   await expect(page.getByRole("heading", { name: words('common.title.johnList') })).toBeVisible();
   // The page fills the room beside the list: its kinds one under another, out to the window's gutter,
   // with Add a John at the top right over them, and each John one line whose columns line up down the page.

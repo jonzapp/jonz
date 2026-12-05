@@ -5,7 +5,7 @@ import { StyleSheet, View } from 'react-native';
 import { useOpensBeside } from '@/components/page-columns';
 import { PageTitle } from '@/components/page-title';
 import { Screen } from '@/components/screen';
-import { TitleBar } from '@/components/title-bar';
+import { TitleBar, TopLine } from '@/components/title-bar';
 import { PersonSections, RecordSpanPicker, TheirWeeks, usePersonRecord, type PersonSpan } from '@/components/week/person-record';
 import { useMembership } from '@/hooks/use-membership';
 import { INSET, SPACE } from '@/theme';
@@ -36,7 +36,6 @@ function PersonRecordPage({ houseId, userId, of }: { houseId: string; userId: st
       bar={
         <TitleBar
           title={record.name}
-          sub={record.range}
           back={{ pathname: '/week/record', params: { span, ...(record.at ? { at: record.at } : {}) } }}
           backLabel={words('week.record.title')}
         />
@@ -46,6 +45,7 @@ function PersonRecordPage({ houseId, userId, of }: { houseId: string; userId: st
       testID="record-person-screen"
     >
       <PageTitle page={record.name} />
+      {record.range ? <TopLine>{record.range}</TopLine> : null}
       <View style={styles.top}>
         <RecordSpanPicker span={span} />
       </View>

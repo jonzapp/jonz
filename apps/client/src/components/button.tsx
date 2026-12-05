@@ -1,4 +1,4 @@
-import type { BinNightScheme } from '@app/core';
+import { withAlpha, type BinNightScheme } from '@app/core';
 import { Link, type Href } from 'expo-router';
 import { useEffect, useRef, useState, type ComponentType } from 'react';
 import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, type HostInstance } from 'react-native';
@@ -7,7 +7,7 @@ import { useRowFit } from '@/components/button-row';
 import { useWaitShown } from '@/hooks/use-wait-shown';
 import { RING_EDGE } from '@/components/focus-rings';
 import { useTooltip } from '@/components/tooltip';
-import { ICON, ICON_ONLY, pressTint, RADIUS, SPACE, TAP, useTheme } from '@/theme';
+import { ICON, ICON_ONLY, ICON_PRESS_FADE, pressTint, RADIUS, SPACE, TAP, useTheme } from '@/theme';
 
 type Variant = 'primary' | 'outline' | 'ghost' | 'hazard';
 
@@ -25,7 +25,9 @@ export type ButtonIcon = ComponentType<{ size?: number; color?: string; 'aria-hi
  * never amber, and says so (`aria-pressed` on the web, `aria-selected`
  * elsewhere). With `href` it is a link dressed as a button (an anchor on
  * the web). `iconOnly` shows just the icon, square, and `label` still names
- * it for screen readers, and on the web as a Tooltip under it. `iconAfter` puts the icon after the words, for a
+ * it for screen readers, and on the web as a Tooltip under it; with no fill
+ * of its own, under a finger or the mouse it gets no wash behind it, only
+ * its glyph fainter (ICON_PRESS_FADE), so nothing is filled to stand out. `iconAfter` puts the icon after the words, for a
  * way on (a chevron pointing forward). `spoken` is what a screen reader hears instead of
  * the label, when the label leans on the row beside it. `expanded` says a
  * panel or menu it opens is open (`aria-expanded`). `ink` recolours a ghost
@@ -120,6 +122,9 @@ export function Button({
       ? ({ dataSet: { button: iconOnly ? 'icon' : (fit ?? 'loose'), variant: chosen === undefined ? variant : 'chosen', ...RING_EDGE } } as object)
       : {};
   const lit = (pressed || hovered) && !off;
+  // An icon alone with no fill of its own fades its glyph rather than washing a square behind it.
+  const faded = lit && iconOnly && look.background === 'transparent';
+  const iconColor = faded ? withAlpha(look.icon, ICON_PRESS_FADE) : look.icon;
   // An icon-only button's name under it, for a mouse resting on it or the keyboard landing on it.
   const box = useRef<HostInstance>(null);
   const tooltip = useTooltip(words, { on: iconOnly, box, hovered: setHovered, pressed: setPressed });
@@ -146,7 +151,7 @@ export function Button({
         fit === 'share' && styles.share,
         fit === 'full' && styles.full,
         {
-          backgroundColor: lit && look.background === 'transparent' ? pressTint(colors) : look.background,
+          backgroundColor: lit && look.background === 'transparent' && !faded ? pressTint(colors) : look.background,
           borderColor: look.edge,
           opacity: pale ? 0.5 : lit && look.background !== 'transparent' ? (pressed ? 0.85 : 0.92) : 1,
         },
@@ -156,7 +161,7 @@ export function Button({
         // The spinner in the icon's place (before the words, even for an icon after them).
         <ActivityIndicator size={iconOnly ? ICON_ONLY : ICON} color={look.icon} aria-hidden testID="button-busy" />
       ) : Icon && !iconAfter ? (
-        <Icon size={iconOnly ? ICON_ONLY : ICON} color={look.icon} aria-hidden />
+        <Icon size={iconOnly ? ICON_ONLY : ICON} color={iconColor} aria-hidden />
       ) : null}
       {iconOnly ? null : (
         <Text
