@@ -773,5 +773,7 @@
   "house.zone.yourPhone": "Your phone’s, {offset}",
   "house.zone.all": "Every zone, A to Z",
   "house.zone.found": "{n, plural, one {# found} other {# found}}",
-  "house.zone.none": "Nothing matches “{query}”. Try the nearest city, or the country."
+  "house.zone.none": "Nothing matches “{query}”. Try the nearest city, or the country.",
+  "house.history.record": "Track record",
+  "house.history.recordMeta": "Every week since {month}, everyone’s"
 }

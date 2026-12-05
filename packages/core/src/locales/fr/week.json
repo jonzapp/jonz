@@ -196,5 +196,13 @@
   "week.record.counts.helped": "{n} aidés",
   "week.steady.weeklyEveryRange": "{all, select, true {Chacun revient toutes les {lo} à {hi} semaines.} other {Les Johns hebdomadaires reviennent toutes les {lo} à {hi} semaines.}}",
   "week.away.allWeek": "Absence toute la semaine",
-  "week.away.days": "Absence {days}"
+  "week.away.days": "Absence {days}",
+  "week.record.thisWeek": "Cette semaine",
+  "week.record.lastYear": "12 derniers mois",
+  "week.record.theirWeeks": "Leurs semaines",
+  "week.record.everyone": "Tout le monde",
+  "week.record.introPast": "Chaque barre est une semaine, de la couleur de son pire John.",
+  "week.record.which.week": "Quelle semaine",
+  "week.record.which.month": "Quel mois",
+  "week.record.which.year": "Quelle année"
 }

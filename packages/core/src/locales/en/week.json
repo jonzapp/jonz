@@ -196,5 +196,13 @@
   "week.record.counts.helped": "helped {n}",
   "week.steady.weeklyEveryRange": "{all, select, true {Each comes round every {lo} to {hi} weeks.} other {Weekly Johns come round every {lo} to {hi} weeks.}}",
   "week.away.allWeek": "Away all week",
-  "week.away.days": "Away {days}"
+  "week.away.days": "Away {days}",
+  "week.record.thisWeek": "This week",
+  "week.record.lastYear": "Last 12 months",
+  "week.record.theirWeeks": "Their weeks",
+  "week.record.everyone": "Everyone",
+  "week.record.introPast": "Each bar is a week, coloured by its worst John.",
+  "week.record.which.week": "Which week",
+  "week.record.which.month": "Which month",
+  "week.record.which.year": "Which year"
 }

@@ -34,6 +34,7 @@ async function open(stake: StakeRead | null = STAKE) {
       'house/stake': () => <Text>Stake page</Text>,
       'house/wall': () => <Text>Wall page</Text>,
       'week/record/[userId]': () => <Text>Record page</Text>,
+      'week/record/index': () => <Text>Track record page</Text>,
     },
     '/house',
   );
@@ -93,6 +94,22 @@ it("opens a housemate's track record from their row", async () => {
   await open();
   await fireEvent.press((await screen.findAllByTestId('record-row'))[0]);
   expect(screen).toHavePathname('/week/record/sam');
+});
+
+it('leads to the whole Track record, saying how far back it goes', async () => {
+  await open();
+  expect(await screen.findByTestId('to-record')).toHaveTextContent(
+    `${words('house.history.record')}${words('house.history.recordMeta', { month: 'September 2026' })}`,
+  );
+  await fireEvent.press(within(screen.getByTestId('to-record')).getByRole('link'));
+  expect(screen).toHavePathname('/week/record');
+});
+
+it('has no Track record row before the first week starts', async () => {
+  (loadRecord as jest.Mock).mockResolvedValue({ weeks: [], shares: [], johns: [], crew: [], away: [] });
+  await open();
+  await screen.findAllByTestId('record-row');
+  expect(screen.queryByTestId('to-record')).toBeNull();
 });
 
 it('leads to the money month by month, naming the last two months shared out, and to the Wall', async () => {

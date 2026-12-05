@@ -1,4 +1,4 @@
-import { RECORD_SPANS, recordBreakdown, shareLine, signedPoints, type BreakdownLine, type RecordSpan } from '@app/core';
+import { RECORD_SPANS, recordBreakdown, shareLine, signedPoints, trackRecord, type BreakdownLine, type RecordMark, type RecordRow, type RecordSpan } from '@app/core';
 import { router } from 'expo-router';
 import { useState } from 'react';
 
@@ -8,18 +8,28 @@ import { Segmented } from '@/components/segmented';
 import { Meta } from '@/components/text';
 import { Waiting } from '@/components/waiting';
 import { RecordOutline } from '@/components/page-outlines';
+import { recordInput, RecordPeriodSelect, recordThen } from '@/components/week/record-period';
+import { RecordGrid, RecordKey } from '@/components/week/track-record';
 import { useHouse } from '@/hooks/use-house';
 import { usePull } from '@/hooks/use-refresh';
 import { useRecord } from '@/hooks/use-record';
 import { useTable } from '@/hooks/use-table';
 import { useWords } from '@/hooks/use-words';
 
+/** Whose record, over which span, and where it ends (a page's `?at=`: null for now). */
+export interface PersonSpan {
+  personId: string;
+  span: RecordSpan;
+  at: string | null;
+}
+
 /**
- * One person's track record over a span, read for their page on a phone or
- * for beside the grid on a laptop: their name ("Glyn (you)" for you), where
- * their points come from, and what the deal does about where they stand.
+ * One person's track record over a span, now or back in time, read for
+ * their page on a phone or for beside the grid on a laptop: their name
+ * ("Glyn (you)" for you), their row of the grid, where their points come
+ * from, and what the deal does about where they stand.
  */
-export function usePersonRecord(houseId: string, userId: string, personId: string, span: RecordSpan) {
+export function usePersonRecord(houseId: string, userId: string, { personId, span, at: param }: PersonSpan) {
   const words = useWords();
   const { query, view } = useHouse(houseId, userId);
   const rows = useRecord(houseId);
@@ -30,22 +40,25 @@ export function usePersonRecord(houseId: string, userId: string, personId: strin
   const you = personId === userId;
   const nameOf = (id: string) => members.find((m) => m.userId === id)?.name ?? words('week.record.someoneGone');
   const name = you ? words('week.record.you', { name: nameOf(personId) }) : nameOf(personId);
+  const input = view && rows.data ? recordInput(rows.data, view) : null;
+  const then = input ? recordThen(input, span, param, words) : null;
   const breakdown =
-    view && rows.data
-      ? recordBreakdown(
-          { ...rows.data, memberIds: members.map((m) => m.userId), now: view.now, zone: view.snapshot.rules.timezone },
-          span,
-          personId,
-          (id) => (id === userId ? words('week.record.you', { name: nameOf(id) }) : nameOf(id)),
-         words)
+    input && then
+      ? recordBreakdown(then.input, span, personId, (id) => (id === userId ? words('week.record.you', { name: nameOf(id) }) : nameOf(id)), words)
       : null;
+  const row = then ? (trackRecord(then.input, span, words).rows.find((r) => r.userId === personId) ?? null) : null;
   const balance = table.data?.balances.find((b) => b.userId === personId) ?? null;
   const next = table.data ? shareLine(balance, you, words) : null;
   return {
     you,
     name,
+    nameOf,
     total: you ? words('week.record.totalYou') : words('week.record.total', { name: nameOf(personId) }),
     breakdown,
+    range: then?.label ?? breakdown?.range,
+    row,
+    input,
+    at: then?.at ?? null,
     next,
     failed: query.isError || rows.isError,
     retry: () => void Promise.all([query.refetch(), rows.refetch()]),
@@ -76,7 +89,7 @@ export function PersonSections({ record, beside = false }: { record: PersonRecor
         {breakdown.lines.map((line) => (
           <LineRows key={line.key} line={line} you={you} weeks={breakdown.weeks} />
         ))}
-        <Row title={total} meta={breakdown.range} trailing={signedPoints(breakdown.total)} testID="record-total" />
+        <Row title={total} meta={record.range} trailing={signedPoints(breakdown.total)} testID="record-total" />
       </Section>
       {next ? (
         <Section label={words('week.record.next')} testID="record-next">
@@ -124,17 +137,64 @@ function LineRows({ line, you, weeks }: { line: BreakdownLine; you: boolean; wee
   );
 }
 
-/** The record's span picker (this week, this month, the last 12 months): it sets the page's `span`. */
+/** The record's span picker (Week, Month, Year): it sets the page's `span`, from the one going on now. */
 export function RecordSpanPicker({ span }: { span: RecordSpan }) {
   const words = useWords();
   return (
     <Segmented
       options={RECORD_SPANS.map((value) => ({ value, label: words(`week.record.spans.${value}` as const) }))}
       value={span}
-      onChange={(value) => router.setParams({ span: value })}
+      onChange={(value) => router.setParams({ span: value, at: undefined })}
       label={words('week.record.span')}
       equal
       testID="record-span"
     />
+  );
+}
+
+/** The key's marks, in the order they read. */
+const KEY: readonly RecordMark[] = ['clean', 'late', 'missed', 'covered', 'skipped', 'away', 'open'];
+
+/** The key's sentence for a span: on Month, whether this week is in it, outlined. */
+export function keyAbout(span: RecordSpan, past: boolean): 'week.record.introWeek' | 'week.record.introYear' | 'week.record.introPast' | 'week.record.intro' {
+  if (span === 'week') return 'week.record.introWeek';
+  if (span === 'year') return 'week.record.introYear';
+  return past ? 'week.record.introPast' : 'week.record.intro';
+}
+
+/** The marks a grid's rows show, for its key: on Year, as parts of a month's bar; "Not done yet" only on Week, whose sentence doesn't say it. */
+export function keyMarks(rows: readonly RecordRow[], span: RecordSpan): RecordMark[] {
+  const shows = (row: RecordRow, mark: RecordMark) =>
+    row.months ? row.months.some((m) => (m.parts as Partial<Record<RecordMark, number>>)[mark]) : row.cells.some((c) => c.mark === mark);
+  return KEY.filter((mark) => (span === 'week' || mark !== 'open') && rows.some((r) => shows(r, mark)));
+}
+
+/**
+ * One person's bars over the span, on their page on a phone, with which
+ * week, month or year beside the heading, and the key as the card's last line.
+ */
+export function TheirWeeks({ record, span, userId }: { record: PersonRecord; span: RecordSpan; userId: string }) {
+  const words = useWords();
+  const { row, input } = record;
+  if (!row || !input) return null;
+  return (
+    <Section
+      label={words('week.record.theirWeeks')}
+      right={<RecordPeriodSelect span={span} at={record.at} input={input} />}
+      testID="their-weeks"
+    >
+      <RecordGrid
+        rows={[row]}
+        viewerId={userId}
+        nameOf={record.nameOf}
+        foot={
+          <RecordKey
+            about={words(keyAbout(span, record.at !== null))}
+            marks={keyMarks([row], span)}
+            changed={span !== 'year' && row.cells.some((c) => c.changed)}
+          />
+        }
+      />
+    </Section>
   );
 }

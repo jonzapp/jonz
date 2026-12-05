@@ -1,4 +1,4 @@
-import { readSpan, trackRecord, type RecordMark, type RecordRow, type RecordSpan, type TrackRecord } from '@app/core';
+import { periodChoices, readSpan, trackRecord, type RecordInput, type RecordSpan, type TrackRecord } from '@app/core';
 import { router, useLocalSearchParams } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
@@ -7,22 +7,22 @@ import { PageTitle } from '@/components/page-title';
 import { Screen } from '@/components/screen';
 import { Section } from '@/components/section';
 import { TitleBar } from '@/components/title-bar';
-import { PersonSections, RecordSpanPicker, usePersonRecord } from '@/components/week/person-record';
+import { keyAbout, keyMarks, PersonSections, RecordSpanPicker, usePersonRecord, type PersonSpan } from '@/components/week/person-record';
+import { recordInput, RecordPeriodSelect, recordThen } from '@/components/week/record-period';
 import { RecordGrid, RecordKey } from '@/components/week/track-record';
 import { useHouse } from '@/hooks/use-house';
 import { useMembership } from '@/hooks/use-membership';
 import { usePull } from '@/hooks/use-refresh';
 import { useRecord } from '@/hooks/use-record';
-import { CONTENT_MAX, INSET, SPACE } from '@/theme';
+import { INSET, SPACE } from '@/theme';
 import { Waiting } from '@/components/waiting';
 import { RecordOutline } from '@/components/page-outlines';
 import { useWords } from '@/hooks/use-words';
 
-/** The key's marks, in the order they read. */
-const KEY: readonly RecordMark[] = ['clean', 'late', 'missed', 'covered', 'skipped', 'away', 'open'];
-
 /**
- * The track record, pushed from Week: Week, Month or Year, then one row per
+ * The track record, pushed from Week and from House's History: Week, Month
+ * or Year, which one beside the grid's heading (`?at=`, back to the house's
+ * first week; the one going on now without it), then one row per
  * person, best on time first, with a bar per week (on Week, per John)
  * coloured by the worst thing in it, or on Year a bar per month split by how
  * its Johns went, and the key as the grid's last line. A row
@@ -31,12 +31,12 @@ const KEY: readonly RecordMark[] = ['clean', 'late', 'missed', 'covered', 'skipp
  */
 export default function RecordScreen() {
   const { session, house } = useMembership();
-  const { span, open } = useLocalSearchParams<{ span?: string; open?: string }>();
+  const { span, open, at } = useLocalSearchParams<{ span?: string; open?: string; at?: string }>();
   // The layout's guard only shows the house's screens with a house and a session.
-  return <RecordFor houseId={house!.id} userId={session!.user.id} span={readSpan(span)} open={open ?? null} />;
+  return <RecordFor houseId={house!.id} userId={session!.user.id} span={readSpan(span)} open={open ?? null} at={at ?? null} />;
 }
 
-function RecordFor({ houseId, userId, span, open }: { houseId: string; userId: string; span: RecordSpan; open: string | null }) {
+function RecordFor({ houseId, userId, span, open, at: param }: { houseId: string; userId: string; span: RecordSpan; open: string | null; at: string | null }) {
   const words = useWords();
   const { query, view } = useHouse(houseId, userId);
   const rows = useRecord(houseId);
@@ -44,14 +44,9 @@ function RecordFor({ houseId, userId, span, open }: { houseId: string; userId: s
 
   const members = view?.snapshot.members ?? [];
   const nameOf = (id: string) => members.find((m) => m.userId === id)?.name ?? words('week.record.someoneGone');
-  const record =
-    view && rows.data
-      ? trackRecord(
-          { ...rows.data, memberIds: members.map((m) => m.userId), now: view.now, zone: view.snapshot.rules.timezone },
-          span,
-         words)
-      : null;
-  const shown = record ? KEY.filter((mark) => record.rows.some((r) => shows(r, mark))) : [];
+  const input = view && rows.data ? recordInput(rows.data, view) : null;
+  const then = input ? recordThen(input, span, param, words) : null;
+  const record = then ? trackRecord(then.input, span, words) : null;
 
   return (
     <Screen
@@ -66,7 +61,13 @@ function RecordFor({ houseId, userId, span, open }: { houseId: string; userId: s
         <RecordSpanPicker span={span} />
       </View>
       {record ? (
-        <RecordBody houseId={houseId} userId={userId} span={span} open={open} record={record} shown={shown} nameOf={nameOf} />
+        <RecordBody
+          houseId={houseId}
+          userId={userId}
+          open={open}
+          shown={{ record, input: input!, at: then!.at, span }}
+          nameOf={nameOf}
+        />
       ) : (
         <Waiting
           ready={false}
@@ -79,10 +80,12 @@ function RecordFor({ houseId, userId, span, open }: { houseId: string; userId: s
   );
 }
 
-/** Whether a row shows a mark: on Year, as a part of a month's bar. */
-function shows(row: RecordRow, mark: RecordMark): boolean {
-  if (row.months) return row.months.some((m) => (m.parts as Partial<Record<RecordMark, number>>)[mark]);
-  return row.cells.some((c) => c.mark === mark);
+/** What the grid shows: the record over a span, the house's whole input (for the Select's list), and where the span ends. */
+interface Shown {
+  record: TrackRecord;
+  input: RecordInput;
+  at: string | null;
+  span: RecordSpan;
 }
 
 /**
@@ -93,35 +96,36 @@ function shows(row: RecordRow, mark: RecordMark): boolean {
 function RecordBody({
   houseId,
   userId,
-  span,
   open,
-  record,
   shown,
   nameOf,
 }: {
   houseId: string;
   userId: string;
-  span: RecordSpan;
   open: string | null;
-  record: TrackRecord;
-  shown: readonly RecordMark[];
+  shown: Shown;
   nameOf: (id: string) => string;
 }) {
   const words = useWords();
   const beside = useSideBySide();
+  const { record, input, at, span } = shown;
   // Someone who has left has no row to open: you, then.
   const chosen = open !== null && record.rows.some((r) => r.userId === open) ? open : userId;
-  const year = span === 'year';
   const key = (
     <RecordKey
-      about={words(span === 'week' ? 'week.record.introWeek' : year ? 'week.record.introYear' : 'week.record.intro')}
-      // Month's sentence says this week is outlined, so only Week names "Not done yet".
-      marks={span === 'week' ? shown : shown.filter((mark) => mark !== 'open')}
-      changed={!year && record.rows.some((r) => r.cells.some((c) => c.changed))}
+      about={words(keyAbout(span, at !== null))}
+      marks={keyMarks(record.rows, span)}
+      changed={span !== 'year' && record.rows.some((r) => r.cells.some((c) => c.changed))}
     />
   );
+  // With a choice of when, the Select beside the heading names it; before there is one, the heading says what's to come.
+  const choice = periodChoices(span, input, words).length > 1;
   const grid = (
-    <Section label={record.range} right={words('week.record.onTime')} testID="record-section">
+    <Section
+      label={choice ? words('week.record.everyone') : record.range}
+      right={choice ? <RecordPeriodSelect span={span} at={at} input={input} /> : words('week.record.onTime')}
+      testID="record-section"
+    >
       <RecordGrid
         rows={record.rows}
         foot={key}
@@ -129,7 +133,9 @@ function RecordBody({
         nameOf={nameOf}
         chosenId={beside ? chosen : null}
         onOpen={(id) =>
-          beside ? router.setParams({ open: id }) : router.push({ pathname: '/week/record/[userId]', params: { userId: id, span } })
+          beside
+            ? router.setParams({ open: id })
+            : router.push({ pathname: '/week/record/[userId]', params: { userId: id, span, ...(at ? { at } : {}) } })
         }
       />
     </Section>
@@ -139,18 +145,18 @@ function RecordBody({
     <Pair
       testID="record-pair"
       start={grid}
-      end={<PersonBeside key={chosen} houseId={houseId} userId={userId} personId={chosen} span={span} />}
+      end={<PersonBeside key={chosen} houseId={houseId} userId={userId} of={{ personId: chosen, span, at }} />}
     />
   );
 }
 
 /** The chosen person's breakdown beside the grid, on a laptop. */
-function PersonBeside({ houseId, userId, personId, span }: { houseId: string; userId: string; personId: string; span: RecordSpan }) {
-  const record = usePersonRecord(houseId, userId, personId, span);
+function PersonBeside({ houseId, userId, of }: { houseId: string; userId: string; of: PersonSpan }) {
+  const record = usePersonRecord(houseId, userId, of);
   return <PersonSections record={record} beside />;
 }
 
 const styles = StyleSheet.create({
-  // On the leading edge, where the sections' labels start; a phone's width over the columns on a laptop.
-  top: { paddingHorizontal: INSET, gap: SPACE.md, maxWidth: CONTENT_MAX },
+  // On the leading edge, where the sections' labels start; on a laptop as wide as the columns under it.
+  top: { paddingHorizontal: INSET, gap: SPACE.md },
 });
