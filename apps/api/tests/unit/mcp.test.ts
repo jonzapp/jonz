@@ -59,6 +59,14 @@ describe("/mcp", () => {
     }
   });
 
+  it("gives clients Jonz's name, site and logo, as ChatGPT and Codex show them", async () => {
+    const { result } = await rpc(fake(), "initialize", { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "test", version: "1" } });
+    expect(result!.serverInfo).toMatchObject({ name: "jonz", title: "Jonz", websiteUrl: "https://jonz.app" });
+    const icons = (result!.serverInfo as { icons: { src: string; mimeType: string }[] }).icons;
+    expect(icons.map((i) => i.src)).toContain("https://jonz.app/icon-512.png");
+    for (const icon of icons) expect(icon.src).toMatch(/^https:\/\/jonz\.app\//);
+  });
+
   it("tells the client how fair shares count, groups' Johns apart, and which tools read them", async () => {
     const { result } = await rpc(fake(), "initialize", { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "test", version: "1" } });
     const said = result!.instructions as string;
