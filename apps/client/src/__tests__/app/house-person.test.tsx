@@ -76,11 +76,11 @@ beforeEach(() => {
   for (const move of [setRole, removeMember]) (move as jest.Mock).mockResolvedValue(undefined);
 });
 
-it('names the housemate in the title bar, with the way back to House', async () => {
+it('names the housemate in the title bar, with the way back to House, and their role first on the page', async () => {
   await open('sam');
   const bar = within(screen.getByTestId('title-bar'));
   expect(bar.getByRole('header', { name: 'Sam' })).toBeOnTheScreen();
-  expect(bar.getByText(words('people.person.role', { role: 'member' }))).toBeOnTheScreen();
+  expect(within(screen.getByTestId('top-line')).getByText(words('people.person.role', { role: 'member' }))).toBeOnTheScreen();
   expect(bar.getByRole('button', { name: words('common.shell.backTo', { place: words('common.section.house') }) })).toBeOnTheScreen();
 });
 

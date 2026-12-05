@@ -7,7 +7,7 @@ import { PageTitle } from '@/components/page-title';
 import { PersonAdmin } from '@/components/person/person-admin';
 import { PersonSections } from '@/components/person/person-sections';
 import { Screen } from '@/components/screen';
-import { TitleBar } from '@/components/title-bar';
+import { TitleBar, TopLine } from '@/components/title-bar';
 import { useAway } from '@/hooks/use-away';
 import { useHouse } from '@/hooks/use-house';
 import { useMembership } from '@/hooks/use-membership';
@@ -53,7 +53,6 @@ function PersonFor({ houseId, userId, personId }: { houseId: string; userId: str
       bar={
         <TitleBar
           title={title}
-          sub={person ? roles.sub(person.role === 'admin', person.userId === userId) : undefined}
           back="/house"
           backLabel={words('common.section.house')}
         />
@@ -64,6 +63,7 @@ function PersonFor({ houseId, userId, personId }: { houseId: string; userId: str
       testID="person-screen"
     >
       <PageTitle page={title} />
+      {person ? <TopLine>{roles.sub(person.role === 'admin', person.userId === userId)}</TopLine> : null}
       {!view ? (
         <Waiting ready={false} failed={query.isError} onRetry={() => void query.refetch()} outline={<PersonOutline />} />
       ) : !person ? (

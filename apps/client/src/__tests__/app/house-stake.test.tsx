@@ -74,11 +74,11 @@ beforeEach(() => {
   (loadStake as jest.Mock).mockResolvedValue(stakeRead(LEDGER, ['2026-09']));
 });
 
-it('names the page and the stake, with the way back to House', async () => {
+it('names the page in the bar, with the way back to House, and the stake first on the page', async () => {
   await open();
   const bar = within(screen.getByTestId('title-bar'));
   expect(bar.getByRole('header', { name: words('house.stake.title') })).toBeOnTheScreen();
-  expect(bar.getByText(words('house.stake.sub', { stake: '£20' }))).toBeOnTheScreen();
+  expect(within(screen.getByTestId('top-line')).getByText(words('house.stake.sub', { stake: '£20' }))).toBeOnTheScreen();
   expect(bar.getByRole('button', { name: words('common.shell.backTo', { place: words('common.section.house') }) })).toBeOnTheScreen();
 });
 

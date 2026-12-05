@@ -231,6 +231,7 @@ it("shows a person's own bars over the span on their page, with which month besi
   const [row] = theirs.getAllByTestId('record-row');
   expect(row.props.accessibilityLabel).toBe('Sam, 0% on time, 0 on time, 1 missed');
   expect(row.props.accessibilityRole).toBeUndefined();
-  expect(within(screen.getByTestId('title-bar')).getByText('October 2026')).toBeOnTheScreen();
+  // The span it shows is the page's first line, under the bar.
+  expect(within(screen.getByTestId('top-line')).getByText('October 2026')).toBeOnTheScreen();
   expect(await screen.findByTestId('record-total')).toHaveTextContent(/October 20260$/);
 });

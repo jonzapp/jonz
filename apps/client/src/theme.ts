@@ -128,6 +128,13 @@ export function pressTint(colors: BinNightScheme): string {
   return withAlpha(colors.foreground, 0.06);
 }
 
+/**
+ * Under a finger, or the mouse on a laptop, an icon alone (the bar's back,
+ * Help, the sparkles, a Close): no wash behind it, its glyph this much
+ * fainter instead, so nothing is filled to stand out (as rows aren't).
+ */
+export const ICON_PRESS_FADE = 0.45;
+
 /** The focus ring's soft halo round a control, in points. */
 const RING_HALO = 3;
 

@@ -86,9 +86,21 @@ still look right stretched (content capped, nothing pinned to far edges).
   them. (Header A, #41)
 - The bar holds only the title, the sparkles, the question mark and `•••`. A page's actions sit
   next to what they change. (Owner admin, 30 Oct)
-- What a page says about itself (Today's date, Week's dates) is its first
-  line, under the bar. (#41)
-- Pushed pages put "‹ House" above the title. (Focus, #17)
+- What a page says about itself (Today's date, Week's dates, the Wall's
+  "What's happened, newest first", a housemate's role) is its first line,
+  under the bar (`TopLine`), never a second line in the bar. (#41; Glyn,
+  5 Dec)
+- **Every bar is one line, the same 52 tall**, tabs and pushed pages alike,
+  so opening a page moves nothing under the bar. A pushed page's back is a
+  chevron alone at the bar's leading edge, hanging out to the cards' edge
+  (`GUTTER`), left of where the words start, as a phone's back does,
+  then any button the page keeps on that edge (Ask Jonz's Your chats), then
+  the title. It says where it goes to a screen reader ("Back to House") and,
+  on a laptop, in the name under it when the mouse is on it. The same on
+  every page with a back: House's pages, Settings', Track record's, the
+  chat's and the owner's admin. (Glyn picked a chevron at the left over the
+  chevron with its word and a bar naming where you came from, 5 Dec; was
+  "‹ House" on its own line above the title, Focus, #17)
 - **A tab's bar names the tab.** House's bar says HOUSE, as its tab does,
   so it sits on one line beside Help and the sparkles; the house's own name
   is the page's first line, under the bar, in the Lead's 22 as typed, over
@@ -111,8 +123,10 @@ still look right stretched (content capped, nothing pinned to far edges).
   line at 28 (THIS WEEK beside three buttons at 320, a housemate's long name),
   it goes a step smaller, the Lead's 22, still Black caps, on one line, so
   the bar keeps its 52 and lines up with the Ask Jonz panel's beside it;
-  only where that won't fit either does it take two lines, and the bar
-  grows to hold them. (Review card 4, 4 Dec)
+  where that won't fit either, as small as it must be on one line, down to
+  the RowTitle's 17; and only past that two lines of 16, which still sit
+  inside the bar's 52, so the bar never grows. (Review card 4, 4 Dec; never
+  grows, Glyn, 5 Dec)
 - **The question mark and the sparkles are icons alone**, on a phone and a
   laptop, named only for a screen reader: no "Help" or "Ask Jonz" beside
   them. (Glyn, 4 Dec, in place of review card 4's names)
@@ -210,7 +224,7 @@ still look right stretched (content capped, nothing pinned to far edges).
 - One right-hand slot: Ask Jonz and an open John share it, and opening one
   closes the other. (#44)
 - The House tab is one page; its other pages push from its rows, with
-  "‹ House" to come back. (House page A, 4 Dec; was a list of its pages
+  the bar's back chevron to come back. (House page A, 4 Dec; was a list of its pages
   down the left, House workspace B, #44)
 - **House's pages fill the room** (`Screen` with
   `fills`), up to `FILL_MAX` (1600), with our own sections (the name above
