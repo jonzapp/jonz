@@ -82,7 +82,7 @@ still look right stretched (content capped, nothing pinned to far edges).
 ## The title bar
 
 - One 52pt bar on every tab: the page's name on the left, the sparkles (Ask
-  Jonz, admins) always at the right edge, the page's own `•••` just inside
+  Jonz) always at the right edge, the page's own `•••` just inside
   them. (Header A, #41)
 - The bar holds only the title, the sparkles, the question mark and `•••`. A page's actions sit
   next to what they change. (Owner admin, 30 Oct)
@@ -91,9 +91,12 @@ still look right stretched (content capped, nothing pinned to far edges).
 - Pushed pages put "‹ House" above the title. (Focus, #17)
 - From `WIDE` the bar runs the full width of the content area; it isn't
   boxed to a centred column. (#59)
-- Every tab's bar has a question mark just inside the sparkles: Help, with
-  the page's tour and Report a problem. Pushed pages leave it out. (Help
-  and tours, 1 Nov)
+- **Every page's bar in a house has Help and the sparkles**, tabs and
+  pushed pages alike (Settings, Preferences, the John list, a housemate):
+  the question mark (Help, with the page's tour and Report a problem) just
+  inside the sparkles (Ask Jonz, for whoever may use it). Only the chat's
+  own bars leave the sparkles off: its page on a phone, and the panel, with
+  Close at its edge. (Help and tours, 1 Nov; Glyn, on every page, 4 Dec)
 - The bar's buttons are one group at the right edge, always in this order:
   the page's own button (`•••`, or Today's "You ▾"), the question mark, then
   the sparkles at the edge. Their 48 squares touch, with no gaps or margins
@@ -106,27 +109,26 @@ still look right stretched (content capped, nothing pinned to far edges).
   the bar keeps its 52 and lines up with the Ask Jonz panel's beside it;
   only where that won't fit either does it take two lines, and the bar
   grows to hold them. (Review card 4, 4 Dec)
-- **On a laptop the question mark and the sparkles say their names**
-  beside their icons, Help and Ask Jonz, as there is room and a sparkle alone
-  says nothing: on the page's own bar, when the page beside the rail (and the
-  Ask Jonz panel, when it's open) is at least 600 wide. Beside the open panel
-  on a narrow laptop, and always on the panel's own bar, they are icons
-  alone, so neither bar's title is squeezed onto a second line. On a phone
-  they stay icons alone. (Review card 4, 4 Dec; panel fix, 4 Dec)
+- **The question mark and the sparkles are icons alone**, on a phone and a
+  laptop, named only for a screen reader: no "Help" or "Ask Jonz" beside
+  them. (Glyn, 4 Dec, in place of review card 4's names)
 - Ask Jonz's bar follows chat apps (ChatGPT, Claude) and Apple's toolbar
   rules: Your chats (a clock) is the one button on the leading edge, its
   glyph on the content's edge, before the title; New chat (a pencil) at the
   trailing edge. In the laptop panel Help follows New chat and Close is
   last, at the very edge: what puts a panel away is always the outermost
   button (`TitleBar`'s `end`). Icons only here: never words beside icons in
-  a chat's bar. Your chats has "‹ Ask Jonz" above its title, back
-  to the chat. (Ask Jonz bar A, 7 Nov)
+  a chat's bar. **The chat shows no title over it**, as chat apps' don't:
+  its bar is only its buttons, the title kept for a screen reader
+  (`TitleBar`'s `unseen`); Describe your house and Your chats keep theirs,
+  which say what they are. Your chats has "‹ Ask Jonz" above its title,
+  back to the chat. (Ask Jonz bar A, 7 Nov; Glyn, no title, 4 Dec)
 - A panel docked beside the page (Ask Jonz, the owner's Ask Jonz) keeps
   its bar the page bar's 52 tall, so the two read as one strip across the
   window: Your chats' back is a ‹ on the leading edge in place of the clock
   (`TitleBar`'s `docked`), and the owner's Owner label is a chip on the
-  panel's first line, not a second line in the bar. On a phone the bar is
-  the page's own and keeps "‹ Ask Jonz" above the title.
+  chat's first line, not a second line in the bar, on a phone too. On a
+  phone the bar is the page's own and keeps "‹ Ask Jonz" above the title.
 
 ## Laptop pages
 

@@ -82,7 +82,6 @@ function WeekFor({ houseId, userId }: { houseId: string; userId: string }) {
                 <MoreButton onPress={(place) => setMenu({ place })} />
               </TourSpot>
             }
-            ask={memberCan(view?.me, 'house:read')}
           />
           <WeekMenu
             visible={menu !== null}

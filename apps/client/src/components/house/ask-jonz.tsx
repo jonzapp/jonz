@@ -30,10 +30,13 @@ type Open = { serial: number; saved: SavedChat | null; seed?: SavedTurn[] };
 /**
  * What the chat puts in its caller's title bar, laid out as chat apps lay
  * theirs out: `lead` (Your chats) before the Title, `actions` (New chat) on
- * the trailing edge, and on Your chats a `back` link to the chat.
+ * the trailing edge, and on Your chats a `back` link to the chat. `unseen`:
+ * the chat's own bar shows no Title, as chat apps' don't, only its buttons
+ * (Describe your house and Your chats keep theirs, which say what they are).
  */
 export interface AskBar {
   title: string;
+  unseen: boolean;
   lead: ReactNode;
   actions: ReactNode;
   back: { label: string; onPress: () => void } | null;
@@ -101,8 +104,7 @@ export function AskJonz({
     }
   }
 
-  // Describe your house is a long title, and a new house's chat is one sitting: the buttons would push the
-  // title into dots there. Leaving the page and coming back starts afresh.
+  // Describe your house is a long title and a new house's chat one sitting: no buttons beside it (leaving starts afresh).
   const describing = title === words('common.title.describe') && !all;
   const newChat = describing ? null : <IconButton icon={SquarePenIcon} label={words('ask.chats.newChat')} onPress={() => fresh()} disabled={!talked && !all} testID="chat-new" />;
   const yours =
@@ -122,6 +124,7 @@ export function AskJonz({
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
       {bar({
         title: all ? words('ask.chats.all') : chatTitle,
+        unseen: !all && !describing,
         lead: yours,
         actions: newChat,
         back: all ? { label: chatTitle, onPress: () => setAll(false) } : null,

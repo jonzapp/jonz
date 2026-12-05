@@ -1,7 +1,7 @@
 import { useRouter, type Href } from 'expo-router';
 import { ChevronLeftIcon, CircleQuestionMarkIcon, EllipsisIcon, SparklesIcon } from 'lucide-react-native';
 import { createContext, useContext, useRef, useState, type ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, useWindowDimensions, View, type HostInstance } from 'react-native';
+import { Pressable, StyleSheet, Text, useWindowDimensions, View, type HostInstance, type TextStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { measurePlace, type MenuPlace } from '@/components/drop-menu';
@@ -11,8 +11,8 @@ import { Meta, Title } from '@/components/text';
 import { IconButton } from '@/components/icon-button';
 import { useTour } from '@/components/tour/tour-context';
 import { TourSpot } from '@/components/tour/tour-spot';
-import { askPanelWidth, useAskJonz, useAskPanelOpen } from '@/hooks/use-ask-jonz';
-import { FONT, GUTTER, HAIR, INSET, RAIL, SECTION_GAP, SPACE, TAP, TITLE_BAR, useTheme, WIDE } from '@/theme';
+import { AskPanelContext, useAskJonz, useAskPanelOpen } from '@/hooks/use-ask-jonz';
+import { FONT, GUTTER, HAIR, INSET, SECTION_GAP, SPACE, TAP, TITLE_BAR, useTheme, WIDE } from '@/theme';
 import { useWords } from '@/hooks/use-words';
 
 /**
@@ -27,8 +27,10 @@ export const BarEdgeContext = createContext<ReactNode>(null);
  * screen's one Title (caps, one line) on the pavement with a hairline under
  * it, and on the right one group of buttons in a fixed order: the screen's
  * own button (`right`, a MoreButton or Today's "You ▾"), Help's question
- * mark, then the sparkles that open Jonz (`ask`: Describe your house, or Ask
- * Jonz once there's a list) at the edge. The buttons' squares touch, so the
+ * mark, then the sparkles that open Jonz (Describe your house, or Ask Jonz
+ * once there's a list) at the edge. Every page in a house carries Help and
+ * the sparkles (the sparkles for whoever may use the chat), icons alone, so
+ * every bar is alike. The buttons' squares touch, so the
  * gaps between them are even, and switching tabs moves nothing: every tab's bar
  * is the same 52 tall. What a tab says about itself (Today's date, House's
  * housemates) is its page's TopLine, not a second line here. A pushed page
@@ -40,9 +42,10 @@ export const BarEdgeContext = createContext<ReactNode>(null);
  * lines up with the content below it; from WIDE it holds the edges of the
  * page beside the rail, as a desktop app's toolbar does: the Title where the
  * page's words start, the sparkles at the window's right edge.
- * A house's tabs (a bar with no `back`, inside the tour player) carry Help's
- * question mark just inside the sparkles, or at the edge without them (a
- * housemate): it opens the Help sheet, with a tour of the page.
+ * Every bar inside the tour player carries Help's question mark just inside
+ * the sparkles, or at the edge without them: it opens the Help sheet, with a
+ * tour of the page. `unseen` keeps the Title for a screen reader only: the
+ * chat's bar, which needs no name over it, as chat apps' bars don't.
  * `lead` is a button on the leading edge before the Title, its glyph on the
  * content's edge as the last one's is on the trailing edge: Ask Jonz's Your
  * chats, where chat apps put the way to your chats. `onBack` is a back link
@@ -59,7 +62,8 @@ export function TitleBar({
   right,
   back,
   backLabel,
-  ask = false,
+  ask,
+  unseen = false,
   lead,
   onBack,
   end,
@@ -73,8 +77,10 @@ export function TitleBar({
   back?: Href;
   /** Where back goes, in words ("House"); "Back" when left out. */
   backLabel?: string;
-  /** Show the sparkles that open the chat with Jonz (admins). */
+  /** Show the sparkles that open the chat with Jonz: on every house page for whoever may use it, unless this says not. */
   ask?: boolean;
+  /** The Title for a screen reader only, nothing to see (the chat's bar). */
+  unseen?: boolean;
   /** One button on the leading edge, before the Title. */
   lead?: ReactNode;
   /** A back link (named by `backLabel`) that stays on this page, in place of `back`. */
@@ -92,14 +98,11 @@ export function TitleBar({
   const windowWidth = useWindowDimensions().width;
   const wide = windowWidth >= WIDE;
   const maxWidth = wide ? undefined : contentWidth;
-  const panelOpen = useAskPanelOpen();
-  // On a laptop, Help and Ask Jonz say their names beside their icons, where a sparkle alone doesn't say Ask Jonz:
-  // on the page's bar, when the page beside the rail (and the chat, when it's open) has room for them and its Title.
-  // Never on a panel's bar, which stays one line beside the page's.
-  const room = windowWidth - RAIL - (panelOpen ? askPanelWidth(windowWidth) : 0);
-  const named = wide && !docked && room >= NAMED_ROOM;
+  const canAsk = useContext(AskPanelContext)?.canAsk ?? false;
+  // A panel's bar has its own Close where the sparkles go.
+  const sparkles = ask ?? (canAsk && !docked);
   const tours = useTour();
-  const help = tours != null && back == null && onBack == null;
+  const help = tours != null;
   // A docked panel's back is a chevron on the leading edge, in the bar's one line.
   const inlineBack = docked && onBack != null;
   const pushed = back != null || (onBack != null && !inlineBack);
@@ -128,20 +131,20 @@ export function TitleBar({
             </View>
           ) : null}
           <View style={styles.words}>
-            <BarTitle title={title} />
-            {sub ? <Meta numberOfLines={1}>{sub}</Meta> : null}
+            {unseen ? <Title style={styles.unseen}>{title}</Title> : <BarTitle title={title} />}
+            {sub ? <Meta>{sub}</Meta> : null}
           </View>
-          {right != null || help || ask || edge != null || end != null ? (
+          {right != null || help || sparkles || edge != null || end != null ? (
             // One group at the edge, in a fixed order with no gaps of its own: the
             // screen's button, Help, then the sparkles (or a panel's Close) at the edge.
             <View testID="bar-tools" style={[styles.tools, styles.trail]}>
               {right}
               {help ? (
                 <TourSpot id="shell.help">
-                  <IconButton icon={CircleQuestionMarkIcon} label={words('door.tour.open')} named={named} onPress={tours.openHelp} testID="help-button" />
+                  <IconButton icon={CircleQuestionMarkIcon} label={words('door.tour.open')} onPress={tours.openHelp} testID="help-button" />
                 </TourSpot>
               ) : null}
-              {ask ? <AskButton named={named} /> : edge}
+              {sparkles ? <AskButton /> : edge}
               {end}
             </View>
           ) : null}
@@ -152,38 +155,72 @@ export function TitleBar({
 }
 
 /**
- * The page's Title, never cut off with "…": on one line at its own size
- * where it fits; where it doesn't (This week at 320 beside three buttons, a
- * long house's name), a step smaller on one line, so the bar keeps its 52
- * and lines up with the panel's beside it; and only where that won't fit
- * either, a step smaller over two lines. Its own width is measured once,
- * unseen, for each title; after that, which way it goes follows the room
- * alone.
+ * The page's Title, never cut off with "…" or broken mid-word: on one line
+ * at its own size where it fits; where it doesn't (This week at 320 beside
+ * three buttons, a long house's name), a step smaller on one line, so the
+ * bar keeps its 52 and lines up with the panel's beside it; where that
+ * won't fit either, a step smaller over two lines; and a word too long for
+ * a line even then (PREFERENCES beside Help and the sparkles at 320) as
+ * small as it must be to fit whole. Its own width, and its longest word's,
+ * are measured once, unseen, for each title; after that, which way it goes
+ * follows the room alone.
  */
 function BarTitle({ title }: { title: string }) {
   const { type } = useTheme();
   const [room, setRoom] = useState(0);
-  const [natural, setNatural] = useState<{ title: string; width: number } | null>(null);
-  const width = natural !== null && natural.title === title ? natural.width : null;
-  const long = width !== null && room > 0 && width > room;
-  // A step smaller, the words scale with the size; a little to spare for the letters' own spacing.
-  const smallFits = width !== null && (width * Number(type.lead.fontSize)) / Number(type.title.fontSize) + SMALL_SPARE <= room;
+  const word = longestWord(title);
+  const [measured, setMeasured] = useState<{ title: string; whole?: number; word?: number }>({ title });
+  const known = measured.title === title ? measured : { title };
+  const width = known.whole ?? null;
+  const wordWidth = word === title ? width : (known.word ?? null);
+  const measure = (part: 'whole' | 'word') => (w: number) => setMeasured((was) => ({ ...(was.title === title ? was : { title }), [part]: w }));
+  const fontSize = barTitleSize({ room, width, wordWidth }, type);
   return (
     <View style={styles.titleRoom} onLayout={(event) => setRoom(event.nativeEvent.layout?.width ?? 0)} testID="title-room">
       <Title
-        numberOfLines={long && !smallFits ? 2 : 1}
-        // A step down from 28 for a title too long for its line: the Lead's size, still Black caps.
-        style={[styles.title, long && { fontSize: type.lead.fontSize, lineHeight: type.lead.lineHeight }]}
+        numberOfLines={fontSize === null || (width ?? 0) * (fontSize / titleSize(type)) + SMALL_SPARE <= room ? 1 : 2}
+        // A step down from 28 for a title too long for its line, still Black caps: the Lead's size, or less for a long word.
+        style={[styles.title, fontSize !== null && { fontSize, lineHeight: Math.round((fontSize * Number(type.lead.lineHeight)) / Number(type.lead.fontSize)) }]}
       >
         {title}
       </Title>
       {room > 0 && width === null ? (
-        <MeasureWidth style={[type.title, styles.title]} onWidth={(w) => setNatural({ title, width: w })} testID="title-measure">
+        <MeasureWidth style={[type.title, styles.title]} onWidth={measure('whole')} testID="title-measure">
           {title}
+        </MeasureWidth>
+      ) : null}
+      {room > 0 && wordWidth === null && word !== title ? (
+        <MeasureWidth style={[type.title, styles.title]} onWidth={measure('word')} testID="title-measure-word">
+          {word}
         </MeasureWidth>
       ) : null}
     </View>
   );
+}
+
+function titleSize(type: { title: TextStyle }): number {
+  return Number(type.title.fontSize);
+}
+
+/** The title's longest word, which a line can't break. */
+function longestWord(title: string): string {
+  return title.split(/\s+/).reduce((a, b) => (b.length > a.length ? b : a), '');
+}
+
+/**
+ * The size a bar's Title takes: null for its own 28 where it fits the room;
+ * else the Lead's 22; else, for a word too long for a line at 22, as small as
+ * fits it whole (widths are measured at 28, and scale with the size).
+ */
+function barTitleSize(
+  { room, width, wordWidth }: { room: number; width: number | null; wordWidth: number | null },
+  type: { title: TextStyle; lead: TextStyle },
+): number | null {
+  if (width === null || room <= 0 || width <= room) return null;
+  const lead = Number(type.lead.fontSize);
+  const at = (w: number, size: number) => (w * size) / titleSize(type) + SMALL_SPARE;
+  if (wordWidth === null || at(wordWidth, lead) <= room) return lead;
+  return Math.floor(((room - SMALL_SPARE) * titleSize(type)) / wordWidth);
 }
 
 /**
@@ -230,12 +267,12 @@ function BackLink({ to, onPress, label }: { to?: Href; onPress?: () => void; lab
 
 /**
  * The title bar's sparkles: open the chat with Jonz, to start or change the
- * list. On a laptop they say "Ask Jonz" beside them (`named`). From WIDE they open and close the panel beside the page, like a
+ * list. Their icon alone, named for a screen reader. From WIDE they open and close the panel beside the page, like a
  * sidebar's button: they look the same either way, since the open panel is
  * the sign (a screen reader hears it as expanded). On a phone they open the
  * chat's page.
  */
-function AskButton({ named }: { named: boolean }) {
+function AskButton() {
   const words = useWords();
   const ask = useAskJonz('toggle');
   const open = useAskPanelOpen();
@@ -244,7 +281,6 @@ function AskButton({ named }: { named: boolean }) {
       <IconButton
         icon={SparklesIcon}
         label={words('ask.draft.open')}
-        named={named}
         expanded={'onPress' in ask ? open : undefined}
         onPress={'onPress' in ask ? ask.onPress : undefined}
         href={'href' in ask ? ask.href : undefined}
@@ -270,8 +306,6 @@ export function MoreButton({ onPress, testID = 'more' }: { onPress: (place: Menu
   );
 }
 
-/** How wide the page beside the rail must be for Help and Ask Jonz to say their names: room for both beside a long Title. */
-const NAMED_ROOM = 600;
 /** What a step-smaller Title keeps to spare on its one line. */
 const SMALL_SPARE = 4;
 
@@ -294,6 +328,8 @@ const styles = StyleSheet.create({
   title: { paddingTop: SPACE.xs },
   // The Title's room, clipping its measure.
   titleRoom: { overflow: 'hidden' },
+  // Heard, not seen: a point of nothing, as a web page's visually hidden heading.
+  unseen: { position: 'absolute', width: 1, height: 1, overflow: 'hidden', opacity: 0 },
   // The buttons' 48 squares touch, so every glyph is the same 48 from the next;
   // the last one's glyph lines up with the content's edge, and they sit in the
   // bar's own 4 above and below.
