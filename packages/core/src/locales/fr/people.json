@@ -131,7 +131,7 @@
   "people.connectApp.row": "Votre assistant IA",
   "people.connectApp.meta": "Utilisez Jonz depuis Claude ou ChatGPT",
   "people.connectApp.which": "Assistant",
-  "people.connectApp.claude.steps": "1. Sur claude.ai, ouvrez **Réglages**, puis **Connecteurs**.\n2. Touchez **Ajouter un connecteur personnalisé**. Appelez-le Jonz et collez cette adresse :\n\n   ```\n   {address}\n   ```\n3. Claude vous envoie ici pour vous connecter. Choisissez ce qu’il peut faire, puis touchez **Autoriser**.",
+  "people.connectApp.claude.steps": "1. Sur claude.ai, ouvrez **Personnaliser**, puis **Connecteurs**.\n2. Touchez **Ajouter un connecteur personnalisé**. Appelez-le Jonz et collez cette adresse :\n\n   ```\n   {address}\n   ```\n   Si Claude demande comment il se connecte, choisissez **Enregistrer automatiquement**.\n3. Claude vous envoie ici pour vous connecter. Choisissez ce qu’il peut faire, puis touchez **Autoriser**.",
   "people.connectApp.claude.note": "Ajoutez-le une fois sur claude.ai et il marche aussi dans les apps Claude pour téléphone et ordinateur.",
   "people.connectApp.claude.open": "Ouvrir Claude",
   "people.connectApp.chatgpt.steps": "1. Sur chatgpt.com, ouvrez **Plugins** dans la barre latérale.\n2. Touchez **+**, puis **Ajouter un serveur MCP personnalisé**. Appelez-le Jonz, collez cette adresse sous **URL du serveur** et choisissez **OAuth** :\n\n   ```\n   {address}\n   ```\n3. Cochez **Je comprends et je veux continuer**, puis **Créer en tant que plugin**.\n4. ChatGPT vous envoie ici pour vous connecter. Choisissez ce qu’il peut faire, puis touchez **Autoriser**.",

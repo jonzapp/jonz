@@ -131,7 +131,7 @@
   "people.connectApp.row": "Your AI assistant",
   "people.connectApp.meta": "Use Jonz from Claude or ChatGPT",
   "people.connectApp.which": "Assistant",
-  "people.connectApp.claude.steps": "1. On claude.ai, open **Settings**, then **Connectors**.\n2. Tap **Add custom connector**. Call it Jonz and paste this address:\n\n   ```\n   {address}\n   ```\n3. Claude sends you here to sign in. Pick what it may do, then tap **Allow**.",
+  "people.connectApp.claude.steps": "1. On claude.ai, open **Customize**, then **Connectors**.\n2. Tap **Add custom connector**. Call it Jonz and paste this address:\n\n   ```\n   {address}\n   ```\n   If Claude asks how it signs in, pick **Register automatically**.\n3. Claude sends you here to sign in. Pick what it may do, then tap **Allow**.",
   "people.connectApp.claude.note": "Add it once on claude.ai and it works in Claude’s phone and desktop apps too.",
   "people.connectApp.claude.open": "Open Claude",
   "people.connectApp.chatgpt.steps": "1. On chatgpt.com, open **Plugins** in the sidebar.\n2. Tap **+**, then **Add custom MCP server**. Call it Jonz, paste this address under **Server URL** and pick **OAuth**:\n\n   ```\n   {address}\n   ```\n3. Tick **I understand and want to continue**, then **Create as a plugin**.\n4. ChatGPT sends you here to sign in. Pick what it may do, then tap **Allow**.",
