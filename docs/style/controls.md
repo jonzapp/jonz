@@ -189,7 +189,10 @@
   `Select` beside its heading,** showing the chosen one, as the House Table's This
   week | October and the owner's Overview figures do. A switch across the
   top of a page (the track record's span, a tab's pages) stays a
-  `Segmented`. (Glyn, one selector for one job, 14 Nov)
+  `Segmented`, as wide as the content under it, across every column on a
+  laptop; which one of the span (October, or any earlier month) is then the
+  small `Select` beside the section's heading. (Glyn, one selector for one
+  job, 14 Nov; track record, 5 Dec)
 - **A colour is picked from dots, then any colour** (`ColourPicker`): the
   eleven ready colours as round dots, six to a row, the twelfth the rainbow
   dot, which opens a shade square, a hue track and the colour's code under
