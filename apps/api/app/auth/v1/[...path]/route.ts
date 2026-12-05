@@ -21,6 +21,12 @@ export const dynamic = "force-dynamic";
 /** The first part of each path a person's sign-in uses. */
 const OPEN = new Set(["authorize", "factors", "logout", "oauth", "otp", "reauthenticate", "recover", "resend", "settings", "signup", "token", "user", "verify"]);
 
+/**
+ * Supabase's own app registration (oauth/clients/register): never through
+ * here. Apps register at api.jonz.app/oauth/register (lib/mcp/oauth.ts).
+ */
+const registersAnApp = (path: string[]) => path[0] === "oauth" && path[1] === "clients";
+
 /** Request headers Supabase Auth reads; nothing else goes on. */
 const ASK = ["authorization", "content-type", "accept", "x-client-info", "x-supabase-api-version"];
 /** Answer headers that come back; Supabase's own (cookies, its servers' names) stay behind. */
@@ -49,7 +55,7 @@ function clientAddress(request: Request): string | null {
 
 async function pass(request: Request, { params }: Params): Promise<Response> {
   const { path } = await params;
-  if (!path.length || !OPEN.has(path[0]) || path.some((part) => !part || part === "." || part === ".." || part.includes("\\"))) return nothing(request);
+  if (!path.length || !OPEN.has(path[0]) || registersAnApp(path) || path.some((part) => !part || part === "." || part === ".." || part.includes("\\"))) return nothing(request);
 
   const query = new URL(request.url).search;
   const url = `${env.supabaseUrl().replace(/\/+$/, "")}/auth/v1/${path.map(encodeURIComponent).join("/")}${query}`;

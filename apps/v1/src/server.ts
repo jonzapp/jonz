@@ -13,6 +13,7 @@ const execute = createExecutor({
   verify: tokenVerifier({ supabaseUrl: config.supabaseUrl, jwtSecret: config.jwtSecret }),
   operations: V1_OPERATIONS,
   minimumBuilds: config.minimumBuilds,
+  allowedClients: config.allowedClients,
 });
 const app = buildApp({ execute, operations: V1_OPERATIONS, origin: config.origin, allowedOrigins: config.allowedOrigins, logger: true });
 

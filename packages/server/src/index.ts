@@ -2,6 +2,7 @@
 // people (the /v1 API, MCP, Ask Jonz cards). See docs/specs/api.md.
 
 export { tokenVerifier, type Claims, type TokenConfig, type TokenVerifier } from "./auth";
+export { allowedClientIds, clientAllowed } from "./clients";
 export { checkClient, parseClient, CLIENT_PLATFORMS, type ClientInfo, type ClientPlatform, type MinimumBuilds } from "./client";
 export { becomeApi, becomePerson, callFunction, connect, functionCall, signatures, type Signature, type Sql, type Tx } from "./db";
 export {

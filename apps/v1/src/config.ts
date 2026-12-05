@@ -1,7 +1,7 @@
 // Settings, from the environment. Nothing else is read at start, and nothing
 // is kept between requests.
 
-import type { MinimumBuilds } from "@app/server";
+import { allowedClientIds, type MinimumBuilds } from "@app/server";
 
 export interface Config {
   port: number;
@@ -15,6 +15,8 @@ export interface Config {
   minimumBuilds: MinimumBuilds;
   poolSize: number;
   allowedOrigins: string[];
+  /** The connected apps (OAuth client ids) that may call; null, any registered one (MCP_CLIENT_IDS). */
+  allowedClients: string[] | null;
 }
 
 const build = (v: string | undefined) => (v && /^\d+$/.test(v) ? Number(v) : undefined);
@@ -32,5 +34,6 @@ export function readConfig(env: NodeJS.ProcessEnv = process.env): Config {
     minimumBuilds: { ios: build(env.MIN_IOS_BUILD), android: build(env.MIN_ANDROID_BUILD) },
     poolSize: Number(env.API_POOL_SIZE ?? 10),
     allowedOrigins: (env.ALLOWED_ORIGINS ?? "").split(",").map((o) => o.trim()).filter(Boolean),
+    allowedClients: allowedClientIds(env.MCP_CLIENT_IDS),
   };
 }

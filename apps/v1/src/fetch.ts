@@ -36,6 +36,7 @@ export function v1Instance(env: NodeJS.ProcessEnv = process.env, handlers: Handl
       verify: tokenVerifier({ supabaseUrl: config.supabaseUrl, jwtSecret: config.jwtSecret }),
       operations,
       minimumBuilds: config.minimumBuilds,
+      allowedClients: config.allowedClients,
     });
     const app = buildApp({ execute, operations, origin: config.origin, allowedOrigins: config.allowedOrigins });
     await app.ready();
