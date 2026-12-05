@@ -74,6 +74,11 @@ export function TourOverlay({
   // Once found, or once it's been looked for a moment, the card shows; with no spot, at the window's foot.
   const card =
     lit || !looking ? placeTourCard(lit, window, { width: CARD_MAX, height: cardHeight }, { gap: SPACE.md, edge: GUTTER, wide }) : null;
+  // Under the spot, or beside it, the card hangs from its top. Anywhere else (over the spot, or at the window's
+  // foot) it stands on its bottom edge, so a new step's taller card grows upward and never past the window's
+  // foot in the moment before its height is measured.
+  const fromTop = card && lit ? card.y >= lit.y + lit.height || card.x >= lit.x + lit.width || card.x + card.width <= lit.x : false;
+  const anchor = card ? (fromTop ? { top: card.y } : { bottom: window.height - card.y - cardHeight }) : null;
 
   return (
     <Modal visible transparent animationType="none" onRequestClose={onSkip} aria-label={words("door.tour.stepSpoken", { step: index + 1, total })}>
@@ -105,7 +110,7 @@ export function TourOverlay({
               styles.card,
               {
                 left: card.x,
-                top: card.y,
+                ...anchor,
                 width: card.width,
                 backgroundColor: colors.card,
                 boxShadow: floatShadow(colors, scheme),
