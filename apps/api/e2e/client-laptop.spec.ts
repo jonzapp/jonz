@@ -395,6 +395,19 @@ test("each place spreads out on a laptop, and a narrow window keeps the phone's 
   await expect(guide.getByTestId("guide-open")).toContainText("Fair shares");
   await expect(guide.getByTestId("guide-open").getByTestId("guide-ask")).toBeVisible();
   await expect(page.getByTestId("guide-page")).toHaveCount(0);
+  // Down to the last topics, the open one stays in view beside them, a gutter under the bar.
+  const topics = guide.getByTestId("page-scroll");
+  const held = await topOf(guide.getByTestId("guide-pair-end"));
+  // react-native-web's own scrollTo takes over the element's, so set where it's scrolled to directly.
+  await topics.evaluate((el) => void (el.scrollTop = el.scrollHeight));
+  await expect.poll(() => topics.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
+  await expect(guide.getByTestId("guide-open")).toBeInViewport();
+  expect(await topOf(guide.getByTestId("guide-pair-end"))).toBeCloseTo(Math.min(held, (await topOf(topics)) + 16), 0);
+  // Fair shares is taller than the window: it ends above the window's foot, and scrolls on its own to Ask Jonz about this.
+  expect(await bottomOf(guide.getByTestId("guide-pair-end"))).toBeLessThanOrEqual(900);
+  await guide.getByTestId("guide-pair-end-scroll").evaluate((el) => void (el.scrollTop = el.scrollHeight));
+  await expect(guide.getByTestId("guide-open").getByTestId("guide-ask")).toBeInViewport();
+  await topics.evaluate((el) => void (el.scrollTop = 0));
   await shoot(page, "guide");
   await noScrollbars(page);
   // A link to a topic's own page opens it beside the list too.

@@ -134,7 +134,8 @@ permanent once a store has seen them.
   side by side on a laptop in `Pair` and `Flow` from `page-columns.tsx`,
   where
   `useOpensBeside` sends a page a phone pushes back to its list on a
-  laptop, open beside it),
+  laptop, open beside it, and `Pair`'s `stays` holds that page, or a
+  page's contents, in view as the list or the words scroll),
   `TitleBar` (with `MoreButton` for
   "•••"), `PageTitle` (the browser tab's title on the web from core's
   `pageTitle`, nothing on a phone), `Section`, `Group` (`dashed` for things in no

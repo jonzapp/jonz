@@ -21,7 +21,7 @@ import { CONTENT_MAX, SECTION_GAP, SPACE } from '@/theme';
  * lead, then each section under its heading, its words (Markdown, drawn
  * by Doc) in one card and its links under them. On a laptop the sections' headings are listed On this page
  * beside the words, which keep to one column in their order; clicking one
- * jumps to it. Open to anyone, signed in or not; Back goes where you came
+ * jumps to it, and the list stays in view as the words scroll. Open to anyone, signed in or not; Back goes where you came
  * from, or to the front door (which, signed in, is your house). `top` goes
  * under the lead, before the sections (Help's way into the guide).
  */
@@ -53,6 +53,7 @@ function Sections({ sections }: { sections: readonly LegalSection[] }) {
   return (
     <Pair
       testID="legal-pair"
+      stays="start"
       start={
         <Section label={LEGAL_COPY.contents} testID="legal-contents">
           {sections.map(({ heading }) => (
