@@ -18,14 +18,13 @@ const EMAIL_AUTH = {
 
 /**
  * Supabase's OAuth 2.1 server, for apps people connect to Jonz over MCP
- * (docs/specs/operation-registry.md, "MCP"): on, any MCP client may register
- * itself (dynamic client registration, as MCP's authorization spec expects),
- * and the consent page is the app's own, jonz.app/oauth/consent.
+ * (docs/specs/operation-registry.md, "MCP"): on, consent page jonz.app/oauth/consent,
+ * open registration off (apps register at api.jonz.app/oauth/register instead).
  */
 const OAUTH_SERVER = {
   oauth_server_enabled: true,
   oauth_server_authorization_path: "/oauth/consent",
-  oauth_server_allow_dynamic_registration: true,
+  oauth_server_allow_dynamic_registration: false,
 };
 
 /** What is wrong with the OAuth server's settings as read back. */
@@ -36,7 +35,7 @@ function oauthServerProblems(actual) {
     if (actual.oauth_server_authorization_path !== OAUTH_SERVER.oauth_server_authorization_path) {
       problems.push(`the OAuth consent page is ${actual.oauth_server_authorization_path || "unset"}, not ${OAUTH_SERVER.oauth_server_authorization_path}`);
     }
-    if (!actual.oauth_server_allow_dynamic_registration) problems.push("connected apps can't register themselves (dynamic client registration is off)");
+    if (actual.oauth_server_allow_dynamic_registration) problems.push("anyone can register an app with Supabase (dynamic client registration is on)");
   }
   return problems;
 }

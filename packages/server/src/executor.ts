@@ -19,6 +19,7 @@ import type postgres from "postgres";
 import { z } from "zod";
 
 import type { Claims, TokenVerifier } from "./auth";
+import { clientAllowed } from "./clients";
 import { checkClient, type ClientInfo, type MinimumBuilds } from "./client";
 import { becomeApi, becomePerson, callFunction, signatures, type Sql, type Tx } from "./db";
 import { internalProblem, Problem } from "./problem";
@@ -86,6 +87,8 @@ export interface ExecutorOptions {
   now?: () => Date;
   /** Where the person approves a connected app's request, by its id. */
   approvalUrl?: (id: string) => string;
+  /** The connected apps (OAuth client ids) that may call at all; null or unset, any (MCP_CLIENT_IDS, allowedClientIds). */
+  allowedClients?: readonly string[] | null;
 }
 
 export interface Result {
@@ -169,6 +172,7 @@ interface Engine {
   minimumBuilds: MinimumBuilds;
   signatureOf: ReturnType<typeof signatures>;
   approvalUrl: (id: string) => string;
+  allowedClients: readonly string[] | null;
   byName: Map<string, ApiOperation>;
 }
 
@@ -203,6 +207,7 @@ export function createExecutor(options: ExecutorOptions) {
     minimumBuilds: options.minimumBuilds ?? {},
     signatureOf: signatures(options.sql),
     approvalUrl: options.approvalUrl ?? APPROVAL_URL,
+    allowedClients: options.allowedClients ?? null,
     byName: new Map(options.operations.map((o) => [o.name, o])),
   };
 
@@ -246,6 +251,12 @@ async function appMayChange(sql: Sql, claims: Claims, effect: "read" | "write") 
   if (row?.access !== "write") {
     throw new Problem("forbidden", "This app can only read. To let it make changes, open You in Jonz, then Connected apps.");
   }
+}
+
+/** A connected app that isn't on the allow-list (MCP_CLIENT_IDS) is turned away, whatever its token says. */
+function onlyListedApps(claims: Claims, allowed: readonly string[] | null) {
+  const clientId = typeof claims.client_id === "string" ? claims.client_id : null;
+  if (!clientAllowed(clientId, allowed)) throw new Problem("forbidden", "This app isn't allowed to connect to Jonz.");
 }
 
 /**
@@ -373,6 +384,7 @@ async function prepare(engine: Engine, request: { name: string; context: Request
   const claims: Claims = await engine.verify(context.authorization);
   const at = engine.now();
   const effect = op.operation.effect;
+  onlyListedApps(claims, engine.allowedClients);
   onlyInJonz(claims, op.operation);
   await appMayChange(engine.sql, claims, effect);
   await rateLimit(engine, { userId: claims.sub, effect }, at);

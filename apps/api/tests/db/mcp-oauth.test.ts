@@ -1,6 +1,7 @@
 // A connected app's whole way in, against the local stack's own OAuth server
 // (supabase/config.toml, [auth.oauth_server]), as an MCP client goes:
-// it registers itself, sends the person to Jonz's consent page, gets a token
+// it registers itself (through the API's own /oauth/register, as Supabase's
+// open registration is off), sends the person to Jonz's consent page, gets a token
 // carrying its client_id, and then reaches Jonz through /mcp and nowhere
 // else. The person sees it under Connected apps and can disconnect it.
 
@@ -13,9 +14,10 @@ import postgres from "postgres";
 import { afterAll, beforeAll, expect, it } from "vitest";
 import { apiOperation } from "v1";
 
+import { registerClient } from "@/lib/mcp/oauth";
 import { buildMcpServer, protectedResource } from "@/lib/mcp/server";
 import { signedInUser } from "@/tests/support/clients";
-import { ANON_KEY, SUPABASE_URL } from "@/tests/support/env";
+import { ANON_KEY, SERVICE_ROLE_KEY, SUPABASE_URL } from "@/tests/support/env";
 import { restoreApiRole } from "../support/api-role";
 
 const DB_URL = process.env.DB_URL ?? "postgresql://postgres:postgres@127.0.0.1:54342/postgres";
@@ -45,18 +47,22 @@ const auth = (path: string, init: RequestInit = {}) =>
   fetch(`${SUPABASE_URL}/auth/v1${path}`, { ...init, redirect: "manual", headers: { apikey: ANON_KEY, ...(init.headers ?? {}) } });
 
 it("lets an app in through Jonz's consent page, and then only through /mcp", async () => {
-  // The app registers itself (dynamic client registration).
-  const registered = await auth("/oauth/clients/register", {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({ client_name: "Test MCP client", redirect_uris: [BACK], token_endpoint_auth_method: "none", grant_types: ["authorization_code", "refresh_token"], response_types: ["code"] }),
-  });
+  // Supabase's own open registration is off (supabase/config.toml).
+  const app = { client_name: `Test MCP client ${randomUUID().slice(0, 6)}`, redirect_uris: [BACK], token_endpoint_auth_method: "none", grant_types: ["authorization_code", "refresh_token"], response_types: ["code"] };
+  const direct = await auth("/oauth/clients/register", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(app) });
+  expect(direct.ok).toBe(false);
+  // The app registers through the API (/oauth/register), made with the service role; asking again gets the same app back.
+  const oauth = (await import("@supabase/supabase-js")).createClient(SUPABASE_URL, SERVICE_ROLE_KEY, { auth: { persistSession: false, autoRefreshToken: false } }).auth.admin.oauth;
+  const registered = await registerClient(app, oauth, { allowed: null });
   expect(registered.status).toBe(201);
-  const { client_id: clientId } = (await registered.json()) as { client_id: string };
+  const clientId = registered.body.client_id as string;
+  await expect(registerClient(app, oauth, { allowed: null })).resolves.toMatchObject({ status: 201, body: { client_id: clientId } });
+  // With an allow-list (MCP_CLIENT_IDS) that doesn't name it, it's turned away.
+  await expect(registerClient(app, oauth, { allowed: ["someone-else"] })).resolves.toMatchObject({ status: 403 });
 
   // It sends the person to sign in, asking for every scope /mcp names and for
   // /mcp itself, as Claude does: Supabase hands them to Jonz's consent page.
-  const meta = protectedResource("https://api.jonz.app", SUPABASE_URL);
+  const meta = protectedResource("https://api.jonz.app");
   const verifier = randomBytes(32).toString("base64url");
   const challenge = createHash("sha256").update(verifier).digest("base64url");
   const asked = await auth(`/oauth/authorize?response_type=code&client_id=${clientId}&redirect_uri=${encodeURIComponent(BACK)}&state=s1&code_challenge=${challenge}&code_challenge_method=S256&scope=${encodeURIComponent(meta.scopes_supported.join(" "))}&resource=${encodeURIComponent(meta.resource)}&prompt=consent`);
@@ -135,6 +141,13 @@ it("lets an app in through Jonz's consent page, and then only through /mcp", asy
   await expect(v1("my_app_access", { authorization: `Bearer ${accessToken}`, via: "api" }, {})).rejects.toMatchObject({ code: "forbidden" });
   await expect(v1("my_app_access", { authorization: personToken, via: "api" }, {})).resolves.toMatchObject({ body: [{ clientId, access: "write" }] });
   await admin`delete from public.houses where created_by = ${person.userId}::uuid`;
+
+  // Off the allow-list (MCP_CLIENT_IDS), its token is turned away whatever it says.
+  const listed = createExecutor({ sql: pool, verify: tokenVerifier({ supabaseUrl: SUPABASE_URL }), operations: ops, allowedClients: ["someone-else"] });
+  await expect(listed("my_permissions", { authorization: `Bearer ${accessToken}`, via: "mcp" }, { houseId: randomUUID() })).rejects.toMatchObject({ code: "forbidden", message: "This app isn't allowed to connect to Jonz." });
+  const onList = createExecutor({ sql: pool, verify: tokenVerifier({ supabaseUrl: SUPABASE_URL }), operations: ops, allowedClients: [clientId] });
+  const onListAnswer = await onList("my_permissions", { authorization: `Bearer ${accessToken}`, via: "mcp" }, { houseId: randomUUID() }).catch((e: Error) => e);
+  expect(onListAnswer instanceof Error ? onListAnswer.message : "").not.toMatch(/isn't allowed to connect/);
 
   // The person sees it under Connected apps, and disconnects it: its token's session ends.
   const { data: grants } = await person.db.auth.oauth.listGrants();

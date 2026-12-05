@@ -6,6 +6,7 @@ import { APP_NAME, HOW_JONZ_WORKS, JOHN_LIST_ADVICE } from "@app/core";
 import { V1_OPERATIONS, v1Instance } from "v1";
 import { answersSafely, asProblem, notSetUpProblem, Problem, problemResponse, type ApiOperation, type Executor } from "@app/server";
 
+import { OAUTH_SCOPES } from "@/lib/mcp/oauth";
 import { V1_HANDLERS } from "@/lib/v1/handlers";
 
 // Jonz over MCP (docs/specs/operation-registry.md, "MCP"): one tool per
@@ -121,14 +122,16 @@ export function buildMcpServer(execute: Executor, authorization: string | null, 
   return server;
 }
 
-/** The scopes Supabase's OAuth server issues that a connected app needs: who you are, and staying signed in. */
-const OAUTH_SCOPES = ["openid", "email", "profile", "offline_access"] as const;
-
-/** Where a client learns how to sign in for /mcp (RFC 9728). */
-export function protectedResource(origin: string, supabaseUrl: string) {
+/**
+ * Where a client learns how to sign in for /mcp (RFC 9728). The
+ * authorization server is api.jonz.app itself: its metadata
+ * (/.well-known/oauth-authorization-server, lib/mcp/oauth.ts) sends sign-in
+ * and tokens to Supabase and registration to api.jonz.app/oauth/register.
+ */
+export function protectedResource(origin: string) {
   return {
     resource: `${origin}/mcp`,
-    authorization_servers: [`${supabaseUrl.replace(/\/$/, "")}/auth/v1`],
+    authorization_servers: [origin],
     bearer_methods_supported: ["header"],
     // Only scopes Supabase's OAuth server can issue: a client such as Claude asks
     // for every scope listed here, and one Supabase doesn't know turns the whole
