@@ -134,6 +134,14 @@ Built for very many rows from the start. (Admin lists, 31 Oct)
   (Who's away F, #23)
 - Today is an outlined whole day, never a filled circle or ring. (Who's
   away B, #23)
+- Every month calendar that shows what happened or who's away is the kit's
+  `MonthGrid`: the month between two arrows, the weekdays, each day's date
+  over one line of its own (Who's away's count, Money by month's marks),
+  its key as the card's last lines (`CalendarKey`), and every day a button
+  opening its day sheet, which ends with Day before and Day after
+  (`DayWalk`). Money by month marks each late John with a hi-vis dot and
+  each missed one with a hazard dot under its day. (Money by month as a
+  calendar, 5 Dec)
 - One calendar shape: every calendar is the month (weeks from the house's
   first day, the months either side lighter, the same day height). A page
   shows one calendar; picking days is in a sheet from a button under it,

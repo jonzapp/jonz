@@ -1,8 +1,6 @@
-import { myTrips } from '@app/core';
-
 import type { AwayView } from '@/api/away';
 import { HousePage } from '@/components/house/house-page';
-import { AwayMonth, MyTrips } from '@/components/house/time-away';
+import { AwayMonth, HouseTrips } from '@/components/house/time-away';
 import { Pair } from '@/components/page-columns';
 import { Section } from '@/components/section';
 import { useAway } from '@/hooks/use-away';
@@ -14,9 +12,9 @@ import { useWords } from '@/hooks/use-words';
 
 /**
  * Time away, pushed from House: who in the house is away on which days of
- * the month, with booking a trip in a sheet from under it, and your own
- * trips (cancel one, or say you're back), beside the calendar on a laptop
- * and over it on a phone. The days that suit you and the Johns you'd rather
+ * the month, with its key and booking a trip under it, and everyone's
+ * trips still to come (yours to cancel, or to say you're back), beside the
+ * calendar on a laptop and over it on a phone. The days that suit you and the Johns you'd rather
  * are your own settings (you/prefs).
  */
 export default function AwayScreen() {
@@ -63,22 +61,20 @@ function AwayPage({
   const words = useWords();
   const { snapshot } = view;
   const { periods, today } = away;
-  const mine = myTrips(periods, userId, today);
   const calendar = (
     <Section label={words('house.setup.whosAway')} testID="away-panel">
       <AwayMonth houseId={houseId} periods={periods} people={snapshot.members} me={userId} today={today} weekStarts={snapshot.rules.weekStarts} clock={{ zone: snapshot.rules.timezone, now: view.now }} />
     </Section>
   );
-  // With no trips of your own the calendar has the page to itself.
-  if (mine.length === 0) return calendar;
+  // Everyone's trips beside the calendar on a laptop, over it on a phone: who's away is the first thing you see.
   return (
     <Pair
       testID="away-pair"
       endFirst
       start={calendar}
       end={
-        <Section label={words('house.away.yours')} testID="my-trips">
-          <MyTrips houseId={houseId} periods={mine} today={today} />
+        <Section label={words('house.away.comingUp')} testID="house-trips">
+          <HouseTrips houseId={houseId} periods={periods} people={snapshot.members} me={userId} today={today} />
         </Section>
       }
     />

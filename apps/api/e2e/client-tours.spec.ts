@@ -240,7 +240,10 @@ test("on a phone, House's tour lights each part of its one page, and every card 
     const steps = tourSteps(id, facts, words);
     for (const [i] of steps.entries()) {
       await expect(page.getByTestId("tour-count")).toHaveText(`${i + 1} of ${steps.length}`);
-      await expectInWindow(page);
+      // A new step's card is placed with the last one's height until it has been measured, a frame
+      // later; what must hold is where it settles, so this waits that frame out (and still fails if
+      // the card stays out of the window).
+      await expect(async () => expectInWindow(page)).toPass({ timeout: 2_000 });
       await page.getByTestId("tour-next").click();
     }
     await expect(page.getByTestId("tour")).toHaveCount(0);

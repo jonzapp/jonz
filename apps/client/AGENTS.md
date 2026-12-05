@@ -177,7 +177,7 @@ permanent once a store has seen them.
   - `house-page/`: House's sections, in the page's order: settling up,
     Standings with its invite and rules sheets, History (everyone's last
     weeks, then Money by month and the Wall), and The house's setup rows;
-    and `StakeHistory` and `MetaLine` / `Money` (a row's meta parts and an
+    and `MoneyCalendar` (Money by month, on the kit's `MonthGrid`, the month calendar Who's away draws too) and `MetaLine` / `Money` (a row's meta parts and an
     amount, hazard marks included).
   - `house/`: the setup pages' editors (`JohnList`, `RulesForm` with its
     `RulesFoot`, `GroupsList`, `AdminsList`, your `PrefsForm`, time away's

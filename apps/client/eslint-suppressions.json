@@ -14,7 +14,7 @@
       "count": 2
     }
   },
-  "src/components/house/time-away.tsx": {
+  "src/components/month-grid.tsx": {
     "jonz/no-raw-type-size": {
       "count": 1
     }

@@ -38,8 +38,9 @@ test("four tabs, each with its pages inside", async ({ browser }) => {
   if (wide) {
     for (const key of ["overview", "inbox", "houses", "send"]) await expect(page.getByTestId(`admin-group-${key}`)).toBeVisible();
     await expect(page.getByTestId("admin-group-records")).toHaveCount(0);
-    await expect(page.getByTestId("admin-nav-audit")).toBeVisible();
-    await expect(page.getByTestId("admin-nav-deletions")).toHaveCount(0);
+    // Every page shows under its tab, open or not; a tab named as a page is that page, not repeated.
+    for (const key of ["audit", "deletions", "messages", "notices", "promotions"]) await expect(page.getByTestId(`admin-nav-${key}`)).toBeVisible();
+    for (const key of ["overview", "inbox"]) await expect(page.getByTestId(`admin-nav-${key}`)).toHaveCount(0);
   } else {
     for (const key of ["overview", "inbox", "houses", "send"]) await expect(page.getByTestId(`admin-tab-${key}`)).toBeVisible();
     await expect(page.getByTestId("admin-tab-records")).toHaveCount(0);
