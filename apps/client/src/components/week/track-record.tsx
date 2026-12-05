@@ -34,7 +34,8 @@ export function RecordGrid({
   viewerId: string;
   /** Anyone's name by id. */
   nameOf: (userId: string) => string;
-  onOpen: (userId: string) => void;
+  /** Opens a row's breakdown; without it the rows are only read (one person's own page). */
+  onOpen?: (userId: string) => void;
   /** Whose breakdown is open beside the grid, on a laptop. */
   chosenId?: string | null;
   /** The grid's last line, inside it: its key. */
@@ -76,7 +77,7 @@ function RecordLine({
   first: boolean;
   you: boolean;
   name: string;
-  onOpen: (userId: string) => void;
+  onOpen?: (userId: string) => void;
   chosen: boolean;
 }) {
   const words = useWords();
@@ -88,10 +89,11 @@ function RecordLine({
   const counts = recordCounts(row.counts, words);
   return (
     <Pressable
-      accessibilityRole="button"
+      accessibilityRole={onOpen ? 'button' : undefined}
       accessibilityLabel={`${title}, ${pct} ${words('week.record.onTime').toLowerCase()}, ${counts}`}
       aria-current={chosen || undefined}
-      onPress={() => onOpen(row.userId)}
+      disabled={!onOpen}
+      onPress={onOpen ? () => onOpen(row.userId) : undefined}
       onPressIn={() => setPressed(true)}
       onPressOut={() => setPressed(false)}
       testID="record-row"

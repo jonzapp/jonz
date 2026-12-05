@@ -164,9 +164,14 @@ Built for very many rows from the start. (Admin lists, 31 Oct)
   `WeekStrip`. Every row's bars share one set of columns, at most 13 to a
   line, so they line up down the page. A year is 12 taller month bars
   (`MonthBars`), each split by how its Johns went, on time at the bottom,
-  with the months named over the first row; never a whole history, and
-  never a day-by-day grid. The breakdown is one tap away. (Fair shares, 28
-  Oct, #35; Your weeks and Year split month bars, 14 Nov)
+  with the months named over the first row; never a day-by-day grid. The
+  span going on now shows first; the small `Select` beside the grid's
+  heading reaches any earlier week, month or year back to the house's
+  first week, and a past span's key drops "this week is outlined". The
+  breakdown is one tap away, and one person's page draws their own row
+  over it, for the same span. House's History leads to the whole record
+  ("Every week since July 2025"). (Fair shares, 28 Oct, #35; Your weeks
+  and Year split month bars, 14 Nov; Glyn, older history, 5 Dec)
 - A week an admin changed (a reset, a let off) is drawn paler, in its own
   colour, and the key names a paler bar "Changed by an admin" when one
   shows. No dot or other mark on a bar. (Glyn, changed weeks, 5 Dec)

@@ -1,6 +1,6 @@
-import { monthsInWords, recentRecord, type RecordMark } from '@app/core';
+import { monthLabel, monthOf, monthsInWords, recentRecord, startedWeeks, type RecordMark } from '@app/core';
 import { router } from 'expo-router';
-import { CoinsIcon, MessageSquareIcon } from 'lucide-react-native';
+import { ChartNoAxesColumnIcon, CoinsIcon, MessageSquareIcon } from 'lucide-react-native';
 import { StyleSheet, View } from 'react-native';
 
 import type { StakeRead } from '@/api/stake';
@@ -23,9 +23,10 @@ const KEY: readonly RecordMark[] = ['clean', 'late', 'missed', 'covered', 'skipp
  * History on House: everyone's last few weeks (recentRecord), a bar a week
  * coloured by its worst John, best on time first, with the key as the
  * grid's last line, so standings over time sit beside this week's. A row
- * opens that person's track record. Under the grid, rows to the money month
- * by month (`stake`: none in a family, which has no Stake, or without the
- * Pass) and to the Wall, everything that's happened.
+ * opens that person's track record. Under the grid, rows to the whole Track
+ * record (every week back to the first, once there is one), to the money
+ * month by month (`stake`: none in a family, which has no Stake, or without
+ * the Pass) and to the Wall, everything that's happened.
  */
 export function HistorySection({
   houseId,
@@ -45,6 +46,7 @@ export function HistorySection({
   const record = read.data
     ? recentRecord({ ...read.data, memberIds: members.map((m) => m.userId), now: view.now, zone: view.snapshot.rules.timezone }, words)
     : null;
+  const first = read.data ? startedWeeks(read.data.weeks, view.now)[0] : undefined;
   const shown = record ? KEY.filter((mark) => record.rows.some((r) => r.cells.some((c) => c.mark === mark))) : [];
   // A paler bar, a week an admin changed (a reset, a let off), is named in the key when one shows.
   const changed = record ? record.rows.some((r) => r.cells.some((c) => c.changed)) : false;
@@ -68,6 +70,16 @@ export function HistorySection({
         </Section>
         <View style={styles.rows}>
           <Group>
+            {first ? (
+              <Row
+                leading={<RowIcon icon={ChartNoAxesColumnIcon} />}
+                title={words('house.history.record')}
+                meta={words('house.history.recordMeta', { month: monthLabel(monthOf(new Date(first.starts_at), view.snapshot.rules.timezone), words) })}
+                href="/week/record"
+                chevron
+                testID="to-record"
+              />
+            ) : null}
             {stake ? (
               <Row
                 leading={<RowIcon icon={CoinsIcon} />}
