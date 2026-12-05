@@ -6,6 +6,7 @@ pages are private artifacts on claude.ai.
 
 | Date | Decision | Where | Rule |
 | --- | --- | --- | --- |
+| 2026-12-05 | No row is filled to stand out: your own row says You beside your ink plate, one picked from several has a tick, the one open beside its list an ink edge; the grey only under the mouse or a finger (Glyn picked No fill over lines edge to edge as shadcn's Table, a rounded fill as shadcn's sidebar, and the fill as it was) | this PR | [lists](lists.md#rows) |
 | 2026-12-05 | A week an admin changed is drawn paler on History, Track record and Your weeks, in place of the small amber dot, and the key names a paler bar "Changed by an admin" (Glyn picked Paler bar over words with a pencil, a striped bar and a line under the bar) | this PR | [lists](lists.md#calendars-and-grids) |
 | 2026-12-05 | House's bar says HOUSE, like its tab, with the house's name as the page's first line under it (a long name wrapped over two lines beside Help and the sparkles); History's key names a changed week, "Changed by an admin", where one shows (Glyn) | #297 | [layout](layout.md#the-title-bar) |
 | 2026-12-05 | Money by month is a calendar you page through, the same month calendar as Who's away (one `MonthGrid`): a dot under each day for every John done late (hi-vis) or missed (hazard), tapping a day lists whose and what each cost, and beside it the month in words (who lost what, the shares on one line, payments, Let everyone off); it opens on this month as Who's away does (was the whole ledger as one long list) | this PR | [lists](lists.md#calendars-and-grids) |

@@ -211,7 +211,7 @@ function NoticeList({ busy, chosen, choose, beside }: { busy: BusyList<Notice>; 
               title={notice.title}
               meta={noticeLine(notice, now)}
               trailing={<Chip label={KIND_LABEL[notice.kind]} tone={notice.kind === 'status' ? 'hazard' : 'quiet'} />}
-              tint={picked(notice)}
+              current={picked(notice)}
               chevron={choose !== undefined}
               onPress={choose ? () => choose(notice) : undefined}
               testID={`notice-row-${notice.id}`}

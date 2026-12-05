@@ -336,7 +336,7 @@ function Suggestions({
       key={`${s.kind}-${s.label}`}
       title={under && s.label.startsWith(`${under}: `) ? s.label.slice(under.length + 2) : s.label}
       leading={<SuggestionIcon icon={ICON[s.kind]} />}
-      tint={i !== null && i === lit && Platform.OS === 'web'}
+      lit={i !== null && i === lit && Platform.OS === 'web'}
       onPress={() => onChoose(s)}
       testID={`${testID}-suggestion-${s.kind === 'pick' ? `${s.key}-${s.value}` : s.kind === 'when' ? `when-${s.when}` : s.kind}`}
     />

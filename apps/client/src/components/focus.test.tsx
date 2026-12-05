@@ -15,7 +15,7 @@ import { Field } from './field';
 import { Fold } from './fold';
 import { CardRows, Group, GroupItem } from './group';
 import { LidBar } from './lid';
-import { Row } from './row';
+import { Row, RowTick } from './row';
 import { Section } from './section';
 import { Segmented } from './segmented';
 import { Chip, StatusMark } from './status-mark';
@@ -120,28 +120,36 @@ describe('Row', () => {
     expect(screen.getAllByTestId('hazard-tape', HIDDEN).length).toBeGreaterThan(0);
   });
 
-  it('tints your own row', async () => {
-    await render(<Row title="You" tint testID="row" />);
-    expect(screen.getByTestId('row')).toHaveStyle({ backgroundColor: light.secondary });
+  it('never fills a row to make it stand out: the open one has an ink edge, a Wall flag still open a faint amber', async () => {
+    await render(
+      <>
+        <Row title="You" testID="yours" />
+        <Row title="Sam" current onPress={jest.fn()} testID="open" />
+      </>,
+    );
+    expect(screen.getByTestId('yours')).not.toHaveStyle({ backgroundColor: light.secondary });
+    expect(screen.getByTestId('open')).not.toHaveStyle({ backgroundColor: light.secondary });
+    expect(screen.getByRole('button', { name: /Sam/ })).toHaveProp('aria-current', true);
   });
 
-  it('is one of several to choose from when told whether it is chosen: a radio, the chosen one tinted', async () => {
+  it('is one of several to choose from when told whether it is chosen: a radio, unfilled, its tick given by the caller', async () => {
     const choose = jest.fn();
     await render(
       <View accessibilityRole="radiogroup" accessibilityLabel="Their open Johns">
         <Row title="Bins out" leading={<Avatar name="Tom Reilly" />} selected={false} onPress={choose} testID="bins" />
-        <Row title="Clean the bath" leading={<Avatar name="Sam Carter" />} selected onPress={choose} testID="bath" />
+        <Row title="Clean the bath" leading={<Avatar name="Sam Carter" />} trailing={<RowTick on />} selected onPress={choose} testID="bath" />
       </View>,
     );
     const bins = screen.getByRole('radio', { name: /Bins out/ });
     expect(bins).not.toBeChecked();
     expect(screen.getByRole('radio', { name: /Clean the bath/ })).toBeChecked();
     expect(screen.getByTestId('bins')).not.toHaveStyle({ backgroundColor: light.secondary });
-    expect(screen.getByTestId('bath')).toHaveStyle({ backgroundColor: light.secondary });
-    // A housemate's plate is the tint too: on the chosen row it's the card colour, so it still shows.
+    expect(screen.getByTestId('bath')).not.toHaveStyle({ backgroundColor: light.secondary });
+    expect(within(screen.getByTestId('bath')).getByTestId('row-tick', HIDDEN)).toBeOnTheScreen();
+    // With no fill, every housemate's plate is the tint, chosen or not.
     const plate = (row: string) => within(screen.getByTestId(row)).getByTestId('avatar', HIDDEN);
     expect(plate('bins')).toHaveStyle({ backgroundColor: light.secondary });
-    expect(plate('bath')).toHaveStyle({ backgroundColor: light.card });
+    expect(plate('bath')).toHaveStyle({ backgroundColor: light.secondary });
     await fireEvent.press(bins);
     expect(choose).toHaveBeenCalledTimes(1);
   });

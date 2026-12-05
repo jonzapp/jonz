@@ -180,7 +180,7 @@ still look right stretched (content capped, nothing pinned to far edges).
   never in one column with the room blank beside it: an owner's house or
   report beside its table, a housemate's track record (you, to start)
   beside the grid, a Guide topic (the first, to start) beside the topics.
-  The open one in the list is on the tint with an ink edge, and clicking
+  The open one in the list has an ink edge (no fill), and clicking
   down the list changes what's beside it without leaving the page. A link
   to the pushed page lands on the list with it open; on a phone it's still
   a page of its own. (Owner admin, 7 Nov; Laptop width B, 10 Nov) *Backed

@@ -10,16 +10,14 @@ import { useWords } from '@/hooks/use-words';
 /**
  * A row's meta line from core's parts: muted Meta, with late and missed in
  * hazard words after their 14pt hazard mark (the status map's clock or X).
- * Hazard words need the card colour behind them: on a `tinted` row (your
- * own, on the Table) they are ink, and the mark alone carries the hazard.
  * Never cut off: what follows the mark wraps onto a second line under
  * itself ("2 missed in Dec, away / 9–16 Dec").
  */
-export function MetaLine({ parts, tinted = false }: { parts: readonly MetaPart[]; tinted?: boolean }) {
+export function MetaLine({ parts }: { parts: readonly MetaPart[] }) {
   const { colors, type } = useTheme();
   const words = (some: readonly MetaPart[]) =>
     some.map((part, i) => (
-      <Text key={i} style={part.hazard && !tinted ? { color: colors.hazard } : undefined}>
+      <Text key={i} style={part.hazard ? { color: colors.hazard } : undefined}>
         {part.text}
       </Text>
     ));
@@ -50,21 +48,17 @@ export function MetaLine({ parts, tinted = false }: { parts: readonly MetaPart[]
 /**
  * An amount as a row's one trailing item, in tabular Body with its sign.
  * Money lost is in hazard, with a falling-line mark (left off where the row
- * already carries a hazard mark) and said in words to a screen reader. On a
- * `tinted` row the figure is ink and the mark stays, as hazard words need the
- * card colour behind them.
+ * already carries a hazard mark) and said in words to a screen reader.
  */
 export function Money({
   value,
   losing = false,
   marked = true,
-  tinted = false,
   testID,
 }: {
   value: string;
   losing?: boolean;
   marked?: boolean;
-  tinted?: boolean;
   testID?: string;
 }) {
   const words = useWords();
@@ -79,7 +73,7 @@ export function Money({
   return (
     <View accessible accessibilityLabel={words('house.page.losing', { amount: value })} style={styles.losing} testID={testID}>
       {marked ? <TrendingDownIcon size={16} color={colors.hazard} aria-hidden /> : null}
-      <Body numberOfLines={1} style={[styles.value, { color: tinted ? colors.foreground : colors.hazard }]}>
+      <Body numberOfLines={1} style={[styles.value, { color: colors.hazard }]}>
         {value}
       </Body>
     </View>

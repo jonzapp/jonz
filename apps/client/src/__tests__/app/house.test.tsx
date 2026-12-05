@@ -292,7 +292,7 @@ describe('the Table', () => {
     expect(within(standings[1]).getByText(lateMissedLine(1, 0, words))).toHaveStyle({ color: BIN_NIGHT.light.hazard });
   });
 
-  it('sets your own late and missed and money lost in ink on your tinted row', async () => {
+  it('sets your own late and missed and money lost in hazard, as everyone else\'s: your row is never filled', async () => {
     (loadStake as jest.Mock).mockResolvedValue(stakeRead([entry(1, 'priya', 'forfeit', -100, '2026-10')]));
     (loadTable as jest.Mock).mockResolvedValue({
       month: '2026-10',
@@ -304,10 +304,10 @@ describe('the Table', () => {
     });
     await open();
     const you = screen.getAllByTestId('standing')[0];
-    expect(you).toHaveStyle({ backgroundColor: BIN_NIGHT.light.secondary });
-    // Hazard words need the card colour behind them: on the tint they're ink, beside their mark.
-    expect(within(you).getByText(lateMissedLine(1, 0, words))).not.toHaveStyle({ color: BIN_NIGHT.light.hazard });
-    expect(within(you).getByText('−£1')).toHaveStyle({ color: BIN_NIGHT.light.foreground });
+    expect(you).not.toHaveStyle({ backgroundColor: BIN_NIGHT.light.secondary });
+    // On the card colour, as every row is, so the hazard words keep their colour.
+    expect(within(you).getByText(lateMissedLine(1, 0, words))).toHaveStyle({ color: BIN_NIGHT.light.hazard });
+    expect(within(you).getByText('−£1')).toHaveStyle({ color: BIN_NIGHT.light.hazard });
     expect(within(you).getByLabelText(words('house.page.losing', { amount: '−£1' }))).toBeOnTheScreen();
   });
 

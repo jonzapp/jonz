@@ -32,7 +32,7 @@ type Span = 'week' | 'month' | 'joined';
  * this week's or the month's points (chosen from the menu in its header),
  * what matters about them in the meta line and the month's money trailing;
  * or, Since you joined, each one's fair share against the house's average,
- * furthest ahead first. Your own row is tinted. Each row opens that housemate's page. Then inviting housemates (a
+ * furthest ahead first. Your own row says You, unfilled. Each row opens that housemate's page. Then inviting housemates (a
  * sheet) and how it all works (a Popover). A family's Table lists only the
  * kids, with what each has earned this month trailing, a parent's Add a
  * child for a kid who won't sign in, and its popover is how pocket money
@@ -179,7 +179,6 @@ export function TableSection({
 /**
  * A housemate on the Table, a way to their page. A row carries one hazard
  * mark: before late and missed when it says them, otherwise on money lost.
- * Your row is tinted, so its hazard words and money are ink, by their marks.
  */
 function Standing({ line }: { line: TableLine }) {
   const saysLateOrMissed = line.meta.some((part) => part.hazard);
@@ -187,11 +186,10 @@ function Standing({ line }: { line: TableLine }) {
     <Row
       leading={<Avatar name={line.name} userId={line.userId} me={line.me} />}
       title={line.title}
-      meta={<MetaLine parts={line.meta} tinted={line.me} />}
+      meta={<MetaLine parts={line.meta} />}
       trailing={
-        line.money != null ? <Money value={line.money} losing={line.losing} marked={!saysLateOrMissed} tinted={line.me} /> : undefined
+        line.money != null ? <Money value={line.money} losing={line.losing} marked={!saysLateOrMissed} /> : undefined
       }
-      tint={line.me}
       href={`/house/people/${line.userId}`}
       testID="standing"
     />

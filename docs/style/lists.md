@@ -50,6 +50,16 @@
   under the name. (John list C, 13 Nov) *Not* the kinds packed into
   whichever column is shortest: the order then jumps about and changes with
   the window.
+- **No row is filled to stand out,** so no fill ever runs past the
+  hairlines, which start at the words. Your own row says You beside your ink
+  plate; one picked from several has a tick at its end (`RowTick`), as a
+  Select's list does; the one open beside its list on a laptop has a 3pt
+  ink edge. The grey under the mouse or a finger, or the one the arrow keys
+  will open, stays: it is there only while you point. A Wall flag still open
+  keeps its faint amber. (Highlighted rows B, 5 Dec) *Not* the grey fill
+  that ran to the card's edges past the lines, *not* lines edge to edge
+  (shadcn's Table), and *not* a rounded fill set in from the edges (shadcn's
+  sidebar).
 - **Every table is one `Table`** (shadcn's Table): its column names in
   section-label caps on the table's own card colour at its top, a line
   under them, then a row to a line where it fits, a line between rows

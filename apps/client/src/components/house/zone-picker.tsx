@@ -1,5 +1,5 @@
 import { dateIn, findZones, offsetLabel, utcOffset, zoneChoices, zoneClock, zonePlace, type ZoneChoice } from '@app/core';
-import { CheckIcon, MapPinIcon, SmartphoneIcon, type LucideIcon } from 'lucide-react-native';
+import { MapPinIcon, SmartphoneIcon, type LucideIcon } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
@@ -7,7 +7,7 @@ import { Combobox } from '@/components/combobox';
 import { GroupItem } from '@/components/group';
 import { ListFoot } from '@/components/list-foot';
 import { OutlineGroup } from '@/components/outline';
-import { Row } from '@/components/row';
+import { Row, RowTick } from '@/components/row';
 import { Section } from '@/components/section';
 import { Body, Meta } from '@/components/text';
 import { Waiting } from '@/components/waiting';
@@ -182,12 +182,13 @@ function ZoneRow({
   return (
     <Row
       title={zonePlace(zone, words)}
+      titleLines={2}
       meta={meta}
       leading={Icon ? <Icon size={20} color={colors.foreground} aria-hidden /> : undefined}
       trailing={
         <View style={styles.trail}>
           <Body style={styles.time}>{time}</Body>
-          {chosen ? <CheckIcon size={20} color={colors.foreground} aria-hidden /> : <View style={styles.noCheck} />}
+          <RowTick on={chosen} />
         </View>
       }
       selected={chosen}
@@ -203,5 +204,4 @@ const styles = StyleSheet.create({
   lists: { gap: SECTION_GAP },
   trail: { flexDirection: 'row', alignItems: 'center', gap: SPACE.sm },
   time: { ...TABULAR },
-  noCheck: { width: 20 },
 });

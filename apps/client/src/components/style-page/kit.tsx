@@ -41,7 +41,7 @@ import { OutlineRows, OutlineText } from '@/components/outline';
 import { Photo } from '@/components/photo';
 import { Progress } from '@/components/progress';
 import { ReadFailed } from '@/components/read-state';
-import { Row, RowIcon } from '@/components/row';
+import { Row, RowIcon, RowTick } from '@/components/row';
 import { SearchBox } from '@/components/search-box';
 import { Dimmed, SearchLine } from '@/components/search-line';
 import { HouseTimeNote } from '@/components/house-time-note';
@@ -352,9 +352,9 @@ export function Lists() {
           leadingControl
           onPress={none}
         />
-        <Row title="A row someone picked" leading={<RowIcon icon={InboxIcon} />} selected onPress={none} chevron />
-        <Row title="A row on the tint, for yours" leading={<RowIcon icon={ShieldIcon} />} tint onPress={none} />
-        <Row title="The one open beside its list" meta="On a laptop, a guide topic" current onPress={none} />
+        <Row title="A row someone picked" leading={<RowIcon icon={InboxIcon} />} trailing={<RowTick on />} selected onPress={none} />
+        <Row title="You" meta="Yours says You, with your ink plate, never a fill" leading={<Avatar name="Alex Reed" me />} trailing="£2" onPress={none} />
+        <Row title="The one open beside its list" meta="On a laptop, an owner's list" current onPress={none} />
       </Group>
       <EmptyState icon={InboxIcon} title="Nothing here yet" body="An empty list says what would be here, and how to add the first." />
     </Section>
