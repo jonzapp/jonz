@@ -21,6 +21,7 @@ export const HOW_TOPICS = [
   "today",
   "week",
   "house",
+  "settings",
   "fair_shares",
   "deal",
   "points",
@@ -92,7 +93,22 @@ const TOPICS: Record<HowTopic, (at: Telling) => string> = {
   today: ({ words }) => lines(words("door.guide.page.today.lead"), ...tourLines("today", words)),
   week: ({ words }) => lines(words("door.guide.page.week.lead"), ...tourLines("week", words)),
   house: ({ words }) =>
-    lines(words("door.guide.page.house.lead"), ...tourLines("house", words), words("door.guide.page.house.setUp"), ...tourLines("setUp", words)),
+    lines(
+      words("door.guide.page.house.lead"),
+      ...tourLines("house", words),
+      words("door.guide.page.house.record"),
+      ...tourLines("record", words),
+      words("door.guide.page.house.setUp"),
+      ...tourLines("setUp", words),
+    ),
+  settings: ({ words }) =>
+    lines(
+      words("door.guide.page.settings.lead"),
+      words("door.guide.page.settings.you"),
+      words("door.guide.page.settings.apps"),
+      words("door.guide.page.settings.help"),
+      words("door.guide.page.settings.leave"),
+    ),
   fair_shares: ({ awayMakeup, words, makeup }) =>
     lines(
       words("house.page.rulesSharesBody", { makeup }),
@@ -209,7 +225,7 @@ export function guideTopic(topic: HowTopic, words: Words): { title: string; meta
 
 /** The guide's sections, each labelled door.guide.section.<key>. */
 const GUIDE_SECTIONS: readonly { key: "start" | "how" | "money" | "family"; topics: readonly HowTopic[] }[] = [
-  { key: "start", topics: ["today", "week", "house"] },
+  { key: "start", topics: ["today", "week", "house", "settings"] },
   {
     key: "how",
     topics: ["deal", "points", "fair_shares", "ticks_and_questions", "late_and_missed", "covering", "swaps", "on_call", "time_away", "history_and_resets"],

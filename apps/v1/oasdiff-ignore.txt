@@ -39,3 +39,8 @@ GET /v1/houses/{houseId}/today removed the required property 'onCall/items/john/
 # 2026-11-14, standing rule (Glyn, 2026-11-11): the owner's Ask Jonz card gains Reset Ask Jonz use (ask_reset).
 POST /v1/admin/ask added `subschema #17` to the `moves/items` response property `oneOf` list for the response status `201`
 POST /v1/admin/ask added 'subschema #17' to the 'moves/items' response property 'oneOf' list for the response status '201'
+# 2026-12-05, Glyn: the guide gets a Settings page (he picked "add both" for the help tours), and list_pages and read_page read the same pages, so they name one more.
+GET /v1/pages added the new `settings` enum value to the `items/id` response property for the response status `200`
+GET /v1/pages added the new 'settings' enum value to the 'items/id' response property for the response status '200'
+GET /v1/pages/{pageId} added the new `settings` enum value to the `id` response property for the response status `200`
+GET /v1/pages/{pageId} added the new 'settings' enum value to the 'id' response property for the response status '200'

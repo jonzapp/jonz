@@ -80,6 +80,12 @@ describe("tourSteps", () => {
     expect(tourSteps("house", { ...everyone, wide: true }, housemates).map((s) => s.spot)).toEqual(steps);
   });
 
+  it("shows a person's breakdown in Track record's tour on a laptop only, where it opens beside the grid", () => {
+    expect(tourSteps("record", everyone, housemates).map((s) => s.spot)).toEqual(["record.span", "record.grid"]);
+    expect(tourSteps("record", { ...everyone, wide: true }, housemates).map((s) => s.spot)).toEqual(["record.span", "record.grid", "record.person"]);
+    expect(tourSteps("record", everyone, housemates).every((s) => s.page === "/week/record")).toBe(true);
+  });
+
   it("walks the admin's tour across pages", () => {
     expect(tourSteps("setUp", { ...everyone, admin: true }, housemates).map((s) => s.page)).toEqual([
       "/house/johns",
@@ -92,18 +98,20 @@ describe("tourSteps", () => {
 
 describe("toursFor", () => {
   it("lists the admin's tour for admins only", () => {
-    expect(toursFor(everyone)).toEqual(["today", "week", "house"]);
-    expect(toursFor({ ...everyone, admin: true })).toEqual(["today", "week", "house", "setUp"]);
+    expect(toursFor(everyone)).toEqual(["today", "week", "house", "record"]);
+    expect(toursFor({ ...everyone, admin: true })).toEqual(["today", "week", "house", "record", "setUp"]);
   });
 });
 
 describe("tourForPage", () => {
-  it("finds the tab's tour, and none for a page pushed under it", () => {
+  it("finds the tab's tour and Track record's, and none for another page pushed under a tab", () => {
     expect(tourForPage("/today")).toBe("today");
     expect(tourForPage("/")).toBe("today");
     expect(tourForPage("/week/")).toBe("week");
+    expect(tourForPage("/week/record")).toBe("record");
     expect(tourForPage("/house")).toBe("house");
     expect(tourForPage("/house/johns")).toBeNull();
+    expect(tourForPage("/week/record/someone")).toBeNull();
   });
 });
 

@@ -7,6 +7,7 @@ import { PageTitle } from '@/components/page-title';
 import { Screen } from '@/components/screen';
 import { Section } from '@/components/section';
 import { TitleBar } from '@/components/title-bar';
+import { TourSpot } from '@/components/tour/tour-spot';
 import { keyAbout, keyMarks, PersonSections, RecordSpanPicker, usePersonRecord, type PersonSpan } from '@/components/week/person-record';
 import { recordInput, RecordPeriodSelect, recordThen } from '@/components/week/record-period';
 import { changedOther, RecordGrid, RecordKey } from '@/components/week/track-record';
@@ -58,7 +59,9 @@ function RecordFor({ houseId, userId, span, open, at: param }: { houseId: string
     >
       <PageTitle page={words('week.record.title')} />
       <View style={styles.top}>
-        <RecordSpanPicker span={span} />
+        <TourSpot id="record.span">
+          <RecordSpanPicker span={span} />
+        </TourSpot>
       </View>
       {record ? (
         <RecordBody
@@ -121,24 +124,26 @@ function RecordBody({
   // With a choice of when, the Select beside the heading names it; before there is one, the heading says what's to come.
   const choice = periodChoices(span, input, words).length > 1;
   const grid = (
-    <Section
-      label={choice ? words('week.record.everyone') : record.range}
-      right={choice ? <RecordPeriodSelect span={span} at={at} input={input} /> : words('week.record.onTime')}
-      testID="record-section"
-    >
-      <RecordGrid
-        rows={record.rows}
-        foot={key}
-        viewerId={userId}
-        nameOf={nameOf}
-        chosenId={beside ? chosen : null}
-        onOpen={(id) =>
-          beside
-            ? router.setParams({ open: id })
-            : router.push({ pathname: '/week/record/[userId]', params: { userId: id, span, ...(at ? { at } : {}) } })
-        }
-      />
-    </Section>
+    <TourSpot id="record.grid">
+      <Section
+        label={choice ? words('week.record.everyone') : record.range}
+        right={choice ? <RecordPeriodSelect span={span} at={at} input={input} /> : words('week.record.onTime')}
+        testID="record-section"
+      >
+        <RecordGrid
+          rows={record.rows}
+          foot={key}
+          viewerId={userId}
+          nameOf={nameOf}
+          chosenId={beside ? chosen : null}
+          onOpen={(id) =>
+            beside
+              ? router.setParams({ open: id })
+              : router.push({ pathname: '/week/record/[userId]', params: { userId: id, span, ...(at ? { at } : {}) } })
+          }
+        />
+      </Section>
+    </TourSpot>
   );
   if (!beside) return grid;
   return (

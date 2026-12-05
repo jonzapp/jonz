@@ -107,6 +107,13 @@ describe("the guide", () => {
     const today = howItWorks("today", facts, words);
     for (const step of TOURS.today.steps) expect(today).toContain(tourStepWords("today", step, words).body);
     expect(howItWorks("house", facts, words)).toContain(tourStepWords("setUp", TOURS.setUp.steps[0], words).body);
+    // Track record's tour too, under House, where its History opens it.
+    for (const step of TOURS.record.steps) expect(howItWorks("house", facts, words)).toContain(tourStepWords("record", step, words).body);
+  });
+
+  it("starts with a page for each of the four tabs, Settings last", () => {
+    expect(guideSections(false, words)[0].topics).toEqual(["today", "week", "house", "settings"]);
+    expect(howItWorks("settings", facts, words)).toContain(words("door.guide.page.settings.lead"));
   });
 
   it("never talks about the tools Jonz reads with", () => {

@@ -4,6 +4,7 @@ import { useState } from 'react';
 
 import { Row } from '@/components/row';
 import { Section } from '@/components/section';
+import { TourSpot } from '@/components/tour/tour-spot';
 import { Segmented } from '@/components/segmented';
 import { Meta } from '@/components/text';
 import { Waiting } from '@/components/waiting';
@@ -83,14 +84,18 @@ export function PersonSections({ record, beside = false }: { record: PersonRecor
   if (!breakdown) {
     return <Waiting ready={false} failed={record.failed} onRetry={record.retry} outline={<RecordOutline />} />;
   }
+  const whereFrom = (
+    <Section label={words('week.record.whereFrom')} right={beside ? name : undefined} testID="record-breakdown">
+      {breakdown.lines.map((line) => (
+        <LineRows key={line.key} line={line} you={you} weeks={breakdown.weeks} />
+      ))}
+      <Row title={total} meta={record.range} trailing={signedPoints(breakdown.total)} testID="record-total" />
+    </Section>
+  );
   return (
     <>
-      <Section label={words('week.record.whereFrom')} right={beside ? name : undefined} testID="record-breakdown">
-        {breakdown.lines.map((line) => (
-          <LineRows key={line.key} line={line} you={you} weeks={breakdown.weeks} />
-        ))}
-        <Row title={total} meta={record.range} trailing={signedPoints(breakdown.total)} testID="record-total" />
-      </Section>
+      {/* Beside the grid, Track record's tour lights it; on a person's own page it's the page. */}
+      {beside ? <TourSpot id="record.person">{whereFrom}</TourSpot> : whereFrom}
       {next ? (
         <Section label={words('week.record.next')} testID="record-next">
           <Row title={next.title} meta={next.meta.map((m) => m.text).join(', ')} titleLines={2} metaLines={2} />
