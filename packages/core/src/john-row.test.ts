@@ -238,8 +238,8 @@ describe("johnRow's meta line in Smart", () => {
   const dueAt = new Date("2026-10-23T06:30:00Z");
 
   it("says who had it before, while it's still to do", () => {
-    expect(meta({ dueAt, dealt: dealt("megan") })).toBe("Kitchen, tomorrow 07:30, after Megan");
-    expect(meta({ dueAt, userId: "megan", dealt: { ...dealt("sam"), to: "megan" } })).toBe("Kitchen, tomorrow 07:30, after you");
+    expect(meta({ dueAt, dealt: dealt("megan") })).toBe("Kitchen, tomorrow 07:30, Megan had it last");
+    expect(meta({ dueAt, userId: "megan", dealt: { ...dealt("sam"), to: "megan" } })).toBe("Kitchen, tomorrow 07:30, you had it last");
   });
 
   it("says nothing of it in Classic, for the same person again, or once it's done", () => {

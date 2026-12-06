@@ -262,7 +262,7 @@ describe("a housemate's page", () => {
       "Next skip in 4 weeks",
       words('people.person.noTokensMeta'),
     ]);
-    expect(perkLines({ streak: 9, immunityTokens: 2, swapTokens: 0 }, words)[0].meta[0].text).toBe(words('people.person.fullImmunity'));
+    expect(perkLines({ streak: 9, immunityTokens: 2, swapTokens: 0 }, words)[0].meta[0].text).toBe("2 skips, the most anyone can hold");
     expect(perkLines({ streak: 0, immunityTokens: 0, swapTokens: 0 }, words).map((l) => l.title)).toEqual([
       words('people.person.noStreak'),
       words('people.person.noTokens'),

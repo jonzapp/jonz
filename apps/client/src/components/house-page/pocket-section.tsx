@@ -56,7 +56,7 @@ export function PocketSection({
       </Section>
     );
   }
-  const card = pocketCard(pocket.data, rules.currency, words);
+  const card = pocketCard({ view: pocket.data, currency: rules.currency, kid: parent ? undefined : userId }, words);
   const rows = payRows({ owed: pocket.data.owed, members, me: userId, parent, currency: rules.currency }, words);
   const parents = members.filter((m) => m.role === 'admin').length;
   const line = words('house.pocket.family', { parents, kids: members.length - parents, cap: formatMoney(view.snapshot.house.pocketCapMinor ?? 0, rules.currency, words) });

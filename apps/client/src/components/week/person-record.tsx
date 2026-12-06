@@ -98,11 +98,11 @@ function LineRows({ line, you, weeks }: { line: BreakdownLine; you: boolean; wee
   const title = line.key === 'share' && you ? words('week.record.yourShare') : words(`week.record.lines.${line.key}` as const);
   const meta =
     line.key === 'share'
-      ? words('week.record.shareMeta', { weeks })
+      ? words(you ? 'week.record.shareMetaYou' : 'week.record.shareMeta', { weeks })
       : line.key === 'missed'
         ? `${words('week.record.lineMeta', { johns: line.johns.length })}, ${words('week.record.missedMeta')}`
         : line.key === 'open'
-          ? `${words('week.record.lineMeta', { johns: line.johns.length })}, ${words('week.record.openMeta')}`
+          ? `${words('week.record.lineMeta', { johns: line.johns.length })}, ${words(you ? 'week.record.openMetaYou' : 'week.record.openMeta')}`
           : words('week.record.lineMeta', { johns: line.johns.length });
   return (
     <>

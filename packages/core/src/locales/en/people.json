@@ -20,7 +20,7 @@
   "people.person.noStreak": "No streak yet",
   "people.person.startsStreak": "A clean week starts one",
   "people.person.nextImmunity": "Next skip in {weeks, plural, one {# week} other {# weeks}}",
-  "people.person.fullImmunity": "Holding every skip you can",
+  "people.person.fullImmunity": "{n, plural, one {# skip} other {# skips}}, the most anyone can hold",
   "people.person.immunity": "{n, plural, one {# skip} other {# skips}}",
   "people.person.immunityMeta": "Skips a John with no forfeit",
   "people.person.swap": "Swap ready",

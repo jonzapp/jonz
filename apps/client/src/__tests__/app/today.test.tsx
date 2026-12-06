@@ -626,6 +626,14 @@ describe('pocket money, in a family', () => {
     expect(within(screen.getByTestId('rest-of-week')).getAllByText('50p').length).toBeGreaterThan(0);
     expect(await screen.findByTestId('earned-line')).toHaveTextContent('£4.50 earned so far in October');
   });
+
+  it("adds what a kid's tick waiting for a parent's OK will earn, so it doesn't read as nothing", async () => {
+    const base = kid();
+    read.mockResolvedValue({ ...base, assignments: [{ ...base.assignments[0], done_at: at(0), awaits_ok: true }, ...base.assignments.slice(1)] });
+    (loadPocket as jest.Mock).mockResolvedValue({ month: '2026-10', soFar: 450, earned: { priya: 450 }, owed: [], history: [] });
+    await open();
+    expect(await screen.findByTestId('earned-line')).toHaveTextContent('£4.50 earned so far in October, 50p waiting for a parent’s OK');
+  });
 });
 
 describe('the rest of your week', () => {

@@ -102,7 +102,7 @@
   "week.record.shareMeta": "A part of every John they share, over {weeks, plural, one {# week} other {# weeks}}",
   "week.record.lineMeta": "{johns, plural, one {# John} other {# Johns}}",
   "week.record.missedMeta": "A miss counts for nobody",
-  "week.record.openMeta": "Counts as theirs until it’s done or missed",
+  "week.record.openMeta": "counts as theirs until it’s done or missed",
   "week.record.coveredIt": "{name} covered it",
   "week.record.coveredFor": "for {name}",
   "week.record.doneWith": "with {names}",
@@ -110,8 +110,8 @@
   "week.record.letOffBy": "{name} took it off",
   "week.record.skippedSkip": "used a skip",
   "week.record.skippedAway": "away, with nobody home to take it",
-  "week.record.total": "{name}, this span",
-  "week.record.totalYou": "You, this span",
+  "week.record.total": "{name}’s total",
+  "week.record.totalYou": "Your total",
   "week.record.someoneGone": "Someone who left",
   "week.steady.workload": "Workload",
   "week.steady.mode": "How you share Johns",
@@ -177,7 +177,7 @@
   "week.steady.nextWeek": "next week",
   "week.steady.weekOf": "week of {date}",
   "week.steady.yourTurn": "your turn, {when}",
-  "week.steady.after": "after {who}",
+  "week.steady.after": "{who} had it last",
   "week.steady.someone": "Someone",
   "week.steady.ratherDoIt": "{name} would rather do it",
   "week.steady.swapFor": "Swap it for {name}’s {john}, {points}",
@@ -209,5 +209,7 @@
   "week.record.introPast": "Each bar is a week, coloured by its worst John.",
   "week.record.which.week": "Which week",
   "week.record.which.month": "Which month",
-  "week.record.which.year": "Which year"
+  "week.record.which.year": "Which year",
+  "week.record.openMetaYou": "counts as yours until it’s done or missed",
+  "week.record.shareMetaYou": "A part of every John you share, over {weeks, plural, one {# week} other {# weeks}}"
 }

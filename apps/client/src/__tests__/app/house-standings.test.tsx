@@ -90,3 +90,12 @@ it('says a week an admin let off doesn\'t count, without a second line about cha
   expect(key.queryByText(words('week.record.changed'))).toBeNull();
   expect(screen.getByText(/1 doesn’t count/)).toBeOnTheScreen();
 });
+
+it('says nothing has been dealt yet once, with no rows or key, before the first deal', async () => {
+  (loadRecord as jest.Mock).mockResolvedValue({ weeks: [], shares: [], johns: [], away: [] });
+  await renderPages({ index: Standings }, '/');
+  expect(await screen.findByTestId('table-nothing-yet')).toHaveTextContent(words('week.record.nothingYet'));
+  expect(screen.getAllByText(words('week.record.nothingYet'))).toHaveLength(1);
+  expect(screen.queryByTestId('record-row')).toBeNull();
+  expect(screen.queryByTestId('record-key')).toBeNull();
+});

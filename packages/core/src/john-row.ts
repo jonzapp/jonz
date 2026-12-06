@@ -197,7 +197,7 @@ function openParts(item: MetaItem, viewing: RowViewing): string[] {
     const before = item.userId === viewerId ? words('today.nextUp.beforeYouGo') : words('week.summary.beforeTheyGo', { name: called(viewing.nameOf(item.userId), words) });
     return [`${due}, ${before}`];
   }
-  // Smart: who had it last time, when that was someone else ("after Ada").
+  // Smart: who had it last time, when that was someone else ("Ada had it last").
   if (item.dealt?.mode === "smart" && !item.together?.length) {
     const before = item.dealt.weighed.find((w) => w.last && w.userId !== item.userId);
     if (before) return [due, words('week.steady.after', { who: byName(before.userId, viewing) })];

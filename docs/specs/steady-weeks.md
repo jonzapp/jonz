@@ -45,7 +45,7 @@ built as one pull request with one migration).
   John at your best time on the latest day before it's due, with Undo;
   Change picks another day and time or clears it. The reminder comes then
   instead of "due tomorrow" and "due soon". It moves nothing else.
-- **Week** shows, in Smart, "after Ada" on each John (who had it last) and
+- **Week** shows, in Smart, "Ada had it last" on each John and
   Whose turn next; in Classic, whose turn it is this week and the next two
   ("Next week", "Week of 16 Nov"). The next two weeks are worked out by the
   same deal with the same inputs when the week is dealt and kept on the week,

@@ -58,7 +58,25 @@ John done late"), Standings end with what their bars and money mean, and
 a page's title bar says what the page holds ("What's happened, newest
 first"). Say the thing, not the game's slang for it: "even on money", not
 "square"; "questions close 18:40", not "stands in 24h"; "room left
-in their week", not "budget". (Plain words, review card 1, 4 Dec)
+in their week", not "budget"; "Sam had it last", not "after Sam". (Plain
+words, review card 1, 4 Dec; screen review, plain words, 5 Dec)
+
+A page about you speaks to you, and a page about someone else names them:
+your own Track record says "Your share", "counts as yours" and "Your
+total", someone else's "Their share", "counts as theirs" and "Sam Lee's
+total", each total with its weeks under it. A line that can show on
+anyone's page never says "you" for them: "2 skips, the most anyone can
+hold", not "Holding every skip you can". (Screen review, Track record's
+words, 5 Dec)
+
+Money words show only where a house plays for money. Before a house has
+picked, a line says so ("If your house plays for money, everyone puts in
+the same each month"), and choosing Housemates says only "Equals sharing a
+place." A kid hears about their own money first: their House's pocket
+money card leads with what they've earned, as their Today does, and Today
+adds what a tick waiting for a parent's OK will earn ("50p waiting for a
+parent's OK"). (Screen review, money only where a house plays for it, and a
+kid's own money, 5 Dec)
 
 ## Selling the Pass
 

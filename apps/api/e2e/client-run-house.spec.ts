@@ -106,10 +106,14 @@ test("run a house from nothing on the phone", async ({ browser }) => {
   await expect(benPage).toHaveURL(/\/today$/);
   await expect(benPage.getByText(words('today.nextUp.waiting', { admin: "Ava" }))).toBeVisible();
 
-  // Ava hands out the week from the John list, by House's Johns row: two
-  // Johns, two people, one each.
-  await page.reload();
-  await expect(house.getByTestId("house-table").getByTestId("record-row")).toHaveCount(2);
+  // Today's setup card counts Ben in; House's Standings say, once, that
+  // nothing's dealt yet. Ava hands out the week from the John list, by
+  // House's Johns row: two Johns, two people, one each.
+  await page.goto("/today");
+  await expect(today.getByText(words('today.nextUp.soFar', { count: 2 }))).toBeVisible();
+  await page.goto("/house");
+  await expect(house.getByTestId("house-table").getByTestId("table-nothing-yet")).toBeVisible();
+  await expect(house.getByTestId("house-table").getByTestId("record-row")).toHaveCount(0);
   await toHousePage(page, "to-johns").click();
   await expect(page).toHaveURL(/\/house\/johns$/);
   await list.getByTestId("deal-week").click();

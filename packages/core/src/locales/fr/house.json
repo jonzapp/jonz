@@ -516,7 +516,7 @@
   "house.family.door.points.stake": "Les enfants les cochent, tu valides, et chacun rapporte. Le jour de paie fait le total chaque mois.",
   "house.family.door.start": "Créer une famille",
   "house.family.whoLivesHere": "Qui vit ici ?",
-  "house.family.kindBody.housemates": "Des égaux qui partagent un logement. Chacun met la même somme chaque mois.",
+  "house.family.kindBody.housemates": "Des égaux qui partagent un logement.",
   "house.family.kindBody.family": "Les parents distribuent les Johns et valident. Les enfants gagnent de l’argent de poche.",
   "house.family.newHeading": "Crée ta famille",
   "house.family.newIntro": "Tu seras parent. Ensuite, tu ajoutes les Johns et tes enfants.",
@@ -767,5 +767,6 @@
   "house.zone.none": "Rien ne correspond à « {query} ». Essaie la ville la plus proche, ou le pays.",
   "house.history.record": "Historique des résultats",
   "house.history.recordMeta": "Chaque semaine depuis {month}, pour tous",
-  "house.lower.familyRules": "{mode, select, classic {Chacun son tour} other {Partagé équitablement}}{pocket, select, none {} other {, jusqu’à {cap} d’argent de poche par mois}}"
+  "house.lower.familyRules": "{mode, select, classic {Chacun son tour} other {Partagé équitablement}}{pocket, select, none {} other {, jusqu’à {cap} d’argent de poche par mois}}",
+  "house.pocket.kidWaiting": "{money} en attente de l’OK d’un parent"
 }

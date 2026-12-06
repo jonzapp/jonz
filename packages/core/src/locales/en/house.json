@@ -516,7 +516,7 @@
   "house.family.door.points.stake": "Kids tick them off, you say OK, and each one earns. Pay day adds it up every month.",
   "house.family.door.start": "Start a family",
   "house.family.whoLivesHere": "Who lives here?",
-  "house.family.kindBody.housemates": "Equals sharing a place. Everyone puts in the same each month.",
+  "house.family.kindBody.housemates": "Equals sharing a place.",
   "house.family.kindBody.family": "Parents deal out Johns and say OK. Kids earn pocket money.",
   "house.family.newHeading": "Start your family",
   "house.family.newIntro": "You’ll be a parent. Next you add the Johns and your kids.",
@@ -767,5 +767,6 @@
   "house.zone.none": "Nothing matches “{query}”. Try the nearest city, or the country.",
   "house.history.record": "Track record",
   "house.history.recordMeta": "Every week since {month}, everyone’s",
-  "house.lower.familyRules": "{mode, select, classic {Taking turns} other {Shared fairly}}{pocket, select, none {} other {, up to {cap} pocket money a month}}"
+  "house.lower.familyRules": "{mode, select, classic {Taking turns} other {Shared fairly}}{pocket, select, none {} other {, up to {cap} pocket money a month}}",
+  "house.pocket.kidWaiting": "{money} waiting for a parent’s OK"
 }

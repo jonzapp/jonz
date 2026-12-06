@@ -102,7 +102,7 @@
   "week.record.shareMeta": "Une partie de chaque John partagé, sur {weeks, plural, one {# semaine} other {# semaines}}",
   "week.record.lineMeta": "{johns, plural, one {# John} other {# Johns}}",
   "week.record.missedMeta": "Un oubli ne compte comme travail pour personne",
-  "week.record.openMeta": "Compte pour la personne jusqu’à ce qu’il soit fait ou oublié",
+  "week.record.openMeta": "compte pour la personne jusqu’à ce qu’il soit fait ou oublié",
   "week.record.coveredIt": "{name} l’a fait à sa place",
   "week.record.coveredFor": "pour {name}",
   "week.record.doneWith": "avec {names}",
@@ -110,8 +110,8 @@
   "week.record.letOffBy": "retiré par {name}",
   "week.record.skippedSkip": "joker utilisé",
   "week.record.skippedAway": "absent, personne à la maison pour le reprendre",
-  "week.record.total": "{name}, sur cette période",
-  "week.record.totalYou": "Toi, sur cette période",
+  "week.record.total": "Total de {name}",
+  "week.record.totalYou": "Ton total",
   "week.record.someoneGone": "Quelqu’un qui est parti",
   "week.steady.workload": "Charge de travail",
   "week.steady.mode": "Comment la maison partage les Johns",
@@ -177,7 +177,7 @@
   "week.steady.nextWeek": "la semaine prochaine",
   "week.steady.weekOf": "semaine du {date}",
   "week.steady.yourTurn": "à ton tour, {when}",
-  "week.steady.after": "après {who}",
+  "week.steady.after": "{who} l’a eu la dernière fois",
   "week.steady.someone": "Quelqu’un",
   "week.steady.ratherDoIt": "{name} préférerait le faire",
   "week.steady.swapFor": "L’échanger contre {john} de {name}, {points}",
@@ -209,5 +209,7 @@
   "week.record.introPast": "Chaque barre est une semaine, de la couleur de son pire John.",
   "week.record.which.week": "Quelle semaine",
   "week.record.which.month": "Quel mois",
-  "week.record.which.year": "Quelle année"
+  "week.record.which.year": "Quelle année",
+  "week.record.openMetaYou": "compte pour toi jusqu’à ce qu’il soit fait ou oublié",
+  "week.record.shareMetaYou": "Une partie de chaque John que tu partages, sur {weeks, plural, one {# semaine} other {# semaines}}"
 }
