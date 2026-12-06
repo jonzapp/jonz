@@ -1,14 +1,17 @@
 import { usePathname } from 'expo-router';
 import type { BottomTabBarProps } from 'expo-router/js-tabs';
 import { CalendarDaysIcon, HouseIcon, ListChecksIcon, SettingsIcon, type LucideIcon } from 'lucide-react-native';
+import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { CountBadge } from '@/components/badge';
 import { RailSearch } from '@/components/shell/command';
+import { FOLD_IN, FoldButton, RailFrame, SlimPlace } from '@/components/shell/rail';
 import { Meta, RowTitle } from '@/components/text';
 import { TourSpot } from '@/components/tour/tour-spot';
+import { useFoldKey, useRailFolded } from '@/hooks/use-rail';
 import { useWords } from '@/hooks/use-words';
-import { FONT, GUTTER, HAIR, INSET, MARK_RADIUS, RAIL, SPACE, TAP, useTheme } from '@/theme';
+import { FONT, GUTTER, HAIR, INSET, MARK_RADIUS, SPACE, TAP, useTheme } from '@/theme';
 
 /** The house's four places, in the order the tabs and the rail show them. */
 type Place = 'today' | 'week' | 'house' | 'you';
@@ -41,7 +44,9 @@ export interface ShellHouse {
  * the house's name and Search (the command box, Ctrl K) over them. The current one
  * is ink with the 3pt hi-vis marker (amber's one job besides the primary
  * button); Today carries a badge counting the disputes waiting for your
- * vote, said in words to a screen reader.
+ * vote, said in words to a screen reader. The rail folds to its icons with
+ * their names under them, as the phone's tabs show them (the button beside
+ * the house's name, or Ctrl B), and stays as it was left on this device.
  */
 export function HouseTabBar({
   state,
@@ -56,6 +61,8 @@ export function HouseTabBar({
   const { colors, type } = useTheme();
   // The kitchen board fills the screen: no tabs for a kid to wander off through (the board A, 5 Dec).
   const onBoard = usePathname() === '/house/board';
+  const folded = useRailFolded() && wide;
+  useFoldKey(wide && !onBoard);
 
   const places = state.routes.map((route, index) => {
     const place = route.name as Place;
@@ -76,6 +83,7 @@ export function HouseTabBar({
       testID: `tab-${place}`,
       onPress,
     };
+    if (folded) return <SlimPlace key={route.key} {...common} icon={Icon} label={label} on={focused} badge={badge} stroke={STROKE} />;
     return wide ? (
       <Pressable key={route.key} {...common} style={styles.railItem}>
         {focused ? <View aria-hidden style={[styles.railMarker, { backgroundColor: colors.hivis }]} /> : null}
@@ -114,23 +122,52 @@ export function HouseTabBar({
     );
   }
 
-  return (
-    <View style={[styles.rail, { backgroundColor: colors.background, borderRightColor: colors.border }]}>
-      {house ? (
-        <View style={styles.house}>
-          <RowTitle numberOfLines={2}>{house.name}</RowTitle>
-          <Meta>{words('common.members', { count: house.memberCount })}</Meta>
-        </View>
-      ) : null}
-      <View style={styles.search}>
-        <RailSearch />
+  const tabs = (
+    <TourSpot id="shell.tabs">
+      <View role="tablist" accessibilityLabel={words('common.shell.places')} style={folded ? styles.slimItems : styles.railItems}>
+        {places}
       </View>
-      <TourSpot id="shell.tabs">
-        <View role="tablist" accessibilityLabel={words('common.shell.places')} style={styles.railItems}>
-          {places}
+    </TourSpot>
+  );
+  return (
+    <WideRail folded={folded} house={house}>
+      {tabs}
+    </WideRail>
+  );
+}
+
+/** The rail on a laptop: the house's name, the fold button and Search over its places, or folded, their icons. */
+function WideRail({ folded, house, children }: { folded: boolean; house: ShellHouse | null; children: ReactNode }) {
+  const words = useWords(house?.family ? 'family' : undefined);
+  const { colors } = useTheme();
+  return (
+    <RailFrame folded={folded} testID="house-rail" style={[styles.rail, { backgroundColor: colors.background, borderRightColor: colors.border }]}>
+      {folded ? (
+        <View style={styles.slim}>
+          <FoldButton folded />
+          <RailSearch slim />
+          {children}
         </View>
-      </TourSpot>
-    </View>
+      ) : (
+        <View style={styles.open}>
+          <View style={styles.top}>
+            {house ? (
+              <View style={styles.house}>
+                <RowTitle numberOfLines={2}>{house.name}</RowTitle>
+                <Meta>{words('common.members', { count: house.memberCount })}</Meta>
+              </View>
+            ) : null}
+            <View style={styles.fold}>
+              <FoldButton folded={false} />
+            </View>
+          </View>
+          <View style={styles.search}>
+            <RailSearch />
+          </View>
+          {children}
+        </View>
+      )}
+    </RailFrame>
   );
 }
 
@@ -147,13 +184,15 @@ const styles = StyleSheet.create({
     borderBottomRightRadius: MARK_RADIUS,
   },
   badge: { position: 'absolute', top: -7, left: 14 },
-  rail: {
-    width: RAIL,
-    borderRightWidth: StyleSheet.hairlineWidth,
-    paddingVertical: SPACE.xl,
-    gap: SPACE.xl,
-  },
-  house: { paddingHorizontal: GUTTER + INSET - SPACE.sm, gap: HAIR },
+  rail: { borderRightWidth: StyleSheet.hairlineWidth },
+  open: { paddingVertical: SPACE.xl, gap: SPACE.xl },
+  // The house's name, and the fold button at the end of its first line, its glyph as far in from the edge as the name.
+  top: { flexDirection: 'row', alignItems: 'flex-start', paddingLeft: GUTTER + INSET - SPACE.sm, paddingRight: FOLD_IN },
+  house: { flex: 1, minWidth: 0, gap: HAIR },
+  fold: { marginLeft: 'auto', marginTop: -SPACE.md },
+  // Folded: the fold button where it was (a line above the icons), then Search's magnifier and the places.
+  slim: { paddingTop: SPACE.xl - SPACE.md, paddingBottom: SPACE.xl, gap: SPACE.lg, alignItems: 'center' },
+  slimItems: { gap: SPACE.sm, alignSelf: 'stretch' },
   // The search box's magnifier lines up with the places' icons.
   search: { paddingHorizontal: GUTTER + INSET - SPACE.sm - SPACE.md },
   railItems: { gap: SPACE.xs },

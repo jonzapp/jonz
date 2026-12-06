@@ -11,6 +11,7 @@ import WeekStack, { unstable_settings as weekStackSettings } from '@/app/(house)
 import YouStack, { unstable_settings as youStackSettings } from '@/app/(house)/you/_layout';
 import { TitleBar } from '@/components/title-bar';
 import { useFollowPages } from '@/hooks/use-back';
+import { foldRail } from '@/hooks/use-rail';
 import { assignment, snapshot } from '@/testing/house';
 import { testQueryClient } from '@/testing/query';
 import { NOW } from '@/testing/clock';
@@ -388,6 +389,7 @@ describe('on a laptop', () => {
   beforeEach(() => {
     (useWindowDimensions as jest.Mock).mockReturnValue({ width: 1440, height: 900, scale: 1, fontScale: 1 });
   });
+  afterEach(() => foldRail(false));
 
   it('has a rail with the house above the same four places', async () => {
     await open('/week');
@@ -399,11 +401,35 @@ describe('on a laptop', () => {
     expect(screen).toHavePathname('/house');
   });
 
+  it('folds the rail to its places\' icons with their names under them, and unfolds it again', async () => {
+    await open('/week');
+    await screen.findByText('Flat 3');
+    await fireEvent.press(screen.getByRole('button', { name: words('common.shell.fold') }));
+    // Folded: no house name or search box, the same four places by name, Search as its magnifier.
+    expect(screen.queryByText('Flat 3')).toBeNull();
+    expect(screen.getAllByRole('tab')).toHaveLength(4);
+    expect(screen.getByRole('tab', { name: words('common.section.week') })).toBeSelected();
+    expect(screen.getByRole('button', { name: words('common.command.search') })).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('tab', { name: words('common.section.house') }));
+    expect(screen).toHavePathname('/house');
+    await fireEvent.press(screen.getByRole('button', { name: words('common.shell.unfold') }));
+    expect(screen.getByText('Flat 3')).toBeOnTheScreen();
+  });
+
   it("counts the disputes waiting for your vote beside Today", async () => {
     (loadHouse as jest.Mock).mockResolvedValue(waitingForPriya());
     await open('/week');
     const today = await screen.findByRole('tab', { name: words('common.shell.tab', { label: words('common.section.today'), toVote: 1 }) });
     expect(within(today).getByTestId('count-badge', { includeHiddenElements: true })).toHaveTextContent('1');
+  });
+
+  it("keeps the count over Today's icon with the rail folded, as the phone's tab has it", async () => {
+    (loadHouse as jest.Mock).mockResolvedValue(waitingForPriya());
+    foldRail(true);
+    await open('/week');
+    const today = await screen.findByRole('tab', { name: words('common.shell.tab', { label: words('common.section.today'), toVote: 1 }) });
+    expect(within(today).getByTestId('count-badge', { includeHiddenElements: true })).toHaveTextContent('1');
+    expect(screen.queryByText('Flat 3')).toBeNull();
   });
   it("lists no pages beside House's, so each page under House has its way back", async () => {
     await open('/house/wall');

@@ -203,7 +203,11 @@ permanent once a store has seen them.
     row) and `DealFoot`.
   - `front-door/`: the pages from before you have a house (`Door`, `Sign`,
     `SignHeading`), and `DefaultsLine`, a new house's defaults with Change.
-  - `shell/`: `HouseTabBar`, the tabs and the rail.
+  - `shell/`: `HouseTabBar`, the tabs and the rail, and `rail.tsx`, what
+    the house's rail and the owner's share to fold (`RailFrame`,
+    `FoldButton`, `SlimPlace`); `hooks/use-rail.ts` keeps whether it's
+    folded on this device, gives a page the rail's width (`useRailWidth`)
+    and listens for Ctrl B.
 - **Sheets:** `Sheet` rises from the bottom on a phone and sits in the
   middle from `WIDE`, over a full scrim; it changes its own content rather
   than opening a second sheet, and `openAt` opens it scrolled to a

@@ -61,6 +61,7 @@ export function Button({
   busy = false,
   busyLabel,
   hold,
+  keys,
   testID,
 }: {
   label: string;
@@ -85,6 +86,8 @@ export function Button({
   busyLabel?: string;
   /** Only a press held this long (ms) counts, not a tap: the kitchen board's way out, so a kid doesn't leave it by accident. */
   hold?: number;
+  /** An icon-only button the keyboard also does: its keys after its name in the tooltip (Ctrl B). */
+  keys?: string;
   testID?: string;
 }) {
   const { colors, type } = useTheme();
@@ -96,18 +99,7 @@ export function Button({
   // It can't be pressed again from the tap, but looks busy only after
   // WAIT_DELAY (and then for at least WAIT_MIN), so a fast answer never flashes.
   const showing = useWaitShown(busy);
-  // Tell the row this one is busy, so the others can't be pressed at once, and go pale once it looks busy.
-  const setRowBusy = row?.setBusy;
-  useEffect(() => {
-    if (!busy || !setRowBusy) return;
-    setRowBusy(true, false);
-    return () => setRowBusy(false, false);
-  }, [busy, setRowBusy]);
-  useEffect(() => {
-    if (!showing || !setRowBusy) return;
-    setRowBusy(true, true);
-    return () => setRowBusy(false, true);
-  }, [showing, setRowBusy]);
+  useRowBusy(busy, showing, row?.setBusy);
   // Pale: switched off, or waiting while another button in the row looks busy.
   const mine = busy || showing;
   const pale = disabled || (!mine && row?.busyShown === true);
@@ -130,7 +122,7 @@ export function Button({
   const iconColor = faded ? withAlpha(look.icon, ICON_PRESS_FADE) : look.icon;
   // An icon-only button's name under it, for a mouse resting on it or the keyboard landing on it.
   const box = useRef<HostInstance>(null);
-  const tooltip = useTooltip(words, { on: iconOnly, box, hovered: setHovered, pressed: setPressed });
+  const tooltip = useTooltip(words, { on: iconOnly, box, hovered: setHovered, pressed: setPressed, keys });
 
   const button = (
     <Pressable
@@ -194,6 +186,20 @@ export function Button({
   ) : (
     button
   );
+}
+
+/** Tells the row a button is busy, so the others can't be pressed at once, and to go pale once it looks busy (`showing`). */
+function useRowBusy(busy: boolean, showing: boolean, setRowBusy: ((busy: boolean, shown: boolean) => void) | undefined) {
+  useEffect(() => {
+    if (!busy || !setRowBusy) return;
+    setRowBusy(true, false);
+    return () => setRowBusy(false, false);
+  }, [busy, setRowBusy]);
+  useEffect(() => {
+    if (!showing || !setRowBusy) return;
+    setRowBusy(true, true);
+    return () => setRowBusy(false, true);
+  }, [showing, setRowBusy]);
 }
 
 /** A button's fill, words, edge and icon colours, from its variant; a chosen one's tint and ink edge; `ink` for a ghost on a coloured band. */

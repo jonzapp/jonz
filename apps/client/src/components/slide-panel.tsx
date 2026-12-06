@@ -12,7 +12,8 @@ export function onRoomChange(listener: () => void): () => void {
   return () => void rooms.delete(listener);
 }
 
-function roomChanged(): void {
+/** Tells every page that measures itself that the room beside it has changed: a panel or the rail has moved. */
+export function roomChanged(): void {
   rooms.forEach((listener) => listener());
 }
 

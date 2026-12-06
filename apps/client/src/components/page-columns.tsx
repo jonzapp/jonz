@@ -4,6 +4,7 @@ import { Platform, ScrollView, StyleSheet, useWindowDimensions, View, type Scrol
 import { roomFor, useFilled, usePageHeight } from '@/components/screen';
 import { TourScrollContext } from '@/components/tour/tour-spot';
 import { askPanelWidth, useAskPanelOpen } from '@/hooks/use-ask-jonz';
+import { useRailWidth } from '@/hooks/use-rail';
 import { COLUMN_MIN, FILL_MAX, GUTTER, SECTION_GAP, WIDE } from '@/theme';
 
 /** How many columns of at least COLUMN_MIN, SECTION_GAP apart, fit in `width`. */
@@ -43,9 +44,10 @@ export function useSideBySide(): boolean {
  */
 export function useOpensBeside(): boolean {
   const windowWidth = useWindowDimensions().width;
+  const rail = useRailWidth();
   const asking = useAskPanelOpen();
   if (windowWidth < WIDE) return false;
-  const room = roomFor(windowWidth) - (asking ? askPanelWidth(windowWidth) : 0);
+  const room = roomFor(windowWidth, rail) - (asking ? askPanelWidth(windowWidth) : 0);
   return columnsIn(Math.min(room - 2 * GUTTER, FILL_MAX)) >= 2;
 }
 

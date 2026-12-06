@@ -16,7 +16,8 @@ import { PhotosContext } from "@/hooks/photos";
 import { useHouse, useLiveHouse } from "@/hooks/use-house";
 import { useKeepMyZone } from "@/hooks/use-keep-my-zone";
 import { useMembership } from "@/hooks/use-membership";
-import { RAIL, SPACE, useTheme, WIDE } from "@/theme";
+import { useRailWidth } from "@/hooks/use-rail";
+import { SPACE, useTheme, WIDE } from "@/theme";
 import { useWords } from '@/hooks/use-words';
 
 /** The tab bar's height above the home bar, so a toast clears it. */
@@ -43,6 +44,7 @@ export default function HouseLayout() {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const wide = useWindowDimensions().width >= WIDE;
+  const rail = useRailWidth();
   const { view } = useHouse(house!.id, session!.user.id);
   useLiveHouse(house!.id);
   useKeepMyZone(session!.user.id);
@@ -75,7 +77,7 @@ export default function HouseLayout() {
 
   return (
     <PhotosContext.Provider value={photos}>
-      <SheetRailContext.Provider value={wide ? RAIL : 0}>
+      <SheetRailContext.Provider value={wide ? rail : 0}>
         <ToastProvider
           bottom={wide ? SPACE.xl : TAB_BAR + insets.bottom + SPACE.lg}
         >
