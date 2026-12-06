@@ -282,7 +282,7 @@ own with a demo house in it.
 | Web | `jonz-web`, jonz.app | `jonz-web`'s `staging` branch, staging.jonz.app (also every PR preview) |
 | API | `jonz-api`, api.jonz.app | `jonz-api`'s `staging` branch, api.staging.jonz.app (also every PR preview) |
 | Vercel environment | Production | Preview |
-| Sign-in | Google, Microsoft, Apple | Google and Microsoft (same clients), plus four demo housemates with a password |
+| Sign-in | Google, Apple, email and password | Google (same client), plus four demo housemates with a password |
 | Stripe | Jonz (live, once it's on) | The Jonz sandbox, with a webhook of its own |
 | Reminders | Its VAPID pair | Its own pair, so staging never reminds a real phone |
 | The clock | Vault → jonz.app | Vault → api.staging.jonz.app |
@@ -318,8 +318,8 @@ How it works:
   accounts and the house come from `supabase/seeds/staging.sql`. Sign in as
   Alex, the admin, to hand out the first week.
 - **staging.jonz.app is public**, like jonz.app, and sends
-  `X-Robots-Tag: noindex`. Only the demo password and your own Google or
-  Microsoft account get in; strangers' email sign-ups can't be confirmed.
+  `X-Robots-Tag: noindex`. Only the demo password and your own Google
+  account get in; strangers' email sign-ups can't be confirmed.
 
 Setting it up, and keeping it right, is `node scripts/staging.mjs`, run from
 the Staging workflow ("Set up and check"). Like provision it looks before it
@@ -327,8 +327,7 @@ writes, writes only to the staging branch and Vercel's Preview environment,
 and reads everything back. It needs the repository secrets
 `SUPABASE_ACCESS_TOKEN` and `VERCEL_TOKEN`, `STAGING_DEMO_PASSWORD` (8
 characters or more, your choice) to seed, and for sign-in the same
-`GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET` and `AZURE_CLIENT_ID`/
-`AZURE_CLIENT_SECRET` as production. What stays by hand, once:
+`GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET` as production. What stays by hand, once:
 
 1. Nothing for the database: "Set up and check" creates the persistent branch
    `staging` of `Johns` from the git branch `staging` if it isn't there (the
@@ -344,7 +343,7 @@ characters or more, your choice) to seed, and for sign-in the same
    from another origin (preflights carry no cookies). The API needs a
    Jonz sign-in or a secret on every call anyway, like api.jonz.app.
 4. Add staging's callback, `https://<staging ref>.supabase.co/auth/v1/callback`,
-   to the Google web client's redirect URIs and the Azure app's.
+   to the Google web client's redirect URIs.
 
 "Seed the demo house" adds it if it isn't there. "Reset the database" wipes
 staging back to its migrations, then sets up and seeds again (a new clock

@@ -142,7 +142,17 @@ For GitHub in Safari, tap **aA**, then **Request Desktop Website**.
    Jonz, logo `logo-120.png`, home page `https://jonz.app`, privacy policy
    `https://jonz.app/privacy`. Adding a logo sends the app to Google's brand
    check, which takes a few days; sign-in keeps working meanwhile.
-3. **Microsoft sign-in**. Open
+3. **Microsoft sign-in**, off since 6 Dec 2026. Microsoft verifies only a
+   registered business, and until then its consent screen says
+   "unverified". To bring it back: register the business; join the
+   Microsoft AI Cloud Partner Program with a work account (never a personal
+   Microsoft account) and an `@jonz.app` contact email; register the Jonz
+   app again in that tenant and name it in
+   `apps/client/public/.well-known/microsoft-identity-association.json`;
+   restore the button and its files from the pull request that took them
+   out; turn Azure back on in `authSettings` (scripts/provision/lib.mjs);
+   then add the Partner ID under **Branding & properties**. The current
+   Entra app is set up like this: open
    [App registrations](https://entra.microsoft.com/#view/Microsoft_AAD_RegisteredApps/ApplicationsListBlade),
    then Jonz, then **Branding & properties**: logo `icon-512.png`, home page
    `https://jonz.app`, terms `https://jonz.app/terms`, privacy

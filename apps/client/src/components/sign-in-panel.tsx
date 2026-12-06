@@ -3,7 +3,7 @@ import * as AppleAuthentication from 'expo-apple-authentication';
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { appleSignInAvailable, signInWithApple, signInWithGoogle, signInWithMicrosoft, type SignInResult } from '@/api/auth';
+import { appleSignInAvailable, signInWithApple, signInWithGoogle, type SignInResult } from '@/api/auth';
 import { ON_STAGING } from '@/api/staging';
 import { Alert } from '@/components/alert';
 import { Button } from '@/components/button';
@@ -12,21 +12,20 @@ import { DemoSignIn } from '@/components/demo-sign-in';
 import { EmailSignIn } from '@/components/email-sign-in';
 import { DoorFoot, Sign, SignHeading } from '@/components/front-door/door';
 import { GoogleIcon } from '@/components/google-icon';
-import { MicrosoftIcon } from '@/components/microsoft-icon';
 import { Meta } from '@/components/text';
 import { TextLink } from '@/components/text-link';
 import { RADIUS, SPACE, TAP, useTheme } from '@/theme';
 import { useWords } from '@/hooks/use-words';
 
 /**
- * Sign-in: Apple then Google then Microsoft on iOS, Google then Microsoft
- * elsewhere (Microsoft for Outlook, Hotmail and work accounts), then an
- * email and password (EmailSignIn), on the page's taped sign, with the small print under it. The sign-in screen is this on its
- * own; a join link shows it in place, so the code survives. `next` is where
- * signing in leads (the front door's choice, or the join link): the line
- * under the heading names it, and the web comes back from Google or
- * Microsoft carrying it (core's googleReturn). `failed` says one of them
- * already turned the web back once, which the page can't tell apart. On
+ * Sign-in: Apple then Google on iOS, Google elsewhere, then an email and
+ * password (EmailSignIn), on the page's taped sign, with the small print
+ * under it. Microsoft is off until Jonz is a verified Microsoft publisher
+ * (docs/brand/README.md). The sign-in screen is this on its own; a join link
+ * shows it in place, so the code survives. `next` is where signing in leads
+ * (the front door's choice, or the join link): the line under the heading
+ * names it, and the web comes back from Google carrying it (core's
+ * googleReturn). `failed` says Google already turned the web back once. On
  * staging, the demo house's housemates follow (DemoSignIn).
  */
 export function SignInPanel({
@@ -62,7 +61,7 @@ export function SignInPanel({
     setBusy(provider);
     setFailed(null);
     try {
-      // Redirected: the page is leaving for Google or Microsoft, so stay busy.
+      // Redirected: the page is leaving for Google, so stay busy.
       if ((await signIn()) !== 'redirected') setBusy(null);
     } catch (reason) {
       console.warn(`${provider} sign-in failed`, reason);
@@ -106,21 +105,10 @@ export function SignInPanel({
               label={words('door.signIn.google')}
               busyLabel={words('door.signIn.googleBusy')}
               busy={busy === 'Google'}
-              // Apple's own button is outside the row: these hold still while it signs in.
+              // Apple's own button is outside the row: this holds still while it signs in.
               disabled={appleWaits}
               onPress={() => void attempt('Google', () => signInWithGoogle(googleReturn(next)))}
               testID="google-sign-in"
-            />
-
-            <Button
-              variant="outline"
-              icon={MicrosoftIcon}
-              label={words('door.signIn.microsoft')}
-              busyLabel={words('door.signIn.microsoftBusy')}
-              busy={busy === 'Microsoft'}
-              disabled={appleWaits}
-              onPress={() => void attempt('Microsoft', () => signInWithMicrosoft(googleReturn(next)))}
-              testID="microsoft-sign-in"
             />
           </ButtonRow>
 

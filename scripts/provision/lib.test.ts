@@ -77,6 +77,15 @@ describe("auth settings", () => {
     });
   });
 
+  it("keeps Microsoft off, and notices it left on", () => {
+    expect(authSettings(CONFIG, GOOGLE, EMAILS)).toMatchObject({ external_azure_enabled: false });
+    const read = { ...SMTP, ...authSettings(CONFIG, null, EMAILS) };
+    expect(authProblems(read, CONFIG, null, EMAILS)).toEqual([]);
+    expect(authProblems({ ...read, external_azure_enabled: true }, CONFIG, null, EMAILS)).toEqual([
+      "Microsoft sign-in is on, but stays off until Jonz is a verified Microsoft publisher",
+    ]);
+  });
+
   it("turns on Turnstile with its secret, leaves it alone without one, and notices it off", () => {
     expect(authSettings(CONFIG, null, EMAILS, "turnstile-secret")).toMatchObject({
       security_captcha_enabled: true,
@@ -388,28 +397,27 @@ describe("the run's summary", () => {
 
 describe("staging", () => {
   const google = { clientId: "web.apps.googleusercontent.com", secret: "s" };
-  const azure = { clientId: "azure-id", secret: "a" };
 
   it("lets staging and every preview of the web build sign in, with demo passwords", () => {
-    const body = stagingAuthSettings(CONFIG, { google, azure });
+    const body = stagingAuthSettings(CONFIG, { google });
     expect(body.site_url).toBe("https://staging.jonz.app");
     expect(body.uri_allow_list.split(",")).toEqual([
       "https://staging.jonz.app/**",
       "https://*-glynfincks-projects.vercel.app/**",
       "jonz://**",
     ]);
-    expect(body).toMatchObject({ external_email_enabled: true, mailer_autoconfirm: false, external_google_enabled: true, external_azure_enabled: true });
-    expect(stagingAuthProblems(body, CONFIG, { google, azure })).toEqual([]);
-    expect(stagingAuthSettings(CONFIG, { google: null, azure: null })).not.toHaveProperty("external_google_enabled");
+    expect(body).toMatchObject({ external_email_enabled: true, mailer_autoconfirm: false, external_google_enabled: true, external_azure_enabled: false });
+    expect(stagingAuthProblems(body, CONFIG, { google })).toEqual([]);
+    expect(stagingAuthSettings(CONFIG, { google: null })).not.toHaveProperty("external_google_enabled");
   });
 
   it("says what's wrong with staging's sign-in as read back", () => {
-    const body = { ...stagingAuthSettings(CONFIG, { google, azure: null }), external_email_enabled: false, mailer_autoconfirm: true, uri_allow_list: "https://staging.jonz.app/**" };
-    expect(stagingAuthProblems(body, CONFIG, { google, azure })).toEqual([
+    const body = { ...stagingAuthSettings(CONFIG, { google }), external_email_enabled: false, mailer_autoconfirm: true, external_azure_enabled: true, uri_allow_list: "https://staging.jonz.app/**" };
+    expect(stagingAuthProblems(body, CONFIG, { google })).toEqual([
       "redirect URLs don't include https://*-glynfincks-projects.vercel.app/**",
       "email and password sign-in is off, so the demo housemates can't sign in",
       "email sign-ups are confirmed without an email",
-      "Microsoft sign-in is off",
+      "Microsoft sign-in is on, but stays off until Jonz is a verified Microsoft publisher",
     ]);
   });
 

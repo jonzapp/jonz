@@ -11,7 +11,7 @@ const SMALLEST = 24;
 
 /**
  * A housemate on a round plate: the photo from the account they signed in
- * with (Google's, or Microsoft's), found by `userId` among the house's
+ * with (Google's), found by `userId` among the house's
  * people. Without one, or while it won't load, their initials: theirs on the
  * neutral tint, yours on an ink plate with light letters (never
  * amber). 32 in a row's leading slot, 24 in a header, and never smaller

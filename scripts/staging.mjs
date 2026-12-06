@@ -17,7 +17,6 @@
 //   SUPABASE_ACCESS_TOKEN, VERCEL_TOKEN      always
 //   STAGING_DEMO_PASSWORD                    the demo housemates' password (--seed, --reset)
 //   GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET   Google sign-in, the same client as production
-//   AZURE_CLIENT_ID, AZURE_CLIENT_SECRET     Microsoft sign-in, the same app as production
 //
 // The "Staging" workflow (.github/workflows/staging.yml) runs it from a phone.
 import { randomBytes } from "node:crypto";
@@ -112,7 +111,7 @@ const supa = (method, route, body) => call("https://api.supabase.com", SUPABASE_
 const vercel = (method, route, body) =>
   call("https://api.vercel.com", VERCEL_TOKEN, method, `${route}${route.includes("?") ? "&" : "?"}teamId=${C.vercel.teamId}`, body);
 const pair = (id, key) => (env[id] && env[key] ? { clientId: env[id].trim(), secret: env[key].trim() } : null);
-const providers = { google: pair("GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET"), azure: pair("AZURE_CLIENT_ID", "AZURE_CLIENT_SECRET") };
+const providers = { google: pair("GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET") };
 const password = SEED ? mask(need("STAGING_DEMO_PASSWORD")) : null;
 
 say(`Staging for ${C.app} → ${stagingUrl(C)}${CHECK_ONLY ? " (check only)" : RESET ? " (reset)" : ""}`);
@@ -217,16 +216,14 @@ if (!CHECK_ONLY) await supa("PATCH", `/v1/projects/${ref}/config/auth`, stagingA
 const authProblems = stagingAuthProblems(await supa("GET", `/v1/projects/${ref}/config/auth`), C, providers);
 for (const p of authProblems) fail(p);
 if (authProblems.length === 0) {
-  pass(`site URL ${stagingUrl(C)}, previews may sign in, demo passwords on${providers.google ? ", Google on" : ""}${providers.azure ? ", Microsoft on" : ""}`);
+  pass(`site URL ${stagingUrl(C)}, previews may sign in, demo passwords on${providers.google ? ", Google on" : ""}`);
 }
 const callback = `${supabaseUrl}/auth/v1/callback`;
 if (!providers.google) todo.push({ title: "Google sign-in on staging: add GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET (production's client) as repository secrets, then run this again" });
-if (!providers.azure) todo.push({ title: "Microsoft sign-in on staging: add AZURE_CLIENT_ID and AZURE_CLIENT_SECRET (production's app) as repository secrets, then run this again" });
 todo.push({
-  title: "Once, by hand: let staging's sign-in callback through Google and Microsoft",
+  title: "Once, by hand: let staging's sign-in callback through Google",
   steps: [
     { text: "Google: the Web client → Authorised redirect URIs → add the callback below", url: "https://console.cloud.google.com/auth/clients" },
-    { text: "Microsoft: the Jonz app → Authentication → Web redirect URIs → add the callback below", url: "https://entra.microsoft.com/#view/Microsoft_AAD_RegisteredApps/ApplicationsListBlade" },
   ],
   values: [["Callback", [callback]]],
 });

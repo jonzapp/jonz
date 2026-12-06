@@ -21,9 +21,10 @@ test("the front door leads to Google sign-in through Supabase", async ({ page })
   await expect(page).toHaveURL(/\/signin\?next=%2Fhouse%2Fnew$/);
   await expect(page.getByText(words('door.welcome.startReason'))).toBeVisible();
 
-  // The web offers Google and Microsoft; Apple is for the iOS app.
+  // The web offers Google; Apple is for the iOS app, and Microsoft is off
+  // until Jonz is a verified Microsoft publisher.
   await expect(page.getByText(words('door.signIn.sameAccount'))).toBeVisible();
-  await expect(page.getByRole("button", { name: words('door.signIn.microsoft') })).toBeVisible();
+  await expect(page.getByRole("button", { name: /Microsoft/ })).toHaveCount(0);
   await page.route(/\/auth\/v1\/authorize/, (route) =>
     route.fulfill({ status: 200, contentType: "text/html", body: "<p>Google would be here</p>" }),
   );

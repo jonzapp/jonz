@@ -16,7 +16,6 @@ name: Staging
 #     SUPABASE_ACCESS_TOKEN, VERCEL_TOKEN        always
 #     STAGING_DEMO_PASSWORD                      seeding and resetting
 #     GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET     Google sign-in (optional)
-#     AZURE_CLIENT_ID, AZURE_CLIENT_SECRET       Microsoft sign-in (optional)
 on:
   push:
     branches: [main]
@@ -107,8 +106,6 @@ jobs:
           STAGING_DEMO_PASSWORD: ${{ secrets.STAGING_DEMO_PASSWORD }}
           GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
           GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
-          AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
-          AZURE_CLIENT_SECRET: ${{ secrets.AZURE_CLIENT_SECRET }}
           ACTION: ${{ inputs.action }}
           # Staging's public address and publishable key, as its web build has them.
           SUPABASE_URL: https://twnxdsxvudfodcbdgxpp.supabase.co

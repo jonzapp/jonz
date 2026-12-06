@@ -13,7 +13,7 @@ export function pageTitle(page?: string): string {
   return page ? `${page} · ${APP_NAME}` : APP_NAME;
 }
 
-export type SignInProvider = "Google" | "Apple" | "Microsoft";
+export type SignInProvider = "Google" | "Apple";
 
 /** A house's screens, in the order the tabs and the sidebar show them. */
 export const SECTIONS = ["today", "week", "wall", "table", "stake", "house"] as const;

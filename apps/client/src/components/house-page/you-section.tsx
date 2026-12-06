@@ -299,7 +299,7 @@ function NameSheet({
 }
 
 /**
- * A password beside Google, Microsoft or Apple, or a new one: one field and
+ * A password beside Google or Apple, or a new one: one field and
  * Save. Supabase holds it; the next sign-in by email uses it.
  */
 function PasswordSheet({

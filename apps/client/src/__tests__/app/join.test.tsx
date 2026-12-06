@@ -15,7 +15,6 @@ jest.mock('@/api/auth', () => ({
   appleSignInAvailable: jest.fn(async () => false),
   signInWithApple: jest.fn(),
   signInWithGoogle: jest.fn(),
-  signInWithMicrosoft: jest.fn(),
 }));
 jest.mock('@/hooks/use-membership', () => ({ useMembership: jest.fn() }));
 

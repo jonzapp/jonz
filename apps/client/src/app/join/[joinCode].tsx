@@ -38,7 +38,7 @@ export default function Join() {
   const [problem, setProblem] = useState<string | null>(null);
   // Signed out: the house as its link names it (null: the link opens nothing; 'none': not to be named, or unread).
   const [preview, setPreview] = useState<InvitePreview | null | 'none' | undefined>(undefined);
-  // The invite's button was pressed; coming back from Google or Microsoft refused is already past it.
+  // The invite's button was pressed; coming back from Google refused is already past it.
   const [signingIn, setSigningIn] = useState(Boolean(error));
 
   useEffect(() => {

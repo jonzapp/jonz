@@ -22,7 +22,7 @@ Please give it time to be fixed before you talk about it publicly.
   routes, the clock and the engine.
 
 Out of scope: denial of service, spam, social engineering, and problems in
-Supabase, Vercel, Stripe, Google or Microsoft themselves (report those to
+Supabase, Vercel, Stripe, Google or Apple themselves (report those to
 them). Please test only against a house you made yourself, never against
 other people's data.
 
