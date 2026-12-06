@@ -1,15 +1,17 @@
-import { createContext, useContext, useRef, useState, type ReactNode } from 'react';
+import { createContext, useContext, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import {
   RefreshControl,
   ScrollView,
   StyleSheet,
   useWindowDimensions,
   View,
+  type HostInstance,
   type LayoutChangeEvent,
   type ScrollViewInstance,
 } from 'react-native';
 
 import { nearEnd } from '@/components/near-end';
+import { onRoomChange } from '@/components/slide-panel';
 import { TourScrollContext } from '@/components/tour/tour-spot';
 import { ASIDE, COLUMNS_MIN, CONTENT_MAX, FILL_MAX, GUTTER, RAIL, SECTION_GAP, useTheme, WIDE } from '@/theme';
 
@@ -42,7 +44,7 @@ export function useContentWidth(): number {
   return useContext(ContentWidth);
 }
 
-/** Whether this page is in two columns: one that spreads, on a page at least COLUMNS_MIN wide. */
+/** Whether this page is in two columns: one that spreads, on a laptop, on a page at least COLUMNS_MIN wide. */
 export function useColumns(): boolean {
   return useContext(TwoColumns);
 }
@@ -74,12 +76,13 @@ export function usePageHeight(): number | null {
  * between its children. On a phone it's centred; from WIDE it starts at the
  * page's leading edge, beside the rail and under the title bar's Title, as a
  * desktop app's pages do. A page that `spreads` (Today, Week, House) fills
- * the page instead once the page itself is COLUMNS_MIN wide, a laptop's
- * beside the rail, and its content lays itself out in Columns. The page
- * measures itself, so it goes back to one column when something beside it
- * (the chat with Jonz) takes the room; on a laptop that one column still
- * fills the room, as a page that `fills` does, so it never stops short of
- * the chat with the room blank beside it. In two columns each scrolls on its
+ * the page instead on a laptop once the page itself is COLUMNS_MIN wide,
+ * and its content lays itself out in Columns. The page measures itself, so
+ * when something docks beside it (the chat with Jonz) its main column gives
+ * up the room, down to a small phone's width, and only past that does it go
+ * to one column; on a laptop that one column still fills the room, as a
+ * page that `fills` does, so it never stops short of the chat with the room
+ * blank beside it. In two columns each scrolls on its
  * own (Columns), so the page itself holds still under the title bar. The
  * title bar keeps clear of the notch; the tabs keep clear of the home bar.
  *
@@ -117,11 +120,22 @@ export function Screen({
   // How tall its scrolling part is, for a column beside a list that stays in view.
   const [height, setHeight] = useState<number | null>(null);
   const width = measured ?? roomFor(windowWidth);
-  const two = spreads && width >= COLUMNS_MIN;
+  const two = spreads && windowWidth >= WIDE && width >= COLUMNS_MIN;
   // From WIDE a page that fills, or one that spreads with no room for its panel, runs its content across the room.
   const filling = (fills || spreads) && !two && windowWidth >= WIDE;
   const max = two ? undefined : filling ? FILL_MAX : maxWidth;
-  const onLayout = spreads || filling ? (e: LayoutChangeEvent) => setMeasured(e.nativeEvent.layout.width) : undefined;
+  const measures = spreads || filling;
+  const onLayout = measures ? (e: LayoutChangeEvent) => setMeasured(e.nativeEvent.layout.width) : undefined;
+  // When a panel beside the page has taken or given back its room, the page measures itself in that same frame (the
+  // web's onLayout comes a frame after the paint), so it never paints a frame laid out for the old room.
+  const self = useRef<HostInstance>(null);
+  useLayoutEffect(() => {
+    if (!measures) return;
+    return onRoomChange(() => {
+      const box = (self.current as unknown as { getBoundingClientRect?: () => { width: number } } | null)?.getBoundingClientRect?.();
+      if (box && box.width > 0) setMeasured(box.width);
+    });
+  }, [measures]);
   // What a page that fills has to lay out in: the room less its gutters, up to FILL_MAX.
   const filled = filling ? Math.min(width - 2 * GUTTER, FILL_MAX) : null;
   // A tour scrolls a spot on this page into view through it.
@@ -131,7 +145,7 @@ export function Screen({
       <TwoColumns.Provider value={two}>
         <PageWidth.Provider value={two ? width : null}>
           <Filled.Provider value={filled}>
-            <View testID={testID} onLayout={onLayout} style={[styles.screen, { backgroundColor: colors.background }]}>
+            <View ref={self} testID={testID} onLayout={onLayout} style={[styles.screen, { backgroundColor: colors.background }]}>
               {bar}
               <ScrollView
                 ref={scroll}

@@ -2,6 +2,7 @@ import { useState, type ReactNode, type RefObject } from 'react';
 import { Modal, StyleSheet, useWindowDimensions, View, type HostInstance } from 'react-native';
 
 import { measureBox } from '@/components/measure-box';
+import { Arrive } from '@/components/motion';
 import { floatShadow, GROUP_RADIUS, SPACE, useTheme, WIDE } from '@/theme';
 
 /** How wide a dropped menu is beside the page. */
@@ -111,7 +112,8 @@ export function DropMenu({
           style={StyleSheet.absoluteFill}
           testID={testID ? `${testID}-away` : undefined}
         />
-        <View
+        <Arrive
+          from="above"
           testID={testID ? `${testID}-menu` : undefined}
           style={[
             styles.menu,
@@ -120,7 +122,7 @@ export function DropMenu({
           ]}
         >
           {children}
-        </View>
+        </Arrive>
       </View>
     </Modal>
   );

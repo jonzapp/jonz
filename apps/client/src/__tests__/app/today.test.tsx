@@ -971,15 +971,23 @@ describe('on a laptop', () => {
     expect(within(glance).getByRole('link', { name: new RegExp(words('today.page.seeWeek')) })).toBeOnTheScreen();
   });
 
-  it('still fills the room with no space for the panel: Next up across it, the rest of your week beside the week', async () => {
+  it('keeps its panel on a small laptop, its main column narrower', async () => {
+    // 1100 less the rail is 868: room for the panel and, beside it, a main column a little wider than a phone (408).
     (useWindowDimensions as jest.Mock).mockReturnValue({ ...LAPTOP, width: 1100 });
     await open();
+    expect(within(screen.getByTestId('column-main')).getByTestId('next-up')).toBeOnTheScreen();
+    expect(within(screen.getByTestId('column-side')).getByTestId('week-glance')).toBeOnTheScreen();
+  });
+
+  it('goes to one column, in the phone’s order, when the chat leaves no room for the panel', async () => {
+    await open();
+    // A smaller laptop's 1280, less the rail and the chat docked beside the page: no room for the panel, nor for two
+    // columns side by side, so the page is one column up to the chat, in the phone's order.
+    await fireEvent(screen.getByTestId('today-screen'), 'layout', { nativeEvent: { layout: { x: 0, y: 0, width: 648, height: 800 } } });
     expect(screen.queryByTestId('columns')).toBeNull();
-    // Next up runs across the page, over the pair.
-    expect(within(screen.getByTestId('today-pair')).queryByTestId('next-up')).toBeNull();
+    expect(screen.queryByTestId('today-pair')).toBeNull();
     expect(screen.getByTestId('next-up')).toBeOnTheScreen();
-    expect(within(screen.getByTestId('today-pair-start')).getByTestId('rest-of-week')).toBeOnTheScreen();
-    expect(within(screen.getByTestId('today-pair-end')).getByTestId('week-glance')).toBeOnTheScreen();
+    expect(screen.getByTestId('rest-of-week')).toBeOnTheScreen();
   });
 });
 

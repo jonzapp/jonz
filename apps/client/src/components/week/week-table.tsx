@@ -6,7 +6,7 @@ import { Avatar } from '@/components/avatar';
 import { Group, GroupItem } from '@/components/group';
 import { DoneFold, useJohnRow, type JohnRowContext } from '@/components/john-row';
 import { Row } from '@/components/row';
-import { TableHead, type TableColumn } from '@/components/table';
+import { TableHead, tableWidth, type TableColumn } from '@/components/table';
 import { Body } from '@/components/text';
 import { LEADING, SPACE, TABULAR } from '@/theme';
 import { useWords } from '@/hooks/use-words';
@@ -15,6 +15,10 @@ import { useWords } from '@/hooks/use-words';
 const WHO = 112;
 const POINTS = 40;
 const STATUS = 120;
+/** Each column's size, named in useWeekColumns. */
+const SIZES = { tick: { width: LEADING }, john: { flex: 1 }, who: { width: WHO }, points: { width: POINTS }, status: { width: STATUS } };
+/** The room the table needs: with less (the main column beside the chat with Jonz), Week lists its Johns as a phone does. */
+export const WEEK_TABLE_MIN = tableWidth(Object.values(SIZES));
 
 /**
  * The laptop's Week: one row per John, the whole house in one group, within
@@ -49,11 +53,11 @@ export function WeekTable({ rows, folded, context }: { rows: BoardItem[]; folded
 function useWeekColumns(): TableColumn[] {
   const words = useWords();
   return [
-    { key: 'tick', label: '', width: LEADING },
-    { key: 'john', label: words('week.table.columns.john'), flex: 1 },
-    { key: 'who', label: words('week.table.columns.who'), width: WHO },
-    { key: 'points', label: words('week.table.columns.points'), width: POINTS, end: true },
-    { key: 'status', label: words('week.table.columns.status'), width: STATUS, end: true },
+    { key: 'tick', label: '', ...SIZES.tick },
+    { key: 'john', label: words('week.table.columns.john'), ...SIZES.john },
+    { key: 'who', label: words('week.table.columns.who'), ...SIZES.who },
+    { key: 'points', label: words('week.table.columns.points'), ...SIZES.points, end: true },
+    { key: 'status', label: words('week.table.columns.status'), ...SIZES.status, end: true },
   ];
 }
 

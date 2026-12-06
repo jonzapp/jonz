@@ -191,18 +191,17 @@ test("each place spreads out on a laptop, and a narrow window keeps the phone's 
   await runsToThePanel(today);
   await shoot(page, "today");
   await noScrollbars(page);
-  // Beside the chat with Jonz there's no room for the panel, but the page still fills the room up to the chat: Next up
-  // across it, then the rest of your week beside the week, never one phone-wide column with the room blank beside it.
+  // The chat with Jonz pushes the page over: the panel keeps its width against the chat, and the main column gives up
+  // the room, down to a phone's width, so nothing on the page moves to a new place.
   await today.getByTestId("ask-jonz").click();
   const chat = page.getByTestId("ask-panel");
   await expect(chat).toBeVisible();
-  await expect(today.getByTestId("columns")).toHaveCount(0);
-  await expect(today.getByTestId("today-pair").getByTestId("next-up")).toHaveCount(0);
-  await expect(today.getByTestId("today-pair-start").getByTestId("rest-of-week")).toBeVisible();
-  await expect(today.getByTestId("today-pair-end").getByTestId("week-glance")).toBeVisible();
-  await acrossTheColumn(today.getByTestId("next-up"), today.getByTestId("today-pair"));
+  await expect(today.getByTestId("column-main").getByTestId("next-up")).toBeVisible();
+  await expect(today.getByTestId("column-side").getByTestId("week-glance")).toBeVisible();
   const chatEdge = (await chat.boundingBox())?.x ?? 0;
-  expect(Math.abs(rightOf(await today.getByTestId("today-pair-end").boundingBox()) - (chatEdge - 16))).toBeLessThan(2);
+  expect(Math.abs(rightOf(await today.getByTestId("column-side").boundingBox()) - chatEdge)).toBeLessThan(2);
+  expect((await today.getByTestId("column-main").boundingBox())?.width ?? 0).toBeGreaterThanOrEqual(320);
+  await runsToThePanel(today);
   await shoot(page, "today-ask");
   await today.getByTestId("ask-jonz").click();
   await expect(chat).toHaveCount(0);
@@ -218,11 +217,16 @@ test("each place spreads out on a laptop, and a narrow window keeps the phone's 
   await runsToThePanel(week);
   await shoot(page, "week");
   await noScrollbars(page);
-  // Beside the chat with Jonz, Week's one column runs up to the chat too.
+  // Beside the chat with Jonz, Week keeps its two columns too; its Johns, with no room left for the table, are the
+  // phone's groups, one a person.
   await week.getByTestId("ask-jonz").click();
   await expect(chat).toBeVisible();
-  await expect(week.getByTestId("columns")).toHaveCount(0);
-  expect(Math.abs(rightOf(await week.getByTestId("week-table").boundingBox()) - (chatEdge - 16))).toBeLessThan(2);
+  await expect(week.getByTestId("column-side").getByTestId("house-table")).toBeVisible();
+  await expect(week.getByTestId("week-table")).toHaveCount(0);
+  await expect(week.getByTestId("column-main").getByTestId(`person-${userId}`)).toBeVisible();
+  expect(Math.abs(rightOf(await week.getByTestId("column-side").boundingBox()) - chatEdge)).toBeLessThan(2);
+  await runsToThePanel(week);
+  await shoot(page, "week-ask");
   await week.getByTestId("ask-jonz").click();
   await expect(chat).toHaveCount(0);
 

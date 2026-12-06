@@ -751,9 +751,20 @@ describe('on a laptop', () => {
     expect(side.getByTestId('week-record')).toBeOnTheScreen();
   });
 
-  it('stays in one column at the narrowest laptop, where the rail leaves too little room', async () => {
+  it('keeps its two columns on a small laptop, its Johns in the phone’s groups where the table won’t fit', async () => {
+    // 1100 less the rail is 868: room for the panel and, beside it, a main column a little wider than a phone (408).
     (useWindowDimensions as jest.Mock).mockReturnValue({ ...LAPTOP, width: 1100 });
     await open();
+    const main = within(screen.getByTestId('column-main'));
+    expect(main.queryByTestId('week-table')).toBeNull();
+    expect(main.getByTestId('person-priya')).toBeOnTheScreen();
+    expect(await within(screen.getByTestId('column-side')).findByTestId('house-table')).toBeOnTheScreen();
+  });
+
+  it('goes to one column when the chat with Jonz leaves no room for the panel', async () => {
+    await open();
+    // A smaller laptop's 1280, less the rail and the chat docked beside the page.
+    await fireEvent(screen.getByTestId('week-screen'), 'layout', { nativeEvent: { layout: { x: 0, y: 0, width: 648, height: 800 } } });
     expect(screen.queryByTestId('columns')).toBeNull();
     expect(screen.getByTestId('week-table')).toBeOnTheScreen();
     expect(screen.queryByTestId('house-table')).toBeNull();

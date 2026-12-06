@@ -12,6 +12,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { SlidePanel } from '@/components/slide-panel';
 import { Lead, Meta } from '@/components/text';
 import { AskPanelContext } from '@/hooks/use-ask-jonz';
 import { GUTTER, INSET, PANEL, RADIUS, RAIL, SECTION_GAP, SPACE, TAP, TITLE_BAR, useTheme, WIDE, WORKSPACE_MIN } from '@/theme';
@@ -40,7 +41,8 @@ export function useHouseWorkspace(): Workspace {
 /**
  * House on a laptop: the page, and a panel down the right where a page
  * opens what a phone puts in a sheet (a John's details), so the page stays
- * in view and the next John is one click away. House's own page leads to
+ * in view and the next John is one click away. The panel slides in and out
+ * from the window's edge, pushing the page over (`SlidePanel`). House's own page leads to
  * the rest, each with its way back, as on a phone. The House tab measures
  * itself, so a narrow window (or the chat with Jonz beside it) keeps the
  * phone's sheets.
@@ -51,7 +53,9 @@ export function HouseWorkspace({ children }: { children: ReactNode }) {
   const wide = windowWidth >= WIDE;
   // Until the tab has measured itself, the window less the rail.
   const [width, setWidth] = useState<number | null>(null);
+  // What the panel shows, kept while it slides away after it's closed.
   const [panel, setPanel] = useState<PanelContent | null>(null);
+  const [panelOpen, setPanelOpen] = useState(false);
   const pathname = usePathname();
   const roomy = wide && (width ?? windowWidth - RAIL) >= WORKSPACE_MIN;
   // One panel down the right at a time: opening a John closes the chat with Jonz, and opening the chat closes the John.
@@ -61,7 +65,7 @@ export function HouseWorkspace({ children }: { children: ReactNode }) {
 
   // A panel belongs to the page that opened it.
   const [openedOn, setOpenedOn] = useState(pathname);
-  if (panel && (openedOn !== pathname || askOpen)) setPanel(null);
+  if (panelOpen && (openedOn !== pathname || askOpen)) setPanelOpen(false);
 
   const value = useMemo<Workspace>(
     () => ({
@@ -71,8 +75,9 @@ export function HouseWorkspace({ children }: { children: ReactNode }) {
               closeAsk?.(false);
               setOpenedOn(pathname);
               setPanel(content);
+              setPanelOpen(true);
             },
-            close: () => setPanel(null),
+            close: () => setPanelOpen(false),
           }
         : null,
     }),
@@ -87,9 +92,9 @@ export function HouseWorkspace({ children }: { children: ReactNode }) {
         onLayout={wide ? (e: LayoutChangeEvent) => setWidth(e.nativeEvent.layout.width) : undefined}
       >
         <View style={styles.page}>{children}</View>
-        {roomy && panel ? (
-          <SidePanel content={panel} onClose={() => setPanel(null)} border={colors.border} />
-        ) : null}
+        <SlidePanel open={roomy && panelOpen && panel !== null} width={PANEL}>
+          {panel ? <SidePanel content={panel} onClose={() => setPanelOpen(false)} border={colors.border} /> : null}
+        </SlidePanel>
       </View>
     </WorkspaceContext.Provider>
   );
@@ -145,7 +150,7 @@ const styles = StyleSheet.create({
   row: { flex: 1, flexDirection: 'row' },
   page: { flex: 1, minWidth: 0 },
   pressed: { opacity: 0.6 },
-  panel: { width: PANEL, borderLeftWidth: StyleSheet.hairlineWidth },
+  panel: { flex: 1, borderLeftWidth: StyleSheet.hairlineWidth },
   panelBar: {
     minHeight: TITLE_BAR,
     flexDirection: 'row',

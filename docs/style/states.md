@@ -109,9 +109,40 @@ it.
 
 ## Motion
 
-Short and gentle (about 200ms), only to show where something came from or
-went. It switches off when the phone asks for reduced motion. (**New**)
-*Backed by* the HIG's Reduce Motion and WCAG 2.3.3.
+Short and gentle, only to show where something came from or went, or how
+much there is. Nothing moves for its own sake, and words never do. (Glyn
+picked motion B, 6 Dec)
+
+- **A panel slides in from the window's edge** and pushes the page over as
+  it comes, over 200ms (`SLIDE`): the chat with Jonz, the owner's Ask Jonz,
+  and a John or kind being edited beside the John list. Closing, it slides
+  back off the same way and the page follows it (`SlidePanel`). The page is
+  never covered, and never drawn laid out for the room it had a frame
+  before.
+- **Bars fill in the first time they show:** a progress fill grows from
+  nothing to its part, Week's summary bar grows from the left, and a row of
+  week bars (Today's weeks, a Track record row) rises one bar after
+  another, oldest first, the whole row in within about half a second
+  (`GROW`, `useFirstShow`, `wave` in `components/motion.tsx`). After that a
+  fill moves to its new part in 300ms; coming back to a page doesn't play
+  it again.
+- **A menu drops from its button** (150ms, `DROP`) and **a message rises
+  from the foot** (200ms, `RISE`), fading in as they come (`Arrive`).
+- **A tick box pops** into place as it's ticked, not when it shows already
+  ticked (`usePop`).
+- **Words, rows, lists, a John's status and changing page hold still.** A
+  phone pushes its pages as the phone does; a laptop changes the page in
+  place.
+- **Reduced motion stills all of it** (the phone's or the browser's
+  setting, read once for the whole app by `useReduceMotion`): a panel is
+  simply there, a bar at its length. The end-to-end tests ask for reduced
+  motion, and `client-motion.spec.ts` checks the movement itself.
+
+*Backed by* the HIG's Motion and Reduce Motion, WCAG 2.3.3, IBM Carbon's
+motion (productive motion of 150 to 240ms, things entering one after
+another), Atlassian's motion guidance, and the charts in Apple Fitness,
+Apple Health and Duolingo, which grow in on first show. *Not* motion on
+every page change, or numbers counting up.
 
 ## Tours
 

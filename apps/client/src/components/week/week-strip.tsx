@@ -1,6 +1,8 @@
 import { monthAbbr, SPLIT_MARKS, withAlpha, type RecordMark, type RecordMonth } from '@app/core';
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Animated, StyleSheet, Text, View } from 'react-native';
+
+import { barGrowth, useFirstShow, wave } from '@/components/motion';
 
 import { useWords } from '@/hooks/use-words';
 import { HAIR, MARK_RADIUS, type Theme, useTheme } from '@/theme';
@@ -55,16 +57,22 @@ export interface StripCell {
   changed?: boolean;
 }
 
-/** One bar, flexed to its share of the line (or a key's fixed width). */
-function Bar({ cell, keyed = false }: { cell: StripCell | null; keyed?: boolean }) {
+/** One bar, flexed to its share of the line (or a key's fixed width); `grows` from the left as its row first shows. */
+function Bar({ cell, keyed = false, grows }: { cell: StripCell | null; keyed?: boolean; grows?: Animated.AnimatedInterpolation<number> }) {
   const theme = useTheme();
   if (cell === null) return <View style={styles.bar} />;
   const { fill, edge } = markColour(theme, cell.mark);
   return (
-    <View
+    <Animated.View
       aria-hidden
       testID={`bar-${cell.mark}`}
-      style={[keyed ? styles.keyBar : styles.bar, { backgroundColor: fill }, edge ? { borderWidth: 1.5, borderColor: edge } : null, cell.changed ? { opacity: CHANGED_FADE } : null]}
+      style={[
+        keyed ? styles.keyBar : styles.bar,
+        { backgroundColor: fill },
+        edge ? { borderWidth: 1.5, borderColor: edge } : null,
+        cell.changed ? { opacity: CHANGED_FADE } : null,
+        grows ? { transformOrigin: 'left', transform: [{ scaleX: grows }] } : null,
+      ]}
     />
   );
 }
@@ -114,12 +122,16 @@ export function WeekStrip({
   testID?: string;
 }) {
   const lines = stripLines(cells, columns, toCome);
+  // The weeks grow in one after another, oldest first, the first time the strip shows.
+  const { total, bar } = wave(lines.reduce((n, line) => n + line.length, 0));
+  const shown = useFirstShow(total);
+  let at = 0;
   return (
     <View style={styles.strip} aria-hidden testID={testID}>
       {lines.map((line, i) => (
         <View key={i} style={styles.line}>
           {line.map((cell, j) => (
-            <Bar key={j} cell={cell} />
+            <Bar key={j} cell={cell} grows={barGrowth(shown, bar(at++))} />
           ))}
         </View>
       ))}
@@ -135,24 +147,31 @@ export function WeekStrip({
  */
 export function MonthBars({ months, labels = false }: { months: readonly RecordMonth[]; labels?: boolean }) {
   const theme = useTheme();
+  // The months grow up one after another, oldest first, the first time they show.
+  const { total: growing, bar } = wave(months.length);
+  const shown = useFirstShow(growing);
   return (
     <View style={styles.strip} aria-hidden testID="month-bars">
       {labels ? <MonthLabels months={months} /> : null}
       <View style={styles.line}>
-        {months.map(({ month, parts }) => {
+        {months.map(({ month, parts }, i) => {
           const total = SPLIT_MARKS.reduce((n, m) => n + (parts[m] ?? 0), 0);
           return (
-            <View
+            <Animated.View
               key={month}
               testID="month-bar"
-              style={[styles.month, total === 0 ? { backgroundColor: markColour(theme, 'none').fill } : null]}
+              style={[
+                styles.month,
+                total === 0 ? { backgroundColor: markColour(theme, 'none').fill } : null,
+                { transformOrigin: 'bottom', transform: [{ scaleY: barGrowth(shown, bar(i)) }] },
+              ]}
             >
               {SPLIT_MARKS.map((m) =>
                 parts[m] ? (
                   <View key={m} testID={`part-${m}`} style={{ flex: parts[m]! / total, backgroundColor: markColour(theme, m).fill }} />
                 ) : null,
               )}
-            </View>
+            </Animated.View>
           );
         })}
       </View>

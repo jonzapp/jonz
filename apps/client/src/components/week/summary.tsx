@@ -1,8 +1,10 @@
 import { withAlpha, type WeekPart, type WeekSummary } from '@app/core';
-import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Animated, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+
+import { barGrowth, useFirstShow } from '@/components/motion';
 
 import { Meta, RowTitle } from '@/components/text';
-import { HAIR, INSET, MARK_GAP, MARK_RADIUS, RADIUS, SPACE, TAP, type Theme, useTheme } from '@/theme';
+import { GROW, HAIR, INSET, MARK_GAP, MARK_RADIUS, RADIUS, SPACE, TAP, type Theme, useTheme } from '@/theme';
 import { useWords } from '@/hooks/use-words';
 
 /**
@@ -48,6 +50,8 @@ export function WeekSummaryBar({
   const theme = useTheme();
   const { colors, type } = theme;
   const shown = summary.parts.filter((p) => p.count > 0);
+  // The bar grows in from the left the first time it shows.
+  const grows = barGrowth(useFirstShow(GROW));
   return (
     // A region on the web, named for what it sums up.
     <View accessibilityRole="summary" accessibilityLabel={words('week.summary.soFar')} testID="week-summary" style={styles.summary}>
@@ -57,21 +61,23 @@ export function WeekSummaryBar({
         </Meta>
       </View>
       <View accessible accessibilityRole="image" accessibilityLabel={summary.spoken} testID="week-bar" style={styles.bar}>
-        {shown.length === 0 ? (
-          <View style={[styles.segment, { backgroundColor: partColour(theme, 'toGo') }]} />
-        ) : (
-          shown.map((p) => (
-            <View
-              key={p.part}
-              testID={`bar-${p.part}`}
-              style={[
-                styles.segment,
-                { flexGrow: p.count, backgroundColor: partColour(theme, p.part) },
-                filter !== null && filter !== p.part && styles.faded,
-              ]}
-            />
-          ))
-        )}
+        <Animated.View testID="week-bar-grows" style={[styles.grows, { transform: [{ scaleX: grows }] }]}>
+          {shown.length === 0 ? (
+            <View style={[styles.segment, { backgroundColor: partColour(theme, 'toGo') }]} />
+          ) : (
+            shown.map((p) => (
+              <View
+                key={p.part}
+                testID={`bar-${p.part}`}
+                style={[
+                  styles.segment,
+                  { flexGrow: p.count, backgroundColor: partColour(theme, p.part) },
+                  filter !== null && filter !== p.part && styles.faded,
+                ]}
+              />
+            ))
+          )}
+        </Animated.View>
       </View>
       {onFilter == null ? (
         <Meta numberOfLines={1} style={styles.parts} testID="week-parts">
@@ -150,6 +156,7 @@ const styles = StyleSheet.create({
   range: { flexShrink: 1 },
   bar: { flexDirection: 'row', gap: HAIR, height: BAR, marginTop: SPACE.sm, borderRadius: BAR / 2, overflow: 'hidden' },
   segment: { flexGrow: 1, flexBasis: 0 },
+  grows: { flex: 1, flexDirection: 'row', gap: HAIR, transformOrigin: 'left' },
   faded: { opacity: 0.3 },
   // Spread from the words' line to the bar's right end: the first part starts where the date and the bar
   // start, the last ends where the bar ends, as every key starts on the words' line (Glyn, 5 Dec).

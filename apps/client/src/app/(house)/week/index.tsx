@@ -5,7 +5,7 @@ import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { JohnRow, type JohnRowContext } from '@/components/john-row';
 import { PageTitle } from '@/components/page-title';
 import { WeekOutline } from '@/components/page-outlines';
-import { Columns, Screen, useColumns } from '@/components/screen';
+import { Columns, Screen, useColumns, useFilled } from '@/components/screen';
 import { Section } from '@/components/section';
 import { TextButton } from '@/components/text-button';
 import { type MenuPlace } from '@/components/drop-menu';
@@ -18,7 +18,7 @@ import { PersonSection } from '@/components/week/person-section';
 import { WeekSummaryBar } from '@/components/week/summary';
 import { WeekEmpty } from '@/components/week/week-empty';
 import { WeekMenu } from '@/components/week/week-menu';
-import { WeekTable } from '@/components/week/week-table';
+import { WEEK_TABLE_MIN, WeekTable } from '@/components/week/week-table';
 import { TourSpot } from '@/components/tour/tour-spot';
 import { Waiting } from '@/components/waiting';
 import { useHouse, type HouseView } from '@/hooks/use-house';
@@ -232,7 +232,9 @@ function WeekJohns({
   const words = useWords(view.snapshot.house.kind);
   const { snapshot, board } = view;
   const { userId } = context;
-  if (wide) {
+  // The table where its columns fit; in a column as narrow as a phone's (beside the chat with Jonz), the phone's groups.
+  const room = useFilled();
+  if (wide && (room === null || room >= WEEK_TABLE_MIN)) {
     return (
       <TourSpot id="week.everyone">
         <WeekTable {...weekList(oneRowPerJob(board.items, userId), shown)} context={context} />

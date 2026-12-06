@@ -1,4 +1,6 @@
-import { StyleSheet, View } from 'react-native';
+import { Animated, StyleSheet, View } from 'react-native';
+
+import { usePercent } from '@/components/motion';
 
 import { Meta, RowTitle } from '@/components/text';
 import { MARK_GAP, SPACE, useTheme } from '@/theme';
@@ -37,6 +39,8 @@ export function Progress({
   const part = max > 0 ? Math.min(1, Math.max(0, value / max)) : 0;
   const done = part >= 1 && !warn;
   const fill = warn ? colors.hazard : done ? colors.good : colors.foreground;
+  // Grows to its part the first time it shows, and moves when the part changes.
+  const grown = usePercent(Math.round(part * 100));
   return (
     <View style={styles.progress} testID={testID}>
       {label || amount ? (
@@ -55,7 +59,10 @@ export function Progress({
         style={[styles.track, { backgroundColor: colors.secondary }]}
         testID={testID ? `${testID}-bar` : undefined}
       >
-        <View style={[styles.fill, { width: `${Math.round(part * 100)}%`, backgroundColor: fill }]} testID={testID ? `${testID}-fill` : undefined} />
+        <Animated.View
+          style={[styles.fill, { width: grown.interpolate({ inputRange: [0, 100], outputRange: ['0%', '100%'] }), backgroundColor: fill }]}
+          testID={testID ? `${testID}-fill` : undefined}
+        />
       </View>
     </View>
   );
