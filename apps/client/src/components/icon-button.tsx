@@ -7,7 +7,9 @@ import { Button, type ButtonIcon } from '@/components/button';
  * or on. One size everywhere (an ICON_ONLY glyph in a TAP square) and one
  * look: no edge, or with `outline` the outline button's edge, never heavier.
  * `label` is what a screen reader says, so it is required. `expanded` is for
- * one that opens a panel or menu; `ink` for one on a coloured band.
+ * one that opens a panel or menu; `ink` for one on a coloured band; `keys`
+ * for one the keyboard also does (Ctrl B), shown after its name in the
+ * tooltip.
  */
 export function IconButton({
   icon,
@@ -19,6 +21,7 @@ export function IconButton({
   expanded,
   ink,
   hold,
+  keys,
   testID,
 }: {
   icon: ButtonIcon;
@@ -31,6 +34,8 @@ export function IconButton({
   ink?: string;
   /** Only a press held this long (ms) counts (Button's `hold`). */
   hold?: number;
+  /** The keys that do the same (Button's `keys`). */
+  keys?: string;
   testID?: string;
 }) {
   return (
@@ -45,6 +50,7 @@ export function IconButton({
       expanded={expanded}
       ink={ink}
       hold={hold}
+      keys={keys}
       testID={testID}
     />
   );

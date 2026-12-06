@@ -33,6 +33,7 @@ import AdminIndex from '@/app/admin/index';
 import NoticesPage from '@/app/admin/notices';
 import OverviewPage from '@/app/admin/overview';
 import { authStorage } from '@/api/storage';
+import { foldRail } from '@/hooks/use-rail';
 import { supabase } from '@/api/supabase';
 import { renderPages, untilRead } from '@/testing/pages';
 import { NOW } from '@/testing/clock';
@@ -161,6 +162,7 @@ const ROUTES = {
 };
 
 beforeEach(() => {
+  foldRail(false);
   (useWindowDimensions as jest.Mock).mockReturnValue(PHONE);
   jest.mocked(useColorScheme).mockReturnValue('light');
   jest.mocked(ownerStatus).mockResolvedValue({ owner: true, mfa: true, permissions: [...OWNER_PERMISSION_NAMES] });
@@ -496,6 +498,19 @@ describe('notices on a laptop', () => {
     expect(screen.getByTestId('notice-row-n1')).toHaveTextContent(/Jonz is slow right now.*Status.*Showing/);
     await fireEvent.press(within(screen.getByTestId('notice-row-n2')).getByRole('button'));
     expect(await within(screen.getByTestId('notice-side')).findByDisplayValue('Jonz is on iPhone and Android')).toBeVisible();
+  });
+
+  it('folds the rail to its tabs\' icons, each with its pages in small words under it, and Back to my house as its arrow', async () => {
+    await renderPages(ROUTES, '/admin/notices');
+    await untilRead(words);
+    const rail = screen.getByTestId('admin-rail');
+    await fireEvent.press(within(rail).getByRole('button', { name: words('common.shell.fold') }));
+    expect(within(rail).queryByText(words('admin.shell.signedInWithCode'))).toBeNull();
+    expect(within(rail).getByTestId('admin-nav-notices')).toBeSelected();
+    expect(within(rail).getByTestId('admin-group-send')).toHaveTextContent('Send');
+    expect(within(rail).getByRole('link', { name: words('admin.shell.backToHouse') })).toBeVisible();
+    await fireEvent.press(within(rail).getByRole('button', { name: words('common.shell.unfold') }));
+    expect(within(rail).getByText(words('admin.shell.signedInWithCode'))).toBeVisible();
   });
 });
 

@@ -63,6 +63,9 @@ export const NARROW = 360;
 /** The rail's width down the window's left, from WIDE. */
 export const RAIL = 232;
 
+/** The rail folded: its places' icons with their names under them, as a phone's tabs are. */
+export const RAIL_SLIM = 88;
+
 // Focus's layout, in points. A group or card starts GUTTER in from the page's
 // edge and its content INSET further in, so everything readable lines up on
 // one leading edge (32 on a phone): titles, section labels, rows' leading

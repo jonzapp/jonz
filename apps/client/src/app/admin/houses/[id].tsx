@@ -6,7 +6,8 @@ import { ownerHouse } from '@/api/houses';
 import { HOUSES_KEY, HousePanel } from '@/components/admin/house-panel';
 import { Screen } from '@/components/screen';
 import { TitleBar } from '@/components/title-bar';
-import { COLUMNS_MIN, RAIL, WIDE } from '@/theme';
+import { COLUMNS_MIN, WIDE } from '@/theme';
+import { useRailWidth } from '@/hooks/use-rail';
 import { useWords } from '@/hooks/use-words';
 
 /**
@@ -20,7 +21,8 @@ export default function HousePage() {
   const house = useQuery({ queryKey: [...HOUSES_KEY, 'house', id], queryFn: () => ownerHouse(id) });
   // On a laptop it opens beside the list, so the page never sits in one column with the room blank beside it.
   const windowWidth = useWindowDimensions().width;
-  const laptop = windowWidth >= WIDE && windowWidth - RAIL >= COLUMNS_MIN;
+  const rail = useRailWidth();
+  const laptop = windowWidth >= WIDE && windowWidth - rail >= COLUMNS_MIN;
   if (laptop) return <Redirect href={{ pathname: '/admin/houses', params: { open: id } }} />;
   return (
     <Screen

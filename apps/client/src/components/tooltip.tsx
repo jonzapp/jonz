@@ -1,3 +1,4 @@
+import { withAlpha } from '@app/core';
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import { Platform, StyleSheet, Text, useWindowDimensions, View, type HostInstance } from 'react-native';
 
@@ -6,6 +7,9 @@ import { floatShadow, FONT, MARK_RADIUS, SPACE, useTheme } from '@/theme';
 
 /** How long the mouse rests on an icon before its name shows. */
 export const TIP_DELAY = 500;
+
+/** The keys after the name are the label's own colour this much fainter, so the name reads first. */
+const KEYS_FADE = 0.7;
 
 /** Which way the label runs from the control's edge: from its left (`start`) or back from its right (`end`). */
 type Side = 'start' | 'end';
@@ -16,6 +20,8 @@ export interface TipControl {
   box: RefObject<HostInstance | null>;
   hovered: (on: boolean) => void;
   pressed: (on: boolean) => void;
+  /** The keys that do the same, after the name (Ctrl B). */
+  keys?: string;
 }
 
 /**
@@ -25,12 +31,13 @@ export interface TipControl {
  * a keyboard: a phone's screen reader already says the name, and a finger
  * has no hover. The label runs toward the middle of the window, so it never
  * runs off the side. It's aria-hidden, so a screen reader hears the name
- * once. Leaving, pressing or tabbing away puts it away. `on` is false for a
+ * once. Keys that do the same follow the name, lighter, as shadcn's
+ * sidebar tip shows its own. Leaving, pressing or tabbing away puts it away. `on` is false for a
  * control that shows its words. Gives the control's press, hover and focus
  * handlers, and the label to draw inside it.
  */
 export function useTooltip(label: string, control: TipControl) {
-  const { on, box, hovered, pressed } = control;
+  const { on, box, hovered, pressed, keys } = control;
   const win = useWindowDimensions();
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [side, setSide] = useState<Side | null>(null);
@@ -69,7 +76,7 @@ export function useTooltip(label: string, control: TipControl) {
     },
     onBlur: hide,
   };
-  return { handlers, tip: side ? <Tip text={label} side={side} /> : null };
+  return { handlers, tip: side ? <Tip text={label} keys={keys} side={side} /> : null };
 }
 
 /**
@@ -117,7 +124,7 @@ function fromKeyboard(event: unknown): boolean {
 }
 
 /** The label: the name in bold on ink, lifted as floating things are, under the control. */
-function Tip({ text, side }: { text: string; side: Side }) {
+function Tip({ text, keys, side }: { text: string; keys?: string; side: Side }) {
   const { colors, scheme, type } = useTheme();
   return (
     <View
@@ -129,6 +136,11 @@ function Tip({ text, side }: { text: string; side: Side }) {
       <Text numberOfLines={1} style={[type.meta, styles.words, { color: colors.background }]}>
         {text}
       </Text>
+      {keys ? (
+        <Text numberOfLines={1} style={[type.meta, styles.keys, { color: withAlpha(colors.background, KEYS_FADE) }]}>
+          {keys}
+        </Text>
+      ) : null}
     </View>
   );
 }
@@ -142,8 +154,11 @@ const styles = StyleSheet.create({
     paddingVertical: SPACE.xs / 2,
     borderRadius: MARK_RADIUS * 2,
     zIndex: 10,
+    flexDirection: 'row',
+    gap: SPACE.sm,
   },
   start: { left: 0 },
   end: { right: 0 },
   words: { fontFamily: FONT.bold },
+  keys: { fontFamily: FONT.regular },
 });

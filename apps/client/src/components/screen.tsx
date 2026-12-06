@@ -12,8 +12,9 @@ import {
 
 import { nearEnd } from '@/components/near-end';
 import { onRoomChange } from '@/components/slide-panel';
+import { useRailWidth } from '@/hooks/use-rail';
 import { TourScrollContext } from '@/components/tour/tour-spot';
-import { ASIDE, COLUMNS_MIN, CONTENT_MAX, FILL_MAX, GUTTER, RAIL, SECTION_GAP, useTheme, WIDE } from '@/theme';
+import { ASIDE, COLUMNS_MIN, CONTENT_MAX, FILL_MAX, GUTTER, SECTION_GAP, useTheme, WIDE } from '@/theme';
 
 const ContentWidth = createContext(CONTENT_MAX);
 const TwoColumns = createContext(false);
@@ -34,9 +35,9 @@ const PageScrollContext = createContext<PageScroll>({});
 /** The docked side panel's width: ASIDE inside a GUTTER each side. */
 const SIDE = ASIDE + 2 * GUTTER;
 
-/** A page's width before it has measured itself: from WIDE, the window less the rail; on a phone, the window. */
-export function roomFor(windowWidth: number): number {
-  return windowWidth >= WIDE ? windowWidth - RAIL : windowWidth;
+/** A page's width before it has measured itself: from WIDE, the window less the rail (`rail` wide, open or folded); on a phone, the window. */
+export function roomFor(windowWidth: number, rail: number): number {
+  return windowWidth >= WIDE ? windowWidth - rail : windowWidth;
 }
 
 /** How wide the screen's content may get: a phone's title bar lines up with it, and the Table fits its rows' words to it. */
@@ -115,11 +116,12 @@ export function Screen({
 }) {
   const { colors } = useTheme();
   const windowWidth = useWindowDimensions().width;
+  const rail = useRailWidth();
   // Until the page has measured itself, the window less the rail.
   const [measured, setMeasured] = useState<number | null>(null);
   // How tall its scrolling part is, for a column beside a list that stays in view.
   const [height, setHeight] = useState<number | null>(null);
-  const width = measured ?? roomFor(windowWidth);
+  const width = measured ?? roomFor(windowWidth, rail);
   const two = spreads && windowWidth >= WIDE && width >= COLUMNS_MIN;
   // From WIDE a page that fills, or one that spreads with no room for its panel, runs its content across the room.
   const filling = (fills || spreads) && !two && windowWidth >= WIDE;

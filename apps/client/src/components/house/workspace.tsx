@@ -16,7 +16,8 @@ import { IconButton } from '@/components/icon-button';
 import { SlidePanel } from '@/components/slide-panel';
 import { Lead, Meta } from '@/components/text';
 import { AskPanelContext } from '@/hooks/use-ask-jonz';
-import { GUTTER, INSET, PANEL, RAIL, SECTION_GAP, SPACE, TITLE_BAR, useTheme, WIDE, WORKSPACE_MIN } from '@/theme';
+import { useRailWidth } from '@/hooks/use-rail';
+import { GUTTER, INSET, PANEL, SECTION_GAP, SPACE, TITLE_BAR, useTheme, WIDE, WORKSPACE_MIN } from '@/theme';
 import { useWords } from '@/hooks/use-words';
 
 /** What a panel down the right shows: its title, an optional line under it, and its content. */
@@ -53,12 +54,13 @@ export function HouseWorkspace({ children }: { children: ReactNode }) {
   const windowWidth = useWindowDimensions().width;
   const wide = windowWidth >= WIDE;
   // Until the tab has measured itself, the window less the rail.
+  const rail = useRailWidth();
   const [width, setWidth] = useState<number | null>(null);
   // What the panel shows, kept while it slides away after it's closed.
   const [panel, setPanel] = useState<PanelContent | null>(null);
   const [panelOpen, setPanelOpen] = useState(false);
   const pathname = usePathname();
-  const roomy = wide && (width ?? windowWidth - RAIL) >= WORKSPACE_MIN;
+  const roomy = wide && (width ?? windowWidth - rail) >= WORKSPACE_MIN;
   // One panel down the right at a time: opening a John closes the chat with Jonz, and opening the chat closes the John.
   const ask = useContext(AskPanelContext);
   const askOpen = ask?.open ?? false;

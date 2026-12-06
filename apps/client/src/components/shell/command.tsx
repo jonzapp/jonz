@@ -6,6 +6,7 @@ import { Platform, Pressable, StyleSheet, Text } from 'react-native';
 
 import { CommandBox, CommandCard } from '@/components/command-box';
 import { RING_PART } from '@/components/focus-rings';
+import { IconButton } from '@/components/icon-button';
 import { InputBox } from '@/components/input-group';
 import { Kbd, onMac } from '@/components/kbd';
 import { useJohnSheet } from '@/components/john-sheet';
@@ -110,12 +111,18 @@ function HouseCommand({
 /**
  * The rail's way into the command box, on a laptop, under the house's
  * name: a search box that opens it, Search in it, and its keys at its end.
+ * With the rail folded (`slim`), just its magnifier, its name and keys in
+ * the tooltip.
  */
-export function RailSearch() {
+export function RailSearch({ slim = false }: { slim?: boolean }) {
   const words = useWords();
   const { colors, type } = useTheme();
   const show = useContext(CommandContext);
   if (!show) return null;
+  const keys = words('common.keys.ctrlK', { mac: onMac() ? 'yes' : 'no' });
+  if (slim) {
+    return <IconButton icon={SearchIcon} label={words('common.command.search')} keys={keys} onPress={show} testID="rail-search" />;
+  }
   return (
     <Pressable
       accessibilityRole="button"
@@ -126,7 +133,7 @@ export function RailSearch() {
     >
       <InputBox ring start={<SearchIcon size={20} color={colors.mutedForeground} aria-hidden />}>
         <Text style={[type.body, styles.words, { color: colors.mutedForeground }]}>{words('common.command.search')}</Text>
-        <Kbd>{words('common.keys.ctrlK', { mac: onMac() ? 'yes' : 'no' })}</Kbd>
+        <Kbd>{keys}</Kbd>
       </InputBox>
     </Pressable>
   );

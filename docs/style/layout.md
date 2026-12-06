@@ -6,7 +6,7 @@
 | --- | --- | --- |
 | Small phone | 320 to 359 | Below `NARROW` (360): pairs of buttons stack |
 | Phone | 360 to 1023 | Tabs along the bottom, sheets from the bottom |
-| Laptop | `WIDE` (1024) and up | The left rail, docked side panels, centred sheets, drop-down menus |
+| Laptop | `WIDE` (1024) and up | The left rail (`RAIL`, 232, or folded `RAIL_SLIM`, 88), docked side panels, centred sheets, drop-down menus |
 | Laptop with a panel open | A laptop minus `PANEL` (400) | Ask Jonz or a John open on the right: the page narrows, it doesn't reflow |
 
 Every screen is checked at 320, 390, a laptop with a panel open, and 1440,
@@ -36,6 +36,23 @@ still look right stretched (content capped, nothing pinned to far edges).
   house's name, opens it too, its keys at its end (`Kbd`). A phone keeps
   its tabs and has no Search. (Kit plan, laptop extras, 15 Nov) *Backed by*
   shadcn's Command and WAI-ARIA's combobox with a listbox.
+- **The side bar folds on a laptop.** The button at the top of the rail,
+  beside the house's name (beside the Owner chip on the owner's), or Ctrl
+  B (⌘B on a Mac), folds it from `RAIL` (232) to `RAIL_SLIM` (88): each
+  place's icon with its name under it, as the phone's tabs show them, the
+  current one with the hi-vis marker and Today's count over its icon, and
+  Search as its magnifier (its name and Ctrl K in the tooltip). The house's
+  name goes; the owner's rail keeps the sign over the Owner chip, lists each
+  tab's pages under it in small words, and its foot is Back to my house's
+  arrow. The same button, now over the icons, or Ctrl B again, unfolds it.
+  Its edge slides over `SLIDE` and the page follows, as a docked panel's
+  does; it stays as it was left on that laptop, one setting for both rails,
+  and the room it gives back is the page's: on a 1280 laptop Today keeps
+  its two columns beside the chat folded. Never hidden altogether: the way
+  back in would sit where back is. (Glyn: "should we make a collapsable left
+  navbar for the laptop mode"; picked folds to slim, 6 Dec) *Backed by*
+  shadcn's Sidebar (`collapsible="icon"`, Ctrl B) and Material 3's
+  collapsed and expanded navigation rail.
 - **The owner's pages have four tabs too:** Overview (with the Audit log),
   Inbox (with Deletions), Houses and Send (Messages, Notices, Promotions).
   A tab with more than one page has a switch at the top on a phone; on a
