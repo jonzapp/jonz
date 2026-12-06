@@ -215,7 +215,7 @@ function Board({
         side={
           <>
             {hasPass(house.pass, now) ? (
-              <SideTable userId={userId} view={view} table={sharesRead} away={awayRead} />
+              <SideTable userId={userId} view={view} />
             ) : null}
             {/* The deal's two quiet lines sit together under the Table, as Today's page lines do. */}
             <View>
@@ -357,20 +357,10 @@ function LookAhead({
   );
 }
 
-/** The Table beside the board on a laptop, with the month's money it reads for itself (a phone's Week never needs it). */
-function SideTable({
-  userId,
-  view,
-  table,
-  away,
-}: {
-  userId: string;
-  view: HouseView;
-  table: ReturnType<typeof useTable>;
-  away: ReturnType<typeof useAway>;
-}) {
+/** Standings beside the board on a laptop, with the month's money it reads for itself (a phone's Week never needs it). */
+function SideTable({ userId, view }: { userId: string; view: HouseView }) {
   const stake = useStake(view.snapshot.house.id, view.snapshot);
-  return <TableSection userId={userId} view={view} table={table} stake={stake} away={away} />;
+  return <TableSection userId={userId} view={view} stake={stake} />;
 }
 
 const styles = StyleSheet.create({

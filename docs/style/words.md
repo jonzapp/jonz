@@ -46,15 +46,15 @@
   A family has no stake, so it reads no money words but its pocket money:
   its Rules row says how Johns are shared and the pocket money ("Shared
   fairly, up to £5 pocket money a month"), never the game's names (Smart,
-  Usual), and History scores only the kids, as Standings does. (Screen
-  review, families, 5 Dec)
+  Usual), and Standings scores only the kids. (Screen review, families,
+  5 Dec)
 
 ## Our own words, said where they show
 
 The game's names (the Table, the Wall, the Stake, Smart and Classic) stay,
 but wherever one shows it comes with a plain line saying what it means: a
 House rule has its meaning under its name ("Taken from your stake for each
-John done late"), Standings end with what their points and money are, and
+John done late"), Standings end with what their bars and money mean, and
 a page's title bar says what the page holds ("What's happened, newest
 first"). Say the thing, not the game's slang for it: "even on money", not
 "square"; "questions close 18:40", not "stands in 24h"; "room left

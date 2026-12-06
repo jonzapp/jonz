@@ -238,26 +238,7 @@ test("each place spreads out on a laptop, and a narrow window keeps the phone's 
   await page.getByRole("tab", { name: words('common.section.week') }).click();
   await expect(week.getByRole("heading", { name: words('common.title.week') })).toBeVisible();
 
-  // The Table shows the week or the month from the menu in its header, dropped from its words.
-  const span = week.getByTestId("table-span");
-  await expect(span).toHaveText(words('house.page.week'));
-  await span.click();
-  const menu = page.getByTestId("table-span-menu");
-  await expect(menu).toBeVisible();
-  const label = await span.boundingBox();
-  const dropped = await menu.boundingBox();
-  expect((dropped?.x ?? 0) + (dropped?.width ?? 0)).toBeCloseTo((label?.x ?? 0) + (label?.width ?? 0), 0);
-  expect(dropped?.y ?? 0).toBeGreaterThan((label?.y ?? 0) + (label?.height ?? 0));
-  await shoot(page, "table-menu");
-  await page.keyboard.press("Escape");
-  await expect(menu).toHaveCount(0);
-  await span.click();
-  await page.getByTestId("table-span-month").click();
-  await expect(menu).toHaveCount(0);
-  await expect(span).not.toHaveText(words('house.page.week'));
-  await shoot(page, "table-month");
-
-  // Week's "•••" drops its menu from itself too, as the Table's does, and a choice runs as it goes.
+  // Week's "•••" drops its menu from itself, and a choice runs as it goes.
   const more = week.getByTestId("more");
   await more.click();
   const actions = page.getByTestId("week-menu-menu");
@@ -430,9 +411,10 @@ test("each place spreads out on a laptop, and a narrow window keeps the phone's 
   // A wide screen still has one panel down the right: a John closes the chat with Jonz.
   await page.setViewportSize({ width: 1920, height: 1080 });
   const table = groupOf(house.getByTestId("house-table"));
-  // Standings' card and History's (the grid of everyone's last weeks) start level.
+  // Standings' card (everyone's last weeks, one list) and History's rows start level.
   const history = groupOf(house.getByTestId("history-section").locator(":scope > div").first());
-  await expect(history.getByTestId("record-grid")).toBeVisible();
+  await expect(table.getByTestId("record-grid")).toBeVisible();
+  await expect(history.getByTestId("to-wall")).toBeVisible();
   expect(await topOf(table)).toBeCloseTo(await topOf(history), 0);
   await shoot(page, "house-wide");
   await house.getByTestId("ask-jonz").click();

@@ -1,30 +1,28 @@
-import { BIN_NIGHT, buildStake, type HistoryRow, monthOf, monthWord, stakeRules, lateMissedLine, wordsFor } from '@app/core';
+import { BIN_NIGHT, buildStake, type HistoryRow, stakeRules, wordsFor } from '@app/core';
 import { router, Slot } from 'expo-router';
 import { Tabs } from 'expo-router/js-tabs';
 import { act, fireEvent, screen, waitFor, within } from 'expo-router/testing-library';
 import { Linking, Platform, Share, Text, useWindowDimensions } from 'react-native';
 
-import { loadAway } from '@/api/away';
 import { loadHouse } from '@/api/board';
 import { catchUp } from '@/api/house';
 import { loadJohnList, resetJoinCode } from '@/api/settings';
 import { confirmPayment, loadStake, type StakeRead } from '@/api/stake';
 import * as Clipboard from 'expo-clipboard';
-import { loadTable } from '@/api/table';
+import { loadRecord, type RecordRows } from '@/api/record';
 import HouseScreen from '@/app/(house)/house';
 import { HouseWorkspace } from '@/components/house/workspace';
 import { assignment, snapshot, KINDS } from '@/testing/house';
 import { renderPages, untilRead } from '@/testing/pages';
-import { NOW } from '@/testing/clock';
+import { hoursFromNow as at, NOW } from '@/testing/clock';
 
 const words = wordsFor('en', 'housemates');
 
-jest.mock('@/api/away', () => ({ loadAway: jest.fn() }));
 jest.mock('@/api/board', () => ({ loadHouse: jest.fn() }));
 jest.mock('@/api/house', () => ({ catchUp: jest.fn() }));
 jest.mock('@/api/kids', () => ({ addKid: jest.fn() }));
 jest.mock('@/api/stake', () => ({ loadStake: jest.fn(), confirmPayment: jest.fn() }));
-jest.mock('@/api/table', () => ({ loadTable: jest.fn() }));
+jest.mock('@/api/record', () => ({ loadRecord: jest.fn() }));
 jest.mock('@/api/settings', () => ({ resetJoinCode: jest.fn(), loadJohnList: jest.fn() }));
 jest.mock('@/api/supabase', () => ({ supabase: {} }));
 jest.mock('expo-clipboard', () => ({ setStringAsync: jest.fn().mockResolvedValue(true) }));
@@ -73,11 +71,23 @@ const OWED_TO_YOU = stakeRead(
   ['2026-09'],
 );
 
-/** Shows the Table's week or month, from the menu in its header. */
-async function showSpan(name: string) {
-  await fireEvent.press(screen.getByTestId('table-span'));
-  await fireEvent.press(screen.getByRole('radio', { name }));
+/** Eight weeks back to this one: Priya's Johns as `outcomes`, earliest first, Sam's as `sams` (on time unless said). */
+function weeksOf(outcomes: (string | null)[], sams: (string | null)[] = []): RecordRows {
+  const weeks = outcomes.map((_, i) => {
+    const startsIn = -48 - 168 * (outcomes.length - 1 - i);
+    return { id: `r${i}`, starts_on: at(startsIn).slice(0, 10), starts_at: at(startsIn), ends_at: at(startsIn + 168) };
+  });
+  const john = (i: number, userId: string, outcome: string | null) => ({
+    id: `${userId}${i}`, week_id: `r${i}`, user_id: userId, name: 'Bins', points: 2, due_at: at(-48 - 168 * (outcomes.length - 1 - i) + 24),
+    done_at: null, outcome, excused: false, covered_by: null,
+  });
+  const last = outcomes.length - 1;
+  const johns = outcomes.flatMap((outcome, i) => [john(i, 'priya', outcome), john(i, 'sam', i === last ? null : (sams[i] ?? 'done'))]);
+  return { weeks, shares: [], johns, crew: [], away: [] };
 }
+
+/** Priya on time every week; Sam late once. */
+const RECORD = weeksOf(['done', 'done', 'done', 'done', 'done', 'done', 'done', null], [null, 'late']);
 
 /** House, with the pages it pushes standing in as their names. */
 async function open({ workspace = false } = {}) {
@@ -102,14 +112,13 @@ async function open({ workspace = false } = {}) {
     '/house',
   );
   await untilRead(words);
-  // The Stake, the Table and time away are read after the house itself.
-  // Standings' money fills in once the Stake is read, or the Stake says it couldn't be.
+  // The Stake and everyone's weeks are read after the house itself.
+  // Standings' money fills in once both are read, or the Stake says it couldn't be.
   await waitFor(() =>
     expect(
       screen.queryByText(words('house.page.stakeUnreadable')) ?? within(screen.getByTestId('house-table')).getAllByText(/£/)[0],
     ).toBeOnTheScreen(),
   );
-  await waitFor(() => expect(screen.queryByLabelText(words('house.page.readingTable'))).toBeNull());
 }
 
 beforeEach(() => {
@@ -127,19 +136,8 @@ beforeEach(() => {
     }),
   );
   (catchUp as jest.Mock).mockResolvedValue(false);
-  (loadTable as jest.Mock).mockResolvedValue({
-    month: '2026-10',
-    monthTable: [
-      { userId: 'sam', points: 12, done: 4, late: 1, missed: 0, rank: 1 },
-      { userId: 'priya', points: 9, done: 3, late: 0, missed: 0, rank: 2 },
-    ],
-    balances: [
-      { userId: 'priya', balance: -3, weeksToEven: 2 },
-      { userId: 'sam', balance: 3, weeksToEven: 0 },
-    ],
-  });
+  (loadRecord as jest.Mock).mockResolvedValue(RECORD);
   (loadStake as jest.Mock).mockResolvedValue(OWED_TO_YOU);
-  (loadAway as jest.Mock).mockResolvedValue({ today: '2026-10-26', periods: [] });
   (loadJohnList as jest.Mock).mockResolvedValue({
     kinds: KINDS,
     johns: [
@@ -282,68 +280,57 @@ describe('your month and settling up', () => {
 });
 
 describe('the Table', () => {
-  it('ranks the week, you first with what you hold and the month money', async () => {
+  it('lists everyone by their last 8 weeks, best on time first: You and first names, counts, what they hold, and the money at the end', async () => {
     await open();
-    const standings = screen.getAllByTestId('standing');
-    expect(standings).toHaveLength(2);
-    expect(standings[0]).toHaveTextContent(new RegExp(`${words('house.page.you')}3 pts, ${words('house.page.streak', { weeks: 3 })}\\+£3`));
-    // Sam's late John in the month comes before his streak, and leaves no room for it.
-    expect(standings[1]).toHaveTextContent(new RegExp(`Sam0 pts,${lateMissedLine(1, 0, words)} in Oct−£3`));
-    expect(within(standings[1]).getByText(lateMissedLine(1, 0, words))).toHaveStyle({ color: BIN_NIGHT.light.hazard });
+    const table = within(screen.getByTestId('house-table'));
+    expect(table.getByText(words('house.history.lastWeeks', { weeks: 8 }))).toBeOnTheScreen();
+    const rows = table.getAllByTestId('record-row');
+    expect(rows.map((row) => row.props.accessibilityLabel)).toEqual([
+      `You, 100% on time, 7 on time, ${words('house.page.streak', { weeks: 3 })}, +£3`,
+      `Sam, 86% on time, 6 on time, 1 late, ${words('house.page.streak', { weeks: 5 })}, ${words('house.page.swap')}, ${words('house.page.losing', { amount: '−£3' })}`,
+    ]);
+    // Each a bar a week, this one in outline while it runs.
+    expect(within(rows[1]).getAllByTestId(/^bar-/, { includeHiddenElements: true }).map((b) => b.props.testID)).toEqual([
+      'bar-clean', 'bar-late', 'bar-clean', 'bar-clean', 'bar-clean', 'bar-clean', 'bar-clean', 'bar-open',
+    ]);
+    // No week or month menu: the order is the place, and the points are the Week's.
+    expect(screen.queryByTestId('table-span')).toBeNull();
   });
 
-  it('sets your own late and missed and money lost in hazard, as everyone else\'s: your row is never filled', async () => {
-    (loadStake as jest.Mock).mockResolvedValue(stakeRead([entry(1, 'priya', 'forfeit', -100, '2026-10')]));
-    (loadTable as jest.Mock).mockResolvedValue({
-      month: '2026-10',
-      monthTable: [
-        { userId: 'priya', points: 9, done: 3, late: 1, missed: 0, rank: 1 },
-        { userId: 'sam', points: 2, done: 1, late: 0, missed: 0, rank: 2 },
-      ],
-      balances: [],
-    });
+  it('sets money lost in hazard and says it to a screen reader, and only the one row is marked', async () => {
     await open();
-    const you = screen.getAllByTestId('standing')[0];
-    expect(you).not.toHaveStyle({ backgroundColor: BIN_NIGHT.light.secondary });
-    // On the card colour, as every row is, so the hazard words keep their colour.
-    expect(within(you).getByText(lateMissedLine(1, 0, words))).toHaveStyle({ color: BIN_NIGHT.light.hazard });
-    expect(within(you).getByText('−£1')).toHaveStyle({ color: BIN_NIGHT.light.hazard });
-    expect(within(you).getByLabelText(words('house.page.losing', { amount: '−£1' }))).toBeOnTheScreen();
+    const [you, sam] = within(screen.getByTestId('house-table')).getAllByTestId('record-row');
+    expect(within(sam).getByText('−£3')).toHaveStyle({ color: BIN_NIGHT.light.hazard });
+    expect(within(sam).getByLabelText(words('house.page.losing', { amount: '−£3' }))).toBeOnTheScreen();
+    expect(within(you).getByText('+£3')).not.toHaveStyle({ color: BIN_NIGHT.light.hazard });
   });
 
-  it('says more about each housemate where the row is wider', async () => {
-    (useWindowDimensions as jest.Mock).mockReturnValue({ width: 1440, height: 900, scale: 1, fontScale: 1 });
+  it("says what a bar is, the colours that show and what the money is, as the grid's last line", async () => {
     await open();
-    expect(screen.getAllByTestId('standing')[1]).toHaveTextContent(
-      new RegExp(`Sam0 pts,${lateMissedLine(1, 0, words)} in Oct, ${words('house.page.streak', { weeks: 5 })}−£3`),
-    );
-  });
-
-  it('shows the month from the menu in its header, and back', async () => {
-    await open();
-    expect(screen.getByTestId('table-span')).toHaveTextContent(words('house.page.week'));
-    await showSpan('October');
-    expect(screen.getByTestId('table-span')).toHaveTextContent('October');
-    const month = screen.getAllByTestId('standing');
-    expect(month[0]).toHaveTextContent(new RegExp(`Sam12 pts,${lateMissedLine(1, 0, words)} in Oct−£3`));
-    expect(month[1]).toHaveTextContent(new RegExp(`${words('house.page.you')}9 pts`));
-    await showSpan(words('house.page.week'));
-    expect(screen.getAllByTestId('standing')[0]).toHaveTextContent(/3 pts/);
+    const key = within(within(screen.getByTestId('record-grid')).getByTestId('record-key'));
+    expect(key.getByText(`${words('week.record.intro')} ${words('house.table.key.stake')}`)).toBeOnTheScreen();
+    for (const mark of ['clean', 'late'] as const) expect(key.getByText(words(`week.record.parts.${mark}`))).toBeOnTheScreen();
+    // This week's outline is in the sentence, so "Not done yet" needs no colour of its own.
+    expect(key.queryByText(words('week.record.marks.open'))).toBeNull();
+    expect(key.queryByText(words('week.record.parts.missed'))).toBeNull();
   });
 
   it("opens a housemate's page", async () => {
     await open();
-    await fireEvent.press(within(screen.getAllByTestId('standing')[1]).getByRole('link'));
+    await fireEvent.press(within(screen.getByTestId('house-table')).getAllByTestId('record-row')[1]);
     expect(screen).toHavePathname('/house/people/sam');
     expect(screen.getByText('Person page')).toBeOnTheScreen();
   });
 
-  it("says when it can't read the month's Table", async () => {
-    (loadTable as jest.Mock).mockRejectedValue(new Error('offline'));
-    await open();
-    // With no Table read, the menu offers this month on the house's clock, whenever the test runs.
-    await showSpan(monthWord(monthOf(new Date(NOW), 'Europe/London'), words));
-    expect(screen.getByRole('alert')).toHaveTextContent(words('house.page.tableUnreadable'));
+  it("says when it can't read everyone's weeks, and tries again", async () => {
+    (loadRecord as jest.Mock).mockRejectedValue(new Error('offline'));
+    await renderPages({ 'house/index': HouseScreen }, '/house');
+    await untilRead(words);
+    const table = within(screen.getByTestId('house-table'));
+    expect(await table.findByRole('alert')).toBeOnTheScreen();
+    (loadRecord as jest.Mock).mockResolvedValue(RECORD);
+    await fireEvent.press(table.getByRole('button', { name: words('common.shell.retry') }));
+    expect(await table.findAllByTestId('record-row')).toHaveLength(2);
   });
 
   it('shares the join code and the link to it', async () => {

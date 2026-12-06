@@ -90,7 +90,7 @@ function TodayFor({ houseId, userId: me }: { houseId: string; userId: string }) 
         {() => (
           <TodayView
             view={view!}
-            reading={away.isLoading || stake.isLoading || pocket.isLoading}
+            reading={away.isLoading || pocket.isLoading}
             away={away.data ?? null}
             stake={stake.data ?? null}
             list={list.data ?? null}
@@ -111,7 +111,7 @@ function TodayView({
   pocket,
 }: {
   view: HouseView;
-  /** Where you stand, your time away or what you've earned is still being read: its line waits in outline. */
+  /** Your time away or what you've earned is still being read: its line waits in outline. */
   reading: boolean;
   away: AwayView | null;
   stake: StakeView | null;
@@ -126,12 +126,11 @@ function TodayView({
   const rules = rulesAsStaked(snapshot.rules, hasPass(house.pass, now));
   const userId = me?.userId ?? '';
   const page = todayPage({ board, mine: today.mine, userId, me, members, rules, away, stake, offers: snapshot.offers, now }, words);
-  // A kid in a family sees what they've earned this month in place of where they stand.
+  // A kid in a family sees what they've earned this month. Where you stand is House's Standings, said once there (5 Dec).
   const earned =
     house.kind === 'family' && me?.role !== 'admin' && pocket
       ? words('house.pocket.kidMonth', { money: pocketMoney(pocket.earned[userId] ?? 0, rules.currency, words), month: monthWord(pocket.month, words) })
       : null;
-  const standing = earned ?? page.standing;
   const nameOf = (id: string) => members.find((m) => m.userId === id)?.name ?? null;
   // Times and today's date on your own clock; the week is still the house's.
   const zone = useShownZone();
@@ -174,10 +173,13 @@ function TodayView({
       now={now}
     />
   );
-  const rest = page.going.length + page.finished.length === 0 ? null : (
+  // A flagged on-call John shows once, under On call, not again in the rest of your week (5 Dec).
+  const flagged = new Set(onCallList.flatMap((o) => (o.openFlag ? [o.openFlag.id] : [])));
+  const going = page.going.filter((item) => !flagged.has(item.id));
+  const rest = going.length + page.finished.length === 0 ? null : (
     <TourSpot id="today.rest">
       <RestOfWeek
-        going={page.going}
+        going={going}
         finished={page.finished}
         context={{ houseId: house.id, userId, zone, rules, now, nameOf }}
       />
@@ -198,9 +200,9 @@ function TodayView({
     <MoveInAsk houseName={house.name} joinCode={house.joinCode} />
   ) : null;
   const lines =
-    standing || page.away || moving || reading ? (
+    earned || page.away || moving || reading ? (
       <QuietLines
-        standing={standing ? { text: standing, earned: earned !== null } : null}
+        earned={earned}
         away={page.away}
         // On the day it's time to leave, from the foot of You; before it, the date can change.
         moving={moving ? { text: moving, href: mover && mover <= localToday ? '/you' : '/you/moving' } : null}
@@ -258,14 +260,14 @@ function NextSpot({ view, page, rules, johns }: { view: HouseView; page: Page; r
   );
 }
 
-/** The page's quiet lines, together under the week: where you stand (or what a kid has earned), time away, moving out. */
+/** The page's quiet lines, together under the week: what a kid has earned, time away, moving out. */
 function QuietLines({
-  standing,
+  earned,
   away,
   moving,
   reading,
 }: {
-  standing: { text: string; earned: boolean } | null;
+  earned: string | null;
   away: string | null;
   moving: { text: string; href: '/you' | '/you/moving' } | null;
   reading: boolean;
@@ -273,14 +275,12 @@ function QuietLines({
   const words = useWords();
   return (
     <PageLines>
-      {standing ? (
-        <PageLine text={standing.text} href={standing.earned ? '/house/pocket' : '/house'} testID={standing.earned ? 'earned-line' : 'standing-line'} />
-      ) : null}
+      {earned ? <PageLine text={earned} href="/house/pocket" testID="earned-line" /> : null}
       {away ? (
         <PageLine text={away} href="/house/away" accessibilityLabel={`${away}. ${words('today.nextUp.changeDates')}`} testID="away-line" />
       ) : null}
       {moving ? <PageLine text={moving.text} href={moving.href} testID="moving-line" /> : null}
-      {reading && !standing && !away ? <PendingLine label={words('common.shell.reading')} /> : null}
+      {reading && !earned && !away ? <PendingLine label={words('common.shell.reading')} /> : null}
     </PageLines>
   );
 }

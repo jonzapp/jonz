@@ -367,7 +367,8 @@ describe('what takes Next up’s place', () => {
       });
       await open();
       await waitFor(() => expect(loadAway).toHaveBeenCalled());
-      expect(await screen.findByTestId('standing-line')).toBeOnTheScreen();
+      // Once time away is read there's nothing waiting in outline, and no line about either trip.
+      await waitFor(() => expect(screen.queryByLabelText(words('common.shell.reading'))).toBeNull());
       expect(screen.queryByTestId('away-line')).toBeNull();
       expect(screen.queryByText(/^You’re away/)).toBeNull();
     });
@@ -730,15 +731,14 @@ describe('the rest of your week', () => {
   });
 });
 
-it('says where you stand in one line, on to House', async () => {
+it("leaves where you stand to House's Standings: no place or money line under your week", async () => {
   await open();
-  // Priya alone has points this week; Sam's forfeit is in the pot.
-  const line = await screen.findByTestId('standing-line');
-  expect(line).toHaveTextContent(/^1st this week, up £3 in October$/);
+  await waitFor(() => expect(loadStake).toHaveBeenCalled());
+  await waitFor(() => expect(screen.queryByLabelText(words('common.shell.reading'))).toBeNull());
+  expect(screen.queryByTestId('standing-line')).toBeNull();
+  expect(screen.queryByText(/this week, (up|down|even)/)).toBeNull();
   // No trip coming: no line about one.
   expect(screen.queryByTestId('away-line')).toBeNull();
-  await fireEvent.press(line);
-  expect(screen).toHavePathname('/house');
 });
 
 describe('catching up', () => {
@@ -834,6 +834,27 @@ describe('On call', () => {
     expect(section.getByTestId('on-call-flagged')).toBeOnTheScreen();
     expect(section.getByText(new RegExp(`^${words('today.onCall.flagged', { name: 'Sam' })}, due `))).toBeOnTheScreen();
     expect(section.queryByTestId('on-call-flag')).toBeNull();
+  });
+
+  it('shows a flag that is with you once, under On call, not again in the rest of your week', async () => {
+    const flag = assignment({
+      id: 'f1',
+      john_id: 'j-bins',
+      week_id: 'w1',
+      user_id: 'priya',
+      name: 'Empty the bins',
+      flagged_at: at(-1),
+      flagged_by: 'sam',
+      // After your other Johns, so it isn't Next up.
+      due_at: at(100),
+    });
+    read.mockResolvedValue(snapshot({ onCall: [{ ...BINS_ON_CALL, user_id: 'priya' }], assignments: [...snapshot().assignments, flag] }));
+    await open();
+    expect(within(await screen.findByTestId('on-call')).getByTestId('on-call-flagged')).toBeOnTheScreen();
+    const rest = within(screen.getByTestId('rest-of-week'));
+    expect(rest.getByText('Hoover the stairs')).toBeOnTheScreen();
+    expect(rest.queryByText('Empty the bins')).toBeNull();
+    expect(screen.getAllByText('Empty the bins')).toHaveLength(1);
   });
 
   it('shows nothing in a house with no on-call Johns', async () => {
@@ -976,19 +997,20 @@ describe('Your weeks', () => {
     const card = await screen.findByTestId('your-weeks-row');
     expect(card).toHaveTextContent(/3 weeks on time in a row\. Good going\./);
     expect(card).toHaveTextContent(/75%/);
-    expect(card).toHaveTextContent(/Next skip in 1 week/);
+    // The percent says its weeks, so it never seems to disagree with another page's.
+    expect(card).toHaveTextContent(/Last 5 weeks, next skip in 1 week/);
     // Always 8 across: 5 weeks so far, this one an outline, 3 still to come.
     expect(within(card).getAllByTestId(/^bar-/, { includeHiddenElements: true }).map((b) => b.props.testID)).toEqual([
       'bar-late', 'bar-clean', 'bar-clean', 'bar-clean', 'bar-open', 'bar-none', 'bar-none', 'bar-none',
     ]);
-    expect(card.props.accessibilityLabel).toBe('3 weeks on time in a row. Good going. 75% on time. Next skip in 1 week');
+    expect(card.props.accessibilityLabel).toBe('3 weeks on time in a row. Good going. 75% on time. Last 5 weeks, next skip in 1 week');
   });
 
   it('meets a slip with a fresh start', async () => {
     read.mockResolvedValue(snapshot({ members: priyaWith({ streak: 0 }) }));
     (loadRecord as jest.Mock).mockResolvedValue(weeksOf(['done', 'missed', 'late', null]));
     await open();
-    expect(await screen.findByTestId('your-weeks-row')).toHaveTextContent(/A few slipped lately\. This week is a fresh start\..*4 weeks on time in a row earns a skip/);
+    expect(await screen.findByTestId('your-weeks-row')).toHaveTextContent(/A few slipped lately\. This week is a fresh start\..*Last 4 weeks, 4 weeks on time in a row earns a skip/);
   });
 
   it('shows nothing before anything is dealt to you, or when the record cannot be read', async () => {

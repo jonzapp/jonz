@@ -2,28 +2,26 @@ import { buildStake, pocketView, wordsFor } from '@app/core';
 import { fireEvent, screen, waitFor, within } from 'expo-router/testing-library';
 import { Text, useWindowDimensions } from 'react-native';
 
-import { loadAway } from '@/api/away';
 import { loadHouse } from '@/api/board';
 import { catchUp } from '@/api/house';
 import { addKid } from '@/api/kids';
 import { loadPocket, payPocketMoney } from '@/api/pocket';
 import { loadJohnList } from '@/api/settings';
 import { loadStake } from '@/api/stake';
-import { loadTable } from '@/api/table';
+import { loadRecord } from '@/api/record';
 import HouseScreen from '@/app/(house)/house';
 import PocketScreen from '@/app/(house)/house/pocket';
 import { snapshot, KINDS } from '@/testing/house';
 import { renderPages, untilRead } from '@/testing/pages';
-import { NOW } from '@/testing/clock';
+import { hoursFromNow as at, NOW } from '@/testing/clock';
 
 const words = wordsFor('en', 'housemates');
 
-jest.mock('@/api/away', () => ({ loadAway: jest.fn() }));
 jest.mock('@/api/board', () => ({ loadHouse: jest.fn() }));
 jest.mock('@/api/house', () => ({ catchUp: jest.fn() }));
 jest.mock('@/api/kids', () => ({ addKid: jest.fn() }));
 jest.mock('@/api/stake', () => ({ loadStake: jest.fn(), confirmPayment: jest.fn() }));
-jest.mock('@/api/table', () => ({ loadTable: jest.fn() }));
+jest.mock('@/api/record', () => ({ loadRecord: jest.fn() }));
 jest.mock('@/api/pocket', () => ({ loadPocket: jest.fn(), payPocketMoney: jest.fn() }));
 jest.mock('@/api/settings', () => ({ resetJoinCode: jest.fn(), loadJohnList: jest.fn() }));
 jest.mock('@/api/supabase', () => ({ supabase: {} }));
@@ -87,21 +85,17 @@ beforeEach(() => {
   (useWindowDimensions as jest.Mock).mockReturnValue({ width: 360, height: 780, scale: 2, fontScale: 1 });
   (loadHouse as jest.Mock).mockResolvedValue(family());
   (catchUp as jest.Mock).mockResolvedValue(false);
-  (loadTable as jest.Mock).mockResolvedValue({
-    month: '2026-10',
-    monthTable: [
-      { userId: 'maya', points: 4, done: 2, late: 0, missed: 0, rank: 1 },
-      { userId: 'priya', points: 3, done: 1, late: 0, missed: 0, rank: 2 },
-      { userId: 'sam', points: 2, done: 1, late: 0, missed: 0, rank: 3 },
-    ],
-    balances: [],
+  // Last week: a John each, the parent's too, all done on time.
+  const week = { id: 'w0', starts_on: at(-216).slice(0, 10), starts_at: at(-216), ends_at: at(-48) };
+  const john = (userId: string) => ({
+    id: userId, week_id: 'w0', user_id: userId, name: 'Bins', points: 2, due_at: at(-150), done_at: null, outcome: 'done', excused: false, covered_by: null,
   });
+  (loadRecord as jest.Mock).mockResolvedValue({ weeks: [week], shares: [], johns: ['priya', 'sam', 'maya'].map(john), crew: [], away: [] });
   (loadStake as jest.Mock).mockResolvedValue({
     ...buildStake({ ledger: [], closedMonths: [], memberIds: ['priya', 'sam', 'maya'], stakeMinor: 0, month: '2026-10' }),
     ledger: [],
     closedMonths: [],
   });
-  (loadAway as jest.Mock).mockResolvedValue({ today: '2026-10-26', periods: [] });
   (loadJohnList as jest.Mock).mockResolvedValue({ kinds: KINDS, johns: [], groups: [] });
   (loadPocket as jest.Mock).mockResolvedValue(POCKET);
   (payPocketMoney as jest.Mock).mockResolvedValue(500);
@@ -135,10 +129,12 @@ describe("a family's House", () => {
   it('lists only the kids on the Table, with what each has earned this month', async () => {
     await open();
     const table = within(await screen.findByTestId('house-table'));
-    await waitFor(() => expect(table.getAllByTestId('standing')).toHaveLength(2));
-    const rows = table.getAllByTestId('standing');
-    expect(rows.map((r) => within(r).queryByText('£2.70') ?? within(r).queryByText('£4.50'))).not.toContain(null);
-    expect(table.queryByText('Priya')).toBeNull();
+    await waitFor(() => expect(table.getByText('£2.70')).toBeOnTheScreen());
+    expect(table.getAllByTestId('record-row').map((row) => row.props.accessibilityLabel)).toEqual([
+      'Sam, 100% on time, 1 on time, £2.70',
+      'Maya, 100% on time, 1 on time, £4.50',
+    ]);
+    expect(table.getByText(`${words('week.record.intro')} ${words('house.table.key.pocket')}`)).toBeOnTheScreen();
     expect(table.getByText(words('house.pocket.howItWorks'))).toBeOnTheScreen();
   });
 });

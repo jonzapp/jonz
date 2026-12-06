@@ -15,16 +15,6 @@
   "people.me.stay": "Stay",
   "people.person.record": "Their record",
   "people.person.yourRecord": "Your record",
-  "people.person.thisWeek": "This week",
-  "people.person.onTime": "{n} on time",
-  "people.person.coveredFor": "{n} covered for others",
-  "people.person.fairShare": "Fair share",
-  "people.person.behind": "{points, select, 1 {1 point behind the average} other {{points} points behind the average}}",
-  "people.person.ahead": "{points, select, 1 {1 point ahead of the average} other {{points} points ahead of the average}}",
-  "people.person.level": "Level with the average",
-  "people.person.catchingUp": "Catching up over about {weeks, plural, one {# week} other {# weeks}}",
-  "people.person.easier": "The next deals go a little easier",
-  "people.person.sinceJoining": "Since joining",
   "people.person.streakAndTokens": "Streak and perks",
   "people.person.streak": "{weeks}-week streak",
   "people.person.noStreak": "No streak yet",
@@ -159,5 +149,6 @@
   "people.approve.signIn": "Sign in to approve",
   "people.approve.signInReason": "Sign in to approve a request from an app you connected.",
   "people.approve.signedInAs": "Signed in as {email}.",
-  "people.approve.goHome": "Go to Jonz"
+  "people.approve.goHome": "Go to Jonz",
+  "people.person.trackRecordMeta": "Every week, on time or not"
 }

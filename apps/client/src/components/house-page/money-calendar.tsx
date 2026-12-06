@@ -91,7 +91,8 @@ export function MoneyCalendar({
           testID="money"
         />
         <CalendarKey
-          intro={lost ? words('house.stake.keyIntro') : words('house.stake.cleanMonth')}
+          // The key says what a dot is, as every calendar key does; a clean month is the panel's to say, once (5 Dec).
+          intro={words('house.stake.keyIntro')}
           swatches={(['late', 'missed'] as const).map((kind) => ({ colour: markColour(colors, kind), label: words(`house.stake.${kind}`) }))}
           testID="money-key"
         />
@@ -122,7 +123,7 @@ export function MoneyCalendar({
           testID="ledger-entry"
         />
       ))}
-      {!shown ? <Row title={words('house.stake.cleanMonth')} testID="money-clean" /> : null}
+      {lost ? null : <Row title={words('house.stake.cleanMonth')} titleLines={2} testID="money-clean" />}
       {foot}
     </Section>
   );

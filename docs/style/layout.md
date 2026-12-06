@@ -65,15 +65,19 @@ still look right stretched (content capped, nothing pinned to far edges).
   joined (History, gone, lands on the Wall).
   (House pages, 1 Nov)
 - **House is one page in three parts, every part showing:** settling up
-  while there's any, then Standings (the Table, for this week, this month
-  or since you joined); History (everyone's last 8 weeks, a bar a week with
-  its key as the grid's last line, then Money by month and the Wall); and
+  while there's any, then Standings (one list: everyone's percent on time
+  over the last 8 weeks and a bar a week, best first, with their streak,
+  skips and swap ready, the month's money at the end of the row, and the
+  key as the list's last line); History (rows only: Track record, Money by
+  month and the Wall); and
   The house (the Johns, the rules, time away, inviting, Ask Jonz usage and
   the House Pass, each a row that opens its page). Three columns on a
   laptop (`ColumnStacks`), one after the other on a phone, with no switch
   and no list of pages beside it. (House page A, 4 Dec; was four figures
   over the Table and the Wall, with a list of House's pages on a laptop and
-  a switch on a phone)
+  a switch on a phone) Standings is the only list of how everyone is doing:
+  no second grid under History, no points table with a span switch.
+  (Screen review, say each thing once, 5 Dec)
 - **A kid's House is the same page, shorter:** pocket money, Standings,
   History, then "How the family runs" (the Johns, the rules and time away to read,
   "Set by your parents"). No invite, no Ask Jonz usage, no Pass. (A kid's
@@ -272,7 +276,7 @@ still look right stretched (content capped, nothing pinned to far edges).
   section's label, a panel's title, a list's count, a note, a link) start
   on that same inner line, never out at the card's edge. Boxes (a card, a
   search box, a field, a button) start at the gutter. (UI review small
-  fixes, 10 Nov) Every key starts on that line too: History's, Track
+  fixes, 10 Nov) Every key starts on that line too: Standings', Track
   record's and Money by month's sit there, and Week's spreads from it to
   the bar's right end, never centred in the card. (Glyn, keys, 5 Dec)
 

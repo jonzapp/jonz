@@ -1,4 +1,4 @@
-import { awayLines, familyHides, moneyLines, monthOf, monthWord, owingLines, perkLines, recordLines, shareLine } from '@app/core';
+import { awayLines, familyHides, moneyLines, monthOf, monthWord, owingLines, perkLines, recentRecord } from '@app/core';
 import type { UseQueryResult } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 
@@ -8,13 +8,17 @@ import type { StakeRead } from '@/api/stake';
 import type { TableSnapshot } from '@/api/table';
 import { GroupItem } from '@/components/group';
 import { PersonLines } from '@/components/person/person-lines';
+import { RecordOutline } from '@/components/page-outlines';
 import { ReadFailed } from '@/components/read-state';
 import { Flow, type FlowItem } from '@/components/page-columns';
+import { Row } from '@/components/row';
 import { Section } from '@/components/section';
 import { Body } from '@/components/text';
 import type { HouseView } from '@/hooks/use-house';
 import { Waiting } from '@/components/waiting';
 import { OutlineRows } from '@/components/outline';
+import { RecordGrid } from '@/components/week/track-record';
+import { useRecord } from '@/hooks/use-record';
 import { useWords } from '@/hooks/use-words';
 
 /** A section's rows while what they need is read (in outline), or why the read failed. */
@@ -42,9 +46,9 @@ function AwayLines({ away, personId }: { away: AwayView; personId: string }) {
 }
 
 /**
- * A housemate's page, from what House reads: their week and month on the
- * Table, where they stand against their fair share, their streak and
- * tokens, the month's money (forfeited, share, net), anything owed from
+ * A housemate's page, from what House reads: their percent on time and a
+ * bar a week, as on Standings (one list, 5 Dec), with the way to their whole
+ * Track record; their streak and tokens, the month's money (forfeited, share, net), anything owed from
  * closed months (only when there is), and their time away; then `admin`,
  * what an admin can do about someone else. On a laptop the sections sit in
  * columns (`Flow`); on a phone, one under another in that order.
@@ -70,7 +74,6 @@ export function PersonSections({
   const you = person.userId === userId;
   const { rules, members } = view.snapshot;
   const month = table.data?.month ?? stake.data?.month ?? monthOf(view.now, rules.timezone);
-  const week = view.board.table.find((r) => r.userId === person.userId);
   const monthRow = table.data?.monthTable.find((r) => r.userId === person.userId);
   const owing = stake.data
     ? owingLines({
@@ -84,36 +87,29 @@ export function PersonSections({
       }, words)
     : [];
 
+  // Their last weeks, as Standings has them. Where they stand against their fair share is Week's to say (5 Dec).
+  const read = useRecord(view.snapshot.house.id);
+  const record = read.data ? recentRecord({ ...read.data, memberIds: [person.userId], now: view.now, zone: rules.timezone }, words) : null;
+
   const items: FlowItem[] = [
     {
       key: 'record',
       weight: 3,
       node: (
-        <Section label={you ? words('people.person.yourRecord') : words('people.person.record')} testID="person-record">
-          <PersonLines lines={recordLines(week, monthRow, month, words)} />
-          {table.data ? null : (
-            <Pending query={table} label={words('house.page.readingTable')} unreadable={words('house.page.tableUnreadable')} />
-          )}
-        </Section>
-      ),
-    },
-    {
-      key: 'share',
-      weight: 2,
-      node: (
-        <Section label={words('people.person.fairShare')} testID="person-share">
-          {table.data ? (
-            <PersonLines
-              lines={[
-                shareLine(
-                  table.data.balances.find((b) => b.userId === person.userId),
-                  you,
-                 words),
-              ]}
-            />
+        <Section label={you ? words('people.person.yourRecord') : words('people.person.record')} right={record?.range} testID="person-record">
+          {record ? (
+            <RecordGrid rows={record.rows} viewerId={userId} nameOf={() => person.name} />
           ) : (
-            <Pending query={table} label={words('house.page.readingTable')} unreadable={words('house.page.tableUnreadable')} />
+            <Waiting ready={false} failed={read.isError} onRetry={() => void read.refetch()} outline={<RecordOutline />} />
           )}
+          {/* Every week of theirs, as History's row opens everyone's. */}
+          <Row
+            title={words('house.history.record')}
+            meta={words('people.person.trackRecordMeta')}
+            href={{ pathname: '/week/record/[userId]', params: { userId: person.userId, span: 'year' } }}
+            chevron
+            testID="person-to-record"
+          />
         </Section>
       ),
     },

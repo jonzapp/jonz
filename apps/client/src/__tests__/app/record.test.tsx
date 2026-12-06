@@ -143,7 +143,9 @@ it("opens a person's breakdown, which adds up and opens onto its Johns", async (
   await fireEvent.press(breakdown.getByTestId('record-line-missed'));
   expect(breakdown.getByTestId('record-john')).toHaveTextContent(new RegExp(words('week.record.coveredIt', { name: words('week.record.you', { name: 'Priya' }) }).replace(/[()]/g, '\\$&')));
 
-  expect(await screen.findByTestId('record-next')).toHaveTextContent(/2 points behind the average/);
+  // Where they stand against their fair share is Week's to say, not again here.
+  expect(screen.queryByTestId('record-next')).toBeNull();
+  expect(screen.queryByText(/the average/)).toBeNull();
 });
 
 it('on a laptop, opens your breakdown beside the grid, then whoever you click, on the same page', async () => {

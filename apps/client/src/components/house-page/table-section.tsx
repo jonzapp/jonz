@@ -1,131 +1,91 @@
-import { localDate, monthOf, monthWord, pocketMoney, sinceJoinedLines, standingsKey, tableLines, type PocketView, type TableLine } from '@app/core';
+import { recentRecord, standingExtras, type PocketView, type RecordMark } from '@app/core';
 import type { UseQueryResult } from '@tanstack/react-query';
+import { router } from 'expo-router';
 import { InfoIcon, UserRoundPlusIcon, UserPlusIcon } from 'lucide-react-native';
 import { useState } from 'react';
-import { View, useWindowDimensions } from 'react-native';
+import { View } from 'react-native';
 
-import type { AwayView } from '@/api/away';
 import type { StakeRead } from '@/api/stake';
-import type { TableSnapshot } from '@/api/table';
-import { Avatar } from '@/components/avatar';
 import { AddKidSheet } from '@/components/house-page/add-kid-sheet';
-import { GroupItem } from '@/components/group';
 import { InviteSheet } from '@/components/house-page/invite-sheet';
-import { MetaLine, Money } from '@/components/house-page/money';
 import { RulesPopover } from '@/components/house-page/rules-popover';
-import { Select } from '@/components/select';
-import { ReadFailed } from '@/components/read-state';
+import { RecordOutline } from '@/components/page-outlines';
 import { Row, RowIcon } from '@/components/row';
-import { useContentWidth } from '@/components/screen';
 import { Section } from '@/components/section';
-import { Meta } from '@/components/text';
 import type { HouseView } from '@/hooks/use-house';
 import { TourSpot } from '@/components/tour/tour-spot';
 import { Waiting } from '@/components/waiting';
-import { OutlineRows } from '@/components/outline';
+import { changedOther, RecordGrid, RecordKey } from '@/components/week/track-record';
+import { useRecord } from '@/hooks/use-record';
 import { useWords } from '@/hooks/use-words';
 
-type Span = 'week' | 'month' | 'joined';
+/** The key's colours, in the order they read. This week's outline is in its sentence. */
+const KEY: readonly RecordMark[] = ['clean', 'late', 'missed', 'covered', 'letOff', 'skipped', 'away'];
 
 /**
- * Standings (the Table): one row per housemate, most points first, with
- * this week's or the month's points (chosen from the menu in its header),
- * what matters about them in the meta line and the month's money trailing;
- * or, Since you joined, each one's fair share against the house's average,
- * furthest ahead first. Your own row says You, unfilled. Each row opens that housemate's page. Then inviting housemates (a
- * sheet) and how it all works (a Popover). A family's Table lists only the
- * kids, with what each has earned this month trailing, a parent's Add a
- * child for a kid who won't sign in, and its popover is how pocket money
- * works.
+ * Standings, one list (5 Dec): each person's percent on time over the last
+ * weeks and a bar a week (recentRecord), best first, so the order is the
+ * place. Under the bars, their counts, then their streak, skips and swap
+ * ready, with the month's money at the end: the Stake's, or in a family the
+ * pocket money each kid has earned (a family's list is the kids'). The key
+ * is the grid's last line. A row opens that housemate's page. Then inviting
+ * housemates (a sheet), a parent's Add a child for a kid who won't sign in,
+ * and how it all works (a Popover; in a family, how pocket money works).
  */
 export function TableSection({
   userId,
   view,
-  table,
   stake,
-  away,
   pocket,
 }: {
   userId: string;
   view: HouseView;
-  table: UseQueryResult<TableSnapshot>;
   stake: UseQueryResult<StakeRead>;
-  away: UseQueryResult<AwayView>;
-  /** In a family: what each kid has earned, for the Table's money. */
+  /** In a family: what each kid has earned, for the money at the end of their row. */
   pocket?: UseQueryResult<PocketView>;
 }) {
   const words = useWords(view.snapshot.house.kind);
-  const [span, setSpan] = useState<Span>('week');
   const [sheet, setSheet] = useState<'invite' | 'kid' | null>(null);
-  const column = Math.min(useWindowDimensions().width, useContentWidth());
-  const { snapshot, board, now } = view;
-  const zone = snapshot.rules.timezone;
-  const month = table.data?.month ?? monthOf(now, zone);
+  const { snapshot, now } = view;
   const family = snapshot.house.kind === 'family';
-  const kids = new Set(snapshot.members.filter((m) => m.role !== 'admin').map((m) => m.userId));
-  const all = span === 'week' ? board.table : table.data?.monthTable;
-  const balances = table.data?.balances;
-  // A family's Table is the kids'.
-  const rows = family ? all?.filter((row) => kids.has(row.userId)) : all;
-  const earned = pocket?.data?.earned;
   const parent = snapshot.members.find((m) => m.userId === userId)?.role === 'admin';
-  const counted = rows
-    ? tableLines({
-        rows,
-        members: snapshot.members,
-        me: userId,
-        month,
-        monthRows: table.data?.monthTable ?? null,
-        projection: stake.data?.projection ?? null,
-        currency: snapshot.rules.currency,
-        away: away.data?.periods ?? null,
-        today: away.data?.today ?? localDate(now, zone),
-        column,
-      }, words).map((line) =>
-        family
-          ? { ...line, money: earned ? pocketMoney(earned[line.userId] ?? 0, snapshot.rules.currency, words) : null, losing: false }
-          : line,
-      )
+  const read = useRecord(snapshot.house.id);
+  // A family's Standings are the kids'.
+  const scored = family ? snapshot.members.filter((m) => m.role !== 'admin') : snapshot.members;
+  const record = read.data
+    ? recentRecord({ ...read.data, memberIds: scored.map((m) => m.userId), now, zone: snapshot.rules.timezone }, words)
     : null;
-  const lines = span !== 'joined' ? counted : counted && balances ? sinceJoinedLines(counted, balances, words) : null;
+  const extras = standingExtras({
+    members: snapshot.members,
+    projection: stake.data?.projection ?? null,
+    earned: pocket?.data?.earned ?? null,
+    family,
+    currency: snapshot.rules.currency,
+  }, words);
+  const shown = record ? KEY.filter((mark) => record.rows.some((r) => r.cells.some((c) => c.mark === mark))) : [];
+  // A paler bar, a week an admin changed (a reset), is named in the key when one shows; a let-off one has its own word.
+  const changed = record ? record.rows.some((r) => r.cells.some(changedOther)) : false;
+  // The money at the end of a row says what it is in the key, once.
+  const money = record?.rows.some((r) => extras.get(r.userId)?.money != null)
+    ? ` ${words(family ? 'house.table.key.pocket' : 'house.table.key.stake')}`
+    : '';
+  const nameOf = (id: string) => snapshot.members.find((m) => m.userId === id)?.name ?? words('week.record.someoneGone');
 
   return (
     <View>
       <TourSpot id="house.table">
-        <Section
-          label={words('house.page.table')}
-          right={
-            <Select small
-              options={[
-                { value: 'week', label: words('house.page.week') },
-                { value: 'month', label: monthWord(month, words) },
-                { value: 'joined', label: words('house.page.sinceJoined') },
-              ]}
-              value={span}
-              onChange={setSpan}
-              label={words('house.page.show')}
-              testID="table-span"
+        <Section label={words('house.page.table')} right={record?.range} testID="house-table">
+          {record ? (
+            <RecordGrid
+              rows={record.rows}
+              viewerId={userId}
+              nameOf={nameOf}
+              onOpen={(id) => router.push({ pathname: '/house/people/[userId]', params: { userId: id } })}
+              extra={(id) => extras.get(id) ?? null}
+              foot={<RecordKey about={`${words('week.record.intro')}${money}`} marks={shown} changed={changed} />}
             />
-          }
-          testID="house-table"
-        >
-          {lines ? (
-            <>
-              {lines.map((line) => <Standing key={line.userId} line={line} />)}
-              {/* What the numbers mean, under them. */}
-              <GroupItem testID="standings-key">
-                <Meta>{standingsKey(span, lines.some((line) => line.money != null) ? (family ? 'pocket' : 'stake') : null, words)}</Meta>
-              </GroupItem>
-            </>
           ) : (
-            table.isError ? (
-              <GroupItem>
-                <ReadFailed message={words('house.page.tableUnreadable')} onRetry={() => void table.refetch()} />
-              </GroupItem>
-            ) : (
-              // A row for each housemate, in outline, so nothing below moves when the Table arrives.
-              <Waiting ready={false} label={words('house.page.readingTable')} outline={<OutlineRows count={snapshot.members.length} end />} />
-            )
+            <Waiting ready={false} failed={read.isError} onRetry={() => void read.refetch()} outline={<RecordOutline />} />
           )}
           {family && parent ? (
             <Row
@@ -173,25 +133,5 @@ export function TableSection({
       />
       {family && parent ? <AddKidSheet houseId={snapshot.house.id} visible={sheet === 'kid'} onClose={() => setSheet(null)} /> : null}
     </View>
-  );
-}
-
-/**
- * A housemate on the Table, a way to their page. A row carries one hazard
- * mark: before late and missed when it says them, otherwise on money lost.
- */
-function Standing({ line }: { line: TableLine }) {
-  const saysLateOrMissed = line.meta.some((part) => part.hazard);
-  return (
-    <Row
-      leading={<Avatar name={line.name} userId={line.userId} me={line.me} />}
-      title={line.title}
-      meta={<MetaLine parts={line.meta} />}
-      trailing={
-        line.money != null ? <Money value={line.money} losing={line.losing} marked={!saysLateOrMissed} /> : undefined
-      }
-      href={`/house/people/${line.userId}`}
-      testID="standing"
-    />
   );
 }

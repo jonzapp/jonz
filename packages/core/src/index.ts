@@ -44,6 +44,7 @@ export * from "./house-draft";
 export * from "./house-lower";
 export * from "./house-page";
 export * from "./house-person";
+export * from "./standings";
 export * from "./how-it-works";
 export * from "./inbound-email";
 export * from "./john-row";

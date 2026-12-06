@@ -2,8 +2,9 @@ import { describe, expect, it } from "vitest";
 import { wordsFor } from "./words-for";
 
 import type { AwayPeriod } from "./away";
-import { awayLines, moneyLines, moneyMonths, owingLines, perkLines, recordLines, shareLine, sinceJoinedLines, stakeHistory, type HistoryRow } from "./house-person";
-import { joinParts, monthAbbr, monthsInWords, monthWord, owedMonths, settleRows, shareOutDay, stakeRules, standingsKey, tableLines, tableMetaFit, type PageMember } from "./house-page";
+import { awayLines, moneyLines, moneyMonths, owingLines, perkLines, stakeHistory, type HistoryRow } from "./house-person";
+import { joinParts, monthAbbr, monthsInWords, monthWord, owedMonths, settleRows, shareOutDay, stakeRules, type PageMember } from "./house-page";
+import { standingExtras } from "./standings";
 import type { TableRow } from "./points";
 import { buildStake, type LedgerRow } from "./stake";
 
@@ -208,112 +209,28 @@ describe("settleRows", () => {
   });
 });
 
-describe("tableLines", () => {
-  const base = {
-    members: MEMBERS,
-    me: "sam",
-    month: "2026-10",
-    currency: "GBP" as const,
-    today: "2026-10-26",
-  };
-  const away: AwayPeriod[] = [{ id: "a1", userId: "megan", startsOn: "2026-10-29", endsOn: "2026-11-01", note: "Cork" }];
-
-  it("keeps the standings' order, with you as You and everyone else by first name", () => {
-    const lines = tableLines({ ...base, rows: [row("priya", 7), row("sam", 5, 0, 0, 0, 2), row("megan", 5, 0, 0, 0, 2), row("tom", 1)] }, words);
-    expect(lines.map((l) => [l.title, l.me, l.name])).toEqual([
-      ["Priya", false, "Priya Shah"],
-      ["You", true, "Sam Carter"],
-      ["Megan", false, "Megan Doyle"],
-      ["Tom", false, "Tom Reilly"],
-    ]);
+describe("standingExtras", () => {
+  it("adds streak, skips and swap ready after the counts, in that order, and nothing for someone with none", () => {
+    const extras = standingExtras({ members: MEMBERS, currency: "GBP" }, words);
+    expect(extras.get("sam")?.perks).toEqual(["6-week streak", "1 skip", "swap ready"]);
+    expect(extras.get("priya")?.perks).toEqual(["5-week streak"]);
+    expect(extras.get("tom")?.perks).toEqual([]);
   });
 
-  it("says points, then streak and skips", () => {
-    const [priya, sam] = tableLines({ ...base, rows: [row("priya", 7), row("sam", 1)], column: 680 }, words);
-    expect(priya.meta).toEqual([{ text: "7 pts, 5-week streak" }]);
-    expect(sam.meta).toEqual([{ text: "1 pt, 6-week streak, 1 skip" }]);
-    const swapper = MEMBERS.map((m) => (m.userId === "tom" ? { ...m, swapTokens: 1 } : m));
-    expect(tableLines({ ...base, members: swapper, rows: [row("tom", 3)] }, words)[0].meta).toEqual([{ text: "3 pts, swap ready" }]);
-  });
-
-  it("puts the month's late and missed first, in hazard, then time away", () => {
-    const lines = tableLines({
-      ...base,
-      rows: [row("tom", 1), row("megan", 5)],
-      monthRows: [row("tom", 6, 2, 7, 1), row("megan", 20, 8)],
-      away,
-    }, words);
-    expect(lines[0].meta).toEqual([{ text: "1 pt, " }, { text: "7 late, 1 missed", hazard: true, icon: "x" }, { text: " in Oct" }]);
-    expect(lines[1].meta).toEqual([{ text: "5 pts, away 29 Oct–1 Nov" }]);
-    // Only late: late's clock marks it.
-    const [late] = tableLines({ ...base, rows: [row("tom", 1)], monthRows: [row("tom", 6, 2, 2, 0)] }, words);
-    expect(late.meta[1]).toEqual({ text: "2 late", hazard: true, icon: "clock" });
-  });
-
-  it("says at most two things after the points, and only what fits on one line", () => {
-    const busy = MEMBERS.map((m) => (m.userId === "megan" ? { ...m, streak: 3, immunityTokens: 2 } : m));
-    const text = (line: { meta: { text: string }[] }) => line.meta.map((p) => p.text).join("");
-    // The month's misses come first; time away doesn't fit after them, so nothing lesser is said instead.
-    const [missed] = tableLines({ ...base, members: busy, rows: [row("megan", 2)], monthRows: [row("megan", 2, 0, 0, 1)], away }, words);
-    expect(text(missed)).toBe("2 pts, 1 missed in Oct");
-    const [home] = tableLines({ ...base, members: busy, rows: [row("megan", 2)], column: 680 }, words);
-    expect(text(home)).toBe("2 pts, 3-week streak, 2 skips");
-    const [gone] = tableLines({ ...base, members: busy, rows: [row("megan", 2)], away }, words);
-    expect(text(gone)).toBe("2 pts, away 29 Oct–1 Nov");
-    // On the narrowest phone the skips are left out whole rather than cut off.
-    const [narrow] = tableLines({ ...base, members: busy, rows: [row("megan", 2)], column: 360 }, words);
-    expect(text(narrow)).toBe("2 pts, 3-week streak");
-    expect(tableLines({ ...base, members: busy, rows: [row("megan", 2)] }, words)[0].meta).toEqual(narrow.meta);
-  });
-
-  it("leaves out what doesn't fit beside the money as it's drawn, on the reference phone", () => {
-    const text = (line: { meta: { text: string }[] }) => line.meta.map((p) => p.text).join("");
-    // Two-digit points and "+£40.01": the skip would be cut off, so it's left out.
-    const [owed] = tableLines({ ...base, rows: [row("sam", 31)], projection: projection({ sam: 4001 }), column: 390 }, words);
-    expect([text(owed), owed.money]).toEqual(["31 pts, 6-week streak", "+£40.01"]);
-    // Level money is short, which leaves room for it.
-    const [level] = tableLines({ ...base, rows: [row("sam", 31)], projection: projection({}), column: 390 }, words);
-    expect([text(level), level.money]).toEqual(["31 pts, 6-week streak, 1 skip", "£0"]);
-  });
-
-  it("fits the meta line to the column it's in", () => {
-    // Before the Stake is read, with room kept for a usual figure.
-    expect(tableMetaFit(360)).toBe(25);
-    expect(tableMetaFit(375)).toBe(27);
-    expect(tableMetaFit(390)).toBe(30);
-    // A laptop's column is capped at 680.
-    expect(tableMetaFit(680)).toBe(71);
-    // Beside the money as it's drawn.
-    expect(tableMetaFit(390, "£0")).toBe(35);
-    expect(tableMetaFit(390, "−£10.50")).toBe(28);
-    expect(tableMetaFit(100)).toBe(0);
-  });
-
-  it("trails the month's money with its sign, in hazard only when it's lost", () => {
-    const lines = tableLines({
-      ...base,
-      rows: [row("priya", 7), row("tom", 1), row("megan", 0)],
-      projection: projection({ priya: 400, tom: -934 }, { tom: 1000 }),
-    }, words);
-    expect(lines.map((l) => [l.money, l.losing])).toEqual([
+  it("ends a row with the month's money and its sign, in hazard only when it's lost, once the Stake is read", () => {
+    const extras = standingExtras({ members: MEMBERS, currency: "GBP", projection: projection({ priya: 400, tom: -934 }, { tom: 1000 }) }, words);
+    expect(["priya", "tom", "megan"].map((id) => [extras.get(id)?.money, extras.get(id)?.losing])).toEqual([
       ["+£4", false],
       ["−£9.34", true],
       ["£0", false],
     ]);
+    expect(standingExtras({ members: MEMBERS, currency: "GBP" }, words).get("priya")).toMatchObject({ money: null, losing: false });
   });
 
-  it("leaves the money off until the Stake is read", () => {
-    const [line] = tableLines({ ...base, rows: [row("sam", 0)], column: 390 }, words);
-    // The room for it is kept, so the line doesn't lose its end when the money lands.
-    expect(line).toMatchObject({ money: null, losing: false, meta: [{ text: "0 pts, 6-week streak, 1 skip" }] });
-  });
-
-  it("shows nobody for an empty table, and someone who left by name", () => {
-    expect(tableLines({ ...base, rows: [] }, words)).toEqual([]);
-    expect(tableLines({ ...base, rows: [row("ben", 3)] }, words)[0]).toMatchObject({
-      title: words('common.shell.formerHousemate'),
-      name: words('common.shell.formerHousemate'),
-    });
+  it("in a family, ends a kid's row with the pocket money they've earned, never as money lost", () => {
+    const extras = standingExtras({ members: MEMBERS, currency: "GBP", family: true, earned: { priya: 30 } }, words);
+    expect([extras.get("priya"), extras.get("tom")]).toMatchObject([{ money: "30p", losing: false }, { money: "£0", losing: false }]);
+    expect(standingExtras({ members: MEMBERS, currency: "GBP", family: true }, words).get("priya")?.money).toBeNull();
   });
 });
 
@@ -335,68 +252,6 @@ describe("stakeRules", () => {
 });
 
 describe("a housemate's page", () => {
-  it("gives their week and month, late and missed in hazard only when there are any", () => {
-    const lines = recordLines(row("tom", 1, 1, 0, 0), row("tom", 6, 2, 7, 1), "2026-10", words);
-    expect(lines).toEqual([
-      { key: "week", title: "This week", meta: [{ text: "1 on time" }], value: "1 pt" },
-      {
-        key: "month",
-        title: "October",
-        meta: [{ text: "2 on time, " }, { text: "7 late, 1 missed", hazard: true, icon: "x" }],
-        value: "6 pts",
-      },
-    ]);
-    expect(recordLines(row("tom", 0, 0, 1, 0), null, "2026-10", words)[0].meta).toEqual([
-      { text: "0 on time, " },
-      { text: "1 late", hazard: true, icon: "clock" },
-    ]);
-    expect(recordLines(row("tom", 0), undefined, "2026-10", words).map((l) => l.key)).toEqual(["week"]);
-    expect(recordLines(null, null, "2026-10", words)).toEqual([]);
-  });
-
-  it("lists Since you joined furthest ahead first, each with where they stand and no money marked", () => {
-    const line = (userId: string, me = false) => ({ userId, me, title: userId, name: userId, meta: [{ text: "4 pts" }], money: "−£2", losing: true });
-    const lines = sinceJoinedLines(
-      [line("ana", true), line("sam"), line("jo")],
-      [
-        { userId: "sam", balance: -3.4, weeksToEven: 2 },
-        { userId: "ana", balance: 0.2, weeksToEven: 0 },
-        { userId: "jo", balance: 1.1, weeksToEven: 0 },
-      ],
-      words,
-    );
-    expect(lines.map((l) => [l.userId, l.meta, l.money, l.losing])).toEqual([
-      ["jo", [{ text: "1 point ahead of the average" }], "+1", false],
-      ["ana", [{ text: "Level with the average" }], null, false],
-      ["sam", [{ text: "3.5 points behind the average" }], "−3.5", false],
-    ]);
-  });
-
-  it("says where they stand against their share, rounded to the half point", () => {
-    expect(shareLine({ userId: "tom", balance: -3.4, weeksToEven: 2 }, false, words)).toEqual({
-      key: "share",
-      title: "3.5 points behind the average",
-      meta: [{ text: words('people.person.catchingUp', { weeks: 2 }) }],
-      value: "−3.5",
-    });
-    expect(shareLine({ userId: "sam", balance: 1.1, weeksToEven: 0 }, true, words)).toMatchObject({
-      title: "1 point ahead of the average",
-      value: "+1",
-    });
-    expect(shareLine({ userId: "sam", balance: 0.2, weeksToEven: 0 }, true, words)).toEqual({
-      key: "share",
-      title: "Level with the average",
-      meta: [{ text: words('people.person.sinceJoining') }],
-    });
-    expect(shareLine({ userId: "tom", balance: -0.6, weeksToEven: 0 }, false, words).meta).toEqual([{ text: words('people.person.sinceJoining') }]);
-    // Nobody has dealt them anything lately (they've just joined): level.
-    expect(shareLine(undefined, false, words)).toEqual({
-      key: "share",
-      title: "Level with the average",
-      meta: [{ text: words('people.person.sinceJoining') }],
-    });
-  });
-
   it("counts down to the next skip, and lists the skips held", () => {
     expect(perkLines({ streak: 6, immunityTokens: 1, swapTokens: 1 }, words).map((l) => [l.title, l.meta[0].text])).toEqual([
       ["6-week streak", "Next skip in 2 weeks"],
@@ -610,24 +465,6 @@ describe("stakeHistory", () => {
     expect(stakeHistory({ ...input, ledger: shared.slice(0, 1), me: "sam", whole: true }, words)[0].lines[0].title).toBe(words('house.stake.sharedOut'));
     // Yours alone keeps its own line and amount.
     expect(stakeHistory({ ...input, ledger: shared, me: "sam", whole: false }, words)[0].lines.map((l) => [l.title, l.amount])).toEqual([[words('house.stake.share'), "+£4.01"]]);
-  });
-});
-
-describe("standingsKey", () => {
-  it("says what the points are, then what the money beside them is", () => {
-    expect(standingsKey("week", "stake", words)).toBe(
-      "Points for Johns done this week: all of them on time, half if late. The money is where each of you stands this month.",
-    );
-    expect(standingsKey("month", "pocket", words)).toBe(
-      "Points for Johns done this month: all of them on time, half if late. The money is pocket money earned this month.",
-    );
-    expect(standingsKey("month", null, words)).toBe("Points for Johns done this month: all of them on time, half if late.");
-  });
-
-  it("says since you joined is each one's share, with no money", () => {
-    expect(standingsKey("joined", "stake", words)).toBe(
-      "How far ahead of or behind their fair share of the work each of you is, since you joined.",
-    );
   });
 });
 

@@ -93,8 +93,10 @@ it('opens on this month, as Who\'s away does, and says when nothing was late or 
   expect(screen.queryByRole('radio')).toBeNull();
   expect(screen.getByTestId('money-shown')).toHaveTextContent('November 2026');
   expect(screen.getByTestId('money-today')).toBeOnTheScreen();
-  expect(within(screen.getByTestId('money-key')).getByText(words('house.stake.cleanMonth'))).toBeOnTheScreen();
+  // Said once, beside the calendar; the key still says what a dot is.
   expect(within(screen.getByTestId('money-people')).getByTestId('money-clean')).toBeOnTheScreen();
+  expect(screen.getAllByText(words('house.stake.cleanMonth'))).toHaveLength(1);
+  expect(within(screen.getByTestId('money-key')).getByText(words('house.stake.keyIntro'))).toBeOnTheScreen();
   // Nothing after this month, and nothing before the first month with money in it.
   expect(screen.getByRole('button', { name: words('house.away.laterMonth') })).toBeDisabled();
   await toOctober();

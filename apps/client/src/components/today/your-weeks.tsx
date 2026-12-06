@@ -51,8 +51,11 @@ export function YourWeeks({ read }: { read: YourWeeksRead }) {
   }
   const weeks = read.weeks!;
   const pct = weeks.onTimePct === null ? null : recordPct(weeks.onTimePct, words);
+  // The percent says its weeks, so it never seems to disagree with another page's (5 Dec): "Last 8 weeks, next skip in 2 weeks".
+  const span = weeks.marks.length > 1 ? words('house.history.lastWeeks', { weeks: weeks.marks.length }) : words('house.page.week');
+  const meta = `${span}, ${weeks.meta.charAt(0).toLowerCase()}${weeks.meta.slice(1)}`;
   // Said as sentences: the cheer ends with its own full stop.
-  const spoken = [weeks.cheer, pct ? `${pct} ${words('week.record.onTime').toLowerCase()}.` : null, weeks.meta].filter(Boolean).join(' ');
+  const spoken = [weeks.cheer, pct ? `${pct} ${words('week.record.onTime').toLowerCase()}.` : null, meta].filter(Boolean).join(' ');
   return (
     <Section label={label} right={more} testID="your-weeks">
       <Link href="/week/record" asChild>
@@ -72,7 +75,7 @@ export function YourWeeks({ read }: { read: YourWeeksRead }) {
             {pct ? <Text style={[type.rowTitle, styles.pct]}>{pct}</Text> : null}
           </View>
           <WeekStrip cells={weeks.marks.map((mark) => ({ mark }))} columns={YOUR_WEEKS} toCome />
-          <Meta>{weeks.meta}</Meta>
+          <Meta>{meta}</Meta>
         </Pressable>
       </Link>
     </Section>

@@ -122,7 +122,7 @@ test.describe("a house with its week dealt", () => {
     await tapBack(page, words('common.section.house'));
     await expectOnHouse(page, houseName);
 
-    await page.getByTestId("standing").filter({ hasText: "Ben" }).getByRole("link").click();
+    await page.getByTestId("house-table").getByTestId("record-row").filter({ hasText: "Ben" }).click();
     await expect(page).toHaveURL(new RegExp(`/house/people/${mateId}$`));
     await tapBack(page, words('common.section.house'));
     await expectOnHouse(page, houseName);
@@ -193,16 +193,6 @@ test.describe("a house with its week dealt", () => {
     // routes under it, so House comes back as /house?userId=<id>. House
     // itself is right; only the URL carries the stray param.
     await expectOnHouse(page, houseName, new RegExp(`/house(\\?userId=${mateId})?$`));
-  });
-
-  test("Today's standing line opens House, and a page from there goes back to House", async ({ page }) => {
-    await page.goto("/today");
-    await page.getByTestId("standing-line").click();
-    await expectOnHouse(page, houseName);
-    await toHousePage(page, "to-away").click();
-    await expect(page).toHaveURL(/\/house\/away$/);
-    await tapBack(page, words('common.section.house'));
-    await expectOnHouse(page, houseName);
   });
 
   test("the tabs: each opens its page, and House on a pushed page goes back to House", async ({ page }) => {
