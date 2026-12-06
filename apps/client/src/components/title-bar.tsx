@@ -1,4 +1,4 @@
-import { useRouter, type Href } from 'expo-router';
+import type { Href } from 'expo-router';
 import { ChevronLeftIcon, CircleQuestionMarkIcon, EllipsisIcon, SparklesIcon } from 'lucide-react-native';
 import { createContext, useContext, useRef, useState, type ReactNode } from 'react';
 import { StyleSheet, useWindowDimensions, View, type HostInstance, type TextStyle } from 'react-native';
@@ -12,6 +12,7 @@ import { IconButton } from '@/components/icon-button';
 import { useTour } from '@/components/tour/tour-context';
 import { TourSpot } from '@/components/tour/tour-spot';
 import { AskPanelContext, useAskJonz, useAskPanelOpen } from '@/hooks/use-ask-jonz';
+import { useBack, useNamePage } from '@/hooks/use-back';
 import { GUTTER, HAIR, INSET, SECTION_GAP, SPACE, TITLE_BAR, useTheme, WIDE } from '@/theme';
 import { useWords } from '@/hooks/use-words';
 
@@ -35,11 +36,13 @@ export const BarEdgeContext = createContext<ReactNode>(null);
  * a tab's or a pushed page's, is the same one line, 52 tall, so opening a
  * page never moves what's under the bar. What a page says about itself
  * (Today's date, House's housemates, the Wall's "What's happened") is its
- * page's TopLine, not a second line here. A pushed page passes `back`, the
- * page its back goes to, whatever came before it, or `onBack` for a back
- * that stays on the page (Your chats back to the chat): either way it's a
- * chevron alone at the leading edge, hanging out to the cards' edge, spoken
- * as "Back to House" (`backLabel`, the place it goes back to). Anything else
+ * page's TopLine, not a second line here. A pushed page's back goes to the
+ * page you came from, whichever tab that was (`useBack`); the page passes
+ * `back`, the page above it, where back goes when nothing opened it (a
+ * link, a refresh), or `onBack` for a back that stays on the page (Your
+ * chats back to the chat): either way it's a chevron alone at the leading
+ * edge, hanging out to the cards' edge, spoken as "Back to House" (where it
+ * goes; `backLabel` names the page above). Anything else
  * on the leading edge (`lead`, Ask Jonz's Your chats, where chat apps put
  * the way to your chats) moves along after it, before the Title. It keeps
  * clear of the notch. On a phone it lines up with the content below it;
@@ -70,8 +73,9 @@ export function TitleBar({
   title: string;
   /** The screen's own button, just inside the sparkles. */
   right?: ReactNode;
+  /** The page above this one: where back goes when nothing opened this page, or when that page did. */
   back?: Href;
-  /** Where back goes, in words ("House"); "Back" when left out. */
+  /** The page above, in words ("House"); "Back" when left out. */
   backLabel?: string;
   /** Show the sparkles that open the chat with Jonz: on every house page for whoever may use it, unless this says not. */
   ask?: boolean;
@@ -90,6 +94,8 @@ export function TitleBar({
 }) {
   const words = useWords();
   backLabel ??= words('common.shell.back');
+  // A page's name, for the back of a page it opens ("Back to Track record").
+  useNamePage(title);
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const contentWidth = useContentWidth();
@@ -258,14 +264,27 @@ export function PageName({ children }: { children: string }) {
  * House, not back to the tab it came from. `onPress` is a back that stays
  * on the page. With `hold`, only a press held that long goes back.
  */
+/**
+ * The bar's back: to the page you came from (`useBack`), or the page above
+ * this one (`to`) when nothing opened it; `onPress` for a back that stays
+ * on the page. Named for where it goes: "Back to House".
+ */
 function BackButton({ to, onPress, label, hold }: { to?: Href; onPress?: () => void; label: string; hold?: number }) {
+  return onPress ? <BackIcon place={label} go={onPress} hold={hold} /> : <BackToPage to={to} label={label} hold={hold} />;
+}
+
+function BackToPage({ to, label, hold }: { to?: Href; label: string; hold?: number }) {
+  const { place, go } = useBack(to, label);
+  return <BackIcon place={place} go={go} hold={hold} />;
+}
+
+function BackIcon({ place, go, hold }: { place: string; go: () => void; hold?: number }) {
   const words = useWords();
-  const router = useRouter();
   return (
     <IconButton
       icon={ChevronLeftIcon}
-      label={label === words('common.shell.back') ? label : words('common.shell.backTo', { place: label })}
-      onPress={onPress ?? (() => to && router.dismissTo(to))}
+      label={place === words('common.shell.back') ? place : words('common.shell.backTo', { place })}
+      onPress={go}
       hold={hold}
       testID="back"
     />
