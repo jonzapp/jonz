@@ -326,7 +326,8 @@ The owner's own Ask Jonz, apart from every house's. Same model and loop
   house's.
 - **The panel:** the sparkles at the edge of every admin title bar open it
   (`components/admin/owner-ask-panel.tsx`). On a laptop it docks on the
-  right like the house's; on a phone it covers the screen, tabs and all, and
+  right like the house's and stays open from page to page; on a phone it
+  covers the screen, tabs and all, and
   a chip that opens a page puts it away. The chat is kept while the admin
   pages are open. Black, with an Owner label, so it's never mistaken for the
   housemates' chat.

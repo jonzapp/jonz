@@ -63,3 +63,32 @@ test("four tabs, each with its pages inside", async ({ browser }) => {
   await shoot(page, "tabs-send");
   await context.close();
 });
+
+test("the owner's Ask Jonz stays open beside the page from page to page on a laptop", async ({ browser }, info) => {
+  test.skip(info.project.name !== "laptop-chrome", "The chat docks beside the page from laptop width");
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const owner = await ownerInClient(context, "Glyn Asks");
+  made.push(owner.id);
+  const page = await context.newPage();
+  await page.goto("/admin/overview");
+  await expect(page.getByTestId("admin-overview")).toBeVisible();
+  const chat = page.getByTestId("owner-ask-panel");
+  await page.getByTestId("owner-ask-open").filter({ visible: true }).last().click();
+  await expect(chat).toBeVisible();
+  // Each tab, and a page inside one: the chat stays beside whichever page is open (on a phone it covers the
+  // page, and a chip that opens a page puts it away).
+  await page.getByTestId("admin-group-houses").click();
+  await expect(page).toHaveURL(/\/admin\/houses/);
+  await expect(chat).toBeVisible();
+  await shoot(page, "ask-stays-houses");
+  await page.getByTestId("admin-nav-messages").click();
+  await expect(page).toHaveURL(/\/admin\/messages/);
+  await expect(chat).toBeVisible();
+  await page.getByTestId("admin-group-overview").click();
+  await expect(page).toHaveURL(/\/admin\/overview/);
+  await expect(chat).toBeVisible();
+  // Its own sparkles still close it.
+  await page.getByTestId("owner-ask-open").filter({ visible: true }).last().click();
+  await expect(chat).toBeHidden();
+  await context.close();
+});

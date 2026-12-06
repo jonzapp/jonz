@@ -19,8 +19,9 @@ const OwnerAskContext = createContext<{ open: boolean; setOpen: (open: boolean) 
 /**
  * Where the owner's Ask Jonz opens (docs/specs/owner-admin.md, "Ask Jonz,
  * owner"): the sparkles at the edge of every admin title bar. From WIDE it
- * docks down the right beside the page, as the house's does; on a phone it
- * covers the screen, tabs and all, until it's closed or a chip opens a page.
+ * docks down the right beside the page, as the house's does, and stays open
+ * from page to page; on a phone it covers the screen, tabs and all, until
+ * it's closed or a chip opens a page.
  * The chat is kept while the owner's pages are open, so closing it and
  * opening it again picks up where it was.
  */
@@ -80,11 +81,13 @@ export function OwnerAskSheet() {
   const opened = useOpened(ask?.open ?? false);
   const was = useRef(pathname);
   const setOpen = ask?.setOpen;
+  const wide = width >= WIDE;
   useEffect(() => {
-    if (was.current !== pathname) setOpen?.(false);
+    // Only the cover puts itself away: docked beside the page on a laptop, the chat stays open from page to page.
+    if (was.current !== pathname && !wide) setOpen?.(false);
     was.current = pathname;
-  }, [pathname, setOpen]);
-  if (!ask || width >= WIDE || !opened) return null;
+  }, [pathname, setOpen, wide]);
+  if (!ask || wide || !opened) return null;
   return (
     <LookBackground style={[styles.cover, { paddingBottom: insets.bottom }, !ask.open && styles.hidden]}>
       <OwnerAsk onClose={() => ask.setOpen(false)} />
