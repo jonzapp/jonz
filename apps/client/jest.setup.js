@@ -59,3 +59,9 @@ jest.mock('expo-localization', () => {
 jest.mock('./src/components/measure-box', () => ({
   measureBox: jest.fn((_box, then) => then({ x: 16, y: 200, width: 358, height: 48 })),
 }));
+
+// Tests see the app as someone who asks for reduced motion does: everything
+// that moves (docs/style/states.md, "Motion") is already in place, so a test
+// reads what's there without waiting on an animation. A test of the motion
+// itself has it move (jest.mocked(useReduceMotion).mockReturnValue(false)).
+jest.mock('./src/hooks/use-reduce-motion', () => ({ useReduceMotion: jest.fn(() => true) }));

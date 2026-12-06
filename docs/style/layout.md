@@ -172,19 +172,31 @@ still look right stretched (content capped, nothing pinned to far edges).
   alike), so no room is left blank between them on a big screen, and a
   `Pair` or `Flow` in it shares that width out as on a page that fills the
   room. Nothing floats centred in empty space; a one-column page sits at
-  the left. Where there's no room for the panel (a smaller laptop window,
-  or beside the chat with Jonz), the page's one column still fills the room
-  up to the chat, never a phone-wide column with the room blank beside it.
-  (Option C, #59; Laptop width B, 10 Nov; beside the chat, 10 Nov) *Backed
-  by* Material's list-detail and supporting-pane layouts and the HIG's split
-  view.
+  the left. (Option C, #59; Laptop width B, 10 Nov) *Backed by* Material's
+  list-detail and supporting-pane layouts and the HIG's split view.
+- **The chat pushes the page over:** a chat docked beside the page (Ask
+  Jonz, the owner's Ask Jonz) or a John being edited beside the John list
+  takes its room from the page's main column, which is built for a phone
+  anyway; the side panel keeps its width against the chat, so nothing on
+  the page moves to a new place. A page keeps its two columns while the
+  main column has a small phone's width (`MAIN_MIN`, 320: `COLUMNS_MIN` is
+  the side panel, its gutters and that), so on a 1440 laptop with the chat
+  open Today and Week stay in two columns. In a main column too narrow for
+  a table, Week's Johns are the phone's groups, one a person, and an owner's
+  busy list is rows (`tableWidth`). Only on a smaller window does the page
+  go to one column, and that one column still fills the room up to the
+  chat, never a phone-wide column with the room blank beside it. (Glyn:
+  "the chat would just push the this week over", "take the space from the
+  left side as its mobile optimized"; picked push, 6 Dec)
 - **Today on a laptop:** Next up (under the day's line) runs across the
   whole main column, its plate and Mark done edge to edge, with the rest of
   your week and the page's quiet lines under it; what the house wants of
-  you (Needs you, On call, This week) is in the panel. With no room for the
-  panel (beside the chat with Jonz), Next up runs across the page and the
-  rest of your week sits beside what the house wants of you and This week
-  (`Pair`). (Laptop width B, 10 Nov; Today on a laptop A, 10 Nov)
+  you (Needs you, On call, This week) is in the panel, and stays there
+  beside the chat with Jonz. With no room for the panel (a smaller window
+  with the chat open), Next up runs across the page and the rest of your
+  week sits beside what the house wants of you and This week (`Pair`)
+  where the two fit, else they follow in the phone's order. (Laptop width
+  B, 10 Nov; Today on a laptop A, 10 Nov; push, 6 Dec)
 - **No empty panel:** a panel with nothing in it isn't drawn, not even its
   hairline. Before the first deal (or in a week not out yet) Today has no
   week for This week and usually nothing else for the panel, so Next up

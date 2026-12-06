@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { AccessibilityInfo, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { Arrive } from '@/components/motion';
 import { CONTENT_MAX, FONT, GUTTER, RADIUS, SPACE, TAP, useTheme } from '@/theme';
 
 /** How long a toast stays: long enough to read a sentence. */
@@ -75,7 +76,7 @@ export function ToastProvider({ children, bottom = SPACE.xl }: { children: React
           style={[styles.layer, { bottom }]}
         >
           {toast ? (
-            <View testID="toast" style={[styles.toast, { backgroundColor: colors.foreground }]}>
+            <Arrive from="below" key={toast.serial} testID="toast" style={[styles.toast, { backgroundColor: colors.foreground }]}>
               <Text style={[type.body, styles.message, { color: colors.background }]}>{toast.message}</Text>
               {toast.action ? (
                 <Pressable
@@ -93,7 +94,7 @@ export function ToastProvider({ children, bottom = SPACE.xl }: { children: React
                   <Text style={[type.rowTitle, styles.actionLabel, { color: colors.background }]}>{toast.action.label}</Text>
                 </Pressable>
               ) : null}
-            </View>
+            </Arrive>
           ) : null}
         </View>
       </View>

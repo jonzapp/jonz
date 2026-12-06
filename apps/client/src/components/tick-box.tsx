@@ -1,6 +1,8 @@
 import { withAlpha } from '@app/core';
 import { CheckIcon, FlagIcon } from 'lucide-react-native';
-import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Animated, Pressable, StyleSheet, View } from 'react-native';
+
+import { usePop } from '@/components/motion';
 
 import { LEADING, TAP, useTheme } from '@/theme';
 
@@ -49,8 +51,10 @@ export function TickBox({
     disputed: { fill: 'transparent', edge: colors.hazard },
   }[state];
 
+  // A small pop as the box is ticked.
+  const scale = usePop(ticked);
   const box = (
-    <View testID="tick-box" style={[styles.box, { backgroundColor: look.fill, borderColor: look.edge }]}>
+    <Animated.View testID="tick-box" style={[styles.box, { backgroundColor: look.fill, borderColor: look.edge, transform: [{ scale }] }]}>
       {state === 'busy' ? (
         <ActivityIndicator size="small" color={colors.mutedForeground} />
       ) : state === 'disputed' ? (
@@ -58,7 +62,7 @@ export function TickBox({
       ) : ticked ? (
         <CheckIcon size={18} strokeWidth={2.5} color={state === 'done' ? colors.card : colors.foreground} aria-hidden />
       ) : null}
-    </View>
+    </Animated.View>
   );
 
   if (!onPress) {

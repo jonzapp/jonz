@@ -168,7 +168,18 @@ permanent once a store has seen them.
   Help, Privacy and Terms from their Markdown. `Table`,
   `TableHead` and `TableRow` are every table: rows in lined-up columns
   under their names (the owner's busy lists, Week's `WeekTable`, the John
-  list's `JohnLine`, a reply's table). Then one folder per place:
+  list's `JohnLine`, a reply's table); `tableWidth` is the room a table's
+  columns need, so a column narrower than that (beside the chat with Jonz)
+  shows the phone's rows instead. `SlidePanel` is every panel docked down
+  a laptop's right edge (the chat with Jonz, the owner's Ask Jonz, a John
+  beside the John list): it slides in and pushes the page over, and tells
+  `Screen` when its room has changed. `motion.tsx` is the rest of the
+  app's movement (`docs/style/states.md`, "Motion"): `useFirstShow`,
+  `wave` and `barGrowth` for bars growing in the first time they show,
+  `usePercent` for a fill, `Arrive` for a menu dropping or a message
+  rising, and `usePop` for a tick; all of it, the slide and the chat's
+  thinking dots hold still for reduced motion through one hook,
+  `hooks/use-reduce-motion.ts`. Then one folder per place:
   - `today/`: Next up (`NextUp`, or `SetupCard`, an admin's checklist
     before the first deal), Needs you, the rest of your week and the page's
     tappable lines (`PageLine`).
@@ -415,7 +426,10 @@ the root layout's guard is tested that way with stand-in screens.
 - `jest.setup.js` swaps in `react-native-safe-area-context`'s own Jest mock,
   so a component that reads the safe area renders alone, and an in-memory
   `authStorage` for `src/api/storage` (the real one opens SQLite, a native
-  module); a test that reads what's saved clears it first.
+  module); a test that reads what's saved clears it first. It also has
+  `useReduceMotion` answer yes, so nothing a test measures is mid-movement;
+  a test of the movement itself turns motion back on and moves a pretend
+  clock (`motion.test.tsx`, `slide-panel.test.tsx`).
 - A layout that reads the window's width is tested at both sizes by
   mocking `react-native/Libraries/Utilities/useWindowDimensions` (see
   `week.test.tsx`).

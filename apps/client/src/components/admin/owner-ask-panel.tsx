@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { OwnerAsk } from '@/components/admin/owner-ask';
 import { IconButton } from '@/components/icon-button';
+import { SlidePanel } from '@/components/slide-panel';
 import { BarEdgeContext } from '@/components/title-bar';
 import { useTheme, WIDE } from '@/theme';
 import { useWords } from '@/hooks/use-words';
@@ -59,16 +60,15 @@ export function OwnerAskDock() {
   const opened = useOpened(ask?.open ?? false);
   if (!ask || width < WIDE || !opened) return null;
   return (
-    <View
-      style={[
-        styles.dock,
-        { width: Math.min(PANEL, width * PANEL_SHARE), borderLeftColor: colors.border },
-        !ask.open && styles.hidden,
-      ]}
+    <SlidePanel
+      open={ask.open}
+      keep
+      width={Math.min(PANEL, width * PANEL_SHARE)}
+      style={[styles.dock, { borderLeftColor: colors.border, backgroundColor: colors.background }]}
       testID="owner-ask-panel"
     >
       <OwnerAsk onClose={() => ask.setOpen(false)} />
-    </View>
+    </SlidePanel>
   );
 }
 

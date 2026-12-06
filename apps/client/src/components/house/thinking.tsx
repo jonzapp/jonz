@@ -1,10 +1,11 @@
 import { CheckIcon } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
-import { AccessibilityInfo, Animated, Easing, Platform, StyleSheet, View } from 'react-native';
+import { Animated, Easing, Platform, StyleSheet, View } from 'react-native';
 
 import { QuietFold } from '@/components/fold';
 import { Meta } from '@/components/text';
 import { GROUP_RADIUS, INSET, SPACE, useTheme } from '@/theme';
+import { useReduceMotion } from '@/hooks/use-reduce-motion';
 import { useWords } from '@/hooks/use-words';
 
 /** How long each of Jonz's steps shows while it thinks, before the next. */
@@ -25,21 +26,6 @@ const NATIVE = Platform.OS !== 'web';
 /** The steps shown by the time an answer took `ms`: at least the first, at most all of them. */
 export function stepsShown(steps: readonly string[], ms: number): string[] {
   return steps.slice(0, Math.min(steps.length, Math.floor(ms / STEP_MS) + 1));
-}
-
-/** Whether the phone asks for less motion: the squares then sit still and the words don't pulse. */
-function useReduceMotion(): boolean {
-  const [reduce, setReduce] = useState(false);
-  useEffect(() => {
-    let live = true;
-    void AccessibilityInfo.isReduceMotionEnabled().then((on) => live && setReduce(on));
-    const sub = AccessibilityInfo.addEventListener('reduceMotionChanged', setReduce);
-    return () => {
-      live = false;
-      sub.remove();
-    };
-  }, []);
-  return reduce;
 }
 
 /**

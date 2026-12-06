@@ -42,6 +42,10 @@ export default defineConfig({
     // the same whatever the machine's own zone (docs/specs/time-zones.md). A
     // test of someone away from home sets its own.
     timezoneId: "Europe/London",
+    // Asks for reduced motion, so the app is still when a test measures it: a
+    // panel is at its width, a bar at its length, as soon as it's drawn.
+    // e2e/client-motion.spec.ts turns motion back on to check the movement itself.
+    reducedMotion: "reduce",
   },
   projects: [
     { name: "android-chrome", use: { ...devices["Pixel 7"], ...chromium } },

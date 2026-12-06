@@ -96,8 +96,6 @@ export const MARK_GAP = 6;
 export const CONTENT_MAX = 680;
 /** The side panel of a page in two columns: its content, inside a GUTTER each side. */
 export const ASIDE = 380;
-/** The page's own width from which a page that spreads goes to two columns. */
-export const COLUMNS_MIN = 1000;
 /** The House tab's width from which its pages open a John's details in a panel down the right: room for the panel and a phone's column. */
 export const WORKSPACE_MIN = 960;
 /** A panel down the right of House's pages on a laptop (a John's details), as wide as the chat with Jonz. */
@@ -117,6 +115,16 @@ export const COLUMN_MIN = 352;
 export const FIGURE_MIN = 180;
 /** Between one section and the next. */
 export const SECTION_GAP = 32;
+/** The narrowest a page's main column gets beside its side panel: a small phone's width, which its sections are built for. */
+const MAIN_MIN = 320;
+/**
+ * The page's own width from which a page that spreads goes to two columns on
+ * a laptop: the side panel (ASIDE inside a GUTTER each side), and beside it a
+ * main column of at least MAIN_MIN between a GUTTER and the SECTION_GAP. So
+ * the chat with Jonz docked beside a page narrows its main column rather than
+ * putting the page in one (780; on a 1440 laptop with the chat, 808).
+ */
+export const COLUMNS_MIN = ASIDE + 3 * GUTTER + SECTION_GAP + MAIN_MIN;
 /** From a section's label to its group. */
 export const LABEL_GAP = 8;
 
@@ -176,6 +184,18 @@ export const WAIT_MIN = 300;
 export const PHOTO_FADE = 200;
 export const PULSE = 1600;
 export const PULSE_LOW = 0.55;
+/**
+ * Motion (docs/style/states.md, "Motion"): a panel docked down the right on
+ * a laptop (the chat with Jonz, a John) slides in from the window's edge
+ * over SLIDE ms, pushing the page over; a menu drops in over DROP ms and a
+ * message rises over RISE ms; bars and a progress fill grow into place over
+ * GROW ms the first time they show. All of it holds still when the device
+ * asks for reduced motion.
+ */
+export const SLIDE = 200;
+export const DROP = 150;
+export const RISE = 200;
+export const GROW = 450;
 /**
  * An outline's bars, as tall as the words they stand for sit on the line: a
  * row's title, its meta line, a section's label, a sentence; and their corner.

@@ -19,6 +19,20 @@ export interface TableColumn {
 /** On a laptop, where a pointer can hit it, a table row is this tall, so a busy list shows three times as many rows as a phone's. */
 const DENSE = 40;
 
+/** The narrowest a column that shares what's left (a John's name, a house's) gets in a table that fits. */
+const FLEX_MIN = 160;
+
+/**
+ * The room a table's columns need: each fixed width, FLEX_MIN for each that
+ * shares what's left, the gaps between them and the row's edges. Where it
+ * has less (the main column beside the chat with Jonz), a busy list or Week
+ * shows the phone's rows instead.
+ */
+export function tableWidth(columns: readonly Pick<TableColumn, 'width' | 'flex'>[]): number {
+  const cells = columns.reduce((n, column) => n + (column.width ?? FLEX_MIN), 0);
+  return cells + ROW_GAP * Math.max(0, columns.length - 1) + 2 * INSET;
+}
+
 function cellStyle(column: TableColumn): StyleProp<ViewStyle> {
   return column.width != null ? { width: column.width } : { flex: column.flex ?? 1, minWidth: 0 };
 }

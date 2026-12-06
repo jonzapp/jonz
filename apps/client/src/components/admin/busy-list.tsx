@@ -5,7 +5,7 @@ import { SearchXIcon, type LucideIcon } from 'lucide-react-native';
 import { useMemo, useState, type ReactNode } from 'react';
 import { Platform, StyleSheet, View, type ViewStyle } from 'react-native';
 
-import { Table, TableHead, type TableColumn } from '@/components/table';
+import { Table, TableHead, tableWidth, type TableColumn } from '@/components/table';
 import { SmartSearch } from '@/components/admin/smart-search';
 import { EmptyState } from '@/components/empty-state';
 import { Group } from '@/components/group';
@@ -13,7 +13,7 @@ import { ListFoot, nearEnd, type ListMore } from '@/components/list-foot';
 import { OutlineBar, OutlineRows } from '@/components/outline';
 import { ReadFailed } from '@/components/read-state';
 import { Section } from '@/components/section';
-import { useColumns } from '@/components/screen';
+import { useColumns, useFilled } from '@/components/screen';
 import { Dimmed, SearchLine } from '@/components/search-line';
 import { Meta } from '@/components/text';
 import { TextButton } from '@/components/text-button';
@@ -163,7 +163,9 @@ export function BusyListView<T>({
   groups?: (items: T[]) => readonly ListGroup<T>[] | null;
 }) {
   const words = useWords();
-  const wide = useColumns();
+  // A table where its columns fit; in a column as narrow as a phone's (beside the chat with Jonz), the phone's rows.
+  const room = useFilled();
+  const wide = useColumns() && (room === null || room >= tableWidth(columns));
   const { colors } = useTheme();
   // Typed, and waiting for the pause before it searches: already "searching", so it shows at once.
   const [typing, setTyping] = useState(false);
