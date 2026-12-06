@@ -1,10 +1,11 @@
 import { withAlpha } from '@app/core';
 import { Link, type Href } from 'expo-router';
 import { CheckIcon, ChevronRightIcon, type LucideIcon } from 'lucide-react-native';
-import { isValidElement, useState, type ReactNode } from 'react';
+import { isValidElement, useRef, useState, type ReactNode } from 'react';
 import { Platform, Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { RING_ROW, RING_ROW_HOLDER } from '@/components/focus-rings';
+import { Chip, StatusMark } from '@/components/status-mark';
 import { Hairline, useRowInset } from '@/components/group';
 import { HazardTape } from '@/components/hazard-tape';
 import { LidBar } from '@/components/lid';
@@ -13,6 +14,13 @@ import { HAIR, LEADING, MARK_GAP, pressTint, ROW_GAP, ROW_MIN, SPACE, TABULAR, T
 
 /** A row with a meta line comes out this tall; one without, ROW_MIN. */
 const TWO_LINES = 64;
+
+/**
+ * The narrowest the words may be beside a trailing chip. Narrower (a small
+ * phone, a thin column), the chip moves under the meta line, starting where
+ * the words start, so they get the row's whole width.
+ */
+const WORDS_MIN = 152;
 
 /**
  * Whether a slot holds its own control (a TickBox, a TextButton, a
@@ -60,9 +68,9 @@ interface RowProps {
   /** The one of a list that's open beside it on a laptop: an ink edge, no fill, `aria-current`. */
   current?: boolean;
   /** How many lines the title may take before it's cut short: 2 for a John's name or a sentence (a Wall row). */
-  titleLines?: 1 | 2;
+  titleLines?: 1 | 2 | 3 | 6;
   /** How many lines a meta string may take before it's cut short: 2 unless said. */
-  metaLines?: 1 | 2;
+  metaLines?: 1 | 2 | 3 | 6;
   /**
    * Line everything up on the first line of words rather than the row's
    * middle: the leading slot at the top, the words' first line on its
@@ -151,13 +159,39 @@ export function Row({
       trailing
     );
   const trailingItem = top && trailingValue != null ? <View style={{ paddingTop: firstLine }}>{trailingValue}</View> : trailingValue;
+  // A chip (a John's Due soon or Overdue, never a value, a control or a table's cells) moves under the words when
+  // they'd be too thin beside it, and back once there's room again.
+  const canDrop = cells == null && isValidElement(trailing) && (trailing.type === Chip || trailing.type === StatusMark);
+  const [dropped, setDropped] = useState(false);
+  const trailingWide = useRef(0);
+  const onWordsWidth = canDrop
+    ? (width: number) => {
+        if (!dropped && width < WORDS_MIN) setDropped(true);
+        else if (dropped && trailingWide.current > 0 && width - trailingWide.current - ROW_GAP >= WORDS_MIN) setDropped(false);
+      }
+    : undefined;
+  const besideItem = !canDrop ? (
+    trailingItem
+  ) : dropped ? null : (
+    <View onLayout={(event) => (trailingWide.current = event.nativeEvent.layout.width)}>{trailingItem}</View>
+  );
 
   const inside = (
     <>
       {leadingOutside ? null : leadingSlot}
-      <RowWords title={title} sentence={sentence} meta={meta} lid={lid} tone={tone} lines={{ title: titleLines, meta: metaLines }} dropBy={firstLine} />
+      <RowWords
+        title={title}
+        sentence={sentence}
+        meta={meta}
+        lid={lid}
+        tone={tone}
+        lines={{ title: titleLines, meta: metaLines }}
+        dropBy={firstLine}
+        below={canDrop && dropped ? trailingValue : null}
+        onWidth={onWordsWidth}
+      />
       {cells}
-      {trailingOutside ? null : trailingItem}
+      {trailingOutside ? null : besideItem}
       {chevron ? <ChevronRightIcon size={20} color={colors.mutedForeground} aria-hidden /> : null}
     </>
   );
@@ -215,11 +249,19 @@ function RowWords({
   tone,
   lines,
   dropBy,
-}: Pick<RowProps, 'title' | 'sentence' | 'meta' | 'lid' | 'tone'> & { lines: { title: 1 | 2; meta: 1 | 2 }; dropBy: number }) {
+  below,
+  onWidth,
+}: Pick<RowProps, 'title' | 'sentence' | 'meta' | 'lid' | 'tone'> & {
+  lines: { title: 1 | 2 | 3 | 6; meta: 1 | 2 | 3 | 6 };
+  dropBy: number;
+  /** The trailing chip, when it has moved under the meta line. */
+  below?: ReactNode;
+  onWidth?: (width: number) => void;
+}) {
   const { colors } = useTheme();
   const hasMeta = (meta != null && meta !== '') || lid != null;
   return (
-    <View style={[styles.words, dropBy > 0 && { paddingTop: dropBy }]}>
+    <View onLayout={onWidth ? (event) => onWidth(event.nativeEvent.layout.width) : undefined} style={[styles.words, dropBy > 0 && { paddingTop: dropBy }]}>
       {sentence != null ? (
         <Body numberOfLines={lines.title}>{sentence}</Body>
       ) : (
@@ -240,6 +282,7 @@ function RowWords({
           </View>
         </View>
       ) : null}
+      {below != null ? <View style={styles.below} testID="row-chip-under">{below}</View> : null}
     </View>
   );
 }
@@ -323,6 +366,7 @@ const styles = StyleSheet.create({
   // As tall as Meta's line, so the dot sits in the middle of the first one.
   lid: { height: 20, justifyContent: 'center' },
   metaText: { flexShrink: 1, minWidth: 0 },
+  below: { alignSelf: 'flex-start', marginTop: SPACE.xs },
   value: { flexShrink: 1, maxWidth: '60%', textAlign: 'right', ...TABULAR },
   edge: { position: 'absolute', left: 0, top: 0, bottom: 0, width: 4 },
   noTick: { width: 20 },

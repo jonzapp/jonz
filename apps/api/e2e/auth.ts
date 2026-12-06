@@ -70,6 +70,9 @@ async function clientSession(
   const { error } = await client.auth.signInWithPassword({ email, password: PASSWORD });
   if (error) throw error;
   await first?.(client, id);
+  // Today offers reminders once on each device: these tests say it's been answered, as the tour's offer
+  // is (createHousemate); client-web.spec.ts takes it away to see the offer.
+  store.set("jonz.reminderOffer", "1");
 
   await context.addInitScript(
     ({ origin, entries }: { origin: string; entries: [string, string][] }) => {

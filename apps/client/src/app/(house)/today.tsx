@@ -21,6 +21,7 @@ import { SwapOfferCard, SwapSuggestion } from '@/components/today/swap-ask';
 import { WeekGlance } from '@/components/today/week-glance';
 import { useYourWeeks, YourWeeks } from '@/components/today/your-weeks';
 import { TourOffer } from '@/components/tour/tour-offer';
+import { ReminderOffer } from '@/components/house/reminder-offer';
 import { TourSpot } from '@/components/tour/tour-spot';
 import { Waiting } from '@/components/waiting';
 import { useAway } from '@/hooks/use-away';
@@ -185,8 +186,14 @@ function TodayView({
       />
     </TourSpot>
   );
-  // Someone new is offered a look round, once; it never starts by itself.
-  const offer = <TourOffer now={now} />;
+  // Someone new is offered a look round, once; it never starts by itself. Then, once, reminders, in the same
+  // place and never beside it, nor while a new house's setup has them as a step.
+  const offer = (
+    <>
+      <TourOffer now={now} />
+      <ReminderOffer userId={userId} now={now} setup={page.state.kind === 'setup'} />
+    </>
+  );
   const mover = members.find((m) => m.userId === userId)?.movingOutOn ?? null;
   const localToday = localDate(now, rules.timezone);
   const moving = movingLine(mover, localToday, house.name, words);
@@ -241,7 +248,7 @@ function NextSpot({ view, page, rules, johns }: { view: HouseView; page: Page; r
   return (
     <TourSpot id="today.nextUp">
       {page.state.kind === 'setup' ? (
-        <SetupCard houseId={house.id} houseName={house.name} joinCode={house.joinCode} johns={johns} memberCount={members.length} />
+        <SetupCard houseId={house.id} houseName={house.name} joinCode={house.joinCode} johns={johns} memberCount={members.length} userId={me?.userId ?? ''} />
       ) : (
         <NextUp
           houseId={house.id}

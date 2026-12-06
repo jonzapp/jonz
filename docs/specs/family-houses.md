@@ -118,9 +118,11 @@ moves the money. Parents' own Johns earn nothing.
   `pocket_pays` and the Wall's `pocket_paid` ("Sam paid Maya £6.50 for
   September."). Nobody can write either table directly.
 - House: a family's month card replaces the Stake: "October so far", what
-  the kids have earned, "Pay day is 1 Nov", then "Pay Maya £6.50 for
-  September" with **Paid Maya £6.50** for each month still to pay (the first
-  amber), and Pocket money history (`/house/pocket`). A kid sees only their
+  the kids have earned, "Pay day is 1 Nov", then one row for each kid still
+  to pay, oldest owed first: "Pay Maya £6.50 for September" (or "Pay Leo
+  £6.20 for August and September") with **Paid Maya £6.50** (the first
+  amber), which pays every month in the row, and Pocket money history
+  (`/house/pocket`). A kid sees only their
   own, on its way, with no button. The line under the name says "2 parents,
   2 kids, up to £10 a month each".
 - The Table lists only the kids, with what each has earned this month
@@ -190,6 +192,9 @@ tablet, signed in as themselves, and leaves it open.
 - Tapping a John opens its sheet, where a parent says OK or Not yet.
 - Anyone else, or a house that isn't a family, sees that the board is for a
   parent on a shared screen.
+- It fills the screen with no tabs (no rail on a laptop), and Back to House
+  goes only when held for 2 seconds, which a line under the columns says,
+  so a kid on the tablet stays on it (screen review, board A, 5 Dec).
 
 ## Edge cases
 

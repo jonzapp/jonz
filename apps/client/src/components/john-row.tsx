@@ -162,9 +162,9 @@ export function JohnRow({ item, context, testID }: { item: BoardItem; context: J
       {/* A John's name is never cut short, nor when it's due. */}
       <Row
         title={item.name}
-        titleLines={2}
+        titleLines={6}
         meta={john.plan.meta}
-        metaLines={2}
+        metaLines={6}
         lid={john.plan.lid ? (item.kindColour ?? 'other') : undefined}
         leading={john.leading}
         trailing={john.trailing}

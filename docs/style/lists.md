@@ -14,7 +14,24 @@
   month), and so does a long action (Let everyone off December); a choice
   of four that won't fit a small phone's row goes two to a row. Every page
   is checked at 320 and 390 for words cut short. (Cut-off words A, 10 Nov;
-  review card 4, 4 Dec)
+  review card 4, 4 Dec) A John's row on Today and Week wraps its name and
+  meta line as far as they need (up to six lines each), never "…", and a
+  Track record row's meta line takes three. (Screen review, easy to use,
+  5 Dec)
+- **A chip never squeezes the words beside it.** Where a row's trailing chip
+  (Due soon, Overdue) would leave its words narrower than 152 (a small
+  phone, a thin column), the chip moves under the meta line, starting where
+  the words start, and goes back beside them once there's room. Only a
+  chip moves: a value, a control or a table's cells stay where they are.
+  (Screen review, easy to use, 5 Dec)
+- **A person's header on Week is their name and their counts, nothing
+  else:** avatar, You or first name, and how many are done, overdue and to
+  go on the right of the same line (under the name, for everyone alike,
+  where they can't share it). Swap ready, on call and time away each have
+  their own home (Today, Standings, the person's page, Time away), so the
+  header shows none of them, and nor does the laptop's week summary.
+  (Glyn, 22:38 5 Dec: "do we need swap ready and on call away at all
+  here?")
 - **A row says what sets its thing apart, not what is usual.** On the John
   list a row is when it's due, then only what is unusual (every 2 weeks, a
   photo, its group, on call); the rest is in the John's own sheet. Each kind
@@ -96,6 +113,9 @@
 - **Urgent first,** not the order the data arrives in: what needs you, then
   what's next, then the rest. (UI review, 25 Oct) *Backed by* NN/g on
   progressive disclosure, and Nielsen's "aesthetic and minimalist design".
+- **The John list keeps the order Johns were made in,** oldest first, and
+  Johns made together (Ask Jonz adding a list at once) by name, so the
+  order never changes between reads. (Screen review, easy to use, 5 Dec)
 - Finished things fold away (`DoneFold`: "Done (3)", with how many were
   late). (Focus, #17)
 - **A chat's asides fold quietly** in one `QuietFold`: Meta words with a
@@ -115,7 +135,9 @@
   a page says so once: a month at Money by month with nothing late or
   missed says so in its words beside the calendar, and the calendar's key
   says only what its dots mean. (Screen review, say each
-  thing once, 5 Dec)
+  thing once, 5 Dec) Pay day is one row per kid, whatever they're owed for
+  ("Pay Leo £6.20 for August and September"), oldest owed first, and its
+  one Paid pays every month in it. (Screen review, easy to use, 5 Dec)
 
 ## Long lists
 

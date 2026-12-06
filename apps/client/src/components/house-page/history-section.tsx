@@ -40,6 +40,7 @@ export function HistorySection({
               leading={<RowIcon icon={ChartNoAxesColumnIcon} />}
               title={words('house.history.record')}
               meta={words('house.history.recordMeta', { month: monthLabel(monthOf(new Date(first.starts_at), view.snapshot.rules.timezone), words) })}
+              metaLines={3}
               href="/week/record"
               chevron
               testID="to-record"

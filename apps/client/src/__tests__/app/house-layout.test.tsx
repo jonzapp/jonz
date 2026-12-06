@@ -90,6 +90,7 @@ async function open(url = '/today') {
         </View>
       ),
       '(house)/house/wall': () => <Pushed name="Wall" />,
+      '(house)/house/board': () => <Pushed name="Board" />,
       '(house)/you/_layout': { default: YouStack, unstable_settings: youStackSettings },
       '(house)/you/index': () => <Text>You screen</Text>,
       '(house)/house/stake': () => <Pushed name="Stake" />,
@@ -191,6 +192,12 @@ describe('on a phone', () => {
     expect(screen.getByText('House screen')).toBeOnTheScreen();
   });
 
+  it('has no tabs on the kitchen board, so a kid stays on it', async () => {
+    await open('/house/board');
+    expect(screen.getByText('Board screen')).toBeOnTheScreen();
+    expect(screen.queryAllByRole('tab')).toHaveLength(0);
+  });
+
   it('puts House under a page opened straight from a link, so back has somewhere to go', async () => {
     await open('/house/stake');
     expect(screen.getByText('Stake screen')).toBeOnTheScreen();
@@ -286,6 +293,13 @@ describe('on a laptop', () => {
     await screen.findByText('Wall screen');
     expect(screen.queryByTestId('house-nav')).toBeNull();
     expect(screen.getByTestId('back')).toBeOnTheScreen();
+  });
+
+  it('has no rail on the kitchen board', async () => {
+    await open('/house/board');
+    await screen.findByText('Board screen');
+    expect(screen.queryAllByRole('tab')).toHaveLength(0);
+    expect(screen.queryByText('Flat 3')).toBeNull();
   });
 
   it('lists nothing beside Today or Week', async () => {

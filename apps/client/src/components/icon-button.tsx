@@ -18,6 +18,7 @@ export function IconButton({
   disabled,
   expanded,
   ink,
+  hold,
   testID,
 }: {
   icon: ButtonIcon;
@@ -28,6 +29,8 @@ export function IconButton({
   disabled?: boolean;
   expanded?: boolean;
   ink?: string;
+  /** Only a press held this long (ms) counts (Button's `hold`). */
+  hold?: number;
   testID?: string;
 }) {
   return (
@@ -41,6 +44,7 @@ export function IconButton({
       disabled={disabled}
       expanded={expanded}
       ink={ink}
+      hold={hold}
       testID={testID}
     />
   );

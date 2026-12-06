@@ -11,6 +11,9 @@
   readability research: long runs of capitals read slower.
 - **Meta lines** join their facts with commas, or make them a sentence,
   never " · ". Only the browser tab title keeps "Page · Jonz". (#60)
+  Someone's own words in a meta line (a report in the owner's inbox) lose
+  their closing full stop, so a line never reads "., ". (Screen review,
+  easy to use, 5 Dec)
 - **Times are on the reader's own clock.** Weeks and due times are set in
   the house's zone, but a time is said in the phone's, always, with
   nothing saying so; only the John sheet adds the house's time in

@@ -1,5 +1,5 @@
 import { pocketView, wordsFor } from '@app/core';
-import { fireEvent, screen, waitFor, within } from 'expo-router/testing-library';
+import { fireEvent, screen, userEvent, waitFor, within } from 'expo-router/testing-library';
 import { useWindowDimensions } from 'react-native';
 
 import { loadHouse } from '@/api/board';
@@ -65,6 +65,15 @@ beforeEach(() => {
 });
 
 describe('the board', () => {
+  it('leaves for House only when Back is held for 2 seconds, and says so', async () => {
+    await open();
+    expect(await screen.findByTestId('board-hold-back')).toHaveTextContent(words('today.board.holdBack'));
+    // A tap does nothing: Back here must be held (button-hold.test.tsx).
+    await userEvent.press(screen.getByTestId('back'));
+    expect(screen).toHavePathname('/house/board');
+    expect(screen.getByTestId('board-hold-back')).toBeOnTheScreen();
+  });
+
   it("gives each kid a column of today's Johns, and none for a parent", async () => {
     await open();
     const columns = await screen.findAllByTestId('board-kid');

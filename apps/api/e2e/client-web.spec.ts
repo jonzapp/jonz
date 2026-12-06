@@ -1,7 +1,7 @@
 import { ASSISTANTS, GOOGLE_LIMITED_USE, HELP_PAGE, LEGAL_COPY, MCP_ADDRESS, PRIVACY_POLICY, TERMS, wordsFor } from "@app/core";
-import { expect, test } from "@playwright/test";
+import { type BrowserContext, expect, test } from "@playwright/test";
 
-import { admin, CLIENT_URL, cleanUp, dealtHouseInClient } from "./auth";
+import { admin, CLIENT_URL, cleanUp, dealtHouseInClient, undealtHouseInClient } from "./auth";
 
 const words = wordsFor("en", "housemates");
 
@@ -119,10 +119,11 @@ test("installable: the manifest, its icons and the service worker are served", a
   expect(await worker.text()).toContain("showNotification");
 });
 
-test("tab titles, the look, and reminders on this device", async ({ browser }) => {
-  const context = await browser.newContext({ colorScheme: "light" });
-  // The browser's push service stood in for: subscribing hands back a made-up
-  // endpoint, as a real one would, and the app saves it as the user's own.
+/**
+ * The browser's push service stood in for: subscribing hands back a made-up
+ * endpoint, as a real one would, and the app saves it as the user's own.
+ */
+async function fakePush(context: BrowserContext) {
   await context.addInitScript(() => {
     let current: unknown = null;
     const subscription = {
@@ -144,6 +145,11 @@ test("tab titles, the look, and reminders on this device", async ({ browser }) =
     });
     Object.assign(window, { PushManager: function PushManager() {}, Notification: { requestPermission: async () => "granted" } });
   });
+}
+
+test("tab titles, the look, and reminders on this device", async ({ browser }) => {
+  const context = await browser.newContext({ colorScheme: "light" });
+  await fakePush(context);
   const { userId } = await dealtHouseInClient(context, "Ava Web", "Flat 80", [{ name: "Bins out", preset: "bins" }]);
   made.push(userId);
 
@@ -199,4 +205,44 @@ test("tab titles, the look, and reminders on this device", async ({ browser }) =
   expect(await rows()).toEqual([]);
 
   await context.close();
+});
+
+test("Today offers reminders once, and a new house has them as a setup step", async ({ browser }) => {
+  const context = await browser.newContext({ colorScheme: "light" });
+  await fakePush(context);
+  const { userId } = await dealtHouseInClient(context, "Ava Offer", "Flat 81", [{ name: "Bins out", preset: "bins" }]);
+  made.push(userId);
+  const page = await context.newPage();
+  // Someone who hasn't answered it on this device yet (the sign-in says they have).
+  await page.goto("/today");
+  await page.evaluate(() => localStorage.removeItem("jonz.reminderOffer"));
+  await page.reload();
+  const offer = page.getByTestId("reminder-offer");
+  await expect(offer).toContainText(words('house.reminders.offerTitle'));
+  await offer.getByTestId("reminder-offer-yes").click();
+  await expect(offer).toHaveCount(0);
+  const db = admin();
+  await expect.poll(async () => (await db.from("push_subscriptions").select("user_id").eq("user_id", userId)).data?.length).toBe(1);
+  // Answered, it never comes back on this device, even with reminders off again.
+  await db.from("push_subscriptions").delete().eq("user_id", userId);
+  await page.reload();
+  await expect(page.getByTestId("today-screen").getByTestId("next-up")).toBeVisible();
+  await expect(page.getByTestId("reminder-offer")).toHaveCount(0);
+  await context.close();
+
+  // A new house: reminders are a step of its setup, not an offer beside it.
+  const fresh = await browser.newContext({ colorScheme: "light" });
+  await fakePush(fresh);
+  const { userId: newId } = await undealtHouseInClient(fresh, "Fin Setup", "Flat 82", ["Bins out"]);
+  made.push(newId);
+  const setup = await fresh.newPage();
+  await setup.goto("/today");
+  await setup.evaluate(() => localStorage.removeItem("jonz.reminderOffer"));
+  await setup.reload();
+  const step = setup.getByTestId("setup-reminders");
+  await expect(step).toContainText(words('today.nextUp.remindersMeta'));
+  await expect(setup.getByTestId("reminder-offer")).toHaveCount(0);
+  await step.click();
+  await expect(step).toContainText(words('house.reminders.turnedOn'));
+  await fresh.close();
 });

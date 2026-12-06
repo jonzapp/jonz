@@ -1,5 +1,4 @@
-import { canSwap, kindOf, memberCan, oneRowPerJob, hasPass, liveWeekFilter, toggleWeekFilter, weekAwayLine, weekAwayNote, weekFairness, weekList, weekLookAhead, weekPeople, weekRangeLine, weekSummary, weekTogether, weekUnticked, whoDeals, type JohnDef, type WeekPart } from '@app/core';
-import { RepeatIcon } from 'lucide-react-native';
+import { kindOf, memberCan, oneRowPerJob, hasPass, liveWeekFilter, toggleWeekFilter, weekFairness, weekList, weekLookAhead, weekPeople, weekRangeLine, weekSummary, weekTogether, weekUnticked, whoDeals, type JohnDef, type WeekPart } from '@app/core';
 import { useState } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 
@@ -8,7 +7,6 @@ import { PageTitle } from '@/components/page-title';
 import { WeekOutline } from '@/components/page-outlines';
 import { Columns, Screen, useColumns } from '@/components/screen';
 import { Section } from '@/components/section';
-import { Chip } from '@/components/status-mark';
 import { TextButton } from '@/components/text-button';
 import { type MenuPlace } from '@/components/drop-menu';
 import { MoreButton, TitleBar } from '@/components/title-bar';
@@ -23,11 +21,10 @@ import { WeekMenu } from '@/components/week/week-menu';
 import { WeekTable } from '@/components/week/week-table';
 import { TourSpot } from '@/components/tour/tour-spot';
 import { Waiting } from '@/components/waiting';
-import { useAway } from '@/hooks/use-away';
 import { useHouse, type HouseView } from '@/hooks/use-house';
 import { useJohnList } from '@/hooks/use-john-list';
 import { useMembership } from '@/hooks/use-membership';
-import { usePull, useReadOnFocus } from '@/hooks/use-refresh';
+import { usePull } from '@/hooks/use-refresh';
 import { useStake } from '@/hooks/use-stake';
 import { useTable } from '@/hooks/use-table';
 import { INSET, WIDE } from '@/theme';
@@ -38,8 +35,7 @@ import { useShownZone } from '@/hooks/use-shown-zone';
  * Week: how the whole house's week is going. The title bar's "•••" holds
  * time away and, for admins, the John list and re-dealing. Then the summary,
  * whose legend filters the list; Johns done together, one row each; one
- * group per person, you first, finished Johns folded (from WIDE on the web, one table row per John instead, with
- * who's away and your swap under the summary); then what the deal looked
+ * group per person, you first, finished Johns folded (from WIDE on the web, one table row per John instead); then what the deal looked
  * ahead to: the Johns waiting their turn, and whose turn is next (in
  * Classic, the next two weeks person by person); the long Johns coming up
  * that nothing else has named yet; and the deal's fairness in a sentence,
@@ -56,16 +52,14 @@ function WeekFor({ houseId, userId }: { houseId: string; userId: string }) {
   const words = useWords();
   const wide = useWindowDimensions().width >= WIDE;
   const { query, view } = useHouse(houseId, userId);
-  // Time away isn't on Realtime: read it again on coming back to Week. A pull reads it and the fair shares too.
-  const away = useAway(houseId, view?.snapshot);
+  // A pull reads the fair shares again too.
   const shares = useTable(houseId, view?.snapshot);
   // Before the first deal an admin's Week offers it as Today's checklist does, which counts the John list.
   const forDeal = view?.board.notStarted === true && memberCan(view.me, 'weeks:write');
   // Once a week is dealt, the list says what's coming up.
   const list = useJohnList(houseId, forDeal || view?.board.week != null);
-  useReadOnFocus(away.refetch, { skipFirst: true });
   const { refreshing, pull } = usePull(houseId, () =>
-    Promise.all([query.refetch(), ...(view ? [away.refetch(), shares.refetch()] : [])]),
+    Promise.all([query.refetch(), ...(view ? [shares.refetch()] : [])]),
   );
   // The "•••" menu while it's open, and where it drops from on a laptop.
   const [menu, setMenu] = useState<{ place: MenuPlace | null } | null>(null);
@@ -106,7 +100,6 @@ function WeekFor({ houseId, userId }: { houseId: string; userId: string }) {
           <Board
             view={view!}
             wide={wide}
-            away={away}
             shares={shares}
             johns={forDeal ? (list.data?.johns ?? null) : null}
             // Each with its kind's name ('' for none), for the lines under the Johns waiting their turn.
@@ -121,20 +114,17 @@ function WeekFor({ houseId, userId }: { houseId: string; userId: string }) {
 function Board({
   view,
   wide,
-  away: awayRead,
   shares: sharesRead,
   johns,
   list,
 }: {
   view: HouseView;
   wide: boolean;
-  away: ReturnType<typeof useAway>;
   shares: ReturnType<typeof useTable>;
   johns: readonly unknown[] | null;
   /** The John list, once read: for what's coming up. */
   list: readonly (JohnDef & { kindName?: string })[] | null;
 }) {
-  const away = awayRead.data;
   const shares = sharesRead.data;
   const two = useColumns();
   const words = useWords(view.snapshot.house.kind);
@@ -166,10 +156,6 @@ function Board({
   const shown = liveWeekFilter(summary, filter);
   // A filter whose part has emptied lets go for good, so the part filling up again later doesn't hide the rest.
   if (filter !== null && shown === null) setFilter(null);
-  const memberIds = members.map((m) => m.userId);
-  const awayOf = (id: string) => (away ? weekAwayNote(away.periods, id, week.startsOn, away.today, words) : null);
-  const swapReady = canSwap(board, me);
-
   const summaryBar = (
     <TourSpot id="week.summary">
     <WeekSummaryBar
@@ -177,21 +163,10 @@ function Board({
       summary={summary}
       filter={shown}
       onFilter={(part) => setFilter(toggleWeekFilter(shown, part))}
-      // The table has no person headers, so what they'd say about time away and your swap goes here.
-      tag={wide && swapReady ? <Chip label={words('week.summary.swapReady')} icon={RepeatIcon} testID="swap-ready" /> : undefined}
-      note={
-        wide
-          ? weekAwayLine(
-              weekPeople(board.items, memberIds, userId).map((p) => ({ userId: p.userId, away: awayOf(p.userId) })),
-              userId,
-              nameOf,
-             words)
-          : null
-      }
     />
     </TourSpot>
   );
-  const johnRows = <WeekJohns view={view} wide={wide} shown={shown} context={context} awayOf={awayOf} />;
+  const johnRows = <WeekJohns view={view} wide={wide} shown={shown} context={context} />;
   const fair = shares ? <Fairness view={view} balances={shares.balances} context={context} /> : null;
   const ahead = list ? <LookAhead view={view} week={week} list={list} context={context} /> : null;
   const record = (
@@ -248,16 +223,14 @@ function WeekJohns({
   wide,
   shown,
   context,
-  awayOf,
 }: {
   view: HouseView;
   wide: boolean;
   shown: WeekPart | null;
   context: JohnRowContext;
-  awayOf: (id: string) => string | null;
 }) {
   const words = useWords(view.snapshot.house.kind);
-  const { snapshot, board, me } = view;
+  const { snapshot, board } = view;
   const { userId } = context;
   if (wide) {
     return (
@@ -268,11 +241,6 @@ function WeekJohns({
   }
   const memberIds = snapshot.members.map((m) => m.userId);
   const pointsOf = (id: string) => board.table.find((r) => r.userId === id)?.points ?? 0;
-  const onCallOf = (id: string) => {
-    const names = snapshot.onCall.filter((r) => r.user_id === id && r.johns).map((r) => r.johns!.name);
-    return names.length > 0 ? words('today.onCall.weekLine', { names: names.join(', ') }) : null;
-  };
-  const swapReady = canSwap(board, me);
   // Johns done together: one row each, under Together.
   const together = weekTogether(board.items, userId, shown);
   return (
@@ -291,9 +259,6 @@ function WeekJohns({
             person={person}
             context={context}
             points={pointsOf(person.userId)}
-            away={awayOf(person.userId)}
-            onCall={onCallOf(person.userId)}
-            swapReady={person.userId === userId && swapReady}
           />
         );
         // A tour lights the first (yours): the rest are the same, and all of them would be taller than the screen.

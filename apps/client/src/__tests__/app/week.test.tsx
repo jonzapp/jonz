@@ -395,12 +395,12 @@ describe('on a phone', () => {
     expect(within(row('Bins out')).getByTestId('status-overdue')).toBeOnTheScreen();
   });
 
-  it('tags your group "Swap ready" while you hold a swap token and a housemate has an open John to trade', async () => {
+  it("keeps your header to your name and counts, even with a swap to use: Today and House's Standings say it", async () => {
     const members = snapshot().members.map((m) => (m.userId === 'priya' ? { ...m, swapTokens: 1 } : m));
     read.mockResolvedValue(busyWeek({ members, assignments: [...busyWeek().assignments, samsOpenJohn] }));
     await open();
-    expect(within(screen.getByTestId('person-priya')).getByTestId('swap-ready')).toHaveTextContent(words('week.summary.swapReady'));
-    expect(within(screen.getByTestId('person-sam')).queryByTestId('swap-ready')).toBeNull();
+    expect(screen.queryByTestId('swap-ready')).toBeNull();
+    expect(within(screen.getByTestId('person-priya')).queryByText(words('week.summary.swapReady'))).toBeNull();
   });
 
   it("doesn't tag it while there's nothing to trade, token or not: Sam's Johns are all ticked", async () => {
@@ -416,7 +416,7 @@ describe('on a phone', () => {
     expect(screen.queryByRole('button', { name: 'Use your swap' })).toBeNull();
   });
 
-  it("says in a person's header when they're away, and gives someone with no Johns a group too", async () => {
+  it("says only a person's name and counts in their header, not their time away, and gives someone with no Johns a group too", async () => {
     read.mockResolvedValue(
       busyWeek({
         members: [...snapshot().members, { userId: 'cal', name: 'Cal', photo: null, role: 'member', streak: 0, immunityTokens: 0, swapTokens: 0, prefs: { days: [], bestTime: null, rather: {} } }],
@@ -431,27 +431,21 @@ describe('on a phone', () => {
     });
     await open();
     const sam = screen.getByTestId('person-sam');
-    // Each on a line of its own, so neither is cut short on a small phone.
-    expect(await within(sam).findByText('away 21–23 Oct')).toBeOnTheScreen();
     expect(within(sam).getByText('1 of 2 done, 4 pts')).toBeOnTheScreen();
+    // Time away is Today's and Time away's to say (5 Dec): Week doesn't read it.
+    expect(within(sam).queryByText(/away/)).toBeNull();
+    expect(loadAway).not.toHaveBeenCalled();
     const cal = screen.getByTestId('person-cal');
-    expect(within(cal).getByText('away all week')).toBeOnTheScreen();
+    expect(within(cal).queryByText(/away/)).toBeNull();
     expect(within(cal).getByText(words('week.summary.nothing'))).toBeOnTheScreen();
-    expect(within(screen.getByTestId('person-priya')).queryByText(/away/)).toBeNull();
   });
 
-  it('reads time away and the fair shares again on a pull', async () => {
+  it('reads the fair shares again on a pull', async () => {
     await open();
     expect(await screen.findByTestId('week-fairness')).toBeOnTheScreen();
-    expect(loadAway).toHaveBeenCalledTimes(1);
     expect(loadTable).toHaveBeenCalledTimes(1);
-    (loadAway as jest.Mock).mockResolvedValue({
-      today: '2026-10-21',
-      periods: [{ id: 'p1', userId: 'sam', startsOn: '2026-10-22', endsOn: '2026-10-23', note: null }],
-    });
     await pull();
-    expect(await within(screen.getByTestId('person-sam')).findByText('away 22–23 Oct')).toBeOnTheScreen();
-    expect(loadTable).toHaveBeenCalledTimes(2);
+    await waitFor(() => expect(loadTable).toHaveBeenCalledTimes(2));
   });
 
   it("ends a finished John's row with what it earned, not a second tick", async () => {
@@ -802,7 +796,7 @@ describe('on a laptop', () => {
     expect(mockOpen).toHaveBeenLastCalledWith('a4', 'dispute');
   });
 
-  it("says who's away and that your swap is ready under the summary, as the table has no person headers", async () => {
+  it("says nothing of time away or your swap under the summary: Today and House say them", async () => {
     const members = snapshot().members.map((m) => (m.userId === 'priya' ? { ...m, swapTokens: 1 } : m));
     read.mockResolvedValue(busyWeek({ members, assignments: [...busyWeek().assignments, samsOpenJohn] }));
     (loadAway as jest.Mock).mockResolvedValue({
@@ -811,8 +805,8 @@ describe('on a laptop', () => {
     });
     await open();
     const summary = screen.getByTestId('week-summary');
-    expect(await within(summary).findByText('Sam is away 21–23 Oct.')).toBeOnTheScreen();
-    expect(within(summary).getByTestId('swap-ready')).toHaveTextContent(words('week.summary.swapReady'));
+    expect(within(summary).queryByTestId('week-away')).toBeNull();
+    expect(within(summary).queryByTestId('swap-ready')).toBeNull();
   });
 
   it('filters the table by the legend too', async () => {

@@ -1,3 +1,4 @@
+import { usePathname } from 'expo-router';
 import type { BottomTabBarProps } from 'expo-router/js-tabs';
 import { CalendarDaysIcon, HouseIcon, ListChecksIcon, SettingsIcon, type LucideIcon } from 'lucide-react-native';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
@@ -53,6 +54,8 @@ export function HouseTabBar({
 }: BottomTabBarProps & { wide: boolean; house: ShellHouse | null; toVote: number }) {
   const words = useWords(house?.family ? 'family' : undefined);
   const { colors, type } = useTheme();
+  // The kitchen board fills the screen: no tabs for a kid to wander off through (the board A, 5 Dec).
+  const onBoard = usePathname() === '/house/board';
 
   const places = state.routes.map((route, index) => {
     const place = route.name as Place;
@@ -96,6 +99,7 @@ export function HouseTabBar({
     );
   });
 
+  if (onBoard) return null;
   if (!wide) {
     return (
       <TourSpot id="shell.tabs">

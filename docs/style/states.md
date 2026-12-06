@@ -125,6 +125,18 @@ you to tap the page: it shows, then gets out of the way. (Help and tours,
 *Backed by* Chameleon's tour data (tours you start finish twice as often;
 3 to 4 steps finish best), Adobe Spectrum's coach marks, NN/g on help.
 
+**Reminders are offered once on each device,** in the tour offer's place
+and shape and never beside it: "Get a reminder before a John is due?", with
+Turn on (outlined, so Today keeps its one amber button) and Not now. Either
+answer puts it away on that device for good. It shows only where reminders
+can work and are off, after the tour's offer, never during a tour, and not
+while a new house is being set up: there, Turn on reminders is a step of
+the setup card, ticked once they're on, saying why when the browser says
+no or can't (on an iPhone, add Jonz to the home screen first). (Screen
+review, reminders A, 5 Dec) *Backed by* NN/g on permission requests (ask
+in context, once, with the reason first) and the HIG's advice to ask for
+notifications when the value is clear.
+
 ## Notices
 
 An owner notice is a banner in its kind's colours across the top of the app;

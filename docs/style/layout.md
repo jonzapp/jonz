@@ -269,6 +269,9 @@ still look right stretched (content capped, nothing pinned to far edges).
   A, 4 Dec)
 - What is a side panel on a laptop is a pushed page or a sheet on a phone.
   (Owner admin, 30 Oct)
+- **The kitchen board has no tabs,** on a phone, a tablet or a laptop (no
+  rail either): it fills the screen, and its way out is Back to House,
+  held for 2 seconds. (Screen review, board A, 5 Dec)
 - Content keeps a 16pt gutter (`GUTTER`) and is capped at `CONTENT_MAX`
   (680) on a phone or tablet. (Focus, #17)
 - **Words start on one line down the page.** A card starts at the gutter

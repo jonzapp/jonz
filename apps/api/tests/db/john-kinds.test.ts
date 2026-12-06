@@ -278,6 +278,15 @@ describe("the reads", () => {
     expect(list.kinds.map((k) => k.name)).toEqual(kinds.map((k) => k.name));
   });
 
+  it("john_list puts Johns made together in order of name, after the older ones", async () => {
+    const house = await withKinds(["Ava", "Ben"]);
+    await addJohns(house.id, [{ name: "Windows" }], thisWeek());
+    await addJohns(house.id, [{ name: "Zebra rug" }, { name: "Attic" }, { name: "Mop" }], thisWeek());
+    const { data } = await rpc(house.members[0], "john_list", { p_house: house.id });
+    const list = data as unknown as { johns: { name: string }[] };
+    expect(list.johns.map((j) => j.name)).toEqual(["Windows", "Attic", "Mop", "Zebra rug"]);
+  });
+
   it("house_today gives each John dealt its kind's name and colour", async () => {
     const house = await withKinds(["Ava", "Ben"]);
     await addJohns(house.id, [{ name: "Dishes", preset: "kitchen" }], thisWeek());

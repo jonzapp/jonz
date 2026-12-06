@@ -133,5 +133,8 @@
   "today.weeks.going": "{weeks, plural, one {À l’heure la semaine dernière. Continue comme ça.} other {# semaines à l’heure d’affilée. Bien joué.}}",
   "today.weeks.slipped": "Une semaine a glissé. Cette semaine, on repart à zéro.",
   "today.weeks.slipping": "Quelques-unes ont glissé ces derniers temps. Cette semaine, on repart à zéro.",
-  "today.weeks.earnSkip": "{weeks} semaines à l’heure d’affilée rapportent un joker"
+  "today.weeks.earnSkip": "{weeks} semaines à l’heure d’affilée rapportent un joker",
+  "today.board.holdBack": "Pour quitter le tableau, garde le doigt sur la flèche retour 2 secondes.",
+  "today.nextUp.reminders": "Activer les rappels",
+  "today.nextUp.remindersMeta": "Pour que cet appareil te prévienne quand un de tes Johns arrive"
 }
