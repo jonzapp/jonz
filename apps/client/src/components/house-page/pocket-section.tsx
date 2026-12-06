@@ -98,7 +98,10 @@ function PayDay({ houseId, row, fullName }: { houseId: string; row: PayRow; full
               busyLabel={words('common.busy.markingPaid')}
               onPress={() =>
                 void move
-                  .run(() => payPocketMoney(houseId, row.userId, row.month))
+                  // One Paid settles every month the row adds up, oldest first.
+                  .run(async () => {
+                    for (const month of row.months) await payPocketMoney(houseId, row.userId, month);
+                  })
                   .then((done) => {
                     if (done) toasts?.show(`${row.action}.`);
                   })

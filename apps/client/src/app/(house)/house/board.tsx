@@ -22,12 +22,17 @@ import { usePull } from '@/hooks/use-refresh';
 import { ListPageOutline } from '@/components/page-outlines';
 import { useWords } from '@/hooks/use-words';
 
+/** How long Back must be held to leave the board: long enough that a kid's tap doesn't. */
+const HOLD_BACK = 2000;
+
 /**
  * The board (docs/specs/family-houses.md, "The board"): a family's shared
  * screen, opened by a parent on the kitchen tablet. Each kid has a column of
  * what's theirs today. A kid taps the box to tick their own; that tick
  * waits for a parent's OK. Tapping a John opens its sheet, where a parent
- * says OK or Not yet.
+ * says OK or Not yet. It fills the screen with no tabs, and Back to House
+ * goes only when held for 2 seconds, so a kid on the tablet stays on it
+ * (the board A, 5 Dec).
  */
 export default function BoardScreen() {
   const { session, house } = useMembership();
@@ -50,6 +55,7 @@ function BoardFor({ houseId, userId }: { houseId: string; userId: string }) {
       refreshing={refreshing}
       onRefresh={pull}
       fills
+      holdBack={HOLD_BACK}
     >
       {() => {
         const { snapshot, board, now } = view!;
@@ -98,6 +104,7 @@ function BoardFor({ houseId, userId }: { houseId: string; userId: string }) {
               }))}
             />
             <Meta>{words('today.board.note')}</Meta>
+            <Meta testID="board-hold-back">{words('today.board.holdBack')}</Meta>
           </>
         );
       }}

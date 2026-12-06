@@ -118,6 +118,27 @@ describe("a family's House", () => {
     await waitFor(() => expect(payPocketMoney).toHaveBeenCalledWith('h1', 'sam', '2026-09'));
   });
 
+  it('gives a kid owed for two months one row, and one Paid pays both', async () => {
+    (loadPocket as jest.Mock).mockResolvedValue(
+      pocketView({
+        earnings: [
+          { user_id: 'sam', month: '2026-08', amount_minor: 120 },
+          { user_id: 'sam', month: '2026-09', amount_minor: 500 },
+          { user_id: 'sam', month: '2026-10', amount_minor: 270 },
+        ],
+        pays: [],
+        kids: ['sam', 'maya'],
+        month: '2026-10',
+      }),
+    );
+    await open();
+    expect(await screen.findByText('Pay Sam £6.20 for August and September')).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('button', { name: 'Paid Sam £6.20' }));
+    await waitFor(() => expect(payPocketMoney).toHaveBeenCalledTimes(2));
+    expect(payPocketMoney).toHaveBeenNthCalledWith(1, 'h1', 'sam', '2026-08');
+    expect(payPocketMoney).toHaveBeenNthCalledWith(2, 'h1', 'sam', '2026-09');
+  });
+
   it("shows a kid only their own, with no button", async () => {
     mockMe = 'maya';
     await open();

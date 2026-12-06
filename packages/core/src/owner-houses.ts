@@ -299,7 +299,8 @@ export function needRow(need: OverviewNeed, now: Date): { title: string; meta: s
   if (need.kind === "report") {
     return {
       title: `${who} wrote in`,
-      meta: [need.words, need.house, houseAgo(need.at, now)].filter(Boolean).join(", "),
+      // The report's own words lose a closing full stop, so the line reads "…done it, 13 min ago".
+      meta: [need.words?.replace(/[\s.!?]+$/, ""), need.house, houseAgo(need.at, now)].filter(Boolean).join(", "),
       href: `/admin/inbox/${need.id}`,
     };
   }

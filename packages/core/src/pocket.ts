@@ -1,6 +1,6 @@
 import type { BoardItem } from "./board";
 import type { Currency } from "./domain";
-import { monthWord, shareOutDay } from "./house-page";
+import { monthWord, monthsInWords, shareOutDay } from "./house-page";
 import { firstName, monthLabel, dateIn } from "./format";
 import { formatMoney } from "./money";
 import type { Words } from "./words-for";
@@ -137,11 +137,12 @@ export function kidMonthLine(input: { view: Pick<PocketView, "month" | "earned">
   return waiting > 0 ? `${earned}, ${words('house.pocket.kidWaiting', { money: pocketMoney(waiting, currency, words) })}` : earned;
 }
 
-/** One kid's month still to pay, as House shows it. */
+/** What one kid is still to be paid, every month of it in one row, as House shows it. */
 export interface PayRow {
   key: string;
   userId: string;
-  month: string;
+  /** Every month owed, oldest first: Paid settles them all. */
+  months: string[];
   name: string;
   title: string;
   meta: string;
@@ -152,8 +153,10 @@ export interface PayRow {
 }
 
 /**
- * What's still to pay, oldest first: for a parent, "Pay Maya £6.50 for
- * September" with Paid under it; for a kid, only their own, on its way.
+ * What's still to pay, one row per kid however many months have piled up,
+ * whoever has waited longest first: for a parent, "Pay Maya £11 for
+ * September and October" with one Paid under it; for a kid, only their own,
+ * on its way.
  */
 export function payRows(input: {
   owed: readonly PocketOwed[];
@@ -164,14 +167,17 @@ export function payRows(input: {
 }, words: Words): PayRow[] {
   const { members, me, parent, currency } = input;
   const owed = parent ? input.owed : input.owed.filter((o) => o.userId === me);
-  return owed.map((o, i) => {
-    const name = firstName(members.find((m) => m.userId === o.userId)?.name ?? "");
-    const money = pocketMoney(o.amount, currency, words);
-    const month = monthWord(o.month, words);
+  const kids = [...new Set([...owed].sort((a, b) => a.month.localeCompare(b.month)).map((o) => o.userId))];
+  return kids.map((userId, i) => {
+    const theirs = owed.filter((o) => o.userId === userId).sort((a, b) => a.month.localeCompare(b.month));
+    const name = firstName(members.find((m) => m.userId === userId)?.name ?? "");
+    const money = pocketMoney(theirs.reduce((sum, o) => sum + o.amount, 0), currency, words);
+    const months = theirs.map((o) => o.month);
+    const month = monthsInWords(months, words);
     return {
-      key: `${o.month} ${o.userId}`,
-      userId: o.userId,
-      month: o.month,
+      key: `${months.join(" ")} ${userId}`,
+      userId,
+      months,
       name,
       title: parent ? words('house.pocket.pay', { kid: name, money, month }) : words('house.pocket.owedYou', { money, month }),
       meta: parent ? words('house.pocket.payHow') : words('house.pocket.payDayKid'),

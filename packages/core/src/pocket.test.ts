@@ -148,6 +148,21 @@ describe("the month's pocket money", () => {
     expect(kid.map((r) => [r.title, r.action])).toEqual([["£6.50 for September on its way", null]]);
   });
 
+  it("adds up every month a kid is owed into one row with one Paid, the longest wait first", () => {
+    const owed = [
+      { userId: "maya", month: "2026-09", amount: 650 },
+      { userId: "leo", month: "2026-08", amount: 120 },
+      { userId: "leo", month: "2026-09", amount: 500 },
+    ];
+    const parent = payRows({ owed, members: PEOPLE, me: "sam", parent: true, currency: "GBP" }, words);
+    expect(parent.map((r) => [r.title, r.action, r.primary, r.months])).toEqual([
+      ["Pay Leo £6.20 for August and September", "Paid Leo £6.20", true, ["2026-08", "2026-09"]],
+      ["Pay Maya £6.50 for September", "Paid Maya £6.50", false, ["2026-09"]],
+    ]);
+    const kid = payRows({ owed, members: PEOPLE, me: "leo", parent: false, currency: "GBP" }, words);
+    expect(kid.map((r) => r.title)).toEqual(["£6.20 for August and September on its way"]);
+  });
+
   it("keeps a history, newest month first", () => {
     const view = pocketView({ earnings, pays: [paid], kids: KIDS, month: "2026-10" });
     const months = pocketHistory({ view, members: PEOPLE, currency: "GBP", zone: "Europe/London" }, words);

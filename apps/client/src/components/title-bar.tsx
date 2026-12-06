@@ -65,6 +65,7 @@ export function TitleBar({
   onBack,
   end,
   docked = false,
+  holdBack,
 }: {
   title: string;
   /** The screen's own button, just inside the sparkles. */
@@ -84,6 +85,8 @@ export function TitleBar({
   end?: ReactNode;
   /** A panel beside the page: its Close where the sparkles go. */
   docked?: boolean;
+  /** Back goes only when held this long (ms), not on a tap: the kitchen board. */
+  holdBack?: number;
 }) {
   const words = useWords();
   backLabel ??= words('common.shell.back');
@@ -99,7 +102,7 @@ export function TitleBar({
   const tours = useTour();
   const help = tours != null;
   const edge = useContext(BarEdgeContext);
-  const backButton = back != null || onBack != null ? <BackButton to={back} onPress={onBack} label={backLabel} /> : null;
+  const backButton = back != null || onBack != null ? <BackButton to={back} onPress={onBack} label={backLabel} hold={holdBack} /> : null;
   return (
     <View
       testID="title-bar"
@@ -253,9 +256,9 @@ export function PageName({ children }: { children: string }) {
  * under this page, and puts `to` in this page's place when it isn't, so a
  * page reached from another tab (Today's setup card, say) still goes to
  * House, not back to the tab it came from. `onPress` is a back that stays
- * on the page.
+ * on the page. With `hold`, only a press held that long goes back.
  */
-function BackButton({ to, onPress, label }: { to?: Href; onPress?: () => void; label: string }) {
+function BackButton({ to, onPress, label, hold }: { to?: Href; onPress?: () => void; label: string; hold?: number }) {
   const words = useWords();
   const router = useRouter();
   return (
@@ -263,6 +266,7 @@ function BackButton({ to, onPress, label }: { to?: Href; onPress?: () => void; l
       icon={ChevronLeftIcon}
       label={label === words('common.shell.back') ? label : words('common.shell.backTo', { place: label })}
       onPress={onPress ?? (() => to && router.dismissTo(to))}
+      hold={hold}
       testID="back"
     />
   );

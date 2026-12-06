@@ -768,5 +768,9 @@
   "house.history.record": "Historique des résultats",
   "house.history.recordMeta": "Chaque semaine depuis {month}, pour tous",
   "house.lower.familyRules": "{mode, select, classic {Chacun son tour} other {Partagé équitablement}}{pocket, select, none {} other {, jusqu’à {cap} d’argent de poche par mois}}",
-  "house.pocket.kidWaiting": "{money} en attente de l’OK d’un parent"
+  "house.pocket.kidWaiting": "{money} en attente de l’OK d’un parent",
+  "house.reminders.offerTitle": "Un rappel avant l’échéance d’un John ?",
+  "house.reminders.offerBody": "Jonz prévient cet appareil quand un des tiens arrive bientôt, et quand quelqu’un a besoin de toi. Tu peux changer ça dans Réglages.",
+  "house.reminders.offerYes": "Activer",
+  "house.reminders.offerNo": "Pas maintenant"
 }

@@ -7,6 +7,7 @@ import { Text, useWindowDimensions } from 'react-native';
 import { loadAway } from '@/api/away';
 import type { HouseSnapshot, Housemate } from '@/api/board';
 import { loadHouse } from '@/api/board';
+import { reminderSupport, turnRemindersOn } from '@/api/push';
 import { castVote } from '@/api/disputes';
 import { raiseFlag } from '@/api/flags';
 import { catchUp } from '@/api/house';
@@ -35,6 +36,7 @@ jest.mock('@/api/stake', () => ({ loadStake: jest.fn(), confirmPayment: jest.fn(
 jest.mock('@/api/pocket', () => ({ loadPocket: jest.fn(), payPocketMoney: jest.fn() }));
 jest.mock('@/api/disputes', () => ({ castVote: jest.fn(), raiseDispute: jest.fn() }));
 jest.mock('@/api/flags', () => ({ raiseFlag: jest.fn() }));
+jest.mock('@/api/push', () => ({ reminderSupport: jest.fn(() => 'none'), remindersOn: jest.fn(async () => false), turnRemindersOn: jest.fn() }));
 jest.mock('@/api/johns', () => ({
   markDone: jest.fn(),
   undoDone: jest.fn(),
@@ -104,6 +106,8 @@ async function open() {
 }
 
 beforeEach(() => {
+  // Reminders can't work in these tests unless one says so.
+  (reminderSupport as jest.Mock).mockReturnValue('none');
   jest.clearAllMocks();
   (loadAway as jest.Mock).mockResolvedValue({ today: '2026-10-21', periods: [] });
   read.mockResolvedValue(snapshot());
@@ -404,6 +408,32 @@ describe('what takes Next up’s place', () => {
       await fireEvent.press(deal);
       expect(dealThisWeek).toHaveBeenCalledWith('h1');
       expect(await within(card).findByRole('alert')).toHaveTextContent('Add some Johns to the list first.');
+    });
+
+    it('has reminders as a step where they can work on this device, ticked once they are on', async () => {
+      (reminderSupport as jest.Mock).mockReturnValue('ready');
+      (turnRemindersOn as jest.Mock).mockResolvedValue('on');
+      read.mockResolvedValue({ ...first(), members: first().members.slice(0, 1) });
+      const card = await open();
+      const step = await within(card).findByTestId('setup-reminders');
+      expect(step).toHaveTextContent(words('today.nextUp.remindersMeta'), { exact: false });
+      // Today's own offer of reminders waits while they're a step here.
+      expect(screen.queryByTestId('reminder-offer')).toBeNull();
+      // The Johns are in; the housemates and reminders aren't.
+      expect(within(card).getByTestId('setup-progress')).toHaveTextContent(words('today.nextUp.stepsDone', { done: 1, all: 4 }));
+      await fireEvent.press(step);
+      expect(turnRemindersOn).toHaveBeenCalledWith('priya');
+      expect(await within(card).findByText(words('house.reminders.turnedOn'))).toBeOnTheScreen();
+      expect(within(card).getByTestId('setup-progress')).toHaveTextContent(words('today.nextUp.stepsDone', { done: 2, all: 4 }));
+    });
+
+    it('says why when the browser says no', async () => {
+      (reminderSupport as jest.Mock).mockReturnValue('ready');
+      (turnRemindersOn as jest.Mock).mockResolvedValue('blocked');
+      read.mockResolvedValue({ ...first(), members: first().members.slice(0, 1) });
+      const card = await open();
+      await fireEvent.press(await within(card).findByTestId('setup-reminders'));
+      expect(await within(card).findByText(words('house.reminders.blocked'))).toBeOnTheScreen();
     });
 
     it('opens the John list, and the invite in a sheet', async () => {

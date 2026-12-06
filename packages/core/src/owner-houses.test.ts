@@ -200,6 +200,10 @@ describe("the Overview", () => {
       meta: "Charged twice, The Annexe, 2 h ago",
       href: "/admin/inbox/r1",
     });
+    // Its words lose their closing full stop, so the line never reads ".,".
+    expect(needRow({ kind: "report", id: "r2", name: "Sam", words: "The bins went missing. ", house: "The Annexe", at: minus(120 * MIN) }, NOW).meta).toBe(
+      "The bins went missing, The Annexe, 2 h ago",
+    );
     expect(needRow({ kind: "deletion", id: "u1", name: "Leo", words: null, house: null, at: new Date(NOW.getTime() + 3 * 3_600_000).toISOString() }, NOW)).toEqual({
       title: "Leo’s account is deleted in 3 h",
       meta: "No house, unless they change their mind",

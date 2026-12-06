@@ -1,5 +1,4 @@
 import { withAlpha, type WeekPart, type WeekSummary } from '@app/core';
-import type { ReactNode } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Meta, RowTitle } from '@/components/text';
@@ -27,15 +26,14 @@ function partColour({ colors }: Theme, part: WeekPart): string {
  * again, it shows everything). The part that's on says so as Button's
  * `chosen` does: `aria-pressed` on the web, `aria-selected` elsewhere. While
  * one is on, the bar's other parts fade; a part with nothing in it is muted
- * and can't be pressed. On a laptop, `tag` follows the range ("Swap ready")
- * and `note` says who's away, under the legend.
+ * and can't be pressed. On Today's glance, `note` says who's away, under the
+ * legend.
  */
 export function WeekSummaryBar({
   range,
   summary,
   filter,
   onFilter,
-  tag,
   note,
 }: {
   /** "19–25 Oct, ends tonight", from core's weekRangeLine. */
@@ -44,7 +42,6 @@ export function WeekSummaryBar({
   filter: WeekPart | null;
   /** Pressing a legend part. Without it the legend is one Meta line ("3 done, 5 to go"): Today's glance. */
   onFilter?: (part: WeekPart) => void;
-  tag?: ReactNode;
   note?: string | null;
 }) {
   const words = useWords();
@@ -58,7 +55,6 @@ export function WeekSummaryBar({
         <Meta numberOfLines={1} style={styles.range}>
           {range}
         </Meta>
-        {tag}
       </View>
       <View accessible accessibilityRole="image" accessibilityLabel={summary.spoken} testID="week-bar" style={styles.bar}>
         {shown.length === 0 ? (

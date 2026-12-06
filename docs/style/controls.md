@@ -104,6 +104,10 @@
   its spoken name; a phone has none, as a finger can't hover. (Kit plan,
   Tooltip, 15 Nov) *Backed by* WAI-ARIA's tooltip pattern and the HIG's
   help tags.
+- **Only the kitchen board's Back must be held,** for 2 seconds (`hold`),
+  with a line on the board saying so ("To leave the board, hold the back
+  arrow for 2 seconds."), so a kid's tap doesn't leave it. Every other
+  button goes on a tap. (Screen review, board A, 5 Dec)
 
 ## Inputs
 

@@ -60,6 +60,7 @@ export function Button({
   ink,
   busy = false,
   busyLabel,
+  hold,
   testID,
 }: {
   label: string;
@@ -82,6 +83,8 @@ export function Button({
   busy?: boolean;
   /** What a busy button says is happening: "Marking done", "Leaving", "Sending". */
   busyLabel?: string;
+  /** Only a press held this long (ms) counts, not a tap: the kitchen board's way out, so a kid doesn't leave it by accident. */
+  hold?: number;
   testID?: string;
 }) {
   const { colors, type } = useTheme();
@@ -139,7 +142,9 @@ export function Button({
       {...placed}
       accessibilityLabel={iconOnly ? words : showing ? undefined : spoken}
       disabled={off}
-      onPress={onPress}
+      onPress={hold ? undefined : onPress}
+      onLongPress={hold ? onPress : undefined}
+      delayLongPress={hold}
       {...tooltip.handlers}
       ref={box}
       testID={testID}

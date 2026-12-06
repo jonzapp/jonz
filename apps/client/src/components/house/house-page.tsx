@@ -26,6 +26,7 @@ export function HousePage({
   back = '/house',
   backLabel,
   fills = false,
+  holdBack,
   outline,
   label,
   children,
@@ -43,6 +44,8 @@ export function HousePage({
   backLabel?: string;
   /** On a laptop the page fills the room beside House's list, its sections in columns (Pair, Flow). */
   fills?: boolean;
+  /** Back goes only when held this long (ms): the kitchen board, so a kid can't leave it with a tap. */
+  holdBack?: number;
   /** The page's shape while it first reads (page-outlines.tsx); rows in groups if none. */
   outline?: ReactNode;
   /** What a screen reader hears while it reads: "Reading the house" if none. */
@@ -53,7 +56,7 @@ export function HousePage({
   backLabel ??= words('common.section.house');
   return (
     <Screen
-      bar={<TitleBar title={title} back={back ?? undefined} backLabel={backLabel} />}
+      bar={<TitleBar title={title} back={back ?? undefined} backLabel={backLabel} holdBack={holdBack} />}
       fills={fills}
       refreshing={refreshing}
       onRefresh={onRefresh}
