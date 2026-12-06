@@ -97,12 +97,9 @@ function OwnerChats({ initial, onClose, store }: { initial: OwnerTurn[]; onClose
     }
   }
 
-  const tools = (
-    <View style={styles.tools}>
-      <IconButton icon={SquarePenIcon} label={words('ask.chats.newChat')} onPress={fresh} disabled={!talked && !all} testID="chat-new" />
-      {onClose ? <IconButton icon={XIcon} label={words('admin.ask.close')} onPress={onClose} testID="owner-ask-close" /> : null}
-    </View>
-  );
+  // New chat, then Close at the very edge, as the house's chat's bar ends.
+  const newChat = <IconButton icon={SquarePenIcon} label={words('ask.chats.newChat')} onPress={fresh} disabled={!talked && !all} testID="chat-new" />;
+  const close = onClose ? <IconButton icon={XIcon} label={words('admin.ask.close')} onPress={onClose} testID="owner-ask-close" /> : undefined;
   return (
     <View style={[styles.screen, { backgroundColor: colors.background }]} testID="owner-ask">
       <TitleBar
@@ -125,7 +122,8 @@ function OwnerChats({ initial, onClose, store }: { initial: OwnerTurn[]; onClose
         }
         onBack={all ? () => setAll(false) : undefined}
         backLabel={all ? words('admin.ask.title') : undefined}
-        right={tools}
+        right={newChat}
+        end={close}
       />
       <View style={styles.owner}>
         <Chip label={words('admin.ask.label')} testID="owner-ask-label" />
@@ -280,7 +278,6 @@ function OwnerChat({
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  tools: { flexDirection: 'row', alignItems: 'center', gap: SPACE.xs },
   problem: { padding: GUTTER },
   // The Owner label under the chat's bar, on its leading edge, as far down as the page's first line.
   owner: { flexDirection: 'row', paddingHorizontal: GUTTER, paddingTop: SPACE.lg },

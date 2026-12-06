@@ -3,7 +3,6 @@ import { XIcon } from 'lucide-react-native';
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import {
   Platform,
-  Pressable,
   ScrollView,
   StyleSheet,
   useWindowDimensions,
@@ -12,10 +11,12 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { TrailingEnd } from '@/components/bar-ends';
+import { IconButton } from '@/components/icon-button';
 import { SlidePanel } from '@/components/slide-panel';
 import { Lead, Meta } from '@/components/text';
 import { AskPanelContext } from '@/hooks/use-ask-jonz';
-import { GUTTER, INSET, PANEL, RADIUS, RAIL, SECTION_GAP, SPACE, TAP, TITLE_BAR, useTheme, WIDE, WORKSPACE_MIN } from '@/theme';
+import { GUTTER, INSET, PANEL, RAIL, SECTION_GAP, SPACE, TITLE_BAR, useTheme, WIDE, WORKSPACE_MIN } from '@/theme';
 import { useWords } from '@/hooks/use-words';
 
 /** What a panel down the right shows: its title, an optional line under it, and its content. */
@@ -101,8 +102,9 @@ export function HouseWorkspace({ children }: { children: ReactNode }) {
 }
 
 /**
- * A panel down the right of House's pages: its title and a close button in
- * a bar as tall as the title bar, the line under it, then the content,
+ * A panel down the right of House's pages: its title and Close in a bar as
+ * tall as the title bar, Close's X on the cards' edge as every bar's last
+ * icon is (bar-ends.tsx), the line under it, then the content,
  * which scrolls. Escape closes it on the web, as it closes a sheet.
  */
 function SidePanel({ content, onClose, border }: { content: PanelContent; onClose: () => void; border: string }) {
@@ -128,15 +130,9 @@ function SidePanel({ content, onClose, border }: { content: PanelContent; onClos
         <Lead header numberOfLines={1} style={styles.panelTitle}>
           {content.title}
         </Lead>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={words('house.lower.closePanel')}
-          onPress={onClose}
-          testID="side-panel-close"
-          style={({ pressed }) => [styles.close, pressed && styles.pressed]}
-        >
-          <XIcon size={22} color={colors.foreground} aria-hidden />
-        </Pressable>
+        <TrailingEnd close>
+          <IconButton icon={XIcon} label={words('house.lower.closePanel')} onPress={onClose} testID="side-panel-close" />
+        </TrailingEnd>
       </View>
       <ScrollView contentContainerStyle={styles.panelBody}>
         {content.description ? <Meta style={styles.panelLine}>{content.description}</Meta> : null}
@@ -149,19 +145,16 @@ function SidePanel({ content, onClose, border }: { content: PanelContent; onClos
 const styles = StyleSheet.create({
   row: { flex: 1, flexDirection: 'row' },
   page: { flex: 1, minWidth: 0 },
-  pressed: { opacity: 0.6 },
   panel: { flex: 1, borderLeftWidth: StyleSheet.hairlineWidth },
   panelBar: {
     minHeight: TITLE_BAR,
     flexDirection: 'row',
     alignItems: 'center',
     gap: SPACE.md,
-    paddingLeft: GUTTER + INSET,
-    paddingRight: SPACE.sm,
+    paddingHorizontal: GUTTER + INSET,
     borderBottomWidth: StyleSheet.hairlineWidth,
   },
   panelTitle: { flex: 1, minWidth: 0 },
-  close: { width: TAP, height: TAP, alignItems: 'center', justifyContent: 'center', borderRadius: RADIUS },
   panelBody: { paddingHorizontal: GUTTER, paddingTop: GUTTER, paddingBottom: SECTION_GAP, gap: SECTION_GAP },
   panelLine: { paddingHorizontal: INSET },
 });
