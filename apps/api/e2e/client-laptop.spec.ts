@@ -438,3 +438,35 @@ test("each place spreads out on a laptop, and a narrow window keeps the phone's 
   await expect(house.getByTestId("to-you")).toHaveCount(0);
   await expect(page.getByTestId("tab-you")).toBeVisible();
 });
+
+test("the chat with Jonz stays open beside the page from page to page", async ({ browser }, info) => {
+  test.skip(info.project.name !== "laptop-chrome", "The chat docks beside the page from laptop width");
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const { userId } = await dealtHouseInClient(context, "Glyn Walks", "Glyn's walk", [
+    { name: "Bins and recycling out", preset: "bins" },
+    { name: "Kitchen deep clean", preset: "kitchen" },
+  ]);
+  made.push(userId);
+  const page = await context.newPage();
+  await page.goto("/today");
+  await expect(page.getByTestId("today-screen")).toBeVisible();
+  const chat = page.getByTestId("ask-panel");
+  await page.getByTestId("today-screen").getByTestId("ask-jonz").click();
+  await expect(chat).toBeVisible();
+  // Every tab, a page each one pushes, and back: the chat stays where it is, beside whichever page is open.
+  await page.getByTestId("tab-week").click();
+  await page.getByTestId("week-screen").getByTestId("week-record").click();
+  await expect(page).toHaveURL(/\/week\/record/);
+  await expect(chat).toBeVisible();
+  await page.getByTestId("tab-house").click();
+  await page.getByTestId("house-screen").locator('a[href="/house/johns"]').click();
+  await expect(page).toHaveURL(/\/house\/johns$/);
+  await expect(chat).toBeVisible();
+  await page.getByTestId("tab-you").click();
+  await expect(page).toHaveURL(/\/you$/);
+  await expect(chat).toBeVisible();
+  await page.getByTestId("tab-today").click();
+  await expect(page).toHaveURL(/\/today$/);
+  await expect(chat).toBeVisible();
+  await context.close();
+});

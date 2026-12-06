@@ -158,6 +158,11 @@ still look right stretched (content capped, nothing pinned to far edges).
   (`TitleBar`'s `docked`), and the owner's Owner label is a chip on the
   chat's first line, not a second line in the bar, on a phone too. On a
   phone the bar is the page's own and keeps "‹ Ask Jonz" above the title.
+- **A docked chat stays open from page to page** until its own close (or
+  the sparkles) puts it away, as a laptop's sidebar does: changing tab or
+  page never closes it. On a phone the house's chat is a page of its own,
+  and the owner's covers the screen and puts itself away when one of its
+  chips opens a page. (Glyn, 6 Dec)
 
 ## Laptop pages
 
