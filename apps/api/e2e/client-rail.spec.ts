@@ -38,7 +38,8 @@ test("the side bar folds and unfolds, by its button or Ctrl B, and stays as it w
   const fold = rail.getByRole("button", { name: "Fold the side bar" });
   await fold.hover();
   const tip = rail.getByTestId("tooltip");
-  await expect(tip).toHaveText(/Fold the side bar\s+Ctrl B/);
+  // The name, then its keys beside it (two words side by side, so no space between them in the text).
+  await expect(tip).toHaveText(/^Fold the side bar\s*Ctrl B$/);
   const box = (await tip.boundingBox())!;
   // The tip lets the mouse through (pointer-events none); for this one look, it takes it, so the browser says what's on top.
   await tip.evaluate((el) => (el as HTMLElement).style.setProperty("pointer-events", "auto", "important"));
