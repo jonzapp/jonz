@@ -1,5 +1,6 @@
 import { pocketView, wordsFor } from '@app/core';
-import { fireEvent, screen, userEvent, waitFor, within } from 'expo-router/testing-library';
+import { userEvent } from '@testing-library/react-native';
+import { fireEvent, screen, waitFor, within } from 'expo-router/testing-library';
 import { useWindowDimensions } from 'react-native';
 
 import { loadHouse } from '@/api/board';
