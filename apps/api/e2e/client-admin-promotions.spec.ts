@@ -90,6 +90,13 @@ test("makes a free year for three people, then opens it with its link", async ({
   const { data } = await admin().from("promotions").select("kind, months, plans, audience, state, note").eq("code", code).single();
   expect(data).toEqual({ kind: "gift", months: 12, plans: [], audience: "named", state: "live", note: "Thanks for helping test Jonz." });
 
+  // On a phone it opened in place of the form, so back goes to Promotions, not the form just filled in.
+  if (!wide) {
+    await page.getByTestId("admin-promotion").getByTestId("back").click();
+    await expect(page.getByTestId("admin-promotions")).toBeVisible();
+    await expect(page.getByTestId("admin-promotion-new")).toHaveCount(0);
+  }
+
   // And in the list, found by an email on it; an old All promotions link lands there with its search.
   await page.goto(`/admin/promotions/all?q=${encodeURIComponent("leo.marsh")}`);
   const all = page.getByTestId("admin-promotions");
