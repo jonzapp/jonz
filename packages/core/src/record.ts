@@ -333,7 +333,7 @@ export function yourWeeks(
           : words('today.weeks.going', { weeks: Math.max(member.streak, 1) });
   const meta =
     member.immunityTokens >= IMMUNITY_CAP
-      ? words('people.person.fullImmunity')
+      ? words('people.person.fullImmunity', { n: IMMUNITY_CAP })
       : member.streak > 0
         ? words('people.person.nextImmunity', { weeks: IMMUNITY_EVERY - (member.streak % IMMUNITY_EVERY) })
         : words('today.weeks.earnSkip', { weeks: IMMUNITY_EVERY });

@@ -61,7 +61,10 @@ progress indicators (a linear line for a list refreshing in place).
   (`public/index.html`) so it shows at once, then by `StartSign` until the
   app is ready. Never a white page.
 - **An empty state** shows only after a read has finished with nothing in
-  it, never while it is still reading.
+  it, never while it is still reading. It says so once, with nothing to
+  explain under it: before a house's first deal, Standings says "Nothing
+  dealt yet" (or the day week 1 starts) and shows no rows of dashes and no
+  key. (Screen review, a new house, 5 Dec)
 - **A chat never opens on nothing:** under Jonz's greeting, three questions
   to tap ("Who has what this week?"), each sent as written; they go once
   the chat has begun, and aren't offered where the house can't ask. (UI

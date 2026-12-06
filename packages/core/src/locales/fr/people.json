@@ -20,7 +20,7 @@
   "people.person.noStreak": "Pas encore de série",
   "people.person.startsStreak": "Une semaine parfaite en lance une",
   "people.person.nextImmunity": "Prochain joker dans {weeks, plural, one {# semaine} other {# semaines}}",
-  "people.person.fullImmunity": "Tu as tous les jokers possibles",
+  "people.person.fullImmunity": "{n, plural, one {# joker} other {# jokers}}, le plus qu’on puisse garder",
   "people.person.immunity": "{n, plural, one {# joker} other {# jokers}}",
   "people.person.immunityMeta": "Saute un John sans pénalité",
   "people.person.swap": "Échange disponible",

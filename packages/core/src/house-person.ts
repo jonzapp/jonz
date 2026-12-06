@@ -33,7 +33,7 @@ export function perkLines(member: Pick<PageMember, "streak" | "immunityTokens" |
             {
               text:
                 member.immunityTokens >= IMMUNITY_CAP
-                  ? words('people.person.fullImmunity')
+                  ? words('people.person.fullImmunity', { n: IMMUNITY_CAP })
                   : words('people.person.nextImmunity', { weeks: IMMUNITY_EVERY - (member.streak % IMMUNITY_EVERY) }),
             },
           ],

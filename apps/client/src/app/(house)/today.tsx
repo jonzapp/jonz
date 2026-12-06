@@ -1,4 +1,4 @@
-import { askWhosMovingIn, dayLabel, localDate, monthWord, movingLine, onCallItems, hasPass, pocketMoney, rulesAsStaked, todayPage, type HouseRules, type PocketView, type StakeView, switchChoices } from '@app/core';
+import { askWhosMovingIn, dayLabel, kidMonthLine, localDate, movingLine, onCallItems, hasPass, rulesAsStaked, waitingPay, todayPage, type HouseRules, type PocketView, type StakeView, switchChoices } from '@app/core';
 import { useState, type ReactNode } from 'react';
 
 import type { AwayView } from '@/api/away';
@@ -129,7 +129,7 @@ function TodayView({
   // A kid in a family sees what they've earned this month. Where you stand is House's Standings, said once there (5 Dec).
   const earned =
     house.kind === 'family' && me?.role !== 'admin' && pocket
-      ? words('house.pocket.kidMonth', { money: pocketMoney(pocket.earned[userId] ?? 0, rules.currency, words), month: monthWord(pocket.month, words) })
+      ? kidMonthLine({ view: pocket, userId, waiting: waitingPay(board.items, userId), currency: rules.currency }, words)
       : null;
   const nameOf = (id: string) => members.find((m) => m.userId === id)?.name ?? null;
   // Times and today's date on your own clock; the week is still the house's.

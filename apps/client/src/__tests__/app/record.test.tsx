@@ -134,7 +134,8 @@ it("opens a person's breakdown, which adds up and opens onto its Johns", async (
   await fireEvent.press((await screen.findAllByTestId('record-row'))[1]);
   const breakdown = within(await screen.findByTestId('record-breakdown'));
   expect(within(screen.getByTestId('title-bar')).getByRole('header', { name: 'Sam' })).toBeOnTheScreen();
-  expect(breakdown.getByTestId('record-line-share')).toHaveTextContent(/Their share.*−4/);
+  expect(breakdown.getByTestId('record-line-share')).toHaveTextContent(/Their share.*A part of every John they share.*−4/);
+  expect(breakdown.getByTestId('record-total')).toHaveTextContent(/^Sam[^,]*’s total/);
   expect(breakdown.getByTestId('record-line-late')).toHaveTextContent(/Done late.*\+2/);
   expect(breakdown.getByTestId('record-line-missed')).toHaveTextContent(/Missed.*A miss counts for nobody.*0/);
   expect(breakdown.getByTestId('record-total')).toHaveTextContent(/−2$/);
@@ -155,6 +156,8 @@ it('on a laptop, opens your breakdown beside the grid, then whoever you click, o
   const beside = within(await screen.findByTestId('record-pair-end'));
   expect(await beside.findByTestId('record-breakdown')).toHaveTextContent(/Priya \(you\)/);
   expect(beside.getByTestId('record-total')).toHaveTextContent(new RegExp(`^${words('week.record.totalYou')}`));
+  // Your own breakdown speaks to you.
+  expect(beside.getByTestId('record-line-share')).toHaveTextContent(/Your share.*A part of every John you share/);
   const [priya, sam] = within(screen.getByTestId('record-pair-start')).getAllByTestId('record-row');
   expect(priya.props['aria-current']).toBe(true);
 

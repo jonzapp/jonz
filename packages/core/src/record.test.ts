@@ -396,7 +396,7 @@ describe("yourWeeks", () => {
     expect(good.cheer).toBe("8 weeks on time in a row. Good going.");
     expect(good.meta).toBe("Next skip in 4 weeks");
     expect(run(["late", "done", null], { streak: 1, immunityTokens: 0 })!.cheer).toBe("On time last week. Keep it going.");
-    expect(run(["done", null], { streak: 9, immunityTokens: 2 })!.meta).toBe("Holding every skip you can");
+    expect(run(["done", null], { streak: 9, immunityTokens: 2 })!.meta).toBe("2 skips, the most anyone can hold");
   });
 
   it("meets a slip with a fresh start, never a telling off", () => {

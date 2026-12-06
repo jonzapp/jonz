@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { buildWeekBoard, type AssignmentRow } from "./board";
 import { DEFAULT_RULES } from "./domain";
-import { payRows, pocketCard, pocketHistory, pocketMoney, pocketRules, pocketView } from "./pocket";
+import { kidMonthLine, payRows, pocketCard, pocketHistory, pocketMoney, pocketRules, pocketView, waitingPay } from "./pocket";
 import { checkRules, rulesDraft, rulesRows } from "./setup";
 import { nextUpMeta } from "./today";
 import { wallFeedRow } from "./house-lower";
@@ -106,11 +106,30 @@ describe("the month's pocket money", () => {
       { userId: "leo", month: "2026-09", amount: 500 },
       { userId: "maya", month: "2026-09", amount: 650 },
     ]);
-    expect(pocketCard(view, "GBP", words)).toEqual({
+    expect(pocketCard({ view, currency: "GBP" }, words)).toEqual({
       label: "October so far",
       title: "£7.20 earned so far",
       payDay: "Pay day is 1 Nov",
     });
+  });
+
+  it("leads a kid's card with their own money, not the family's", () => {
+    const view = pocketView({ earnings, pays: [], kids: KIDS, month: "2026-10" });
+    expect(pocketCard({ view, currency: "GBP", kid: "leo" }, words).title).toBe("£2.70 earned so far");
+    expect(pocketCard({ view, currency: "GBP", kid: "nobody" }, words).title).toBe("£0 earned so far");
+  });
+
+  it("says what a kid's ticks waiting for a parent's OK will earn, beside what they've earned", () => {
+    const view = pocketView({ earnings, pays: [], kids: KIDS, month: "2026-10" });
+    const items = [
+      { userId: "leo", coveredBy: null, awaitsOk: true, payMinor: 50 },
+      { userId: "maya", coveredBy: "leo", awaitsOk: true, payMinor: 30 },
+      { userId: "leo", coveredBy: null, awaitsOk: false, payMinor: 40 },
+      { userId: "maya", coveredBy: null, awaitsOk: true, payMinor: 20 },
+    ];
+    expect(waitingPay(items, "leo")).toBe(80);
+    expect(kidMonthLine({ view, userId: "leo", waiting: 80, currency: "GBP" }, words)).toBe("£2.70 earned so far in October, 80p waiting for a parent’s OK");
+    expect(kidMonthLine({ view, userId: "leo", waiting: 0, currency: "GBP" }, words)).toBe("£2.70 earned so far in October");
   });
 
   it("drops a month once it's paid", () => {

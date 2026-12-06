@@ -1,3 +1,4 @@
+import type { BoardItem } from "./board";
 import type { Currency } from "./domain";
 import { monthWord, shareOutDay } from "./house-page";
 import { firstName, monthLabel, dateIn } from "./format";
@@ -110,13 +111,30 @@ export function pocketView(input: {
   return { month, soFar, earned, owed, history };
 }
 
-/** The month card's top: "November so far", "£7.20 earned so far", "Pay day is 1 Dec". */
-export function pocketCard(view: Pick<PocketView, "month" | "soFar">, currency: Currency, words: Words) {
+/**
+ * The month card's top: "November so far", "£7.20 earned so far", "Pay day is 1 Dec".
+ * A parent's card leads with the family's money; a kid's (`kid`, their id) with their own, as their Today does.
+ */
+export function pocketCard(input: { view: Pick<PocketView, "month" | "soFar" | "earned">; currency: Currency; kid?: string }, words: Words) {
+  const { view, currency, kid } = input;
+  const soFar = kid ? (view.earned[kid] ?? 0) : view.soFar;
   return {
     label: words('house.pocket.monthSoFar', { month: monthWord(view.month, words) }),
-    title: words('house.pocket.earnedSoFar', { money: pocketMoney(view.soFar, currency, words) }),
+    title: words('house.pocket.earnedSoFar', { money: pocketMoney(soFar, currency, words) }),
     payDay: words('house.pocket.payDay', { day: shareOutDay(view.month, words) }),
   };
+}
+
+/** What a kid's ticks still waiting for a parent's OK will earn them, so a waiting tick doesn't read as nothing. */
+export function waitingPay(items: readonly Pick<BoardItem, "userId" | "coveredBy" | "awaitsOk" | "payMinor">[], userId: string): number {
+  return items.filter((i) => i.awaitsOk && (i.coveredBy ?? i.userId) === userId).reduce((sum, i) => sum + (i.payMinor ?? 0), 0);
+}
+
+/** A kid's own month on Today: what they've earned, and what's waiting for a parent's OK ("30p earned so far in December, 50p waiting for a parent's OK"). */
+export function kidMonthLine(input: { view: Pick<PocketView, "month" | "earned">; userId: string; waiting: number; currency: Currency }, words: Words): string {
+  const { view, userId, waiting, currency } = input;
+  const earned = words('house.pocket.kidMonth', { money: pocketMoney(view.earned[userId] ?? 0, currency, words), month: monthWord(view.month, words) });
+  return waiting > 0 ? `${earned}, ${words('house.pocket.kidWaiting', { money: pocketMoney(waiting, currency, words) })}` : earned;
 }
 
 /** One kid's month still to pay, as House shows it. */

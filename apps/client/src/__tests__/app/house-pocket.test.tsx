@@ -126,6 +126,13 @@ describe("a family's House", () => {
     expect(screen.queryByRole('button', { name: 'Paid Sam £5' })).toBeNull();
   });
 
+  it("leads a kid's card with their own money, not the family's", async () => {
+    mockMe = 'maya';
+    await open();
+    const card = within(await screen.findByTestId('pocket'));
+    expect(card.getByTestId('pocket-so-far')).toHaveTextContent('£4.50 earned so far');
+  });
+
   it('lists only the kids on the Table, with what each has earned this month', async () => {
     await open();
     const table = within(await screen.findByTestId('house-table'));
