@@ -1,5 +1,5 @@
-// Signing in with an email address and a password, beside Google, Microsoft
-// and Apple: the words, and the checks the app makes before it asks
+// Signing in with an email address and a password, beside Google and
+// Apple: the words, and the checks the app makes before it asks
 // Supabase. A new account and a forgotten password each prove the address
 // with a 6-digit code by email (auth-email.ts), so the same steps work in the
 // app and on the web.

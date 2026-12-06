@@ -201,7 +201,7 @@ signed out says what goes and stays and signs in on the way back to itself.
   their reminders and open swap asks, and renames them "Someone who left"
   without a photo. Then their photo files go, and their sign-in is
   soft-deleted: Supabase scrambles the email and unlinks Google or
-  Microsoft, so the profile the house's history points at stays and
+  Apple, so the profile the house's history points at stays and
   signing in again makes a new, empty account. A Pass they carry from a
   house they left stops renewing. Last, the address they had gets "Your
   Jonz account is deleted" (`accountDeletedEmail`, docs/specs/email.md),

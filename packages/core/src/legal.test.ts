@@ -15,7 +15,7 @@ describe("the Privacy Policy", () => {
   });
 
   it("names what each sign-in gives us, and every company that helps run Jonz", () => {
-    for (const name of ["Google", "Microsoft", "Apple", "User.Read", "Supabase", "Vercel", "Anthropic", "Stripe", "Link", "Resend"]) {
+    for (const name of ["Google", "Apple", "Supabase", "Vercel", "Anthropic", "Stripe", "Link", "Resend"]) {
       expect(text).toContain(name);
     }
   });

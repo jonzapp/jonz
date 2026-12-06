@@ -14,7 +14,6 @@ jest.mock('@/api/account', () => ({ deletionStatus: jest.fn().mockResolvedValue(
 jest.mock('@/api/language', () => ({ myLanguage: jest.fn().mockResolvedValue('en'), setMyLanguage: jest.fn().mockResolvedValue(undefined) }));
 jest.mock('@/locale', () => ({ deviceLanguage: jest.fn(() => 'en') }));
 jest.mock('@/hooks/use-session', () => ({ useSession: jest.fn() }));
-jest.mock('@/api/microsoft-photo', () => ({ followMicrosoftSignIns: () => () => undefined }));
 
 const myHouse = getMyHouse as jest.Mock;
 const session = useSession as jest.Mock;

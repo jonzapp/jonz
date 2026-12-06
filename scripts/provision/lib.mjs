@@ -69,6 +69,7 @@ function mailerFields(templates) {
  * Email and password sign-in is on, every new address proven by an emailed
  * code (never auto-confirmed), and Supabase's emails are Jonz's own
  * (`templates`, from @app/core). SMTP itself is left as set in the dashboard.
+ * Microsoft stays off until Jonz is a verified publisher (docs/brand/README.md).
  */
 /** @param {string | null} [captchaSecret] */
 export function authSettings(c, google, templates, captchaSecret = null) {
@@ -76,6 +77,7 @@ export function authSettings(c, google, templates, captchaSecret = null) {
     site_url: siteUrl(c),
     uri_allow_list: `${siteUrl(c)}/**`,
     external_email_enabled: true,
+    external_azure_enabled: false,
     mailer_autoconfirm: false,
     mailer_secure_email_change_enabled: true,
     mailer_otp_length: EMAIL_AUTH.codeLength,
@@ -140,6 +142,7 @@ export function authProblems(actual, c, google, templates, captchaSecret = null)
     .map((s) => s.trim());
   if (!allowed.includes(`${siteUrl(c)}/**`)) problems.push(`redirect URLs don't include ${siteUrl(c)}/**`);
   if (!actual.external_email_enabled) problems.push("email and password sign-in is off");
+  if (actual.external_azure_enabled) problems.push(MICROSOFT_ON);
   if (actual.mailer_autoconfirm) problems.push("email sign-ups are confirmed without an email");
   if (actual.mailer_otp_length !== EMAIL_AUTH.codeLength) problems.push(`emailed codes are ${actual.mailer_otp_length} digits, not ${EMAIL_AUTH.codeLength}`);
   if ((actual.password_min_length ?? 0) < EMAIL_AUTH.passwordMin) problems.push(`passwords may be ${actual.password_min_length ?? 0} characters, not at least ${EMAIL_AUTH.passwordMin}`);
@@ -164,6 +167,8 @@ export function authProblems(actual, c, google, templates, captchaSecret = null)
   }
   return problems;
 }
+
+const MICROSOFT_ON = "Microsoft sign-in is on, but stays off until Jonz is a verified Microsoft publisher";
 
 /** What to paste into the Google console, which has no API for any of it. */
 export function googleConsoleValues(c, ref) {
@@ -409,16 +414,17 @@ const stagingOrigins = (c) => [stagingUrl(c), c.staging.previews];
 
 /**
  * Staging's auth settings. Like production's, plus email and password for
- * the seeded demo housemates. Sign-up stays open for Google and Microsoft,
- * so an email sign-up is possible too, but it waits on a confirmation email
+ * the seeded demo housemates. Sign-up stays open for Google, so an email
+ * sign-up is possible too, but it waits on a confirmation email
  * that Supabase's own mailer only sends to the organisation's members, so a
  * stranger can't finish one. Redirects may return to any preview.
  */
-export function stagingAuthSettings(c, { google, azure }) {
+export function stagingAuthSettings(c, { google }) {
   const body = {
     site_url: stagingUrl(c),
     uri_allow_list: [...stagingOrigins(c).map((o) => `${o}/**`), "jonz://**"].join(","),
     external_email_enabled: true,
+    external_azure_enabled: false,
     mailer_autoconfirm: false,
     disable_signup: false,
     ...OAUTH_SERVER,
@@ -429,17 +435,11 @@ export function stagingAuthSettings(c, { google, azure }) {
     body.external_google_secret = google.secret;
     body.external_google_skip_nonce_check = googleSkipsNonce(c);
   }
-  if (azure) {
-    body.external_azure_enabled = true;
-    body.external_azure_client_id = azure.clientId;
-    body.external_azure_secret = azure.secret;
-    body.external_azure_url = "";
-  }
   return body;
 }
 
 /** What is wrong with staging's auth settings as read back. */
-export function stagingAuthProblems(actual, c, { google, azure }) {
+export function stagingAuthProblems(actual, c, { google }) {
   const problems = [];
   if (actual.site_url !== stagingUrl(c)) problems.push(`site URL is ${actual.site_url || "unset"}, not ${stagingUrl(c)}`);
   problems.push(...oauthServerProblems(actual));
@@ -453,7 +453,7 @@ export function stagingAuthProblems(actual, c, { google, azure }) {
   if (actual.mailer_autoconfirm) problems.push("email sign-ups are confirmed without an email");
   if (google && !actual.external_google_enabled) problems.push("Google sign-in is off");
   if (google && actual.external_google_client_id !== googleClientIds(c, google)) problems.push("the Google client IDs aren't the ones given");
-  if (azure && !actual.external_azure_enabled) problems.push("Microsoft sign-in is off");
+  if (actual.external_azure_enabled) problems.push(MICROSOFT_ON);
   return problems;
 }
 
