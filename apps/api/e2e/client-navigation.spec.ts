@@ -10,8 +10,9 @@ const words = wordsFor("en", "housemates");
 // The Expo app's web build, walked as a housemate walks it: every way into a
 // House page (its row on House, a card on Today, a link opened cold, a
 // refresh) and every way back out of it (the title bar's back, the
-// browser's, the tab bar). A back button that says "House" has to land on
-// House, whatever came before it.
+// browser's, the tab bar). The title bar's back goes where you came from,
+// whichever tab that was, and says so; opened cold it goes to the page
+// above.
 test.use({ baseURL: CLIENT_URL });
 
 const made: string[] = [];
@@ -219,20 +220,74 @@ test.describe("a house with its week dealt", () => {
     }
     await expectOnHouse(page, houseName);
   });
+
+  // Track record lives under Week, and opens from House, Today and Week (Glyn, 6 Dec).
+  test("Track record goes back to where it was opened: House, Today or Week", async ({ page }) => {
+    await page.goto("/house");
+    await expectOnHouse(page, houseName);
+    await toHousePage(page, "to-record").click();
+    await expect(page).toHaveURL(/\/week\/record$/);
+    await tapBack(page, words('common.section.house'));
+    await expectOnHouse(page, houseName);
+    // Week's own tab still opens on the week.
+    await page.getByRole("tab", { name: words('common.section.week') }).click();
+    await expect(page).toHaveURL(/\/week$/);
+
+    await page.getByTestId("week-screen").getByTestId("week-record").click();
+    await expect(page).toHaveURL(/\/week\/record$/);
+    await tapBack(page, words('common.section.week'));
+    await expect(page).toHaveURL(/\/week$/);
+
+    await page.getByRole("tab", { name: words('common.section.today') }).click();
+    await page.getByTestId("today-screen").getByTestId("your-weeks-record").filter({ visible: true }).click();
+    await expect(page).toHaveURL(/\/week\/record$/);
+    await tapBack(page, words('common.section.today'));
+    await expect(page).toHaveURL(/\/today$/);
+  });
+
+  test("a housemate's own track record goes back to them, and their page back to House", async ({ page }) => {
+    await page.goto("/house");
+    await page.getByTestId("house-table").getByTestId("record-row").filter({ hasText: "Ben" }).click();
+    await expect(page).toHaveURL(new RegExp(`/house/people/${mateId}$`));
+    await page.getByTestId("person-screen").getByTestId("person-to-record").click();
+    // On a phone their own page; on a laptop the grid, them open beside it.
+    await expect(page).toHaveURL(/\/week\/record/);
+    await tapBack(page, "Ben Nav");
+    await expect(page).toHaveURL(new RegExp(`/house/people/${mateId}$`));
+    await tapBack(page, words('common.section.house'));
+    await expectOnHouse(page, houseName);
+  });
+
+  test("Track record opened cold goes back to Week", async ({ page }) => {
+    await page.goto("/week/record");
+    await tapBack(page, words('common.section.week'));
+    await expect(page).toHaveURL(/\/week$/);
+  });
+
+  test("the Privacy Policy opened from Settings goes back to Settings", async ({ page }) => {
+    await page.goto("/you");
+    await page.getByTestId("you-screen").getByTestId("to-privacy").click();
+    await expect(page).toHaveURL(/\/privacy$/);
+    await tapBack(page, words('common.section.you'));
+    await expect(page).toHaveURL(/\/you$/);
+  });
 });
 
 test.describe("a house just started", () => {
-  test("Today's setup card opens the John list, and back goes to House", async ({ context, page }) => {
+  test("Today's setup card opens the John list, and back goes to Today", async ({ context, page }) => {
     made.push(await signInToClient(context, "Cal Nav"));
     const name = `Setup ${rightNow().getTime() % 100_000}`;
     await newHouse(page, name);
     await page.getByTestId("setup-johns").click();
     await expect(page).toHaveURL(/\/house\/johns$/);
-    await tapBack(page, words('common.section.house'));
+    await tapBack(page, words('common.section.today'));
+    await expect(page).toHaveURL(/\/today$/);
+    // House's own tab still opens on House.
+    await page.getByRole("tab", { name: words('common.section.house') }).click();
     await expectOnHouse(page, name);
   });
 
-  test("describe the house from Today, add the draft, open the list, and back goes to House", async ({
+  test("describe the house from Today, add the draft, open the list, and back goes to Today", async ({
     context,
     page,
   }) => {
@@ -246,9 +301,12 @@ test.describe("a house just started", () => {
     await page.getByTestId("describe-keep").click();
     await page.getByTestId("chat-open-list").click();
     await expect(page).toHaveURL(/\/house\/johns$/);
-    await tapBack(page, words('common.section.house'));
+    // The list took the chat's place, so back goes to what opened the chat, not to the chat.
+    await tapBack(page, words('common.section.today'));
+    await expect(page).toHaveURL(/\/today$/);
+    // And House's own pages still go back to House.
+    await page.getByRole("tab", { name: words('common.section.house') }).click();
     await expectOnHouse(page, name);
-    // And House's own back history doesn't send the next back to the chat.
     await toHousePage(page, "to-johns").click();
     await tapBack(page, words('common.section.house'));
     await expectOnHouse(page, name);

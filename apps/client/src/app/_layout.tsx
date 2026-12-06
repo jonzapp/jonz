@@ -22,6 +22,7 @@ import { StartSign } from '@/components/start-sign';
 import { UpdateJonz } from '@/components/update/update-jonz';
 import { Body, Heading } from '@/components/text';
 import { LookProvider } from '@/hooks/look';
+import { useFollowPages } from '@/hooks/use-back';
 import { QueryProvider } from '@/hooks/query';
 import { MembershipProvider, useMembership } from '@/hooks/use-membership';
 import { FONT_FILES, SPACE, useTheme } from '@/theme';
@@ -52,6 +53,8 @@ function Routes() {
   const pathname = usePathname();
   const tooOld = useTooOld();
   const { next } = useGlobalSearchParams<{ next?: string | string[] }>();
+  // Which page opened which, for every title bar's back.
+  useFollowPages();
   // A font that fails to load falls back to the system font rather than a stuck splash.
   const ready = (fontsLoaded || fontError !== null) && !loading;
 

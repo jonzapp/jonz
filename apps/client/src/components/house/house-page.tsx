@@ -38,9 +38,9 @@ export function HousePage({
   onRetry: () => void;
   refreshing?: boolean;
   onRefresh?: () => void;
-  /** Where back goes: House unless it says otherwise; null for a tab's own top page (You), which has none. */
+  /** The page above: House unless it says otherwise, where back goes when nothing opened this page (back goes where you came from); null for a tab's own top page (You), which has none. */
   back?: Href | null;
-  /** Where `back` goes, in words: House unless it says otherwise. */
+  /** The page above, in words: House unless it says otherwise. */
   backLabel?: string;
   /** On a laptop the page fills the room beside House's list, its sections in columns (Pair, Flow). */
   fills?: boolean;

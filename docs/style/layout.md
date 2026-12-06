@@ -41,10 +41,17 @@ still look right stretched (content capped, nothing pinned to far edges).
   A tab with more than one page has a switch at the top on a phone; on a
   laptop the open tab unfolds its pages beneath it in the side list. A new
   page joins a tab, never adds one. (Admin tabs A, 14 Nov)
-- **At most two levels deep:** a tab, then a pushed page or a sheet. Back
-  always returns to the tab's home (`dismissTo`), never through tab history.
-  (Focus, #17; #34) *Backed by* the HIG's tab bar guidance and Nielsen's
-  "user control and freedom".
+- **At most two levels deep:** a tab, then a pushed page or a sheet.
+- **Back goes where you came from,** whichever tab that was: Track record
+  opened on House goes back to House, on Week to Week, on Today to Today; a
+  housemate's own track record goes back to them; the Privacy Policy opened
+  from Settings goes back to Settings. It says so ("Back to Today"). The tab
+  you leave goes back to how it was before, so its own tab still opens on
+  its own page. A page that took another's place (the John list the chat
+  opens) goes back to what opened the chat. A page nothing opened (a link,
+  a refresh) goes to the page above it, its tab's home or its list
+  (`useBack`). (Glyn, 6 Dec; was "always to the tab's home", #34) *Backed by* the HIG's navigation guidance and
+  Nielsen's "user control and freedom".
 - **A link someone was sent opens on what it's for, then asks them to sign
   in.** A join link shows the invite first, signed out: the house's name,
   how many live there and what it plays for (the stake and fines, or points

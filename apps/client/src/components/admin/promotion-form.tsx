@@ -57,7 +57,10 @@ export function PromotionForm({ beside = false }: { beside?: boolean }) {
     onSuccess: (made: PromotionMade) => {
       void client.invalidateQueries({ queryKey: PROMOTIONS_KEY });
       toast.show(made.ready ? words('admin.promotions.made') : words('admin.promotions.madeNotReady'));
-      router.push(`/admin/promotions/${made.id}` as never);
+      // On a phone it opens in place of the form, so back goes to Promotions, not the form just filled in.
+      const page = `/admin/promotions/${made.id}` as never;
+      if (beside) router.push(page);
+      else router.replace(page);
     },
   });
   const onMake = () => {

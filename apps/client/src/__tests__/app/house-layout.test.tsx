@@ -1,14 +1,16 @@
 import { wordsFor } from '@app/core';
 import { QueryClientProvider } from '@tanstack/react-query';
-import { Link, router, Slot } from 'expo-router';
+import { Link, Redirect, router, Stack } from 'expo-router';
 import { fireEvent, renderRouter, screen, waitFor, within } from 'expo-router/testing-library';
 import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
 import { loadHouse } from '@/api/board';
 import HouseLayout from '@/app/(house)/_layout';
 import HouseStack, { unstable_settings as houseStackSettings } from '@/app/(house)/house/_layout';
+import WeekStack, { unstable_settings as weekStackSettings } from '@/app/(house)/week/_layout';
 import YouStack, { unstable_settings as youStackSettings } from '@/app/(house)/you/_layout';
 import { TitleBar } from '@/components/title-bar';
+import { useFollowPages } from '@/hooks/use-back';
 import { assignment, snapshot } from '@/testing/house';
 import { testQueryClient } from '@/testing/query';
 import { NOW } from '@/testing/clock';
@@ -48,14 +50,20 @@ jest.mock('react-native/Libraries/Utilities/useWindowDimensions', () => ({
   default: jest.fn(() => ({ width: 412, height: 915, scale: 1, fontScale: 1 })),
 }));
 
-/** A pushed page as the real ones are: a title bar with back, then its words. */
-function Pushed({ name }: { name: string }) {
+/** A pushed page as the real ones are: a title bar with back (to House unless it says), then its words. */
+function Pushed({ name, back = '/house', backLabel = words('common.section.house') }: { name: string; back?: string; backLabel?: string }) {
   return (
     <View>
-      <TitleBar title={name} back="/house" backLabel={words('common.section.house')} />
+      <TitleBar title={name} back={back as '/house'} backLabel={backLabel} />
       <Text>{`${name} screen`}</Text>
     </View>
   );
+}
+
+/** The root layout's part in it: a stack, following which page opened which, as the app's root layout does. */
+function Root() {
+  useFollowPages();
+  return <Stack screenOptions={{ headerShown: false }} />;
 }
 
 async function open(url = '/today') {
@@ -64,7 +72,7 @@ async function open(url = '/today') {
     {
       _layout: () => (
         <QueryClientProvider client={client}>
-          <Slot />
+          <Root />
         </QueryClientProvider>
       ),
       '(house)/_layout': HouseLayout,
@@ -73,26 +81,55 @@ async function open(url = '/today') {
           <Text>Today screen</Text>
           <Link href="/house/describe">Describe your house</Link>
           <Link href="/house/stake">To the Stake</Link>
+          <Link href="/week/record">Your weeks</Link>
         </View>
       ),
-      '(house)/week': () => (
+      // Week, as a stack: the week, then the track record and one person's breakdown it pushes.
+      '(house)/week/_layout': { default: WeekStack, unstable_settings: weekStackSettings },
+      '(house)/week/index': () => (
         <View>
           <TitleBar title="Week" ask />
           <Text>Week screen</Text>
+          <Link href="/week/record">Track record on Week</Link>
         </View>
       ),
+      '(house)/week/record/index': () => (
+        <View>
+          <Pushed name="Track record" back="/week" backLabel={words('common.section.week')} />
+          <Link href="/week/record/ivy">Ivy on the grid</Link>
+        </View>
+      ),
+      '(house)/week/record/[userId]': () => <Pushed name="Ivy's record" back="/week/record" backLabel="Track record" />,
       // As the module is, so the anchor under a page opened from a link applies.
       '(house)/house/_layout': { default: HouseStack, unstable_settings: houseStackSettings },
       '(house)/house/index': () => (
         <View>
           <Text>House screen</Text>
           <Link href="/house/wall">To the Wall</Link>
+          <Link href="/week/record">Track record on House</Link>
+          <Link href="/house/people/ivy">Ivy on House</Link>
+        </View>
+      ),
+      '(house)/house/people/[userId]': () => (
+        <View>
+          <Pushed name="Ivy" />
+          <Link href={{ pathname: '/week/record/[userId]', params: { userId: 'ivy', span: 'year' } }}>Track record of Ivy</Link>
         </View>
       ),
       '(house)/house/wall': () => <Pushed name="Wall" />,
       '(house)/house/board': () => <Pushed name="Board" />,
       '(house)/you/_layout': { default: YouStack, unstable_settings: youStackSettings },
-      '(house)/you/index': () => <Text>You screen</Text>,
+      // An old link to a page that moved: it only sends you on.
+      '(house)/house/prefs': () => <Redirect href="/you/prefs" />,
+      '(house)/you/prefs': () => <Pushed name="Preferences" back="/you" backLabel={words('common.section.you')} />,
+      '(house)/you/index': () => (
+        <View>
+          <Text>You screen</Text>
+          <Link href="/privacy">Privacy</Link>
+        </View>
+      ),
+      // Outside the house's tabs, as the real one is: its back names the front door.
+      privacy: () => <Pushed name="Privacy" back="/" backLabel={words('common.shell.back')} />,
       '(house)/house/stake': () => <Pushed name="Stake" />,
       '(house)/house/johns': () => <Pushed name="Johns" />,
       // As the chat is once its Johns are added: a row on to the John list.
@@ -125,6 +162,11 @@ function waitingForPriya() {
       },
     ],
   });
+}
+
+/** The title bar's back, by where it says it goes. */
+function backTo(place: string) {
+  return screen.getByRole('button', { name: words('common.shell.backTo', { place }) });
 }
 
 beforeEach(() => {
@@ -206,24 +248,99 @@ describe('on a phone', () => {
     expect(screen).toHavePathname('/house');
   });
 
-  it('goes back to House, not Today, from a House page opened from Today', async () => {
+  it('goes back to Today from a House page opened from Today, and leaves House as it was', async () => {
     await open('/today');
     await fireEvent.press(screen.getByRole('link', { name: 'To the Stake' }));
     expect(screen).toHavePathname('/house/stake');
-    await fireEvent.press(screen.getByRole('button', { name: words('common.shell.backTo', { place: words('common.section.house') }) }));
+    await fireEvent.press(backTo(words('common.section.today')));
+    expect(screen).toHavePathname('/today');
+    expect(screen.getByText('Today screen')).toBeOnTheScreen();
+    // House's tab opens on House, not on the page Today opened.
+    await fireEvent.press(screen.getByRole('tab', { name: words('common.section.house') }));
     expect(screen).toHavePathname('/house');
-    expect(screen.getByText('House screen')).toBeOnTheScreen();
   });
 
-  it('goes back to House from the John list the describe chat opens', async () => {
+  it('goes back to Today from the John list the describe chat opens, not to the chat', async () => {
     await open('/today');
     await fireEvent.press(screen.getByRole('link', { name: 'Describe your house' }));
     expect(screen).toHavePathname('/house/describe');
     await fireEvent.press(screen.getByText('Open the list'));
     expect(screen).toHavePathname('/house/johns');
-    await fireEvent.press(screen.getByRole('button', { name: words('common.shell.backTo', { place: words('common.section.house') }) }));
+    await fireEvent.press(backTo(words('common.section.today')));
+    expect(screen).toHavePathname('/today');
+    expect(screen.getByText('Today screen')).toBeOnTheScreen();
+  });
+
+  it('goes back to House from Track record opened on House, and leaves Week on the week', async () => {
+    await open('/house');
+    await fireEvent.press(screen.getByRole('link', { name: 'Track record on House' }));
+    expect(screen).toHavePathname('/week/record');
+    await fireEvent.press(backTo(words('common.section.house')));
     expect(screen).toHavePathname('/house');
     expect(screen.getByText('House screen')).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('tab', { name: words('common.section.week') }));
+    expect(screen).toHavePathname('/week');
+    expect(screen.getByText('Week screen')).toBeOnTheScreen();
+  });
+
+  it('goes back to Week from Track record opened on Week, and to Today from Today', async () => {
+    await open('/week');
+    await fireEvent.press(screen.getByRole('link', { name: 'Track record on Week' }));
+    expect(screen).toHavePathname('/week/record');
+    await fireEvent.press(backTo(words('common.section.week')));
+    expect(screen).toHavePathname('/week');
+
+    await open('/today');
+    await fireEvent.press(screen.getByRole('link', { name: 'Your weeks' }));
+    expect(screen).toHavePathname('/week/record');
+    await fireEvent.press(backTo(words('common.section.today')));
+    expect(screen).toHavePathname('/today');
+  });
+
+  it("goes back from a housemate's own track record to them, by name, and from their page to House", async () => {
+    await open('/house');
+    await fireEvent.press(screen.getByRole('link', { name: 'Ivy on House' }));
+    expect(screen).toHavePathname('/house/people/ivy');
+    await fireEvent.press(screen.getByRole('link', { name: 'Track record of Ivy' }));
+    expect(screen).toHavePathname('/week/record/ivy');
+    await fireEvent.press(backTo('Ivy'));
+    expect(screen).toHavePathname('/house/people/ivy');
+    expect(screen.getByText('Ivy screen')).toBeOnTheScreen();
+    await fireEvent.press(backTo(words('common.section.house')));
+    expect(screen).toHavePathname('/house');
+  });
+
+  it('goes back through Track record to where it was opened: a person, then the grid, then House', async () => {
+    await open('/house');
+    await fireEvent.press(screen.getByRole('link', { name: 'Track record on House' }));
+    await fireEvent.press(screen.getByRole('link', { name: 'Ivy on the grid' }));
+    expect(screen).toHavePathname('/week/record/ivy');
+    await fireEvent.press(backTo('Track record'));
+    expect(screen).toHavePathname('/week/record');
+    await fireEvent.press(backTo(words('common.section.house')));
+    expect(screen).toHavePathname('/house');
+  });
+
+  it('goes back to the page above, not to an old link that only sent it on', async () => {
+    await open('/house/prefs');
+    expect(screen).toHavePathname('/you/prefs');
+    await fireEvent.press(backTo(words('common.section.you')));
+    expect(screen).toHavePathname('/you');
+  });
+
+  it('goes back to Settings from the Privacy Policy opened there, not to the front door', async () => {
+    await open('/you');
+    await fireEvent.press(screen.getByRole('link', { name: 'Privacy' }));
+    expect(screen).toHavePathname('/privacy');
+    await fireEvent.press(backTo(words('common.section.you')));
+    expect(screen).toHavePathname('/you');
+    expect(screen.getByText('You screen')).toBeOnTheScreen();
+  });
+
+  it('goes back to the page above it when nothing opened it: Track record opened from a link goes to Week', async () => {
+    await open('/week/record');
+    await fireEvent.press(backTo(words('common.section.week')));
+    expect(screen).toHavePathname('/week');
   });
 
   it("takes House's tab back to the top of its stack", async () => {
@@ -300,6 +417,16 @@ describe('on a laptop', () => {
     await screen.findByText('Board screen');
     expect(screen.queryAllByRole('tab')).toHaveLength(0);
     expect(screen.queryByText('Flat 3')).toBeNull();
+  });
+
+  it('goes back to House from Track record opened on House, as on a phone', async () => {
+    await open('/house');
+    await fireEvent.press(screen.getByRole('link', { name: 'Track record on House' }));
+    expect(screen).toHavePathname('/week/record');
+    expect(screen.getByRole('tab', { name: words('common.section.week') })).toBeSelected();
+    await fireEvent.press(backTo(words('common.section.house')));
+    expect(screen).toHavePathname('/house');
+    expect(screen.getByRole('tab', { name: words('common.section.house') })).toBeSelected();
   });
 
   it('lists nothing beside Today or Week', async () => {

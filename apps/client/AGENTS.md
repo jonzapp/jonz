@@ -223,7 +223,7 @@ permanent once a store has seen them.
   and the toasts for all of them. JS tabs makes every file in `(house)` a
   tab, so nothing else goes there: Settings is a stack (`(house)/you/_layout.tsx`:
   `index.tsx`, your settings, help and leaving, and the pages it pushes,
-  `prefs` (your preferences), `moving` and `reports/`, whose back goes to `/you`); House is a stack
+  `prefs` (your preferences), `moving` and `reports/`, with `/you` above them); House is a stack
   (`(house)/house/_layout.tsx`): the group page (`index.tsx`) and the pages
   it pushes, `wall`, `stake`, `people/[userId]` (a housemate's page) and
   the setup pages `johns` (with the house's groups), `rules` (with its
@@ -233,9 +233,11 @@ permanent once a store has seen them.
   `WIDE` opens the same chat as a right-hand panel, `AskPanel`, instead; a chat:
   `components/house/setup-chat.tsx`, the one
   setup page not on `HousePage`, as its message box stays put under the chat). A new page goes in
-  `(house)/house/`, built on `HousePage` (whose back goes to `/house`),
+  `(house)/house/`, built on `HousePage` (with `/house` above it),
   keeping the tabs; one opened straight from a link still has House under
-  it (the stack's `anchor`). The
+  it (the stack's `anchor`). A title bar's back goes where you came from,
+  whichever tab (`hooks/use-back.ts`: the root layout follows which page
+  opened which), and to the page above only when nothing opened it. The
   old `/wall`, `/stake` and `/table` links are the router's redirects in
   `app.json` (a phone, and links inside the app) and, the same three, the
   host's in `vercel.json` (a web page opened cold on one, where the router's
