@@ -60,14 +60,8 @@ export const WIDE = 1024;
 /** Below this window width (a small phone) a few controls tighten so their words aren't cut short. */
 export const NARROW = 360;
 
-/** SCRATCH prototype (never merged): which rail option, from localStorage zzRail ('' now, 'a' open, 'a-slim' folded, 'b' slim). */
-export const ZZ_RAIL: string = typeof window !== 'undefined' && typeof window.localStorage !== 'undefined' ? window.localStorage.getItem('zzRail') ?? '' : '';
-/** SCRATCH: the slim rail's width, icons with their names under them. */
-export const RAIL_SLIM = 88;
-/** SCRATCH: whether the rail is slim now. */
-export const ZZ_SLIM = ZZ_RAIL === 'b' || ZZ_RAIL === 'a-slim';
 /** The rail's width down the window's left, from WIDE. */
-export const RAIL = ZZ_SLIM ? RAIL_SLIM : 232;
+export const RAIL = 232;
 
 // Focus's layout, in points. A group or card starts GUTTER in from the page's
 // edge and its content INSET further in, so everything readable lines up on

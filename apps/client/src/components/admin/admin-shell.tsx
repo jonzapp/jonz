@@ -3,8 +3,6 @@ import { Link, useRouter } from 'expo-router';
 import {
   ArrowLeftIcon,
   HouseIcon,
-  PanelLeftCloseIcon,
-  PanelLeftOpenIcon,
   InboxIcon,
   LayoutGridIcon,
   SendIcon,
@@ -19,15 +17,7 @@ import { Wordmark } from '@/components/wordmark';
 import { Chip } from '@/components/status-mark';
 import { Meta } from '@/components/text';
 import { TextButton } from '@/components/text-button';
-import { FONT, MARK_RADIUS, RADIUS, RAIL, SPACE, TAP, useTheme, WIDE, ZZ_RAIL, ZZ_SLIM } from '@/theme';
-import { IconButton } from '@/components/icon-button';
-import { SignMark } from '@/components/wordmark';
-
-/** SCRATCH: option A's button folds or opens the rail (the prototype reloads the page). */
-function zzFold(to: string) {
-  window.localStorage.setItem('zzRail', to);
-  window.location.reload();
-}
+import { FONT, MARK_RADIUS, RADIUS, RAIL, SPACE, TAP, useTheme, WIDE } from '@/theme';
 import { useWords } from '@/hooks/use-words';
 
 /** Each tab's icon, on a phone's tabs and the laptop's side list. */
@@ -72,56 +62,6 @@ function AdminRail({ page }: { page: AdminPage }) {
   const words = useWords();
   const { colors, type } = useTheme();
   const insets = useSafeAreaInsets();
-  if (ZZ_SLIM) {
-    return (
-      <View
-        testID="admin-rail"
-        style={[styles.rail, styles.slimRail, { paddingTop: insets.top + SPACE.lg, backgroundColor: colors.background, borderRightColor: colors.border }]}
-      >
-        <View style={styles.slimBrand}>
-          <SignMark size={28} />
-          <Chip label={words('admin.shell.owner')} />
-        </View>
-        {ZZ_RAIL === 'a-slim' ? (
-          <IconButton icon={PanelLeftOpenIcon} label="Widen the side bar" onPress={() => zzFold('a')} testID="zz-fold" />
-        ) : null}
-        <View role="tablist" style={styles.slimItems}>
-          {ADMIN_GROUPS.map((group) => {
-            const Icon = GROUP_ICON[group.key];
-            const self: AdminPage | undefined = (group.pages as readonly AdminPage[]).find((key) => adminPage(key).label === group.label) ?? (group.pages.length === 1 ? group.pages[0] : undefined);
-            const pages: readonly AdminPage[] = (group.pages as readonly AdminPage[]).filter((key) => key !== self);
-            const marked = adminGroupOf(page).key === group.key && self === page;
-            const ink = marked ? colors.foreground : colors.mutedForeground;
-            return (
-              <View key={group.key}>
-                <Link href={adminPage(group.pages[0]).path as never} asChild>
-                  <Pressable role="tab" aria-selected={marked} style={styles.slimItem} testID={`admin-group-${group.key}`}>
-                    {marked ? <View aria-hidden style={[styles.marker, styles.slimMarker, { backgroundColor: colors.hivis }]} /> : null}
-                    <Icon size={24} color={ink} strokeWidth={2.5} aria-hidden />
-                    <Text style={[type.tabLabel, { color: ink }]}>{group.label}</Text>
-                  </Pressable>
-                </Link>
-                {pages.map((key) => {
-                  const here = key === page;
-                  return (
-                    <Link key={key} href={adminPage(key).path as never} asChild>
-                      <Pressable role="tab" aria-selected={here} style={styles.slimSub} testID={`admin-nav-${key}`}>
-                        {here ? <View aria-hidden style={[styles.marker, styles.slimMarker, { backgroundColor: colors.hivis }]} /> : null}
-                        <Text style={[type.tabLabel, { color: here ? colors.foreground : colors.mutedForeground, fontFamily: here ? FONT.bold : FONT.regular }]}>{adminPage(key).label}</Text>
-                      </Pressable>
-                    </Link>
-                  );
-                })}
-              </View>
-            );
-          })}
-        </View>
-        <View style={styles.slimFoot}>
-          <IconButton icon={ArrowLeftIcon} label={words('admin.shell.backToHouse')} href={'/' as never} testID="admin-to-house" />
-        </View>
-      </View>
-    );
-  }
   return (
     <View
       testID="admin-rail"
@@ -130,11 +70,6 @@ function AdminRail({ page }: { page: AdminPage }) {
       <View style={styles.brand}>
         <Wordmark size={20} />
         <Chip label={words('admin.shell.owner')} />
-        {ZZ_RAIL === 'a' ? (
-          <View style={styles.fold}>
-            <IconButton icon={PanelLeftCloseIcon} label="Narrow the side bar" onPress={() => zzFold('a-slim')} testID="zz-fold" />
-          </View>
-        ) : null}
       </View>
       <View role="tablist" style={styles.items}>
         {ADMIN_GROUPS.map((group) => {
@@ -254,14 +189,6 @@ function AdminTab({ label, path, icon: Icon, on, testID }: { label: string; path
 }
 
 const styles = StyleSheet.create({
-  slimRail: { alignItems: 'center', paddingHorizontal: 0, gap: SPACE.lg },
-  slimBrand: { alignItems: 'center', gap: SPACE.sm, marginBottom: SPACE.sm },
-  slimItems: { gap: SPACE.sm, alignSelf: 'stretch' },
-  slimItem: { minHeight: 64, alignItems: 'center', justifyContent: 'center', gap: SPACE.xs },
-  slimMarker: { top: SPACE.sm, bottom: SPACE.sm, borderTopRightRadius: MARK_RADIUS, borderBottomRightRadius: MARK_RADIUS },
-  slimFoot: { marginTop: 'auto' },
-  slimSub: { minHeight: 36, alignItems: 'center', justifyContent: 'center' },
-  fold: { marginLeft: 'auto', marginRight: -SPACE.sm, marginVertical: -SPACE.md },
   fill: { flex: 1, minWidth: 0 },
   row: { flex: 1, flexDirection: 'row' },
   rail: { width: RAIL, borderRightWidth: StyleSheet.hairlineWidth, paddingHorizontal: SPACE.md, paddingBottom: SPACE.lg },
