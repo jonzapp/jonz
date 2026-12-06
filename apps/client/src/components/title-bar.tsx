@@ -4,6 +4,7 @@ import { createContext, useContext, useRef, useState, type ReactNode } from 'rea
 import { StyleSheet, useWindowDimensions, View, type HostInstance, type TextStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { leadingEnd, TrailingEnd } from '@/components/bar-ends';
 import { measurePlace, type MenuPlace } from '@/components/drop-menu';
 import { MeasureWidth } from '@/components/measure-width';
 import { useContentWidth } from '@/components/screen';
@@ -41,14 +42,16 @@ export const BarEdgeContext = createContext<ReactNode>(null);
  * `back`, the page above it, where back goes when nothing opened it (a
  * link, a refresh), or `onBack` for a back that stays on the page (Your
  * chats back to the chat): either way it's a chevron alone at the leading
- * edge, hanging out to the cards' edge, spoken as "Back to House" (where it
- * goes; `backLabel` names the page above). Anything else
+ * edge, spoken as "Back to House" (where it goes; `backLabel` names the
+ * page above). At either end, whatever the outermost icon is (back, Your
+ * chats, the sparkles, Help, a panel's Close), its line sits on the words'
+ * line, where a card's words start (`bar-ends.tsx`). Anything else
  * on the leading edge (`lead`, Ask Jonz's Your chats, where chat apps put
  * the way to your chats) moves along after it, before the Title. It keeps
  * clear of the notch. On a phone it lines up with the content below it;
  * from WIDE it holds the edges of the page beside the rail, as a desktop
  * app's toolbar does: the Title where the page's words start, the sparkles
- * at the window's right edge.
+ * ending where the words do on the right.
  * Every bar inside the tour player carries Help's question mark just inside
  * the sparkles, or at the edge without them: it opens the Help sheet, with a
  * tour of the page. `unseen` keeps the Title for a screen reader only: the
@@ -118,7 +121,10 @@ export function TitleBar({
         <View style={styles.line}>
           {backButton != null || lead != null ? (
             // Back first, at the edge, then the page's own leading button; their squares touch.
-            <View testID="bar-lead" style={[styles.tools, styles.lead, backButton != null && styles.leadBack, backButton != null && lead == null && styles.backAlone]}>
+            <View
+              testID="bar-lead"
+              style={[styles.tools, styles.lead, backButton != null ? leadingEnd.back : leadingEnd.icon, backButton != null && lead == null && styles.backAlone]}
+            >
               {backButton}
               {lead}
             </View>
@@ -129,7 +135,7 @@ export function TitleBar({
           {right != null || help || sparkles || edge != null || end != null ? (
             // One group at the edge, in a fixed order with no gaps of its own: the
             // screen's button, Help, then the sparkles (or a panel's Close) at the edge.
-            <View testID="bar-tools" style={[styles.tools, styles.trail]}>
+            <TrailingEnd testID="bar-tools" close={end != null} style={styles.tools}>
               {right}
               {help ? (
                 <TourSpot id="shell.help">
@@ -138,7 +144,7 @@ export function TitleBar({
               ) : null}
               {sparkles ? <AskButton /> : edge}
               {end}
-            </View>
+            </TrailingEnd>
           ) : null}
         </View>
       </View>
@@ -360,16 +366,11 @@ const styles = StyleSheet.create({
   titleRoom: { overflow: 'hidden' },
   // Heard, not seen: a point of nothing, as a web page's visually hidden heading.
   unseen: { position: 'absolute', width: 1, height: 1, overflow: 'hidden', opacity: 0 },
-  // The buttons' 48 squares touch, so every glyph is the same 48 from the next;
-  // the last one's glyph lines up with the content's edge, and they sit in the
-  // bar's own 4 above and below.
+  // The buttons' 48 squares touch, so every glyph is the same 48 from the next; the outermost one's line is on the
+  // words' line at either end (bar-ends.tsx), and they sit in the bar's own 4 above and below.
   tools: { flexShrink: 0, flexDirection: 'row', alignItems: 'center', marginVertical: -SPACE.xs },
-  trail: { marginRight: -SPACE.md },
-  // The first leading button's glyph on the content's edge, and the Title 4 after the last square (the line's gap less 8).
-  lead: { marginLeft: -SPACE.md, marginRight: -SPACE.sm },
-  // Back's chevron hangs out to the cards' edge (GUTTER), left of where the words start, as a phone's back does:
-  // its square's own room, the line's inset, and the 8 the chevron's stroke sits inside its glyph.
-  leadBack: { marginLeft: -SPACE.md - INSET - SPACE.sm },
+  // The Title 4 after the last leading square (the line's gap less 8).
+  lead: { marginRight: -SPACE.sm },
   // A chevron alone ends well inside its square, so the Title comes in to its square's edge.
   backAlone: { marginRight: -SPACE.md },
   pageName: { paddingHorizontal: INSET, marginBottom: SPACE.sm - SECTION_GAP },

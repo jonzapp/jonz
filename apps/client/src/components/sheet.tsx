@@ -13,6 +13,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { TrailingEnd } from '@/components/bar-ends';
 import { HazardTape, SIGN_TAPE } from '@/components/hazard-tape';
 import { nearEnd } from '@/components/near-end';
 import { Body, Lead } from '@/components/text';
@@ -178,7 +179,9 @@ export function Sheet({
               ) : (
                 <View style={styles.title} />
               )}
-              <IconButton icon={XIcon} label={words('common.shell.close')} onPress={onClose} testID="sheet-close" />
+              <TrailingEnd close>
+                <IconButton icon={XIcon} label={words('common.shell.close')} onPress={onClose} testID="sheet-close" />
+              </TrailingEnd>
             </View>
             <ScrollView
               ref={scroll}
@@ -292,14 +295,13 @@ const styles = StyleSheet.create({
   },
   dialogEdge: { borderWidth: StyleSheet.hairlineWidth, borderRadius: SHEET_RADIUS },
   grabber: { alignSelf: 'center', width: 36, height: 4, borderRadius: MARK_RADIUS },
-  // The close button's icon lines up with the content's right edge, at the
-  // top beside a title of any length.
+  // The title where the sheet's words start; Close at the top beside a title of any length, its X on the cards'
+  // edge, as every bar's last icon is (bar-ends.tsx).
   top: {
     flexDirection: 'row',
     alignItems: 'flex-start',
     gap: SPACE.md,
-    paddingLeft: GUTTER + INSET,
-    paddingRight: GUTTER + INSET - SPACE.md,
+    paddingHorizontal: GUTTER + INSET,
   },
   title: { flex: 1 },
   content: { paddingTop: SPACE.xs },

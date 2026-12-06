@@ -103,10 +103,9 @@ still look right stretched (content capped, nothing pinned to far edges).
   5 Dec)
 - **Every bar is one line, the same 52 tall**, tabs and pushed pages alike,
   so opening a page moves nothing under the bar. A pushed page's back is a
-  chevron alone at the bar's leading edge, hanging out to the cards' edge
-  (`GUTTER`), left of where the words start, as a phone's back does,
-  then any button the page keeps on that edge (Ask Jonz's Your chats), then
-  the title. It says where it goes to a screen reader ("Back to House") and,
+  chevron alone at the bar's leading edge, on the words' line as every end
+  icon is (below), then any button the page keeps on that edge (Ask Jonz's
+  Your chats), then the title. It says where it goes to a screen reader ("Back to House") and,
   on a laptop, in the name under it when the mouse is on it. The same on
   every page with a back: House's pages, Settings', Track record's, the
   chat's and the owner's admin. (Glyn picked a chevron at the left over the
@@ -130,6 +129,17 @@ still look right stretched (content capped, nothing pinned to far edges).
   of their own, so the space between glyphs is the same everywhere and a
   long title like THIS WEEK fits on a phone. Without the sparkles (a
   housemate) the question mark takes the edge. (Bar buttons A, 5 Nov)
+- **The icons at each end of a bar sit on the words' line.** At either end
+  of every bar (a page's, a panel's beside the page, a sheet's top, House's
+  side panel's top), the outermost icon's line is `GUTTER + INSET` in from
+  the edge, where the title and a card's words start: back's chevron, Your
+  chats' clock, the sparkles, the question mark and Close alike, on a phone
+  and a laptop, the owner's pages too. So icons and words share one line
+  down the page, at both ends. A chevron or an X, drawn well inside its
+  square, hangs out by that much, so its line lands on the words' line with
+  the rest (`components/bar-ends.tsx`). (Glyn, 6 Dec: "B looks the most
+  uniform"; was back alone 16 further out, over the cards' edge, and Close
+  another 4 in)
 - **A page's title is never cut off with "…".** Where it doesn't fit its
   line at 28 (THIS WEEK beside three buttons at 320, a housemate's long name),
   it goes a step smaller, the Lead's 22, still Black caps, on one line, so
@@ -142,8 +152,8 @@ still look right stretched (content capped, nothing pinned to far edges).
   laptop, named only for a screen reader: no "Help" or "Ask Jonz" beside
   them. (Glyn, 4 Dec, in place of review card 4's names)
 - Ask Jonz's bar follows chat apps (ChatGPT, Claude) and Apple's toolbar
-  rules: Your chats (a clock) is the one button on the leading edge, its
-  glyph on the content's edge, before the title; New chat (a pencil) at the
+  rules: Your chats (a clock) is the one button on the leading edge, on
+  the words' line where Your chats' own back sits, before the title; New chat (a pencil) at the
   trailing edge. In the laptop panel Help follows New chat and Close is
   last, at the very edge: what puts a panel away is always the outermost
   button (`TitleBar`'s `end`). Icons only here: never words beside icons in
