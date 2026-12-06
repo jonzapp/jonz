@@ -201,7 +201,7 @@ Migration `20261219090000_api_layer.sql` sets up the following:
     address (`Sb-Forwarded-For`); without, everyone shares the API's. The
     app has signed in this way since 9 Nov 2026 (the switch that turned it
     on is gone) and keeps the session under Supabase's own name, so nobody is signed
-    out. Google and Microsoft still send the browser back to Supabase's own
+    out. Google still sends the browser back to Supabase's own
     callback, which is Supabase talking to them, not the app. MCP's sign-in
     metadata still names Supabase's address for third-party clients.
   - **Realtime without a new service.** Each change writes a row to an
@@ -269,8 +269,8 @@ Migration `20261219090000_api_layer.sql` sets up the following:
     off Fluid Compute's newer features. The database stays behind its
     passwords, and the app's own login (`jonz_api`) can only do what the
     operations do.
-  - Supabase Auth stays reachable: Google, Microsoft and email sign-up and
-    sign-in all go through it.
+  - Supabase Auth stays reachable: Google and email sign-up and sign-in
+    go through it.
 - **C6:** the phone version gate. The executor refuses a build below
   `MIN_IOS_BUILD` / `MIN_ANDROID_BUILD` with `426 client_too_old`; the app
   sends `Jonz-Client`, and the first 426 (from an operation or the live

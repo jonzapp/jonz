@@ -75,8 +75,8 @@
   "email.security.mfaRemoved.lead": "An authenticator app was just removed from your Jonz account.",
   "email.security.identityAdded.subject": "A new way to sign in was added to your Jonz account",
   "email.security.identityAdded.headline": "Sign-in added",
-  "email.security.identityAdded.lead": "A new way to sign in, like Google or Microsoft, was just added to your Jonz account.",
+  "email.security.identityAdded.lead": "A new way to sign in, like Google or Apple, was just added to your Jonz account.",
   "email.security.identityRemoved.subject": "A way to sign in was removed from your Jonz account",
   "email.security.identityRemoved.headline": "Sign-in removed",
-  "email.security.identityRemoved.lead": "A way to sign in, like Google or Microsoft, was just removed from your Jonz account."
+  "email.security.identityRemoved.lead": "A way to sign in, like Google or Apple, was just removed from your Jonz account."
 }

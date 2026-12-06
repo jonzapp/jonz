@@ -3,7 +3,8 @@ import { APP_NAME } from "./app";
 /**
  * The Privacy Policy and the Terms of Service, at jonz.app/privacy and
  * jonz.app/terms. Google's OAuth consent screen, Microsoft's app
- * registration, Apple, Stripe Checkout and both stores link to these two
+ * registration (unused while Microsoft sign-in is off), Apple, Stripe
+ * Checkout and both stores link to these two
  * addresses, so the paths never change. Each page is sections, each one's
  * words in Markdown (LegalSection), and its links under them.
  *
@@ -18,7 +19,7 @@ export const LEGAL = {
   /** Whose courts and law the Terms name. */
   law: "England and Wales",
   /** When either page last changed in substance. */
-  updated: "12 November 2026",
+  updated: "6 December 2026",
   privacyPath: "/privacy",
   helpPath: "/help",
   termsPath: "/terms",
@@ -83,16 +84,15 @@ export const PRIVACY_POLICY: LegalPage = {
 - **Technical:** our hosts keep short-lived logs of requests (your IP address, browser and the page asked for) to keep the service running and secure. Your browser or phone stores your sign-in and your light or dark choice. There are no ads, no analytics, and no tracking cookies.`,
     },
     {
-      heading: "Signing in with Google, Microsoft or Apple",
+      heading: "Signing in with Google or Apple",
       body: `We only ask each provider for what it takes to know who you are. We can’t read your email, files, contacts or calendar.
 
 - **Google:** your name, email address and profile photo (the openid, email and profile permissions). We show the photo from Google’s own address.
-- **Microsoft:** your name and email address, and your profile photo through Microsoft Graph (the User.Read permission). We read the photo once at sign-in and keep a copy so your housemates see it.
 - **Apple:** the name and email address you choose to share. If you use Hide My Email, we only see Apple’s relay address.
 
 ${GOOGLE_LIMITED_USE}
 
-We use information from Google, Microsoft and Apple only to sign you in and to show your name and photo to your house. We don’t sell it, use it for ads, or use it to train AI, and people only see it as this page describes.`,
+We use information from Google and Apple only to sign you in and to show your name and photo to your house. We don’t sell it, use it for ads, or use it to train AI, and people only see it as this page describes.`,
       links: [{ label: "Google API Services User Data Policy", href: "https://developers.google.com/terms/api-services-user-data-policy" }],
     },
     {
@@ -139,7 +139,7 @@ If you email ${LEGAL.email}, we keep your email address, the name your email giv
 - **Resend:** sends Jonz’s emails and receives replies to them, in Ireland, EU. It sees your email address and the email, and keeps them for 30 days.
 - **Cloudflare Turnstile:** checks that whoever signs in or makes an account with an email is a person, not a bot. It sees your browser or phone and its internet address, not your email or password, and doesn’t track you across sites.
 - **Stripe**, and **Link** (Stripe’s checkout): take payment for the House Pass and handle tax, receipts and refunds as the seller of record. They collect your payment details and billing address under Stripe’s own privacy policy.
-- **Google, Microsoft and Apple:** sign you in, and deliver notifications to your browser or phone (as do Mozilla for Firefox and other browser makers). Notifications say what the reminder is about and nothing else.
+- **Google and Apple:** sign you in, and deliver notifications to your browser or phone (as do Microsoft for Edge, Mozilla for Firefox and other browser makers). Notifications say what the reminder is about and nothing else.
 
 We may also share information if the law requires it, to protect people’s safety, or with whoever takes over Jonz, who would be bound by this policy.`,
       links: [
@@ -165,11 +165,10 @@ If you pay for a House Pass, it stops renewing when you ask, and covers the hous
 
 If you can’t sign in any more, ${CONTACT} from the address on the account and we’ll start it for you.
 
-You can also stop Jonz signing you in with your Google, Microsoft or Apple account from that account’s settings.`,
+You can also stop Jonz signing you in with your Google or Apple account from that account’s settings.`,
       links: [
         { label: "Delete your account", href: `${LEGAL.site}/delete` },
         { label: "Google: apps with access", href: "https://myaccount.google.com/connections" },
-        { label: "Microsoft: your apps", href: "https://myapps.microsoft.com" },
         { label: "Apple: Sign in with Apple", href: "https://account.apple.com/account/manage" },
       ],
     },

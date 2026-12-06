@@ -39,7 +39,7 @@ const onPhone = (act: () => void) => (Platform.OS === 'web' ? undefined : act);
 type Problem = { field?: 'name' | 'email' | 'password' | 'code'; message: string };
 
 /**
- * The sign-in sign's email part, under Google and Microsoft: sign in with
+ * The sign-in sign's email part, under Google: sign in with
  * an email and password, make an account (a 6-digit code by email proves
  * the address), or reset a forgotten password the same way. Signing in moves
  * on by itself, as any sign-in does.

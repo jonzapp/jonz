@@ -75,8 +75,8 @@
   "email.security.mfaRemoved.lead": "Une app d’authentification vient d’être retirée de ton compte Jonz.",
   "email.security.identityAdded.subject": "Une nouvelle façon de te connecter a été ajoutée à ton compte Jonz",
   "email.security.identityAdded.headline": "Connexion ajoutée",
-  "email.security.identityAdded.lead": "Une nouvelle façon de te connecter, comme Google ou Microsoft, vient d’être ajoutée à ton compte Jonz.",
+  "email.security.identityAdded.lead": "Une nouvelle façon de te connecter, comme Google ou Apple, vient d’être ajoutée à ton compte Jonz.",
   "email.security.identityRemoved.subject": "Une façon de te connecter a été retirée de ton compte Jonz",
   "email.security.identityRemoved.headline": "Connexion retirée",
-  "email.security.identityRemoved.lead": "Une façon de te connecter, comme Google ou Microsoft, vient d’être retirée de ton compte Jonz."
+  "email.security.identityRemoved.lead": "Une façon de te connecter, comme Google ou Apple, vient d’être retirée de ton compte Jonz."
 }

@@ -1,7 +1,7 @@
 import { signInReason, wordsFor } from '@app/core';
 import { act, fireEvent, renderRouter, screen } from 'expo-router/testing-library';
 
-import { appleSignInAvailable, signInWithApple, signInWithGoogle, signInWithMicrosoft } from '@/api/auth';
+import { appleSignInAvailable, signInWithApple, signInWithGoogle } from '@/api/auth';
 import SignIn from '@/app/signin';
 import { TAP } from '@/theme';
 
@@ -12,7 +12,6 @@ jest.mock('@/api/auth', () => ({
   appleSignInAvailable: jest.fn(),
   signInWithApple: jest.fn(),
   signInWithGoogle: jest.fn(),
-  signInWithMicrosoft: jest.fn(),
 }));
 
 // Apple's button is a native view; a plain button stands in for it.
@@ -30,7 +29,6 @@ jest.mock('expo-apple-authentication', () => {
 const available = appleSignInAvailable as jest.Mock;
 const google = signInWithGoogle as jest.Mock;
 const apple = signInWithApple as jest.Mock;
-const microsoft = signInWithMicrosoft as jest.Mock;
 
 async function open(url = '/signin') {
   await renderRouter({ signin: SignIn }, { initialUrl: url });
@@ -43,12 +41,13 @@ beforeEach(() => {
 });
 
 describe('sign-in on Android and the web', () => {
-  it('offers Google and Microsoft, with the web’s words', async () => {
+  it('offers Google, with the web’s words', async () => {
     await open();
     expect(screen.getByRole('header', { name: words('door.signIn.heading') })).toBeOnTheScreen();
     expect(screen.getByText(signInReason(null))).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: words('door.signIn.google') })).toBeOnTheScreen();
-    expect(screen.getByRole('button', { name: words('door.signIn.microsoft') })).toBeOnTheScreen();
+    // Microsoft is off until Jonz is a verified Microsoft publisher.
+    expect(screen.queryByText(/Microsoft/)).toBeNull();
     expect(screen.queryByTestId('apple-sign-in')).toBeNull();
     // Production builds never offer the demo house (EXPO_PUBLIC_STAGE is staging's alone).
     expect(screen.queryByTestId('demo-sign-in')).toBeNull();
@@ -67,10 +66,11 @@ describe('sign-in on Android and the web', () => {
     expect(screen.getByRole('button', { name: words('door.signIn.google') })).toBeEnabled();
   });
 
-  it('stays busy while the web leaves for Google', async () => {
+  it('stays busy while the web leaves for Google, carrying where you were going', async () => {
     google.mockResolvedValue('redirected');
-    await open();
+    await open('/signin?next=%2Fhouse%2Fnew');
     await fireEvent.press(screen.getByRole('button', { name: words('door.signIn.google') }));
+    expect(google).toHaveBeenCalledWith('/signin?next=%2Fhouse%2Fnew');
     // Busy at once, and says so once the wait shows.
     expect(screen.getByTestId('google-sign-in')).toBeBusy();
     expect(await screen.findByRole('button', { name: words('door.signIn.googleBusy') })).toBeDisabled();
@@ -87,23 +87,6 @@ describe('sign-in on Android and the web', () => {
   it('says so when the web comes back with an error, without guessing whose', async () => {
     await open('/signin?error=access_denied');
     expect(screen.getByRole('alert')).toHaveTextContent(words('door.signIn.returnFailed'));
-  });
-
-  it('signs in with Microsoft, staying busy while the web leaves for it', async () => {
-    microsoft.mockResolvedValue('redirected');
-    await open('/signin?next=%2Fhouse%2Fnew');
-    await fireEvent.press(screen.getByRole('button', { name: words('door.signIn.microsoft') }));
-    expect(microsoft).toHaveBeenCalledWith('/signin?next=%2Fhouse%2Fnew');
-    expect(screen.getByRole('button', { name: words('door.signIn.google') })).toBeDisabled();
-    expect(await screen.findByRole('button', { name: words('door.signIn.microsoftBusy') })).toBeDisabled();
-  });
-
-  it('says so when Microsoft fails, and lets you try again', async () => {
-    microsoft.mockRejectedValue(new Error('provider is not enabled'));
-    await open();
-    await fireEvent.press(screen.getByRole('button', { name: words('door.signIn.microsoft') }));
-    expect(screen.getByRole('alert')).toHaveTextContent(words('door.signIn.failed', { provider: 'Microsoft' }));
-    expect(screen.getByRole('button', { name: words('door.signIn.microsoft') })).toBeEnabled();
   });
 
   it('sets the page on the taped sign, with the small print under it', async () => {

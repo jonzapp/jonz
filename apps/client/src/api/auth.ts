@@ -4,17 +4,17 @@ import { signOutOfGoogle } from './google';
 import { ON_STAGING, rememberStagingPassword } from './staging';
 import { supabase } from './supabase';
 
-// All sign-in goes through this file: Google and Microsoft everywhere, and
-// Sign in with Apple on iOS (App Store guideline 4.8). On iOS and Android,
-// Google and Apple are native sheets whose ID token Supabase turns into a
-// session, and Microsoft is the system's sign-in browser; the web build signs
-// in with Google or Microsoft through Supabase's redirect, as jonz.app does.
+// All sign-in goes through this file: Google everywhere, and Sign in with
+// Apple on iOS (App Store guideline 4.8). On iOS and Android, Google and Apple
+// are native sheets whose ID token Supabase turns into a session; the web
+// build signs in with Google through Supabase's redirect, as jonz.app does.
+// Microsoft sign-in is off until Jonz is a verified Microsoft publisher
+// (docs/brand/README.md).
 
-/** How a sign-in attempt ended. `redirected`: the web has left for Google or Microsoft. */
+/** How a sign-in attempt ended. `redirected`: the web has left for Google. */
 export type SignInResult = 'signed-in' | 'cancelled' | 'redirected';
 
 export { signInWithGoogle } from './google';
-export { signInWithMicrosoft } from './microsoft';
 export { appleSignInAvailable, signInWithApple } from './apple';
 
 /**
