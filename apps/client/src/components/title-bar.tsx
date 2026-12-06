@@ -42,16 +42,16 @@ export const BarEdgeContext = createContext<ReactNode>(null);
  * `back`, the page above it, where back goes when nothing opened it (a
  * link, a refresh), or `onBack` for a back that stays on the page (Your
  * chats back to the chat): either way it's a chevron alone at the leading
- * edge, hanging out to the cards' edge, spoken as "Back to House" (where it
- * goes; `backLabel` names the page above). At either end, whatever the
- * outermost icon is (back, Your chats, the sparkles, Help, a panel's Close),
- * its line sits on that same cards' edge (`bar-ends.tsx`). Anything else
+ * edge, spoken as "Back to House" (where it goes; `backLabel` names the
+ * page above). At either end, whatever the outermost icon is (back, Your
+ * chats, the sparkles, Help, a panel's Close), its line sits on the words'
+ * line, where a card's words start (`bar-ends.tsx`). Anything else
  * on the leading edge (`lead`, Ask Jonz's Your chats, where chat apps put
  * the way to your chats) moves along after it, before the Title. It keeps
  * clear of the notch. On a phone it lines up with the content below it;
  * from WIDE it holds the edges of the page beside the rail, as a desktop
  * app's toolbar does: the Title where the page's words start, the sparkles
- * over the cards' right edge.
+ * ending where the words do on the right.
  * Every bar inside the tour player carries Help's question mark just inside
  * the sparkles, or at the edge without them: it opens the Help sheet, with a
  * tour of the page. `unseen` keeps the Title for a screen reader only: the
@@ -367,7 +367,7 @@ const styles = StyleSheet.create({
   // Heard, not seen: a point of nothing, as a web page's visually hidden heading.
   unseen: { position: 'absolute', width: 1, height: 1, overflow: 'hidden', opacity: 0 },
   // The buttons' 48 squares touch, so every glyph is the same 48 from the next; the outermost one's line is on the
-  // cards' edge at either end (bar-ends.tsx), and they sit in the bar's own 4 above and below.
+  // words' line at either end (bar-ends.tsx), and they sit in the bar's own 4 above and below.
   tools: { flexShrink: 0, flexDirection: 'row', alignItems: 'center', marginVertical: -SPACE.xs },
   // The Title 4 after the last leading square (the line's gap less 8).
   lead: { marginRight: -SPACE.sm },

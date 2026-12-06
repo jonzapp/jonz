@@ -103,7 +103,7 @@ export function HouseWorkspace({ children }: { children: ReactNode }) {
 
 /**
  * A panel down the right of House's pages: its title and Close in a bar as
- * tall as the title bar, Close's X on the cards' edge as every bar's last
+ * tall as the title bar, Close's X on the words' line as every bar's last
  * icon is (bar-ends.tsx), the line under it, then the content,
  * which scrolls. Escape closes it on the web, as it closes a sheet.
  */
