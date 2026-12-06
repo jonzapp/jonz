@@ -433,8 +433,10 @@ at `<house>/<assignment>/<file>`.
 - When a bug is fixed, add a test that would have caught it.
 - The deal's rules are checked by deliberate breaks too: `npm run breaks -w
   @app/core` breaks one rule at a time and the tests must fail on each. Run
-  it after changing `steady.ts`, `steady-days.ts`, `steady-run.ts` or `repeat.ts`, and add a
-  break for any new rule.
+  it after changing `steady.ts`, `steady-days.ts`, `steady-run.ts`,
+  `steady-claims.ts` or `repeat.ts`, and add a break for any new rule. The
+  fairness lab (`npm run lab -w @app/core`, `docs/specs/fairness-lab.md`)
+  plays thousands of houses for years to measure how fair the deal ends up.
 
 ## Hosting and deploys
 

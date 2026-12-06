@@ -11,7 +11,8 @@
 // temporary folder, so the code here is never touched, even if it's stopped
 // part-way. A break whose words aren't in the code any more fails the run, so
 // the list can't quietly go stale. Slow (a few minutes): run it after changing
-// steady.ts, steady-days.ts, steady-run.ts or repeat.ts, not on every push.
+// steady.ts, steady-days.ts, steady-run.ts, steady-claims.ts or repeat.ts, not
+// on every push.
 
 import { spawnSync } from "node:child_process";
 import { cpSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
@@ -53,7 +54,7 @@ const BREAKS = [
   ["classic-no-budget", "Classic ignores the budget", "steady.ts", [["const to = fitsFor(first) || stretches(first) ? first : inLine.slice(1).find(fitsFor);", "const to = fitsFor(first) || first ? first : inLine.slice(1).find(fitsFor);"]]],
   ["classic-no-stretch", "Classic passes a turn on as soon as it doesn’t fit", "steady.ts", [["const to = fitsFor(first) || stretches(first) ? first", "const to = fitsFor(first) ? first"]]],
   ["pools-ignored", "A group’s Johns move its members’ share of the house’s Johns", "steady.ts", [["const lead = (j: SteadyJohn, pid: string) => (usePools && B ?", "const lead = (j: SteadyJohn, pid: string) => (usePools && !B ?"], ["r.standing = (poolsOf(byId.get(pid)!)[P] ?? 0) + (poolDealt.get(`${P}|${pid}`) ?? 0) - (poolShare.get(P)?.get(pid) ?? 0);", "r.standing = byId.get(pid)!.balance + dealt.get(pid)! - (shareEst?.get(pid) ?? 0);"]]],
-  ["cover-wrong-pool", "A cover is credited to the John’s owner in its group’s pool", "steady-run.ts", [["const who = i.missed ? null : (i.coveredBy ?? i.place.userId);", "const who = i.missed ? null : i.place.userId;"]]],
+  ["cover-wrong-pool", "A cover is credited to the John’s owner in its group’s pool", "steady-run.ts", [["const poolDone = workDone(inPool, extrasIn, ids);", "const poolDone = workDone(inPool.map((i) => ({ ...i, coveredBy: undefined })), extrasIn, ids);"]]],
   ["cap-first-john", "Today’s cap can block someone’s first John (no limit)", "steady.ts", [["r.roomy = own.get(pid)! === 0 || dealt", "r.roomy = dealt"]]],
   ["no-week-off", "No week off for someone well ahead", "steady.ts", [['const weekOff = (id: string) => mode === "smart" && B > 0 &&', "const weekOff = (id: string) => B < 0 &&"]]],
   ["smart-no-budget", "Smart ignores the budget for the rest", "steady.ts", [["fits: owed(pid) || j.points <= room + EPS,", "fits: room === room,"]]],
@@ -66,9 +67,9 @@ const BREAKS = [
   ["no-only-you", "A group’s John nobody else could do isn’t kept for you", "steady.ts", [["const only = pool.filter(", "const only = pool.slice(0, 0).filter("]]],
   ["groups-ignored", "A group’s John goes to anyone", "steady-run.ts", [["const sharersOf = (j: RunPreparedJohn) => ids.filter((id) => inGroup(j, id, w));", "const sharersOf = (j: RunPreparedJohn) => ids.filter((id) => inGroup(j, id, w) || id === id);"]]],
   ["least-overdue", "Least overdue Johns go first", "steady.ts", [["(a, b) => rk.get(b)! - rk.get(a)! ||", "(a, b) => rk.get(a)! - rk.get(b)! ||"]]],
-  ["miss-counts", "A miss still counts as done", "steady-run.ts", [["      done[pid] -= it.pts;\n      missedTotal += it.pts;\n      owed[it.name]", "      owed[it.name]"]]],
-  ["cover-no-credit", "A cover doesn’t move the points", "steady-run.ts", [["      done[pid] -= it.pts;\n      done[by] += it.pts;\n", ""]]],
-  ["excused-as-miss", "Excused treated like a miss", "steady-run.ts", [["        it.excused = true;\n", "        it.excused = true;\n        done[pid] -= it.pts;\n        missedTotal += it.pts;\n"]]],
+  ["miss-counts", "A miss still counts as done", "steady-claims.ts", [["if (it.missed) return [];", "if (it.missed && !it.missed) return [];"]]],
+  ["cover-no-credit", "A cover doesn’t move the points", "steady-claims.ts", [["const doer = it.coveredBy ?? it.claimedBy ?? it.place.userId;", "const doer = it.claimedBy ?? it.place.userId;"]]],
+  ["excused-as-miss", "Excused treated like a miss", "steady-claims.ts", [["if (it.missed) return [];", "if (it.missed || it.excused) return [];"]]],
   ["swap-any", "A swap of a John the other person doesn’t share", "steady-run.ts", [["      if (!sharersOf(johnByName[x.johnId]).includes(b) || !sharersOf(johnByName[y.johnId]).includes(a)) continue;\n", ""]]],
   ["swap-no-points", "A swap doesn’t move the points", "steady-run.ts", [["      dealt[a] += x.points - y.points;\n      dealt[b] += y.points - x.points;\n", ""]]],
   ["rather-do-repeat", "“Rather do” still blocked by never twice running", "steady.ts", [
@@ -85,6 +86,13 @@ const BREAKS = [
   ["last-of-month", "“The last Sunday” can pick the one before", "repeat.ts", [["last: d + 7 > days", "last: d + 14 > days"]]],
   ["no-front", "A John that waited three weeks doesn’t go to the front", "steady.ts", [["const front = (j: SteadyJohn) => (j.waited >= FRONT_WEEKS ? 1e3 + j.waited : 0);", "const front = (j: SteadyJohn) => (j.waited >= FRONT_WEEKS * 1e9 ? 1e3 + j.waited : 0);"]]],
   ["admin-late", "An admin’s change starts a week late", "steady-run.ts", [["if (e.w !== w) continue;", "if (e.w !== w - 1) continue;"]]],
+  ["claim-to-holder", "A John someone else did counts for whoever held it", "steady-claims.ts", [["const doer = it.coveredBy ?? it.claimedBy ?? it.place.userId;", "const doer = it.coveredBy ?? it.place.userId;"]]],
+  ["help-whole", "A helper gets nothing; whoever held it keeps the whole John", "steady-claims.ts", [["return it.helper ? [[doer, it.pts / 2], [it.helper, it.pts / 2]] : [[doer, it.pts]];", "return [[doer, it.pts]];"]]],
+  ["own-claims", "Claims count in a house that only lets people tick their own", "steady-claims.ts", [['for (const [, by, whose, name] of week.rule === "own" ? [] : (events.claims ?? [])) {', "for (const [, by, whose, name] of events.claims ?? []) {"]]],
+  ["claim-no-cap", "The cap on claiming is ignored", "steady-claims.ts", [["if (!doable(it, by, week) || (week.room && week.room(by) - (earned[by] ?? 0) <= 0)) continue;", "if (!doable(it, by, week)) continue;"]]],
+  ["extra-unshared", "A John done outside the deal adds nothing to anyone’s share", "steady-run.ts", [["[...items, ...extras].map((i) =>", "[...items, ...extras.slice(0, 0)].map((i) =>"]]],
+  ["waiting-stays", "A waiting John done outside the deal keeps waiting", "steady-claims.ts", [['if (kind === "waiting") delete at.waited[j.name];', 'if (kind === "waiting") at.waited[j.name] = at.waited[j.name];']]],
+  ["next-turn-dealt", "A John’s next turn done early is still dealt", "steady-claims.ts", [["if (next !== undefined) j.due.delete(next);", "if (next === -1) j.due.delete(next);"]]],
 ];
 
 const args = process.argv.slice(2);

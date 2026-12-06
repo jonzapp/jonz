@@ -235,15 +235,22 @@ function weekPoints(c: Seen) {
   const done: Record<string, number> = {};
   const share: Record<string, number> = {};
   wk.present.forEach((id) => { done[id] = 0; share[id] = 0; });
-  for (const [pid, g] of Object.entries(wk.got)) for (const it of g) {
-    if (it.coveredBy) done[it.coveredBy] += it.pts; else if (!it.missed) done[pid] += it.pts;
+  const owe = (it: { pts: number; sharers: string[] }) => {
     const sh = it.sharers.filter((id) => wk.present.includes(id));
     const home = sh.filter((id) => homeSet.has(id)), away = sh.filter((id) => !homeSet.has(id));
-    if (!home.length) continue;
+    if (!home.length) return;
     const part = it.pts / sh.length;
     away.forEach((id) => (share[id] += part * makeup));
     home.forEach((id) => (share[id] += (it.pts - part * makeup * away.length) / home.length));
+  };
+  // Whoever did a John gets its points: its holder, or whoever covered or claimed it, halved with a helper.
+  for (const g of Object.values(wk.got)) for (const it of g) {
+    const doer = it.missed ? null : (it.coveredBy ?? it.claimedBy ?? it.place.userId);
+    if (doer) done[doer] += it.helper ? it.pts / 2 : it.pts;
+    if (doer && it.helper) done[it.helper] += it.pts / 2;
+    owe(it);
   }
+  for (const x of wk.extras) { done[x.by] += x.pts; owe(x); }
   return { done, share };
 }
 
@@ -328,7 +335,7 @@ function checkFresh(c: Seen) {
   for (const id of Object.keys(wk.got)) if (!wk.present.includes(id) && wk.got[id].length) bad(c, "fresh", `${id} got Johns before moving in`);
 }
 
-// even (Smart): over any calm 12 weeks (nobody missed, covered, was away, moved in or out, no admin changes, Smart
+// even (Smart): over any calm 12 weeks (nobody missed, covered, claimed, helped, did extra, was away, moved in or out, no admin changes, Smart
 // throughout), balances end within twice the biggest John of each other, or closer than they started.
 function checkEven(c: Seen) {
   const { wk } = c;
@@ -336,7 +343,7 @@ function checkEven(c: Seen) {
   const { w } = wk;
   if (w <= 12) return;
   const win = weeks.slice(w - 12, w);
-  const calm = win.every((x) => x.mode === "smart" && !x.misses.length && !x.covers.length && !x.away.length && !x.joined.length && !x.left.length && !x.changes.length);
+  const calm = win.every((x) => x.mode === "smart" && !x.misses.length && !x.covers.length && !x.claims.length && !x.helps.length && !x.extras.length && !x.away.length && !x.joined.length && !x.left.length && !x.changes.length);
   if (!calm) return;
   const spread = (x: RunWeek) => { const v = x.present.map((id) => x.bal[id]); return Math.max(...v) - Math.min(...v); };
   // Johns that take turns week about swing the gap up and down, so where it ends is the lower of the last two weeks.
@@ -362,6 +369,8 @@ function checkWeek(wk: RunWeek, all: Watch) {
   for (const m of wk.misses) all.missed[m.name] = { w, pid: m.pid, n: missNo(m, all.missed[m.name], w) };
   checkEven(c);
   for (const [pid, g] of Object.entries(wk.got)) for (const it of g) { all.lastWeek[it.name] = w; all.lastWho[it.name] = pid; }
+  // A John done though nobody was handed it was last done by whoever did it.
+  for (const x of wk.extras) { all.lastWeek[x.name] = w; all.lastWho[x.name] = x.by; }
 }
 
 // How many turns each John was set, and how many came round, over the run.
@@ -377,6 +386,8 @@ function turnsOver({ S, J, weeks }: Watch) {
       if (J[it.name].together) seen.add(it.name);
       came[it.name] = (came[it.name] || 0) + 1;
     }
+    // A turn left waiting and done anyway, or a next turn done early, came round too.
+    for (const x of wk.extras) if (x.kind !== "on top") came[x.name] = (came[x.name] || 0) + 1;
   }
   return { set, came };
 }

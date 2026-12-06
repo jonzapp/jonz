@@ -15,7 +15,8 @@
  */
 import { levelStart, weekShares } from "./deal";
 import type { Repeat } from "./repeat";
-import { LAST_OF_MONTH, landsInWeek, startMonths, turnAfterMiss } from "./repeat";
+import { LAST_OF_MONTH, landsInWeek, startMonths } from "./repeat";
+import { claimRoom, settleExtras, settleWeek, workDone, type Owed, type WeekEvents } from "./steady-claims";
 import type { SteadyJohn, SteadyMember, SteadyPlace } from "./steady-types";
 import { steadyWeek } from "./steady";
 import { placeDays } from "./steady-days";
@@ -139,12 +140,6 @@ const byWeek = <T extends [number, ...unknown[]]>(list: T[] | undefined): Record
 
 const ALL_DAYS = [1, 2, 3, 4, 5, 6, 7];
 
-/** A John someone missed, and where it goes in the next deal: back to them, or on to someone else. */
-type Owed = { pid: string; next: "back" | "on" };
-const owedAfter = (it: RunItem, pid: string): Owed | undefined => {
-  const next = turnAfterMiss(it.passed ? "passed" : it.back ? "back" : undefined);
-  return next ? { pid, next } : undefined;
-};
 const owedJohn = (o: Owed | undefined) => ({ back: o?.next === "back" ? o.pid : null, passed: o?.next === "on" ? o.pid : null });
 /** How a place reached its holder after a miss: back with them, or handed on to them. */
 const afterMissOf = (p: SteadyPlace) => ({ ...(p.back ? { back: true as const } : {}), ...(p.why.passedFrom ? { passed: true as const } : {}) });
@@ -167,9 +162,8 @@ export function steadyRun(house: RunHouse, opts: RunOptions): { prepared: RunPre
   const W = opts.weeks;
   const S = prepareRun(house, W, opts.startsOn);
   const P = S.people;
-  const misses = byWeek(val(house.miss, W));
-  const covers = byWeek(val(house.cover, W));
-  const excuses = byWeek(val(house.excuse, W));
+  const lists = { misses: byWeek(val(house.miss, W)), covers: byWeek(val(house.cover, W)), excuses: byWeek(val(house.excuse, W)), claims: byWeek(val(house.claims, W)), helps: byWeek(val(house.helps, W)) };
+  const extraLists = byWeek(val(house.extras, W));
   const swaps = byWeek(val(house.swaps, W));
   const events = val(house.events, W) ?? [];
 
@@ -333,43 +327,20 @@ export function steadyRun(house: RunHouse, opts: RunOptions): { prepared: RunPre
       got[p.userId].push(it);
     }
 
-    // The week's outcomes: a miss counts for nobody and comes back once, then goes on to someone else; a cover counts for whoever covered; excused
-    // counts for its holder.
-    const done: Record<string, number> = { ...dealt };
-    const weekMisses: RunWeek["misses"] = [];
-    const weekCovers: RunWeek["covers"] = [];
-    const weekExcused: RunWeek["excused"] = [];
-    const pickItem = (pid: string, nm?: string) =>
-      (got[pid] ?? []).find((i) => (nm ? i.name === nm : !i.together && !i.onCall) && !i.missed && !i.coveredBy && !i.excused);
-    for (const [, pid, nm] of misses[w] ?? []) {
-      const it = pickItem(pid, nm);
-      if (!it || it.together) continue;
-      it.missed = true;
-      done[pid] -= it.pts;
-      missedTotal += it.pts;
-      owed[it.name] = owedAfter(it, pid);
-      weekMisses.push({ pid, name: it.name, pts: it.pts });
-    }
-    for (const [, pid, by, nm] of covers[w] ?? []) {
-      const it = pickItem(pid, nm);
-      if (!it || !homeSet.has(by) || by === pid) continue;
-      it.coveredBy = by;
-      done[pid] -= it.pts;
-      done[by] += it.pts;
-      weekCovers.push({ pid, by, name: it.name });
-    }
-    for (const [, pid, nm] of excuses[w] ?? []) {
-      const it = pickItem(pid, nm);
-      if (it) {
-        it.excused = true;
-        weekExcused.push({ pid, name: it.name });
-      }
-    }
+    // The week's outcomes (steady-claims.ts), then Johns done that the deal didn't hand out.
+    const happened = Object.fromEntries(Object.entries(lists).map(([k, byW]) => [k, byW[w]])) as WeekEvents;
+    const room = claimRoom(result, homeSet.size, opts.claimCap);
+    const settled = settleWeek({ got, homeSet, rule: opts.claims ?? "own", room }, happened);
+    owed = settled.owed;
+    missedTotal += settled.missedPts;
+    const extras = settleExtras({ w, rule: opts.claims ?? "own", active, dealt: new Set(result.places.map((p) => p.johnId)), homeSet, sharersOf, waited, room }, extraLists[w] ?? []);
+    for (const x of extras) [lastDealt[x.name], last[x.name]] = [w, [x.by]];
 
     // Shares are split from what was dealt (deal.ts weekShares), and each balance moves by work done minus share.
     const items = ids.flatMap((id) => got[id]);
+    const done = workDone(items, extras, ids);
     const share = weekShares(
-      items.map((i) => ({ johnId: i.name, points: i.pts, lastUserId: null, sharers: i.sharers, home: i.sharers.filter((id) => homeSet.has(id)) })),
+      [...items, ...extras].map((i) => ({ johnId: i.name, points: i.pts, lastUserId: null, sharers: i.sharers, home: i.sharers.filter((id) => homeSet.has(id)) })),
       ids,
       S.makeup,
     );
@@ -380,16 +351,13 @@ export function steadyRun(house: RunHouse, opts: RunOptions): { prepared: RunPre
     // The same, pool by pool: each group's Johns split among its sharers, and credited to whoever did them.
     for (const k of groupsNow) {
       const inPool = items.filter((i) => poolOf(johnByName[i.name]) === k);
+      const extrasIn = extras.filter((x) => poolOf(johnByName[x.name]) === k);
       const poolShare = weekShares(
-        inPool.map((i) => ({ johnId: i.name, points: i.pts, lastUserId: null, sharers: i.sharers, home: i.sharers.filter((id) => homeSet.has(id)) })),
+        [...inPool, ...extrasIn].map((i) => ({ johnId: i.name, points: i.pts, lastUserId: null, sharers: i.sharers, home: i.sharers.filter((id) => homeSet.has(id)) })),
         ids,
         S.makeup,
       );
-      const poolDone: Record<string, number> = {};
-      for (const i of inPool) {
-        const who = i.missed ? null : (i.coveredBy ?? i.place.userId);
-        if (who) poolDone[who] = (poolDone[who] ?? 0) + i.pts;
-      }
+      const poolDone = workDone(inPool, extrasIn, ids);
       for (const id of ids) groupBal[id][k] = (groupBal[id][k] ?? 0) + (poolDone[id] ?? 0) - poolShare.get(id)!;
     }
     const end = present.map((p) => {
@@ -407,9 +375,12 @@ export function steadyRun(house: RunHouse, opts: RunOptions): { prepared: RunPre
       dealt,
       target: Object.fromEntries(result.people.map((p) => [p.userId, p.target])),
       waiting: Object.keys(waited),
-      misses: weekMisses,
-      covers: weekCovers,
-      excused: weekExcused,
+      misses: settled.misses,
+      covers: settled.covers,
+      excused: settled.excused,
+      claims: settled.claims,
+      helps: settled.helps,
+      extras,
       bal: { ...bal },
       ...(anyGroups ? { pools: Object.fromEntries(ids.map((id) => [id, poolsFor(id)])) } : {}),
       missedTotal,

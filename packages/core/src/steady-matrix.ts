@@ -5,8 +5,8 @@ import { LAST, mo, MPerson, range, wk } from "./steady-houses";
 // Houses made by rule for the deal tests: one per row of the mechanism matrix
 // (every pair of mechanisms meets in some house) and seeded random ones.
 
-// ---- Seeded random numbers: the same seed, the same numbers, everywhere ----
-function mulberry(a: number): () => number { return () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+// ---- Seeded random numbers: the same seed, the same numbers, everywhere (the fairness lab draws its houses with them too) ----
+export function mulberry(a: number): () => number { return () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 const NAMES = ["You", "Ada", "Sam", "Priya", "Tom", "Mo", "Lena", "Kit", "Ola"];
 
 // ---- The mechanism matrix ----
@@ -200,8 +200,8 @@ export function matrixHouse(row: number[], index: number, W = 156): RunHouse {
   return { id: "matrix-" + (index + 1), group: "Matrix", name: `Matrix house ${index + 1}`, blurb: label, values: v, people, johns: making.johns, ...gone, ...help, events };
 }
 
-// ---- Random houses for the stress test ----
-const KINDS: ((r: () => number) => Sched)[] = [() => wk(1), () => wk(1), () => wk(1), (r) => wk(2, 1 + Math.floor(r() * 2)), (r) => wk(4, 1 + Math.floor(r() * 4)), (r) => mo(1, 1 + Math.floor(r() * 5)), (r) => mo(2, 1 + Math.floor(r() * 4)), (r) => mo(12, 1 + Math.floor(r() * 5), 1 + Math.floor(r() * 50))];
+// ---- Random houses for the stress test (KINDS: the schedules a random John can have, the fairness lab's too) ----
+export const KINDS: ((r: () => number) => Sched)[] = [() => wk(1), () => wk(1), () => wk(1), (r) => wk(2, 1 + Math.floor(r() * 2)), (r) => wk(4, 1 + Math.floor(r() * 4)), (r) => mo(1, 1 + Math.floor(r() * 5)), (r) => mo(2, 1 + Math.floor(r() * 4)), (r) => mo(12, 1 + Math.floor(r() * 5), 1 + Math.floor(r() * 50))];
 export function randomHouse(seed: number, W = 52): RunHouse {
   const r = mulberry(seed);
   const n = 1 + Math.floor(r() * 6);
