@@ -17,7 +17,7 @@ import { useTheme } from '@/theme';
 import { commandGroups, type CommandHouse } from './command-hits';
 
 /** Opens the command box from anywhere in the house: the rail's Search does. */
-const CommandContext = createContext<(() => void) | null>(null);
+export const CommandContext = createContext<(() => void) | null>(null);
 
 /**
  * The house's command box, round every tab: Ctrl K (⌘K on a Mac) opens it
