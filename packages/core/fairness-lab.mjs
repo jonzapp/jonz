@@ -5,7 +5,7 @@
 //   npm run lab -w @app/core                          5,000 houses, 10 years each
 //   npm run lab -w @app/core -- --houses 200 --years 3 --out /tmp/lab
 //
-// Slow (about ten minutes on four cores for the default), so it's run by hand, not in CI.
+// Slow (about twenty minutes on four cores for the default), so it's run by hand, not in CI.
 
 import { spawn } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync } from "node:fs";

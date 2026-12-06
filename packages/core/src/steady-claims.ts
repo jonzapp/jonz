@@ -157,7 +157,8 @@ function extraKind(j: RunPreparedJohn, at: ExtrasAt): RunExtra["kind"] | null {
 }
 
 /** The John an extra names, or a seeded pick of those `by` shares that nobody holds this week. */
-function extraJohn(at: ExtrasAt, by: string, name: string | null, taken: ReadonlySet<string>): RunPreparedJohn | undefined {
+function extraJohn(at: ExtrasAt, ask: { by: string; name: string | null }, taken: ReadonlySet<string>): RunPreparedJohn | undefined {
+  const { by, name } = ask;
   const can = at.active.filter((j) => !j.onCall && !j.together && !at.dealt.has(j.name) && !taken.has(j.name) && at.sharersOf(j).includes(by));
   if (name) return can.find((j) => j.name === name);
   const waiting = can.filter((j) => at.waited[j.name]);
@@ -173,7 +174,7 @@ export function settleExtras(at: ExtrasAt, list: ListOf<"extras">): RunExtra[] {
   const out: RunExtra[] = [];
   const taken = new Set<string>();
   for (const [, by, name] of list) {
-    const j = at.homeSet.has(by) && !(at.room && at.room(by) <= 0) ? extraJohn(at, by, name, taken) : undefined;
+    const j = at.homeSet.has(by) && !(at.room && at.room(by) <= 0) ? extraJohn(at, { by, name }, taken) : undefined;
     const kind = j ? extraKind(j, at) : null;
     if (!j || !kind) continue;
     if (kind === "waiting") delete at.waited[j.name];
