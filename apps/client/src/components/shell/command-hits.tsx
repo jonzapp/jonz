@@ -4,7 +4,6 @@ import {
   BookOpenIcon,
   CalendarDaysIcon,
   ChartColumnIcon,
-  CoinsIcon,
   HouseIcon,
   ListChecksIcon,
   ListTodoIcon,
@@ -47,7 +46,6 @@ const COMMAND_PAGES: readonly CommandPage[] = [
   { page: 'rules', title: 'common.title.rules', icon: ScrollTextIcon, under: 'house' },
   { page: 'away', title: 'common.title.away', icon: PlaneIcon, under: 'house' },
   { page: 'wall', title: 'wall.page.title', icon: MegaphoneIcon, under: 'house' },
-  { page: 'stake', title: 'house.stake.title', icon: CoinsIcon, under: 'house' },
   { page: 'pass', title: 'common.title.pass', icon: TicketIcon, under: 'house' },
   { page: 'guide', title: 'door.guide.title', icon: BookOpenIcon, under: 'house' },
   { page: 'you', title: 'common.title.you', icon: SettingsIcon },
@@ -57,8 +55,6 @@ const COMMAND_PAGES: readonly CommandPage[] = [
 /** What the box searches in this house, and who's searching. */
 export interface CommandHouse {
   userId: string;
-  /** A family has no Stake. */
-  family: boolean;
   /** A kid in a family: the Pass isn't theirs to buy. */
   kid: boolean;
   people: readonly { userId: string; name: string }[];
@@ -81,7 +77,7 @@ export interface CommandTo {
  */
 export function commandGroups({ query, house, to }: { query: string; house: CommandHouse; to: CommandTo }, words: Words): CommandGroup[] {
   const typed = query.trim() !== '';
-  const pages = COMMAND_PAGES.filter((p) => !(p.page === 'stake' && house.family) && !(p.page === 'pass' && house.kid))
+  const pages = COMMAND_PAGES.filter((p) => !(p.page === 'pass' && house.kid))
     .map((p) => ({ ...p, name: words(p.title) }))
     .filter((p) => finds(query, p.name))
     .map<CommandHit>((p) => ({

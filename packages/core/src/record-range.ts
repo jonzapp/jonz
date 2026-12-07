@@ -15,7 +15,7 @@ export function startedWeeks(weeks: readonly RecordWeek[], now: Date): RecordWee
 
 /**
  * The month the record calls this one: the month the week going on started
- * in, as a week counts in the month it starts in (Money by month counts it
+ * in, as a week counts in the month it starts in (a month's money counts it
  * there too). So on 5 December, with this week started on 30 November,
  * Month shows November with this week in it, never an empty December.
  * With no week going on, the calendar month.
@@ -36,12 +36,11 @@ export function noWeeksLine(input: Pick<RecordInput, "weeks" | "now" | "zone">, 
   return next ? words('week.record.startsOn', { day: dayLabel(new Date(next.starts_at), zone, words) }) : words('week.record.nothingYet');
 }
 
-/** The grid's heading for the weeks a span holds: their dates, the month's name, or how many weeks in a year. */
+/** The grid's heading for the weeks a span holds: their dates, or the month's name. */
 export function spanRange(span: RecordSpan, { weeks, zone }: { weeks: readonly RecordWeek[]; zone: string }, words: Words): string {
   const first = weeks[0];
   const last = weeks[weeks.length - 1];
   if (!first || !last) return words('week.record.nothingYet');
   if (span === "week") return weekRange(new Date(first.starts_at), new Date(first.ends_at), zone, words);
-  if (span === "month") return monthLabel(monthOf(new Date(first.starts_at), zone), words);
-  return words('week.record.yearRange', { weeks: weeks.length });
+  return monthLabel(monthOf(new Date(first.starts_at), zone), words);
 }

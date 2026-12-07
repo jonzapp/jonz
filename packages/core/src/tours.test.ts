@@ -80,9 +80,9 @@ describe("tourSteps", () => {
     expect(tourSteps("house", { ...everyone, wide: true }, housemates).map((s) => s.spot)).toEqual(steps);
   });
 
-  it("shows a person's breakdown in Track record's tour on a laptop only, where it opens beside the grid", () => {
-    expect(tourSteps("record", everyone, housemates).map((s) => s.spot)).toEqual(["record.span", "record.grid"]);
-    expect(tourSteps("record", { ...everyone, wide: true }, housemates).map((s) => s.spot)).toEqual(["record.span", "record.grid", "record.person"]);
+  it("shows a person's breakdown in Track record's tour on a laptop only, where it opens beside the grid, then each week's Johns", () => {
+    expect(tourSteps("record", everyone, housemates).map((s) => s.spot)).toEqual(["record.span", "record.grid", "record.johns"]);
+    expect(tourSteps("record", { ...everyone, wide: true }, housemates).map((s) => s.spot)).toEqual(["record.span", "record.grid", "record.person", "record.johns"]);
     expect(tourSteps("record", everyone, housemates).every((s) => s.page === "/week/record")).toBe(true);
   });
 

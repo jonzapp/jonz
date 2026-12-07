@@ -28,6 +28,7 @@ export const TOUR_SPOTS = [
   "record.span",
   "record.grid",
   "record.person",
+  "record.johns",
   "johns.list",
   "rules.form",
 ] as const;
@@ -147,9 +148,12 @@ export const TOURS = {
         spot: "record.grid",
       },
       {
-        // On a phone a name opens a page of its own; on a laptop it opens beside the grid.
+        // On a laptop it's beside the grid, yours until you pick someone; on a phone it's under the grid once you do.
         spot: "record.person",
         when: "laptop",
+      },
+      {
+        spot: "record.johns",
       },
     ],
   },

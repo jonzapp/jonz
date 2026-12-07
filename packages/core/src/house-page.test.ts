@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { wordsFor } from "./words-for";
 
 import type { AwayPeriod } from "./away";
-import { awayLines, moneyLines, moneyMonths, owingLines, perkLines, stakeHistory, type HistoryRow } from "./house-person";
+import { awayLines, moneyLines, monthLostLine, monthMoney, owingLines, perkLines, type HistoryRow } from "./house-person";
 import { joinParts, monthAbbr, monthsInWords, monthWord, owedMonths, settleRows, shareOutDay, stakeRules, type PageMember } from "./house-page";
 import { standingExtras } from "./standings";
 import type { TableRow } from "./points";
@@ -347,165 +347,72 @@ describe("a housemate's page", () => {
   });
 });
 
-describe("stakeHistory", () => {
+describe("monthMoney", () => {
   const h = (row: LedgerRow, john: HistoryRow["john"] = null): HistoryRow => ({ ...row, john });
   const ledger: HistoryRow[] = [
-    h(entry("tom", "forfeit", -100, "2026-10", { created_at: "2026-10-20T21:30:00Z" }), { name: "Descale the kettle", outcome: "late" }),
-    h(entry("tom", "forfeit", -300, "2026-10", { created_at: "2026-10-18T09:00:00Z" }), { name: "Bins out", outcome: "missed" }),
-    h(entry("tom", "payment", 266, "2026-10", { counterparty_user_id: "megan", created_at: "2026-10-12T10:00:00Z" })),
-    h(entry("megan", "payment", -266, "2026-10", { counterparty_user_id: "tom", created_at: "2026-10-12T10:00:00Z" })),
-    h(entry("sam", "share", 401, "2026-09", { created_at: "2026-10-01T00:05:00Z" })),
-    h(entry("tom", "cap_refund", 300, "2026-09", { created_at: "2026-10-01T00:05:00Z" })),
-    h(entry("sam", "forfeit", -100, "2026-09", { created_at: "2026-09-08T08:00:00Z" })),
+    h(entry("tom", "forfeit", -100, "2026-10", { id: 1, created_at: "2026-10-20T23:30:00Z" }), { name: "Descale the kettle", outcome: "late" }),
+    h(entry("tom", "forfeit", -300, "2026-10", { id: 2, created_at: "2026-10-18T09:00:00Z" }), { name: "Bins out", outcome: "missed" }),
+    h(entry("priya", "forfeit", -300, "2026-10", { id: 3, created_at: "2026-10-18T10:00:00Z" }), { name: "Wipe the hob", outcome: "missed" }),
+    h(entry("sam", "forfeit", -100, "2026-10", { id: 4, created_at: "2026-10-03T10:00:00Z" }), { name: "Floors", outcome: "late" }),
+    h(entry("sam", "share", 350, "2026-10", { id: 5, created_at: "2026-11-01T00:05:00Z" })),
+    h(entry("megan", "share", 450, "2026-10", { id: 6, created_at: "2026-11-01T00:05:00Z" })),
+    h(entry("tom", "share", 0, "2026-10", { id: 7, created_at: "2026-11-01T00:05:00Z" })),
+    h(entry("tom", "payment", 266, "2026-10", { id: 8, counterparty_user_id: "megan", created_at: "2026-10-12T10:00:00Z" })),
+    h(entry("megan", "payment", -266, "2026-10", { id: 9, counterparty_user_id: "tom", created_at: "2026-10-12T10:00:00Z" })),
+    h(entry("sam", "share", 401, "2026-09", { id: 10, created_at: "2026-10-01T00:05:00Z" })),
   ];
   const input = { ledger, members: MEMBERS, currency: "GBP" as const, zone: "Europe/London" };
+  const october = monthMoney({ ...input, me: "sam" }, "2026-10", words);
 
-  it("groups the whole house's ledger by month, newest first, each forfeit naming its John", () => {
-    const months = stakeHistory({ ...input, me: "sam", whole: true }, words);
-    expect(months.map((m) => m.label)).toEqual(["October 2026", "September 2026"]);
-    // A payment between two others shows once, without its amount: that's only theirs to see.
-    expect(months[0].lines.map((l) => [l.kind, l.title, l.meta, l.amount, l.losing])).toEqual([
-      ["late", "Descale the kettle", "Tom, late, Tue 20 Oct", "−£1", true],
-      ["missed", "Bins out", "Tom, missed, Sun 18 Oct", "−£3", true],
-      ["payment", "Tom paid Megan", words('house.stake.received', { day: "Mon 12 Oct" }), null, false],
-    ]);
-    expect(months[1].lines.map((l) => [l.title, l.meta, l.amount])).toEqual([
-      [words('house.stake.capRefund'), "Tom, Thu 1 Oct", "+£3"],
-      [words('house.stake.share'), "You, Thu 1 Oct", "+£4.01"],
-      [words('house.stake.aJohn'), "You, forfeit, Tue 8 Sep", "−£1"],
+  it("shows each person once, the most lost first: what they lost and got, and where it leaves them", () => {
+    expect(october.label).toBe("October 2026");
+    expect(october.people.map((p) => [p.name, p.fullName, p.meta, p.net, p.trend, p.lost])).toEqual([
+      ["Tom", "Tom Reilly", "1 late, 1 missed", "−£4", "down", "−£4"],
+      ["Priya", "Priya Shah", "1 missed", "−£3", "down", "−£3"],
+      // Lost and got: both amounts, and what they came out with.
+      ["You", "Sam Carter", `1 late, ${words("house.stake.lostGot", { lost: "£1", got: "£3.50" })}`, "+£2.50", "up", "−£1"],
+      // Only got: their share of the others' losses.
+      ["Megan", "Megan Doyle", words("house.stake.gotShare"), "+£4.50", "up", null],
     ]);
   });
 
-  it("shows only yours on Mine, a payment's amount unsigned", () => {
-    // The ledger books being paid as coming off your side, which a sign would read as a loss...
-    expect(stakeHistory({ ...input, me: "megan", whole: false }, words).map((m) => m.lines.map((l) => [l.title, l.meta, l.amount, l.losing]))).toEqual([
-      [["Tom paid you", words('house.stake.received', { day: "Mon 12 Oct" }), "£2.66", false]],
-    ]);
-    // ...and paying as going back on yours, which would read as a gain.
-    expect(stakeHistory({ ...input, me: "tom", whole: false }, words)[0].lines.map((l) => [l.title, l.meta, l.amount])).toEqual([
-      ["Descale the kettle", "Late, Tue 20 Oct", "−£1"],
-      ["Bins out", "Missed, Sun 18 Oct", "−£3"],
-      ["You paid Megan", words('house.stake.received', { day: "Mon 12 Oct" }), "£2.66"],
+  it("returns what was over the stake against what was lost, and says a level month as level", () => {
+    const capped = [
+      h(entry("tom", "forfeit", -300, "2026-10", { id: 1 }), { name: "Bins out", outcome: "missed" }),
+      h(entry("tom", "cap_refund", 300, "2026-10", { id: 2 })),
+    ];
+    expect(monthMoney({ ...input, ledger: capped, me: "sam" }, "2026-10", words).people.map((p) => [p.meta, p.net, p.trend, p.lost])).toEqual([
+      ["1 missed", "£0", "level", null],
     ]);
   });
 
-  it("shows a payment you're in once on Whole house, from your side", () => {
-    const payments = (me: string) =>
-      stakeHistory({ ...input, me, whole: true }, words)[0]
-        .lines.filter((l) => l.kind === "payment")
-        .map((l) => [l.title, l.amount]);
-    expect(payments("tom")).toEqual([["You paid Megan", "£2.66"]]);
-    expect(payments("megan")).toEqual([["Tom paid you", "£2.66"]]);
+  it("keeps payments and corrections in words, a payment between others once and without its amount", () => {
+    expect(october.others.map((l) => [l.title, l.meta, l.amount, l.losing])).toEqual([
+      ["Tom paid Megan", words("house.stake.received", { day: "Mon 12 Oct" }), null, false],
+    ]);
+    // A payment you're in, from your side, unsigned: the ledger books it the other way round from the cash.
+    expect(monthMoney({ ...input, me: "megan" }, "2026-10", words).others.map((l) => [l.title, l.amount])).toEqual([["Tom paid you", "£2.66"]]);
+    expect(monthMoney({ ...input, me: "tom" }, "2026-10", words).others.map((l) => [l.title, l.amount])).toEqual([["You paid Megan", "£2.66"]]);
+    const fixed = [h(entry("tom", "correction", 300, "2026-11", { id: 1, created_at: "2026-11-02T10:00:00Z" }), { name: "Bins out", outcome: null })];
+    expect(monthMoney({ ...input, ledger: fixed, me: "sam" }, "2026-11", words).others.map((l) => [l.title, l.meta, l.amount])).toEqual([
+      [words("house.stake.correctionOf", { john: "Bins out" }), "Tom, Mon 2 Nov", "+£3"],
+    ]);
   });
 
-  it("dates entries in the house's zone", () => {
-    const late = [h(entry("sam", "share", 100, "2026-09", { created_at: "2026-09-30T23:30:00Z" }))];
-    expect(stakeHistory({ ...input, ledger: late, me: "sam", whole: false }, words)[0].lines[0].meta).toBe("Thu 1 Oct");
-    expect(stakeHistory({ ...input, ledger: late, zone: "America/Toronto", me: "sam", whole: false }, words)[0].lines[0].meta).toBe("Wed 30 Sep");
-  });
-
-  it("is empty for an empty ledger, and names someone who left", () => {
-    expect(stakeHistory({ ...input, ledger: [], me: "sam", whole: true }, words)).toEqual([]);
+  it("names someone who left, and is empty for a month with nothing in it", () => {
     const gone = [
-      h(entry("ben", "payment", 100, "2026-10", { counterparty_user_id: "sam" })),
-      h(entry("sam", "payment", -100, "2026-10", { counterparty_user_id: "ben" })),
+      h(entry("ben", "payment", 100, "2026-10", { counterparty_user_id: "tom" })),
+      h(entry("tom", "payment", -100, "2026-10", { counterparty_user_id: "ben" })),
     ];
-    expect(stakeHistory({ ...input, ledger: gone, me: "sam", whole: true }, words)[0].lines.map((l) => [l.title, l.amount])).toEqual([
-      [`${words('common.shell.formerHousemate')} paid you`, "£1"],
+    expect(monthMoney({ ...input, ledger: gone, me: "sam" }, "2026-10", words).others.map((l) => l.title)).toEqual([
+      `${words("common.shell.formerHousemate")} paid Tom`,
     ]);
-    const paidGone = [
-      h(entry("tom", "payment", 100, "2026-10", { counterparty_user_id: "ben" })),
-      h(entry("ben", "payment", -100, "2026-10", { counterparty_user_id: "tom" })),
-    ];
-    expect(stakeHistory({ ...input, ledger: paidGone, me: "sam", whole: true }, words)[0].lines.map((l) => [l.title, l.amount])).toEqual([
-      ["Tom paid someone who left", null],
-    ]);
+    const empty = monthMoney({ ...input, me: "sam" }, "2026-08", words);
+    expect([empty.people, empty.others]).toEqual([[], []]);
   });
 
-  it("dates a forfeit by its John's due day, and orders by the day shown", () => {
-    const settled = [
-      h(entry("tom", "forfeit", -100, "2026-09", { id: 1, created_at: "2026-10-03T00:05:00Z" }), {
-        name: "Water the plants",
-        outcome: "late",
-        due_at: "2026-09-30T20:00:00Z",
-      }),
-      h(entry("sam", "share", 100, "2026-09", { id: 2, created_at: "2026-10-01T00:05:00Z" })),
-      h(entry("tom", "forfeit", -300, "2026-09", { id: 3, created_at: "2026-10-03T00:05:00Z" }), {
-        name: "Bins out",
-        outcome: "missed",
-        due_at: "2026-09-29T09:00:00.5+00:00",
-      }),
-    ];
-    expect(stakeHistory({ ...input, ledger: settled, me: "sam", whole: true }, words)[0].lines.map((l) => [l.id, l.meta])).toEqual([
-      [2, "You, Thu 1 Oct"],
-      [1, "Tom, late, Wed 30 Sep"],
-      [3, "Tom, missed, Tue 29 Sep"],
-    ]);
-  });
-
-  it("orders entries made at the same moment by when they were written", () => {
-    const tie = [
-      h(entry("sam", "cap_refund", 100, "2026-09", { id: 5, created_at: "2026-10-01T00:05:00Z" })),
-      h(entry("tom", "cap_refund", 200, "2026-09", { id: 9, created_at: "2026-10-01T00:05:00Z" })),
-    ];
-    expect(stakeHistory({ ...input, ledger: tie, me: "sam", whole: true }, words)[0].lines.map((l) => l.id)).toEqual([9, 5]);
-  });
-
-  it("puts the whole house's shares for a month on one line, yours first", () => {
-    const shared = [
-      h(entry("tom", "share", 200, "2026-09", { id: 1, created_at: "2026-10-01T00:05:00Z" })),
-      h(entry("sam", "share", 401, "2026-09", { id: 2, created_at: "2026-10-01T00:05:00Z" })),
-      h(entry("tom", "forfeit", -100, "2026-09", { id: 3, created_at: "2026-09-08T08:00:00Z" }), { name: "Bins out", outcome: "late" }),
-    ];
-    expect(stakeHistory({ ...input, ledger: shared, me: "sam", whole: true }, words)[0].lines.map((l) => [l.kind, l.title, l.meta, l.amount])).toEqual([
-      ["share", words('house.stake.sharedOut'), "You +£4.01, Tom +£2", null],
-      ["late", "Bins out", "Tom, late, Tue 8 Sep", "−£1"],
-    ]);
-    // Someone else's lone share isn't called yours.
-    expect(stakeHistory({ ...input, ledger: shared.slice(0, 1), me: "sam", whole: true }, words)[0].lines[0].title).toBe(words('house.stake.sharedOut'));
-    // Yours alone keeps its own line and amount.
-    expect(stakeHistory({ ...input, ledger: shared, me: "sam", whole: false }, words)[0].lines.map((l) => [l.title, l.amount])).toEqual([[words('house.stake.share'), "+£4.01"]]);
-  });
-});
-
-describe("moneyMonths", () => {
-  const h = (row: LedgerRow, john: HistoryRow["john"] = null): HistoryRow => ({ ...row, john });
-  const ledger: HistoryRow[] = [
-    // Half past midnight in London is the next day there, though it's still the 20th in UTC.
-    h(entry("tom", "forfeit", -100, "2026-10", { created_at: "2026-10-20T23:30:00Z" }), { name: "Descale the kettle", outcome: "late" }),
-    h(entry("tom", "forfeit", -300, "2026-10", { created_at: "2026-10-18T09:00:00Z" }), { name: "Bins out", outcome: "missed" }),
-    h(entry("priya", "forfeit", -300, "2026-10", { created_at: "2026-10-18T10:00:00Z" }), { name: "Wipe the hob", outcome: "missed" }),
-    h(entry("sam", "forfeit", -100, "2026-10", { created_at: "2026-10-03T10:00:00Z" }), { name: "Floors", outcome: "late" }),
-    h(entry("tom", "payment", 266, "2026-10", { counterparty_user_id: "megan", created_at: "2026-10-12T10:00:00Z" })),
-    h(entry("megan", "payment", -266, "2026-10", { counterparty_user_id: "tom", created_at: "2026-10-12T10:00:00Z" })),
-    h(entry("sam", "share", 401, "2026-09", { created_at: "2026-10-01T00:05:00Z" })),
-  ];
-  const months = moneyMonths({ ledger, members: MEMBERS, currency: "GBP", zone: "Europe/London", me: "sam" }, words);
-
-  it("puts each late or missed John on its day in the house's zone, saying whose", () => {
-    expect(months.map((m) => m.month)).toEqual(["2026-10", "2026-09"]);
-    const days = months[0].days;
-    expect(Object.keys(days).sort()).toEqual(["2026-10-03", "2026-10-18", "2026-10-21"]);
-    expect(days["2026-10-18"].map((m) => [m.kind, m.line.title, m.meta])).toEqual([
-      ["missed", "Bins out", "Tom, missed"],
-      ["missed", "Wipe the hob", "Priya, missed"],
-    ]);
-    expect(days["2026-10-21"].map((m) => [m.kind, m.meta])).toEqual([["late", "Tom, late"]]);
-    expect(days["2026-10-03"].map((m) => m.meta)).toEqual(["You, late"]);
-  });
-
-  it("tallies who lost what, most first, with their whole name for their picture", () => {
-    expect(months[0].people).toEqual([
-      { userId: "tom", name: "Tom", fullName: "Tom Reilly", late: 1, missed: 1, lost: "−£4" },
-      { userId: "priya", name: "Priya", fullName: "Priya Shah", late: 0, missed: 1, lost: "−£3" },
-      { userId: "sam", name: "You", fullName: "Sam Carter", late: 1, missed: 0, lost: "−£1" },
-    ]);
-  });
-
-  it("keeps the rest of the month in words, and a month with no forfeits has no marks", () => {
-    expect(months[0].others.map((l) => l.title)).toEqual(["Tom paid Megan"]);
-    expect(months[1].days).toEqual({});
-    expect(months[1].people).toEqual([]);
-    expect(months[1].others.map((l) => [l.title, l.amount])).toEqual([[words("house.stake.share"), "+£4.01"]]);
+  it("says who lost what in a line, or that nothing was late or missed", () => {
+    expect(monthLostLine(october, words)).toBe(words("house.stake.lostLine", { people: "Tom −£4, Priya −£3, You −£1" }));
+    expect(monthLostLine(monthMoney({ ...input, me: "sam" }, "2026-09", words), words)).toBe(words("house.stake.cleanMonth"));
   });
 });

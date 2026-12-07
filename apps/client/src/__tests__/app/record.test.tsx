@@ -1,15 +1,23 @@
-import { wordsFor } from '@app/core';
-import { fireEvent, screen, waitFor, within } from 'expo-router/testing-library';
+import { buildStake, wordsFor, type HistoryRow } from '@app/core';
+import { QueryClientProvider } from '@tanstack/react-query';
+import { Slot } from 'expo-router';
+import { fireEvent, renderRouter, screen, waitFor, within } from 'expo-router/testing-library';
 import { useWindowDimensions } from 'react-native';
 
 import { loadHouse } from '@/api/board';
 import { catchUp } from '@/api/house';
 import { loadRecord, type RecordRows } from '@/api/record';
+import { loadStake, type StakeRead } from '@/api/stake';
 import { loadTable } from '@/api/table';
+import StakeScreen from '@/app/(house)/house/stake';
 import RecordPersonScreen from '@/app/(house)/week/record/[userId]';
 import RecordScreen from '@/app/(house)/week/record/index';
-import { snapshot } from '@/testing/house';
-import { renderPages, untilRead } from '@/testing/pages';
+import { JohnSheetProvider } from '@/components/john-sheet';
+import { ToastProvider } from '@/components/toast';
+import { LookProvider } from '@/hooks/look';
+import { assignment, snapshot } from '@/testing/house';
+import { untilRead } from '@/testing/pages';
+import { testQueryClient } from '@/testing/query';
 import { hoursFromNow as at } from '@/testing/clock';
 
 const words = wordsFor('en', 'housemates');
@@ -17,6 +25,7 @@ const words = wordsFor('en', 'housemates');
 jest.mock('@/api/board', () => ({ loadHouse: jest.fn() }));
 jest.mock('@/api/house', () => ({ catchUp: jest.fn() }));
 jest.mock('@/api/record', () => ({ loadRecord: jest.fn() }));
+jest.mock('@/api/stake', () => ({ loadStake: jest.fn() }));
 jest.mock('@/api/table', () => ({ loadTable: jest.fn() }));
 jest.mock('@/api/supabase', () => ({ supabase: {} }));
 jest.mock('react-native/Libraries/Utilities/useWindowDimensions', () => ({ __esModule: true, default: jest.fn() }));
@@ -32,6 +41,14 @@ const week = (id: string, startsIn: number) => ({
   starts_on: at(startsIn).slice(0, 10),
   starts_at: at(startsIn),
   ends_at: at(startsIn + 168),
+});
+
+/** This week on the board, as the record has it: Sam's John c, done late, and Priya's still to do. */
+const THIS_WEEK = snapshot({
+  assignments: [
+    assignment({ id: 'c', user_id: 'sam', name: 'John c', due_at: at(-20), done_at: at(-10), outcome: 'late' }),
+    assignment({ id: 'd', name: 'Hoover the stairs', due_at: at(30) }),
+  ],
 });
 
 /** Two weeks: last week Priya on time and Sam missed one Priya covered; this week Sam late. */
@@ -56,7 +73,7 @@ function rows(): RecordRows {
       { week_id: w, user_id: 'sam', share: 2 },
     ]),
     johns: [
-      john('a', 'w0', 'priya', {}),
+      john('a', 'w0', 'priya', { done_at: at(-160) }),
       john('b', 'w0', 'sam', { outcome: 'covered', covered_by: 'priya' }),
       john('c', 'w1', 'sam', { outcome: 'late' }),
     ],
@@ -67,7 +84,8 @@ function rows(): RecordRows {
 beforeEach(() => {
   jest.clearAllMocks();
   (useWindowDimensions as jest.Mock).mockReturnValue(PHONE);
-  (loadHouse as jest.Mock).mockResolvedValue(snapshot({ assignments: [] }));
+  (loadHouse as jest.Mock).mockResolvedValue(THIS_WEEK);
+  (loadStake as jest.Mock).mockResolvedValue(stakeRead([], []));
   (catchUp as jest.Mock).mockResolvedValue(false);
   (loadRecord as jest.Mock).mockResolvedValue(rows());
   (loadTable as jest.Mock).mockResolvedValue({
@@ -80,11 +98,52 @@ beforeEach(() => {
   });
 });
 
-const PAGES = { 'week/record/index': RecordScreen, 'week/record/[userId]': RecordPersonScreen };
+/** The Stake as the page reads it: whatever buildStake makes of the ledger, and the ledger itself. */
+function stakeRead(ledger: HistoryRow[], closedMonths: string[]): StakeRead {
+  const built = buildStake({ ledger, closedMonths, memberIds: ['priya', 'sam'], stakeMinor: 2000, month: '2026-11' });
+  return { ...built, ledger, closedMonths };
+}
 
-it('shows everyone a split bar a month over the last year, best on time first, with the way back to Week', async () => {
-  await renderPages(PAGES, '/week/record?span=year');
+const entry = (id: number, userId: string, kind: string, amountMinor: number, john: HistoryRow['john'] = null): HistoryRow => ({
+  id,
+  user_id: userId,
+  kind,
+  amount_minor: amountMinor,
+  month: '2026-10',
+  counterparty_user_id: null,
+  created_at: '2026-11-01T00:05:00Z',
+  john,
+});
+
+/** Open the Track record at `url`, as the house layout has it: the toasts and the one John sheet around it. */
+async function show(url: string) {
+  const client = testQueryClient();
+  await renderRouter(
+    {
+      _layout: () => (
+        <QueryClientProvider client={client}>
+          <LookProvider>
+            <ToastProvider>
+              <JohnSheetProvider houseId="h1" userId="priya">
+                <Slot />
+              </JohnSheetProvider>
+            </ToastProvider>
+          </LookProvider>
+        </QueryClientProvider>
+      ),
+      'week/record/index': RecordScreen,
+      'week/record/[userId]': RecordPersonScreen,
+      'house/stake': StakeScreen,
+    },
+    { initialUrl: url },
+  );
   await untilRead(words);
+}
+
+const weeks = () => screen.getAllByTestId('record-week');
+
+it('shows everyone a bar a week this month, best on time first, with the way back to Week', async () => {
+  await show('/week/record');
   const bar = within(screen.getByTestId('title-bar'));
   expect(bar.getByRole('header', { name: words('week.record.title') })).toBeOnTheScreen();
   expect(bar.getByRole('button', { name: words('common.shell.backTo', { place: words('common.section.week') }) })).toBeOnTheScreen();
@@ -94,20 +153,15 @@ it('shows everyone a split bar a month over the last year, best on time first, w
     `${words('house.page.you')}, 100% on time, 1 on time, covered 1`,
     'Sam, 0% on time, 0 on time, 1 late, 1 missed',
   ]);
-  const parts = (row: (typeof records)[number]) =>
-    [...new Set(within(row).getAllByTestId(/^part-/, { includeHiddenElements: true }).map((s) => s.props.testID))].sort();
-  expect(within(records[0]).getAllByTestId('month-bar', { includeHiddenElements: true })).toHaveLength(12);
-  expect(parts(records[0])).toEqual(['part-clean', 'part-covered']);
-  expect(parts(records[1])).toEqual(['part-late', 'part-missed']);
-  const key = within(screen.getByTestId('record-key'));
-  expect(key.getByText(words('week.record.parts.missed'))).toBeOnTheScreen();
-  expect(key.queryByText(words('week.record.marks.away'))).toBeNull();
+  expect(within(records[1]).getAllByTestId(/^bar-/, { includeHiddenElements: true }).map((b) => b.props.testID)).toEqual(['bar-missed', 'bar-late']);
+  // No Year: Week and Month only.
+  expect(within(screen.getByTestId('record-span')).getAllByRole('radio').map((r) => r.props.accessibilityLabel ?? r.props['aria-label'])).toHaveLength(2);
+  expect(within(screen.getByTestId('record-key')).getByText(words('week.record.parts.missed'))).toBeOnTheScreen();
 });
 
 it('says when week 1 starts, with just a name and a dash a row, before there is a week to show', async () => {
   (loadRecord as jest.Mock).mockResolvedValue({ ...rows(), weeks: [week('w2', 30)], johns: [], shares: [] });
-  await renderPages(PAGES, '/week/record?span=month');
-  await untilRead(words);
+  await show('/week/record?span=month');
   const records = await screen.findAllByTestId('record-row');
   expect(screen.getByTestId('record-section')).toHaveTextContent(/Week 1 starts/);
   expect(screen.queryByText(words('week.record.nothingYet'))).toBeNull();
@@ -116,68 +170,89 @@ it('says when week 1 starts, with just a name and a dash a row, before there is 
   expect(within(records[0]).queryByText(/on time/)).toBeNull();
 });
 
-it('switches the span', async () => {
-  await renderPages(PAGES, '/week/record?span=year');
-  await untilRead(words);
+it('switches the span, and the Johns under the grid with it', async () => {
+  await show('/week/record');
+  expect(weeks()).toHaveLength(2);
+  expect(within(screen.getByTestId('record-johns')).getByText(words('week.record.johnsIn', { period: 'November 2026' }))).toBeOnTheScreen();
   await fireEvent.press(within(screen.getByTestId('record-span')).getByRole('radio', { name: words('week.record.spans.week') }));
   await waitFor(() => expect(screen.getByText(words('week.record.introWeek'))).toBeOnTheScreen());
   const sam = (await screen.findAllByTestId('record-row'))[0];
   expect(sam.props.accessibilityLabel).toMatch(/^Sam/);
   // A bar per John this week, in the same columns as everyone's.
   expect(within(sam).getAllByTestId(/^bar-/, { includeHiddenElements: true }).map((b) => b.props.testID)).toEqual(['bar-late']);
-  expect(within(screen.getByTestId('record-key')).getByText(words('week.record.parts.late'))).toBeOnTheScreen();
+  expect(weeks()).toHaveLength(1);
+  expect(within(screen.getByTestId('record-johns')).getByText(words('week.record.johnsThisWeek'))).toBeOnTheScreen();
 });
 
-it("opens a person's breakdown, which adds up and opens onto its Johns", async () => {
-  await renderPages(PAGES, '/week/record?span=year');
-  await untilRead(words);
+it("lists the span's Johns a week at a time, newest first, the finished ones folded, each opening its sheet", async () => {
+  await show('/week/record');
+  const [now, before] = weeks();
+  expect(now).toHaveTextContent(new RegExp(`^${words('week.record.thisWeek')}1 done, 1 to go`));
+  // Whose it is leads its meta line; this week's come from the board, live.
+  expect(within(now).getByTestId('record-john')).toHaveTextContent(/^PRHoover the stairsYou, Bins, /);
+  // An ended week: nothing in it can still be done on time.
+  expect(before).toHaveTextContent(/^2–9 Nov2 done/);
+  expect(within(before).queryByTestId('record-john')).toBeNull();
+  await fireEvent.press(within(before).getByTestId('done-fold'));
+  const past = within(before).getAllByTestId('record-john');
+  expect(past).toHaveLength(2);
+  const b = past.find((r) => within(r).queryByText('John b'))!;
+  expect(b).toHaveTextContent(/^SAJohn bSam, covered by you/);
+
+  // An earlier week's John opens its sheet too, from the record.
+  await fireEvent.press(b);
+  expect(await screen.findByTestId('john-sheet')).toHaveTextContent(/John b/);
+});
+
+it('picks a person from the grid on a phone: their row marked, where their points come from under it, and only their Johns', async () => {
+  await show('/week/record');
   await fireEvent.press((await screen.findAllByTestId('record-row'))[1]);
+  expect(screen).toHaveSearchParams({ who: 'sam' });
   const breakdown = within(await screen.findByTestId('record-breakdown'));
-  expect(within(screen.getByTestId('title-bar')).getByRole('header', { name: 'Sam' })).toBeOnTheScreen();
+  expect(breakdown.getByText('Sam')).toBeOnTheScreen();
   expect(breakdown.getByTestId('record-line-share')).toHaveTextContent(/Their share.*A part of every John they share.*−4/);
-  expect(breakdown.getByTestId('record-total')).toHaveTextContent(/^Sam[^,]*’s total/);
   expect(breakdown.getByTestId('record-line-late')).toHaveTextContent(/Done late.*\+2/);
   expect(breakdown.getByTestId('record-line-missed')).toHaveTextContent(/Missed.*A miss counts for nobody.*0/);
-  expect(breakdown.getByTestId('record-total')).toHaveTextContent(/−2$/);
-
-  expect(breakdown.queryByTestId('record-john')).toBeNull();
+  expect(breakdown.getByTestId('record-total')).toHaveTextContent(/^Sam[^,]*’s total.*−2$/);
+  // Their Johns are the list's, so a line doesn't open onto them again.
   await fireEvent.press(breakdown.getByTestId('record-line-missed'));
-  expect(breakdown.getByTestId('record-john')).toHaveTextContent(new RegExp(words('week.record.coveredIt', { name: words('week.record.you', { name: 'Priya' }) }).replace(/[()]/g, '\\$&')));
+  expect(breakdown.queryByTestId('record-john')).toBeNull();
+  expect(screen.getAllByTestId('record-row')[1].props['aria-current']).toBe(true);
 
-  // Where they stand against their fair share is Week's to say, not again here.
-  expect(screen.queryByTestId('record-next')).toBeNull();
-  expect(screen.queryByText(/the average/)).toBeNull();
+  // Only Sam's Johns: Priya's still to do has gone, and the Select says whose.
+  expect(screen.queryByText('Hoover the stairs')).toBeNull();
+  expect(screen.getByTestId('record-who')).toHaveTextContent('Sam');
+  expect(weeks()).toHaveLength(2);
+  // Everyone again, from the Select.
+  await fireEvent.press(screen.getByTestId('record-who'));
+  await fireEvent.press(screen.getByRole('radio', { name: words('week.record.everyone') }));
+  await waitFor(() => expect(screen.queryByTestId('record-breakdown')).toBeNull());
+  expect(screen.getByText('Hoover the stairs')).toBeOnTheScreen();
 });
 
-it('on a laptop, opens your breakdown beside the grid, then whoever you click, on the same page', async () => {
+it('on a laptop, shows your points beside everything until you pick someone, then theirs, and the Johns as Week’s table', async () => {
   (useWindowDimensions as jest.Mock).mockReturnValue(LAPTOP);
-  await renderPages(PAGES, '/week/record?span=year');
-  await untilRead(words);
+  await show('/week/record');
   const beside = within(await screen.findByTestId('record-pair-end'));
   expect(await beside.findByTestId('record-breakdown')).toHaveTextContent(/Priya \(you\)/);
   expect(beside.getByTestId('record-total')).toHaveTextContent(new RegExp(`^${words('week.record.totalYou')}`));
-  // Your own breakdown speaks to you.
   expect(beside.getByTestId('record-line-share')).toHaveTextContent(/Your share.*A part of every John you share/);
-  const [priya, sam] = within(screen.getByTestId('record-pair-start')).getAllByTestId('record-row');
-  expect(priya.props['aria-current']).toBe(true);
+  expect(within(screen.getByTestId('record-pair-start')).getAllByTestId('week-table')).toHaveLength(2);
 
+  const [, sam] = within(screen.getByTestId('record-pair-start')).getAllByTestId('record-row');
   await fireEvent.press(sam);
   await waitFor(() => expect(beside.getByTestId('record-total')).toHaveTextContent(/−2$/));
   expect(beside.getByTestId('record-breakdown')).toHaveTextContent(/Sam/);
-  expect(screen.getByTestId('record-screen')).toBeOnTheScreen();
-  expect(screen.queryByTestId('record-person-screen')).toBeNull();
-  const rows = screen.getAllByTestId('record-row');
-  expect(rows[1].props['aria-current']).toBe(true);
-  expect(rows[0].props['aria-current']).toBeUndefined();
+  const rowsNow = screen.getAllByTestId('record-row');
+  expect(rowsNow[1].props['aria-current']).toBe(true);
+  expect(rowsNow[0].props['aria-current']).toBeUndefined();
 });
 
-it("on a laptop, a link to someone's page opens them beside the grid", async () => {
-  (useWindowDimensions as jest.Mock).mockReturnValue(LAPTOP);
-  await renderPages(PAGES, '/week/record/sam?span=year');
-  await untilRead(words);
+it("lands an old link to someone's own page on the Track record with them picked", async () => {
+  await show('/week/record/sam?span=year');
   expect(await screen.findByTestId('record-screen')).toBeOnTheScreen();
-  expect(await within(screen.getByTestId('record-pair-end')).findByTestId('record-total')).toHaveTextContent(/−2$/);
-  expect(screen.queryByTestId('record-person-screen')).toBeNull();
+  expect(screen).toHaveSearchParams({ who: 'sam', span: 'month' });
+  expect(await screen.findByTestId('record-total')).toHaveTextContent(/−2$/);
 });
 
 /** The two weeks, and one in October before them: Sam missed his, Priya did hers on time. */
@@ -196,10 +271,9 @@ async function pickPeriod(name: string) {
   await fireEvent.press(screen.getByRole('radio', { name }));
 }
 
-it('goes back to an earlier month from the Select beside the heading', async () => {
+it('goes back to an earlier month from the Select beside the heading, its Johns with it', async () => {
   (loadRecord as jest.Mock).mockResolvedValue(withOctober());
-  await renderPages(PAGES, '/week/record?span=month');
-  await untilRead(words);
+  await show('/week/record?span=month');
   expect(within(screen.getByTestId('record-section')).getByText(words('week.record.everyone'))).toBeOnTheScreen();
   expect(screen.getByTestId('record-at')).toHaveTextContent('November 2026');
 
@@ -213,30 +287,58 @@ it('goes back to an earlier month from the Select beside the heading', async () 
   ]);
   // A past month has no week going on, so the key doesn't speak of one outlined.
   expect(within(screen.getByTestId('record-key')).getByText(words('week.record.introPast'))).toBeOnTheScreen();
+  expect(within(screen.getByTestId('record-johns')).getByText(words('week.record.johnsIn', { period: 'October 2026' }))).toBeOnTheScreen();
+  expect(weeks()).toHaveLength(1);
+  expect(weeks()[0]).toHaveTextContent(/1 done, 1 missed/);
 });
 
 it('starts the new span from now when the span changes', async () => {
   (loadRecord as jest.Mock).mockResolvedValue(withOctober());
-  await renderPages(PAGES, '/week/record?span=month&at=2026-10');
-  await untilRead(words);
+  await show('/week/record?span=month&at=2026-10');
   await waitFor(() => expect(screen.getByTestId('record-at')).toHaveTextContent('October 2026'));
-  await fireEvent.press(within(screen.getByTestId('record-span')).getByRole('radio', { name: words('week.record.spans.year') }));
-  expect(screen).toHaveSearchParams({ span: 'year' });
-  // All three weeks are this year's: no earlier year to pick, so the heading names the span.
-  await waitFor(() => expect(screen.getByTestId('record-section')).toHaveTextContent(/Last 12 months, 3 weeks/));
+  await fireEvent.press(within(screen.getByTestId('record-span')).getByRole('radio', { name: words('week.record.spans.week') }));
+  expect(screen).toHaveSearchParams({ span: 'week' });
+  await waitFor(() => expect(screen.getByTestId('record-at')).toHaveTextContent(words('week.record.thisWeek')));
 });
 
-it("shows a person's own bars over the span on their page, with which month beside the heading", async () => {
-  (loadRecord as jest.Mock).mockResolvedValue(withOctober());
-  await renderPages(PAGES, '/week/record/sam?span=month&at=2026-10');
-  await untilRead(words);
-  const theirs = within(await screen.findByTestId('their-weeks'));
-  expect(theirs.getByTestId('record-at')).toHaveTextContent('October 2026');
-  // Their own row, only to read: it opens nothing.
-  const [row] = theirs.getAllByTestId('record-row');
-  expect(row.props.accessibilityLabel).toBe('Sam, 0% on time, 0 on time, 1 missed');
-  expect(row.props.accessibilityRole).toBeUndefined();
-  // The span it shows is the page's first line, under the bar.
-  expect(within(screen.getByTestId('top-line')).getByText('October 2026')).toBeOnTheScreen();
-  expect(await screen.findByTestId('record-total')).toHaveTextContent(/October 20260$/);
+describe("a closed month's money", () => {
+  const LEDGER = [
+    entry(1, 'sam', 'forfeit', -300, { name: 'John o2', outcome: 'missed', due_at: at(-24 * 29) }),
+    entry(2, 'priya', 'share', 300),
+  ];
+
+  it('shows who lost what on its Month, and opens each person once in its sheet', async () => {
+    (loadRecord as jest.Mock).mockResolvedValue(withOctober());
+    (loadStake as jest.Mock).mockResolvedValue(stakeRead(LEDGER, ['2026-10']));
+    await show('/week/record?span=month&at=2026-10');
+    const money = within(await screen.findByTestId('month-money'));
+    expect(money.getByText(words('house.stake.closed'))).toBeOnTheScreen();
+    expect(money.getByTestId('month-money-row')).toHaveTextContent(
+      `${words('house.stake.monthMoney', { month: 'October' })}${words('house.stake.lostLine', { people: 'Sam −£3' })}`,
+    );
+    await fireEvent.press(money.getByTestId('month-money-row'));
+    expect(screen).toHaveSearchParams({ span: 'month', at: '2026-10', money: '1' });
+    const sheet = within(await screen.findByTestId('month-sheet'));
+    expect(sheet.getAllByTestId('month-person').map((r) => r.props.accessibilityLabel ?? '')).toHaveLength(2);
+    const [sam, priya] = sheet.getAllByTestId('month-person');
+    expect(sam).toHaveTextContent(/^SASam1 missed−£3$/);
+    expect(within(sam).getByLabelText(words('house.page.losing', { amount: '−£3' }))).toBeOnTheScreen();
+    expect(priya).toHaveTextContent(`PR${words('house.page.you')}${words('house.stake.gotShare')}+£3`);
+    expect(within(priya).getByLabelText(words('house.page.gaining', { amount: '+£3' }))).toBeOnTheScreen();
+    // Priya is an admin: she can let everyone off it.
+    expect(sheet.getByTestId('let-off-2026-10')).toBeOnTheScreen();
+  });
+
+  it('has no money row while its month is open', async () => {
+    (loadStake as jest.Mock).mockResolvedValue(stakeRead(LEDGER, ['2026-10']));
+    await show('/week/record?span=month');
+    await waitFor(() => expect(loadStake).toHaveBeenCalled());
+    expect(screen.queryByTestId('month-money')).toBeNull();
+  });
+
+  it("lands an old link to Money by month on the Track record's Month", async () => {
+    await show('/house/stake');
+    expect(await screen.findByTestId('record-screen')).toBeOnTheScreen();
+    expect(screen).toHaveSearchParams({ span: 'month' });
+  });
 });

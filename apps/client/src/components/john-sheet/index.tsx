@@ -1,9 +1,10 @@
-import { hasPass, rulesAsStaked, UTC, type StakeView } from '@app/core';
+import { hasPass, recordBoard, rulesAsStaked, UTC, type BoardItem, type StakeView } from '@app/core';
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
 
+import type { RecordRows } from '@/api/record';
 import { Sheet } from '@/components/sheet';
-import { stakeKey } from '@/hooks/keys';
-import { useHouse } from '@/hooks/use-house';
+import { recordKey, stakeKey } from '@/hooks/keys';
+import { useHouse, type HouseView } from '@/hooks/use-house';
 import { useShownZone } from '@/hooks/use-shown-zone';
 
 import { JohnSheetBody, type JohnSheetContext, type JohnSheetFocus } from './body';
@@ -37,10 +38,25 @@ export function useJohnSheetIfAny(): JohnSheetApi | null {
 }
 
 /**
+ * A John from an earlier week, as the Track record lists it: from the
+ * record already read (the cache alone, so the sheet never reads the whole
+ * record itself), built as the board builds this week's. Null when it isn't there.
+ */
+function pastJohn(record: RecordRows | undefined, id: string, view: HouseView): BoardItem | null {
+  const john = record?.johns.find((j) => j.id === id);
+  const week = john && record?.weeks.find((w) => w.id === john.week_id);
+  if (!record || !week) return null;
+  const input = { ...record, memberIds: view.snapshot.members.map((m) => m.userId), now: view.now };
+  const board = recordBoard(input, week, { userId: view.me?.userId ?? '', disputeHours: view.snapshot.rules.disputeHours });
+  return board.items.find((i) => i.id === id) ?? null;
+}
+
+/**
  * The one John sheet: every John action lives in it, opened by tapping a
- * John anywhere (Today, Week, House). Mounted once, in the house layout. It
- * reads the John live from the house's board by id, so it follows ticks and
- * votes as they land, and puts itself away if the John goes (a re-deal).
+ * John anywhere (Today, Week, House, the Track record). Mounted once, in the
+ * house layout. It reads the John live from the house's board by id, so it
+ * follows ticks and votes as they land, and puts itself away if the John
+ * goes (a re-deal). An earlier week's John comes from the record instead.
  */
 export function JohnSheetProvider({ houseId, userId, children }: { houseId: string; userId: string; children: ReactNode }) {
   const words = useWords();
@@ -49,6 +65,7 @@ export function JohnSheetProvider({ houseId, userId, children }: { houseId: stri
   const zone = useShownZone();
   // What lateness costs is capped at the stake: the sheet knows how near once a screen has read the Stake.
   const stake = useCached<StakeView>(stakeKey(houseId)) ?? null;
+  const record = useCached<RecordRows>(recordKey(houseId));
   const [shown, setShown] = useState<{ id: string; focus: JohnSheetFocus | null; post: string | null } | null>(null);
 
   const open = useCallback(
@@ -58,7 +75,7 @@ export function JohnSheetProvider({ houseId, userId, children }: { houseId: stri
   const close = useCallback(() => setShown(null), []);
   const api = useMemo(() => ({ open, close }), [open, close]);
 
-  const item = shown && view ? (view.board.items.find((i) => i.id === shown.id) ?? null) : null;
+  const item = shown && view ? (view.board.items.find((i) => i.id === shown.id) ?? pastJohn(record, shown.id, view)) : null;
   // Asked for a John the board doesn't have (any more, after a re-deal):
   // put the sheet away, so it stays shut should that id come back. (Set
   // while rendering, as React suggests for state that follows other state.)

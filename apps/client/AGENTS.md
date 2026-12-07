@@ -185,12 +185,16 @@ permanent once a store has seen them.
     tappable lines (`PageLine`).
   - `week/`: the summary bar and its legend's filter, one `PersonSection`
     per housemate, `WeekTable` from `WIDE`, `WeekEmpty`, the "•••" menu
-    (`WeekMenu`) and the fairness footer with its fair shares sheet.
+    (`WeekMenu`) and the fairness footer with its fair shares sheet; and
+    the Track record's one view: `RecordGrid`, the picked person's
+    `PersonSections`, `RecordJohns` (each week's Johns, opening the John
+    sheet) and `MonthMoneySection` with its `MonthMoneySheet` (a closed
+    month's money, one row each).
   - `house-page/`: House's sections, in the page's order: settling up,
     Standings with its invite and rules sheets, History (everyone's last
-    weeks, then Money by month and the Wall), and The house's setup rows;
-    and `MoneyCalendar` (Money by month, on the kit's `MonthGrid`, the month calendar Who's away draws too) and `MetaLine` / `Money` (a row's meta parts and an
-    amount, hazard marks included).
+    weeks, then the Track record and the Wall), and The house's setup rows;
+    and `MetaLine` / `Money` (a row's meta parts and an amount, hazard and
+    gaining marks included).
   - `house/`: the setup pages' editors (`JohnList`, `RulesForm` with its
     `RulesFoot`, `GroupsList`, `AdminsList`, your `PrefsForm`, time away's
     `AwayCalendar`, `MyTrips` and `AwayForm`, and `Reminders`),
@@ -240,7 +244,7 @@ permanent once a store has seen them.
   `index.tsx`, your settings, help and leaving, and the pages it pushes,
   `prefs` (your preferences), `moving` and `reports/`, with `/you` above them); House is a stack
   (`(house)/house/_layout.tsx`): the group page (`index.tsx`) and the pages
-  it pushes, `wall`, `stake`, `people/[userId]` (a housemate's page) and
+  it pushes, `wall`, `people/[userId]` (a housemate's page) and
   the setup pages `johns` (with the house's groups), `rules` (with its
   admins), `away` (Time away: who's away, and booking yours) and `describe`
   (Describe your house, or Ask Jonz once there's a list, opened from the
@@ -262,7 +266,10 @@ permanent once a store has seen them.
   that moved to You on 12 Nov (`you`, `moving`, `reports/`), stay as route
   files that only `<Redirect>` to the page they joined, with an absolute
   href (so no `/house/house/…`): History's lands on the Wall with
-  `?view=history`, a query the router's redirects can't carry.
+  `?view=history`, a query the router's redirects can't carry. So do the
+  two that went into the Track record's one view on 7 Dec: `stake` (Money
+  by month) lands on `/week/record?span=month`, and `week/record/[userId]`
+  (someone's own record) on `/week/record?who=`.
 - **What a house screen shows comes through React Query**
   (`@tanstack/react-query`; `QueryProvider` in `hooks/query.tsx` wraps the
   root layout). One cache entry per house, `houseKey(id)` from

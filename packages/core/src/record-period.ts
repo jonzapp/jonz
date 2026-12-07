@@ -1,5 +1,5 @@
 /**
- * Going back in time on the Track record: a span (week, month, year) and
+ * Going back in time on the Track record: a span (week or month) and
  * where it ends, `at`, back to the house's first week. A past span is read
  * as if it were then: the record's own sums run with `now` moved to the
  * span's last moment, so how a span adds up never changes.
@@ -15,8 +15,7 @@ type Dated = Pick<RecordInput, "weeks" | "now" | "zone">;
 
 /**
  * Where a span ends, from a link's `?at=`: a week's first day (`yyyy-MM-dd`)
- * on Week, a month (`yyyy-MM`) on Month, and on Year the last month of the
- * twelve (`yyyy-12` for a calendar year). Anything else, the span going on
+ * on Week, a month (`yyyy-MM`) on Month. Anything else, the span going on
  * now, or a time still to come is now: null.
  */
 export function readAt(span: RecordSpan, param: unknown, input: Dated): string | null {
@@ -48,8 +47,8 @@ export interface PeriodChoice {
 
 /**
  * Every span of one size the house has had, newest first, back to its first
- * week: each week ("This week", then "23–29 Nov"), each month ("December
- * 2026"), or the last 12 months, then each whole year before ("2025").
+ * week: each week ("This week", then "23–29 Nov"), or each month ("December
+ * 2026").
  */
 export function periodChoices(span: RecordSpan, input: Dated, words: Words): PeriodChoice[] {
   const started = startedWeeks(input.weeks, input.now);
@@ -63,16 +62,11 @@ export function periodChoices(span: RecordSpan, input: Dated, words: Words): Per
   const nowMonth = recordMonth(input.weeks, input.now, input.zone);
   const firstMonth = monthOf(new Date(started[0].starts_at), input.zone);
   const choices: PeriodChoice[] = [];
-  if (span === "month") {
-    for (let m = nowMonth; m >= firstMonth; m = previousMonth(m)) choices.push({ at: m === nowMonth ? "" : m, label: monthLabel(m, words) });
-    return choices;
-  }
-  choices.push({ at: "", label: words("week.record.lastYear") });
-  for (let y = Number(nowMonth.slice(0, 4)) - 1; y >= Number(firstMonth.slice(0, 4)); y--) choices.push({ at: `${y}-12`, label: String(y) });
+  for (let m = nowMonth; m >= firstMonth; m = previousMonth(m)) choices.push({ at: m === nowMonth ? "" : m, label: monthLabel(m, words) });
   return choices;
 }
 
-/** What a past span is called, as its Select names it ("November 2026", "2025"); null for now, which names itself. */
+/** What a past span is called, as its Select names it ("November 2026"); null for now, which names itself. */
 export function periodLabel(choices: PeriodChoice[], at: string | null): string | null {
   if (at === null) return null;
   return choices.find((c) => c.at === at)?.label ?? null;

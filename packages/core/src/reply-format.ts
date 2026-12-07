@@ -37,7 +37,8 @@ export const PAGES = {
   history: { label: "History", href: "/house/history" },
   rules: { label: "House rules", href: "/house/rules" },
   groups: { label: "Groups", href: "/house/groups" },
-  stake: { label: "Stake", href: "/house/stake" },
+  // Money by month went into the Track record (7 Dec 2026): what's owed now, and each person's month, are on House.
+  stake: { label: "Stake", href: "/house" },
   pass: { label: "House Pass", href: "/house/pass" },
   you: { label: "Settings (name, look, sign-in, help)", href: "/you" },
   wall: { label: "Wall", href: "/house/wall" },

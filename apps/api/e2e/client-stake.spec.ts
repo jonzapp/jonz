@@ -6,8 +6,9 @@ import { rightNow } from "../tests/support/clock";
 
 const words = wordsFor("en", "housemates");
 
-// The Stake in the Expo app's web build: what a closed month left owing, on
-// House's month card, and the person paid marking it received there.
+// The Stake in the Expo app's web build: a closed month's money on the
+// Track record's Month, what it left owing on House, and the person paid
+// marking it received there.
 test.use({ baseURL: CLIENT_URL });
 
 const made: string[] = [];
@@ -42,21 +43,31 @@ test("a closed month's debt is settled once the person paid marks it received", 
   expect(error).toBeNull();
   expect((await db.from("month_closes").insert({ house_id: houseId, month })).error).toBeNull();
 
-  // Ben's own history has the forfeit. The old link still lands on it, now one of House's pages.
+  // Money by month went into the Track record: the old links land on its Month.
   const four = formatMoney(400, "GBP", words);
   const benPage = await benContext.newPage();
   await benPage.goto("/stake");
-  await expect(benPage).toHaveURL(/\/house\/stake$/);
-  await expect(benPage.getByRole("heading", { name: words('house.stake.title') })).toBeVisible();
-  // It opens on this month, as Who's away does; a step back is last month, his loss in its words.
-  const benStake = benPage.getByTestId("stake-screen");
-  await benStake.getByRole("button", { name: words("house.away.earlierMonth") }).click();
-  await expect(benStake.getByTestId("money-shown")).toHaveText(monthLabel(month, words));
-  await expect(benStake.getByTestId("money-person")).toContainText(words("house.page.missedCount", { n: 1 }));
-  await expect(benStake.getByTestId("money-person")).toContainText(four);
+  await expect(benPage).toHaveURL(/\/week\/record\?span=month$/);
+  await expect(benPage.getByRole("heading", { name: words("week.record.title") })).toBeVisible();
+  // Last month's Month has its money, his loss on its row and in its sheet.
+  await benPage.goto(`/week/record?span=month&at=${month}`);
+  const money = benPage.getByTestId("record-screen").getByTestId("month-money-row");
+  await expect(money).toContainText(words("house.stake.monthMoney", { month: monthLabel(month, words).split(" ")[0] }));
+  await expect(money).toContainText(words("house.stake.lostLine", { people: `${words("house.page.you")} −${four}` }));
+  await money.click();
+  await expect(benPage).toHaveURL(/money=1/);
+  const sheet = benPage.getByTestId("month-sheet");
+  const people = sheet.getByTestId("month-person");
+  await expect(people).toHaveCount(2);
+  await expect(people.first()).toContainText(words("house.page.missedCount", { n: 1 }));
+  await expect(people.first()).toContainText(`−${four}`);
+  await expect(people.last()).toContainText(words("house.stake.gotShare"));
+  await expect(people.last()).toContainText(`+${four}`);
+  await sheet.getByRole("button", { name: words("common.shell.close") }).click();
+  await expect(sheet).toHaveCount(0);
+  await benPage.goto("/house");
 
-  // Back on House, settling up says what he owes, with nothing to mark.
-  await benPage.getByTestId("stake-screen").getByTestId("back").click();
+  // On House, settling up says what he owes, with nothing to mark.
   await expect(benPage).toHaveURL(/\/house$/);
   const owed = benPage.getByTestId("house-screen").getByTestId("settle-up").getByTestId("transfer");
   await expect(owed).toHaveCount(1);
@@ -76,14 +87,6 @@ test("a closed month's debt is settled once the person paid marks it received", 
   // Ben's House follows, live.
   await expect(owed).toHaveCount(0);
 
-  // Money by month says so once, from her side, with no switch.
+  // Square again: settling up goes.
   await expect(avaHouse.getByTestId("settle-up")).toHaveCount(0);
-  // Money by month, under History, opens Stake history.
-  await avaHouse.getByTestId("to-stake").getByRole("link").click();
-  await expect(avaPage).toHaveURL(/\/house\/stake$/);
-  // The payment is this month's, on the month it opens on.
-  const stake = avaPage.getByTestId("stake-screen");
-  const paid = stake.getByTestId("ledger-entry").filter({ hasText: words('house.stake.paid', { from: "Ben", to: words('house.stake.yourself') }) });
-  await expect(paid).toHaveCount(1);
-  await expect(stake.getByRole("radio")).toHaveCount(0);
 });

@@ -58,9 +58,9 @@ describe("readAt", () => {
     expect(readAt("week", "2026-10-06", input())).toBeNull();
   });
 
-  it("takes a past month on Month and Year, never this one, a later one or nonsense", () => {
+  it("takes a past month on Month, never this one, a later one or nonsense", () => {
     expect(readAt("month", "2026-09", input())).toBe("2026-09");
-    expect(readAt("year", "2025-12", input())).toBe("2025-12");
+    expect(readAt("month", "2025-12", input())).toBe("2025-12");
     expect(readAt("month", "2026-10", input())).toBeNull();
     expect(readAt("month", "2027-01", input())).toBeNull();
     expect(readAt("month", "2026-13", input())).toBeNull();
@@ -79,11 +79,9 @@ describe("recordAt", () => {
     expect(breakdown.lines.map((l) => [l.key, l.points])).toEqual([["share", -2], ["late", 2]]);
   });
 
-  it("reads a past week, and a whole past year", () => {
+  it("reads a past week, and a past month a year back", () => {
     expect(trackRecord(recordAt(input(), "week", LAST.starts_on), "week", words).weeks).toEqual([LAST]);
-    const year = trackRecord(recordAt(input(), "year", "2025-12"), "year", words);
-    expect(year.weeks).toEqual([OLD]);
-    expect(year.rows[0].months!.map((m) => m.month)[0]).toBe("2025-01");
+    expect(trackRecord(recordAt(input(), "month", "2025-11"), "month", words).weeks).toEqual([OLD]);
   });
 
   it("leaves the input as it is for now, or a week it doesn't have", () => {
@@ -108,13 +106,6 @@ describe("periodChoices", () => {
     expect(months).toHaveLength(12);
   });
 
-  it("lists the last 12 months, then each whole year before", () => {
-    expect(periodChoices("year", input(), words)).toEqual([
-      { at: "", label: "Last 12 months" },
-      { at: "2025-12", label: "2025" },
-    ]);
-  });
-
   it("lists nothing before the first week starts", () => {
     expect(periodChoices("month", input({ weeks: [NEXT] }), words)).toEqual([]);
   });
@@ -130,7 +121,7 @@ describe("periodChoices", () => {
 
 describe("periodLabel", () => {
   it("names a past span as its Select does, and nothing for now", () => {
-    expect(periodLabel(periodChoices("year", input(), words), "2025-12")).toBe("2025");
+    expect(periodLabel(periodChoices("week", input(), words), LAST.starts_on)).toBe("5–11 Oct");
     expect(periodLabel(periodChoices("month", input(), words), "2026-09")).toBe("September 2026");
     expect(periodLabel(periodChoices("month", input(), words), null)).toBeNull();
   });

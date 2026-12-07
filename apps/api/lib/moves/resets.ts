@@ -42,7 +42,8 @@ async function tellReset(
       title: (w) => w("wall.history.line.reset", { who: by ?? w("wall.tell.anAdmin"), what: resetWhat(data, whose(w), w) }),
       body: (w) => w("wall.tell.openToSee"),
       houseKind: houseKind(house.kind),
-      url: request.kind === "letoff" ? "/house/stake" : "/week",
+      // A let-off opens that month's money on the Track record.
+      url: request.kind === "letoff" && request.month ? `/week/record?span=month&at=${request.month}&money=1` : "/week",
       kind: "checks",
       zone: rules.timezone,
       tag: `reset:${done.action}`,

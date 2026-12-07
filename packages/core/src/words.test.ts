@@ -66,7 +66,6 @@ const ALLOWED: Record<string, RegExp[]> = {
 
 /** The same, for lines in the words files: the Stake's "Let off" is a month an admin waived. */
 const ALLOWED_IDS: Record<string, RegExp[]> = {
-  "house.stake.letOff": [/\blet (it |\w+ )?off\b/i],
   // An admin's reset that waived someone's John, or a month's forfeits (resets.ts).
   "house.resets.fixResultMeta": [/\blet (it |\w+ )?off\b/i],
   "house.resets.letOff": [/\blet (it |\w+ )?off\b/i],

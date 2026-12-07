@@ -100,7 +100,9 @@
   level with it at the trailing edge, then the meta line with what the
   house gave it as counts after the words, so a row that took reactions is
   no taller than one that didn't. Reactions and Undo are given in the sheet
-  the row opens, its John's or its post's. (Wall row C, 13 Nov)
+  the row opens, its John's or its post's. (Wall row C, 13 Nov) A month's
+  "closed" post opens that month on the Track record, with its money's
+  sheet open. (Track record as one view, 7 Dec)
 
 ## Groups and spacing
 
@@ -131,11 +133,11 @@
   shares, 28 Oct) A John shows once on a page: a bin flagged for whoever
   is on call shows under On call, not again under what's still to do. A
   list of people shows you once: Ask Jonz usage has your share as its
-  figure and lists only the others under "Who used it". An empty part of
-  a page says so once: a month at Money by month with nothing late or
-  missed says so in its words beside the calendar, and the calendar's key
-  says only what its dots mean. (Screen review, say each
-  thing once, 5 Dec) Pay day is one row per kid, whatever they're owed for
+  figure and lists only the others under "Who used it", and a closed
+  month's money is one row each, what they lost and got as one amount, up
+  in green or down in red (Glyn, one row each, 7 Dec). An empty part of a
+  page says so once: a closed month nobody lost money in says so once in
+  its sheet. (Screen review, say each thing once, 5 Dec) Pay day is one row per kid, whatever they're owed for
   ("Pay Leo £6.20 for August and September"), oldest owed first, and its
   one Paid pays every month in it. (Screen review, easy to use, 5 Dec)
 
@@ -178,12 +180,11 @@ Built for very many rows from the start. (Admin lists, 31 Oct)
   away B, #23)
 - Every month calendar that shows what happened or who's away is the kit's
   `MonthGrid`: the month between two arrows, the weekdays, each day's date
-  over one line of its own (Who's away's count, Money by month's marks),
-  its key as the card's last lines (`CalendarKey`), and every day a button
-  opening its day sheet, which ends with Day before and Day after
-  (`DayWalk`). Money by month marks each late John with a hi-vis dot and
-  each missed one with a hazard dot under its day. (Money by month as a
-  calendar, 5 Dec)
+  over one line of its own (Who's away's count), its key as the card's
+  last lines (`CalendarKey`), and every day a button opening its day
+  sheet, which ends with Day before and Day after (`DayWalk`). (Money by
+  month as a calendar, 5 Dec; Money by month went into the Track record,
+  7 Dec)
 - One calendar shape: every calendar is the month (weeks from the house's
   first day, the months either side lighter, the same day height). A page
   shows one calendar; picking days is in a sheet from a button under it,
@@ -203,20 +204,29 @@ Built for very many rows from the start. (Admin lists, 31 Oct)
   line under ("6 don’t count"), never "skipped", which is only a skip
   used, a week skipped or a John nobody was home to take; one person's
   breakdown names who took each one off ("Glyn took it off") and why
-  each skipped one was ("used a skip"). A week counts in the month it began in, as Money by month counts it, so
-  Month is the month the week going on began in and never opens empty
-  (on 5 December, with this week begun on 30 November, it shows
-  November). A year is 12 taller month bars
-  (`MonthBars`), each split by how its Johns went, on time at the bottom,
-  with the months named over the first row; never a day-by-day grid. The
-  span going on now shows first; the small `Select` beside the grid's
-  heading reaches any earlier week, month or year back to the house's
-  first week, and a past span's key drops "this week is outlined". The
-  breakdown is one tap away, and one person's page draws their own row
-  over it, for the same span. House's History leads to the whole record
-  ("Every week since July 2025"). (Fair shares, 28 Oct, #35; Your weeks
-  and Year split month bars, 14 Nov; Glyn, older history, 5 Dec; Glyn,
-  bars that fill the row and "Doesn’t count", 5 Dec)
+  each skipped one was ("used a skip"). A week counts in the month it
+  began in, as a month's money counts it, so Month is the month the week
+  going on began in and never opens empty (on 5 December, with this week
+  begun on 30 November, it shows November). Track record is a Week or a
+  Month at a time, never a year; the span going on now shows first, and
+  the small `Select` beside the grid's heading reaches any earlier week or
+  month back to the house's first week, and a past span's key drops "this
+  week is outlined". (Fair shares, 28 Oct, #35; Glyn, older history, 5
+  Dec; Glyn, bars that fill the row and "Doesn’t count", 5 Dec; Glyn,
+  Year goes, 7 Dec)
+- **Track record is one view:** the Week or Month switch and its `Select`
+  drive everything under them, in this order: everyone's bars, a closed
+  month's money (one row opening the month's sheet), then that span's
+  Johns, a section a week, newest first, each John a row opening its
+  sheet, done ones folded. Tapping a name picks them: their row is marked,
+  where their points come from shows under the bars on a phone and beside
+  them on a laptop (yours until you pick someone), and only their Johns
+  show; tapping them again, or Everyone in the Johns' Select, shows
+  everyone. Nobody has a record page of their own: a housemate's page and
+  Today's Your weeks open the Track record with them picked. House's
+  History leads to it ("Every week since July 2025, and its Johns").
+  (Glyn, Track record as one view, 7 Dec; was a page for one person, and
+  Money by month on its own page)
 - A week an admin changed (a reset, a let off) is drawn paler, in its own
   colour, and the key names a paler bar "Changed by an admin" when one
   shows, other than a let-off one, which its own word names. No dot or

@@ -27,11 +27,11 @@ import type { Words } from "./words-for";
 
 export { noWeeksLine, recordMonth, startedWeeks } from "./record-range";
 
-/** This week, this month, or the last 12 months (no further back: a whole history grows without end). */
-export const RECORD_SPANS = ["week", "month", "year"] as const;
+/** A week or a month, back to the house's first week (Year went on 7 Dec 2026: Glyn scans month by month). */
+export const RECORD_SPANS = ["week", "month"] as const;
 export type RecordSpan = (typeof RECORD_SPANS)[number];
 
-/** A span from a link's `?span=`, or this month (an old link's `all` too). */
+/** A span from a link's `?span=`, or this month (an old link's `all` and `year` too). */
 export function readSpan(param: unknown): RecordSpan {
   return (RECORD_SPANS as readonly unknown[]).includes(param) ? (param as RecordSpan) : "month";
 }
@@ -125,28 +125,10 @@ export interface RecordCounts {
   helped: number;
 }
 
-/** What a month's split bar is made of, bottom up: on time first. */
-export const SPLIT_MARKS = ["clean", "covered", "late", "missed", "letOff", "skipped", "away"] as const;
-export type SplitMark = (typeof SPLIT_MARKS)[number];
-
-/**
- * One month on the Year view: a bar split by how its Johns went. Every week
- * weighs the same, shared out between its Johns (and the ones covered for
- * someone); a week away is all away. Johns not done yet, and weeks before
- * someone joined, add nothing, so an empty month has no parts.
- */
-export interface RecordMonth {
-  /** `yyyy-MM`. */
-  month: string;
-  parts: Partial<Record<SplitMark, number>>;
-}
-
 export interface RecordRow {
   userId: string;
   /** One per week (on Week, per John). */
   cells: RecordCell[];
-  /** On Year: the last 12 months, earliest first. */
-  months?: RecordMonth[];
   counts: RecordCounts;
   /** Of their settled Johns (skips aside), how many were on time, 0 to 100; null with none settled. */
   onTimePct: number | null;
@@ -154,7 +136,7 @@ export interface RecordRow {
 
 export interface TrackRecord {
   span: RecordSpan;
-  /** "19–25 Oct", "October 2026", "Last 12 months, 44 weeks". */
+  /** "19–25 Oct", "October 2026". */
   range: string;
   /** The weeks in the span, earliest first. */
   weeks: RecordWeek[];
@@ -162,28 +144,14 @@ export interface TrackRecord {
   rows: RecordRow[];
 }
 
-/** A `yyyy-MM` month moved by whole months. */
-function addMonths(month: string, by: number): string {
-  const [y, m] = month.split("-").map(Number);
-  const i = y * 12 + (m - 1) + by;
-  return `${Math.floor(i / 12)}-${String((i % 12) + 1).padStart(2, "0")}`;
-}
-
-/** The 12 months up to and including `month`, earliest first. */
-export function lastTwelveMonths(month: string): string[] {
-  return Array.from({ length: 12 }, (_, i) => addMonths(month, i - 11));
-}
-
 const weekMonth = (w: RecordWeek, zone: string) => monthOf(new Date(w.starts_at), zone);
 
-/** The weeks a span covers, earliest first: this week, this month's, or the last 12 months' (months as recordMonth counts them). */
+/** The weeks a span covers, earliest first: this week, or this month's (as recordMonth counts it). */
 export function spanWeeks(weeks: readonly RecordWeek[], span: RecordSpan, now: Date, zone: string): RecordWeek[] {
   const started = startedWeeks(weeks, now);
   if (span === "week") return started.slice(-1);
   const month = recordMonth(weeks, now, zone);
-  if (span === "month") return started.filter((w) => weekMonth(w, zone) === month);
-  const first = addMonths(month, -11);
-  return started.filter((w) => weekMonth(w, zone) >= first);
+  return started.filter((w) => weekMonth(w, zone) === month);
 }
 
 function worst(marks: readonly RecordMark[]): RecordMark {
@@ -206,36 +174,13 @@ function weekMark(input: RecordInput, week: RecordWeek, userId: string): RecordM
   return awayDays(input.away, userId, week.starts_on, lastDay).length > 0 ? "away" : "none";
 }
 
-/** How one week went for someone, as parts of a whole: their Johns (and covers) shared equally, or all away. */
-function weekParts(input: RecordInput, week: RecordWeek, userId: string): Partial<Record<SplitMark, number>> {
-  const held = input.johns.filter((j) => j.week_id === week.id && j.user_id === userId).map(heldMark);
-  if (week.skipped_at && held.length > 0) return { skipped: 1 };
-  const covers = input.johns.filter((j) => j.week_id === week.id && j.covered_by === userId && j.user_id !== userId).length;
-  const settled: SplitMark[] = [...held.filter((m): m is Exclude<HeldMark, "open"> => m !== "open"), ...Array<SplitMark>(covers).fill("covered")];
-  if (settled.length === 0) return held.length === 0 && weekMark(input, week, userId) === "away" ? { away: 1 } : {};
-  const parts: Partial<Record<SplitMark, number>> = {};
-  for (const m of settled) parts[m] = (parts[m] ?? 0) + 1 / settled.length;
-  return parts;
-}
-
-/** Someone's last 12 months, each split by how its weeks went. */
-function monthBars(input: RecordInput, weeks: readonly RecordWeek[], userId: string): RecordMonth[] {
-  return lastTwelveMonths(recordMonth(input.weeks, input.now, input.zone)).map((month) => {
-    const parts: Partial<Record<SplitMark, number>> = {};
-    for (const w of weeks.filter((x) => weekMonth(x, input.zone) === month)) {
-      for (const [m, n] of Object.entries(weekParts(input, w, userId)) as [SplitMark, number][]) parts[m] = (parts[m] ?? 0) + n;
-    }
-    return { month, parts };
-  });
-}
-
 export function trackRecord(input: RecordInput, span: RecordSpan, words: Words): TrackRecord {
   const weeks = spanWeeks(input.weeks, span, input.now, input.zone);
   const range = weeks.length > 0 ? spanRange(span, { weeks, zone: input.zone }, words) : noWeeksLine(input, words);
   return { span, range, weeks, rows: recordRows(input, weeks, span) };
 }
 
-/** One row per person over `weeks`: a bar per week (per John on Week, with Year's months), their counts and on-time figure. */
+/** One row per person over `weeks`: a bar per week (per John on Week), their counts and on-time figure. */
 export function recordRows(input: RecordInput, weeks: readonly RecordWeek[], span: RecordSpan): RecordRow[] {
   const ids = new Set(weeks.map((w) => w.id));
   const johns = input.johns.filter((j) => ids.has(j.week_id));
@@ -265,8 +210,7 @@ export function recordRows(input: RecordInput, weeks: readonly RecordWeek[], spa
             changed: johns.some((j) => j.week_id === w.id && j.user_id === userId && Boolean(j.changed_by)),
           }));
 
-    const months = span === "year" ? monthBars(input, weeks, userId) : undefined;
-    return { userId, cells, ...(months ? { months } : {}), counts, onTimePct: settled > 0 ? Math.round((counts.onTime / settled) * 100) : null };
+    return { userId, cells, counts, onTimePct: settled > 0 ? Math.round((counts.onTime / settled) * 100) : null };
   });
   rows.sort((a, b) => (b.onTimePct ?? -1) - (a.onTimePct ?? -1));
   return rows;

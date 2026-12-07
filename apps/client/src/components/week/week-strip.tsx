@@ -1,24 +1,18 @@
-import { monthAbbr, SPLIT_MARKS, withAlpha, type RecordMark, type RecordMonth } from '@app/core';
-import { useState } from 'react';
-import { Animated, StyleSheet, Text, View } from 'react-native';
+import { withAlpha, type RecordMark } from '@app/core';
+import { Animated, StyleSheet, View } from 'react-native';
 
 import { barGrowth, useFirstShow, wave } from '@/components/motion';
 
-import { useWords } from '@/hooks/use-words';
 import { HAIR, MARK_RADIUS, type Theme, useTheme } from '@/theme';
 
 /** A week's bar: as tall as a Meta line's dot row, rounded like a lid. */
 const BAR = 12;
-/** A month's split bar, on Year: tall enough to read its parts. */
-const MONTH_BAR = 28;
 /** The bars' corners. */
 const BAR_RADIUS = MARK_RADIUS + 1;
 /** The gap between bars. */
 const BAR_GAP = HAIR + 2;
 /** The most bars on one line before they wrap: half a year of weeks. */
 const MOST_PER_LINE = 26;
-/** Under this width a month's label is its first letter. */
-const LABEL_ROOM = 30;
 
 /**
  * Each mark's colour, as Week's summary colours its parts: on time green,
@@ -139,66 +133,6 @@ export function WeekStrip({
   );
 }
 
-/**
- * The Year view's months: 12 taller bars, each split by how that month's
- * Johns went, on time at the bottom, then covering for someone, late,
- * missed, skipped and away. A month with nothing in it is the faint grey
- * of a week with nothing dealt. With `labels`, the months' names over them (the first row only).
- */
-export function MonthBars({ months, labels = false }: { months: readonly RecordMonth[]; labels?: boolean }) {
-  const theme = useTheme();
-  // The months grow up one after another, oldest first, the first time they show.
-  const { total: growing, bar } = wave(months.length);
-  const shown = useFirstShow(growing);
-  return (
-    <View style={styles.strip} aria-hidden testID="month-bars">
-      {labels ? <MonthLabels months={months} /> : null}
-      <View style={styles.line}>
-        {months.map(({ month, parts }, i) => {
-          const total = SPLIT_MARKS.reduce((n, m) => n + (parts[m] ?? 0), 0);
-          return (
-            <Animated.View
-              key={month}
-              testID="month-bar"
-              style={[
-                styles.month,
-                total === 0 ? { backgroundColor: markColour(theme, 'none').fill } : null,
-                { transformOrigin: 'bottom', transform: [{ scaleY: barGrowth(shown, bar(i)) }] },
-              ]}
-            >
-              {SPLIT_MARKS.map((m) =>
-                parts[m] ? (
-                  <View key={m} testID={`part-${m}`} style={{ flex: parts[m]! / total, backgroundColor: markColour(theme, m).fill }} />
-                ) : null,
-              )}
-            </Animated.View>
-          );
-        })}
-      </View>
-    </View>
-  );
-}
-
-/** The months' short names over their bars ("Nov" … "Oct"), or first letters where the bars are narrow. */
-function MonthLabels({ months }: { months: readonly RecordMonth[] }) {
-  const words = useWords();
-  const { type } = useTheme();
-  const [width, setWidth] = useState(0);
-  const each = months.length > 0 ? (width - BAR_GAP * (months.length - 1)) / months.length : 0;
-  return (
-    <View style={styles.line} onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
-      {months.map(({ month }) => {
-        const name = monthAbbr(month, words);
-        return (
-          <Text key={month} numberOfLines={1} style={[type.caps, styles.label]}>
-            {each > 0 && each < LABEL_ROOM ? name.slice(0, 1) : name}
-          </Text>
-        );
-      })}
-    </View>
-  );
-}
-
 /** One bar on its own, for a colour key. */
 export function KeyBar({ mark, changed = false }: { mark: RecordMark; changed?: boolean }) {
   return <Bar cell={{ mark, changed }} keyed />;
@@ -209,7 +143,4 @@ const styles = StyleSheet.create({
   line: { flexDirection: 'row', gap: BAR_GAP },
   bar: { flex: 1, height: BAR, borderRadius: BAR_RADIUS },
   keyBar: { width: BAR * 2, height: BAR, borderRadius: BAR_RADIUS },
-  // Parts stack from the bottom: on time first.
-  month: { flex: 1, height: MONTH_BAR, borderRadius: BAR_RADIUS, overflow: 'hidden', flexDirection: 'column-reverse' },
-  label: { flex: 1, textAlign: 'center' },
 });

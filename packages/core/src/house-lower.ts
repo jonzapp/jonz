@@ -61,6 +61,8 @@ export interface WallFeedRow {
    * opens its John sheet, at the vote while its dispute waits on the viewer.
    */
   board: { assignmentId: string; vote: boolean } | null;
+  /** A month's closing post: the month (`yyyy-MM`), whose money tapping it opens on the Track record. */
+  month: string | null;
   /** The meta line's words in full, then the day and the time on a line of their own. */
   full: string;
   /** What a screen reader says for the row: the sentence, then the meta line. */
@@ -181,6 +183,12 @@ function boldRuns(title: string, bold: readonly string[]): Part[] {
 /** The house's own news: nobody's plate leads it. */
 const HOUSE_NEWS = new Set(["upheld", "rejected", "month_closed", "jonz_message"]);
 
+/** The month a month's closing post is about (`yyyy-MM`), or null for any other post. */
+function closedMonth(event: Pick<WallEvent, "kind" | "data">): string | null {
+  const month = event.data.month;
+  return event.kind === "month_closed" && typeof month === "string" && /^\d{4}-(0[1-9]|1[0-2])$/.test(month) ? month : null;
+}
+
 /**
  * One event as a row, from where the viewer stands: one sentence with first
  * names ("Megan ticked Wipe down the kitchen", "You’re away 29 Oct–1 Nov"),
@@ -220,6 +228,7 @@ export function wallFeedRow(event: WallEvent, scene: WallScene, words: Words): W
       event.assignmentId && status
         ? { assignmentId: event.assignmentId, vote: status === "disputed" && owner !== me }
         : null,
+    month: closedMonth(event),
     full: detail ? `${detail}\n${stamp}` : stamp,
     label: rowLabel(words, title, open ? `${detail ?? ""}, ${open.left}` : detail, when),
     john,

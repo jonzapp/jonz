@@ -3,7 +3,6 @@ import { describe, expect, it } from "vitest";
 import {
   heldMark,
   readSpan,
-  lastTwelveMonths,
   yourWeeks,
   recordBreakdown,
   signedPoints,
@@ -77,19 +76,15 @@ const NAMES: Record<string, string> = { ana: "Ana", sam: "Sam" };
 const nameOf = (id: string) => NAMES[id] ?? "?";
 
 describe("spanWeeks", () => {
-  it("takes this week, this month's, or the last 12 months' weeks that have started", () => {
+  it("takes this week, or this month's weeks that have started", () => {
     const all = [NEXT, W2, W1, W3];
     expect(spanWeeks(all, "week", now, ZONE)).toEqual([W3]);
     expect(spanWeeks(all, "month", now, ZONE)).toEqual([W2, W3]);
-    expect(spanWeeks(all, "year", now, ZONE)).toEqual([W1, W2, W3]);
-    // A year back runs to last November, across new year; October last year is too far.
-    const old = [week("2025-10-27"), week("2025-11-03"), week("2026-01-05")];
-    expect(spanWeeks([...old, ...all], "year", now, ZONE).map((w) => w.starts_on)).toEqual(["2025-11-03", "2026-01-05", "2026-09-28", "2026-10-05", "2026-10-12"]);
   });
 
-  it("reads an old link's All as this month", () => {
+  it("reads an old link's All or Year as this month", () => {
     expect(readSpan("all")).toBe("month");
-    expect(readSpan("year")).toBe("year");
+    expect(readSpan("year")).toBe("month");
   });
 });
 
@@ -146,15 +141,15 @@ describe("trackRecord", () => {
         john(W2, "ana"),
         john(W3, "ana", { outcome: null }),
       ]),
-      "year",
+      "month",
      words);
-    expect(record.range).toBe("Last 12 months, 3 weeks");
+    expect(record.range).toBe("October 2026");
     expect(record.rows.map((r) => [r.userId, r.cells.map((c) => c.mark), r.onTimePct])).toEqual([
       // This week is still going and nothing of Ana's has slipped, so it's an outline, as on Today, though she covered Sam's.
-      ["ana", ["clean", "clean", "open"], 100],
-      ["sam", ["clean", "late", "missed"], 50],
+      ["ana", ["clean", "open"], 100],
+      ["sam", ["late", "missed"], 33],
     ]);
-    expect(record.rows[1].counts).toEqual({ onTime: 2, late: 1, missed: 1, letOff: 0, skipped: 0, covered: 0, helped: 0 });
+    expect(record.rows[1].counts).toEqual({ onTime: 1, late: 1, missed: 1, letOff: 0, skipped: 0, covered: 0, helped: 0 });
     expect(record.rows[0].counts.covered).toBe(1);
   });
 
@@ -162,15 +157,12 @@ describe("trackRecord", () => {
     // Week 1 dealt to start on the 19th: it says so.
     expect(trackRecord(input([], { weeks: [NEXT] }), "month", words).range).toBe("Week 1 starts Mon 19 Oct");
     // Nothing dealt at all.
-    expect(trackRecord(input([], { weeks: [] }), "year", words).range).toBe("Nothing dealt yet");
+    expect(trackRecord(input([], { weeks: [] }), "month", words).range).toBe("Nothing dealt yet");
     // On 2 October the week going on started in September, so it counts there: Month is September, with this week in it.
     const early = trackRecord(input([], { now: new Date("2026-10-02T09:00:00Z") }), "month", words);
     expect(early.weeks).toEqual([W1]);
     expect(early.range).toBe("September 2026");
     expect(trackRecord(input([], { now: new Date("2026-10-02T09:00:00Z") }), "week", words).weeks).toEqual([W1]);
-    // Its year ends with September too.
-    const year = trackRecord(input([john(W1, "sam")], { now: new Date("2026-10-02T09:00:00Z") }), "year", words);
-    expect(year.rows.find((r) => r.userId === "sam")!.months!.at(-1)!.month).toBe("2026-09");
   });
 
   it("keeps this week an outline while it runs, as Today does, unless something in it has slipped", () => {
@@ -279,9 +271,9 @@ describe("recordBreakdown", () => {
   });
 
   it("is just the share, with nothing handed", () => {
-    const b = recordBreakdown(input([]), "year", "ana", nameOf, words);
-    expect(b.lines).toEqual([{ key: "share", points: -6, johns: [] }]);
-    expect(b.total).toBe(-6);
+    const b = recordBreakdown(input([]), "month", "ana", nameOf, words);
+    expect(b.lines).toEqual([{ key: "share", points: -4, johns: [] }]);
+    expect(b.total).toBe(-4);
   });
 });
 
@@ -304,7 +296,7 @@ describe("after an admin's resets", () => {
 
 describe("readSpan and signedPoints", () => {
   it("reads a span from a link, this month otherwise", () => {
-    expect(readSpan("year")).toBe("year");
+    expect(readSpan("week")).toBe("week");
     expect(readSpan("nonsense")).toBe("month");
     expect(readSpan(undefined)).toBe("month");
   });
@@ -317,46 +309,6 @@ describe("readSpan and signedPoints", () => {
       "−1.3",
       "0",
     ]);
-  });
-});
-
-describe("the Year view's month bars", () => {
-  it("splits each of the last 12 months by how its weeks went, every week weighing the same", () => {
-    const record = trackRecord(
-      input([
-        john(W1, "sam"),
-        john(W2, "sam", { outcome: "late" }),
-        john(W2, "sam"),
-        john(W3, "sam", { outcome: null }),
-        john(W3, "ana", { outcome: "covered", covered_by: "sam" }),
-      ]),
-      "year",
-      words,
-    );
-    const sam = record.rows.find((r) => r.userId === "sam")!;
-    expect(sam.months!.map((m) => m.month)).toEqual(lastTwelveMonths("2026-10"));
-    expect(sam.months![0].month).toBe("2025-11");
-    // September: one week, all on time.
-    expect(sam.months![10].parts).toEqual({ clean: 1 });
-    // October: a half-late week, and this week's cover (its open John adds nothing yet).
-    expect(sam.months![11].parts).toEqual({ clean: 0.5, late: 0.5, covered: 1 });
-    // Before anything was dealt: no parts.
-    expect(sam.months![0].parts).toEqual({});
-    // Only Year has months.
-    expect(trackRecord(input([]), "month", words).rows[0].months).toBeUndefined();
-  });
-
-  it("makes a week away all away, and a skipped week all skipped", () => {
-    const record = trackRecord(
-      input([john(W2, "sam"), john(W1, "ana")], {
-        weeks: [W1, { ...W2, skipped_at: "2026-10-09T00:00:00Z" }, W3, NEXT],
-        away: [{ id: "a", userId: "ana", startsOn: "2026-10-05", endsOn: "2026-10-11", note: null }],
-      }),
-      "year",
-      words,
-    );
-    expect(record.rows.find((r) => r.userId === "sam")!.months![11].parts).toEqual({ skipped: 1 });
-    expect(record.rows.find((r) => r.userId === "ana")!.months![11].parts).toEqual({ away: 1 });
   });
 });
 
