@@ -95,7 +95,8 @@ const PAGES: [RegExp, string][] = [
   [/^\/week\/record(\/[^/]+)?$/, PREVIEW_WORDS('week.record.title')],
   [/^\/house$/, words('common.title.house')],
   [/^\/house\/wall$/, PREVIEW_WORDS('wall.page.title')],
-  [/^\/house\/stake$/, PREVIEW_WORDS('house.stake.title')],
+  // Money by month is gone (7 Dec 2026): an old link lands on Track record.
+  [/^\/house\/stake$/, PREVIEW_WORDS('week.record.title')],
   // History is gone: an old link lands on the Wall.
   [/^\/house\/history$/, PREVIEW_WORDS('wall.page.title')],
   [/^\/house\/johns$/, words('common.title.johnList')],

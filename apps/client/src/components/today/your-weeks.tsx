@@ -33,15 +33,16 @@ export function useYourWeeks(view: HouseView, userId: string): YourWeeksRead {
  * on-time figure, a bar a week (always YOUR_WEEKS across, the weeks still to
  * come in grey, this week an outline), then what your streak earns next.
  * Good weeks are cheered; a slip gets a fresh start, never a telling off.
- * The whole of it opens the Track record.
+ * The whole of it opens the Track record, with you picked.
  */
-export function YourWeeks({ read }: { read: YourWeeksRead }) {
+export function YourWeeks({ read, userId }: { read: YourWeeksRead; userId: string }) {
   const words = useWords();
   const { colors, type } = useTheme();
   const [pressed, setPressed] = useState(false);
   if (!read.reading && !read.weeks) return null;
   const label = words('today.weeks.title');
-  const more = <TextButton label={words('week.record.open')} href="/week/record" chevron align="end" testID="your-weeks-record" />;
+  const yours = { pathname: '/week/record', params: { who: userId } } as const;
+  const more = <TextButton label={words('week.record.open')} href={yours} chevron align="end" testID="your-weeks-record" />;
   if (read.reading) {
     return (
       <Section label={label} right={more} testID="your-weeks-reading">
@@ -58,7 +59,7 @@ export function YourWeeks({ read }: { read: YourWeeksRead }) {
   const spoken = [weeks.cheer, pct ? `${pct} ${words('week.record.onTime').toLowerCase()}.` : null, meta].filter(Boolean).join(' ');
   return (
     <Section label={label} right={more} testID="your-weeks">
-      <Link href="/week/record" asChild>
+      <Link href={yours} asChild>
         <Pressable
           accessibilityRole="link"
           accessibilityLabel={spoken}

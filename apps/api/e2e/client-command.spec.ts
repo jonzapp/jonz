@@ -37,7 +37,8 @@ test("Ctrl K finds a John, a housemate or a page, and opens the one picked", asy
   const input = box.getByTestId("command-input");
   await expect(input).toBeFocused();
   await expect(box.getByRole("option", { name: words("common.title.today") })).toHaveAttribute("aria-selected", "true");
-  await expect(box.getByRole("option")).toHaveCount(13);
+  // Every page, Money by month gone into the Track record (7 Dec 2026).
+  await expect(box.getByRole("option")).toHaveCount(12);
   await shoot(page, "command-pages");
 
   // "bin" finds the John, then the housemate, and no page.

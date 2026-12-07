@@ -61,7 +61,7 @@ still look right stretched (content capped, nothing pinned to far edges).
 - **At most two levels deep:** a tab, then a pushed page or a sheet.
 - **Back goes where you came from,** whichever tab that was: Track record
   opened on House goes back to House, on Week to Week, on Today to Today; a
-  housemate's own track record goes back to them; the Privacy Policy opened
+  housemate's track record goes back to them; the Privacy Policy opened
   from Settings goes back to Settings. It says so ("Back to Today"). The tab
   you leave goes back to how it was before, so its own tab still opens on
   its own page. A page that took another's place (the John list the chat
@@ -86,14 +86,15 @@ still look right stretched (content capped, nothing pinned to far edges).
   Johns you'd rather), Moving out and Your reports. (Settings tab B, 2 Dec) A merged
   page puts its two parts side by side on a laptop (`Pair`) and one after
   the other on a phone. An old link to a merged page lands on the page it
-  joined (History, gone, lands on the Wall).
-  (House pages, 1 Nov)
+  joined (History, gone, lands on the Wall; Money by month on the Track
+  record's Month, and someone's own record on the Track record with them
+  picked). (House pages, 1 Nov; Track record as one view, 7 Dec)
 - **House is one page in three parts, every part showing:** settling up
   while there's any, then Standings (one list: everyone's percent on time
   over the last 8 weeks and a bar a week, best first, with their streak,
   skips and swap ready, the month's money at the end of the row, and the
-  key as the list's last line); History (rows only: Track record, Money by
-  month and the Wall); and
+  key as the list's last line); History (rows only: Track record and the
+  Wall); and
   The house (the Johns, the rules, time away, inviting, Ask Jonz usage and
   the House Pass, each a row that opens its page). Three columns on a
   laptop (`ColumnStacks`), one after the other on a phone, with no switch
@@ -330,8 +331,8 @@ still look right stretched (content capped, nothing pinned to far edges).
   section's label, a panel's title, a list's count, a note, a link) start
   on that same inner line, never out at the card's edge. Boxes (a card, a
   search box, a field, a button) start at the gutter. (UI review small
-  fixes, 10 Nov) Every key starts on that line too: Standings', Track
-  record's and Money by month's sit there, and Week's spreads from it to
+  fixes, 10 Nov) Every key starts on that line too: Standings' and Track
+  record's sit there, and Week's spreads from it to
   the bar's right end, never centred in the card. (Glyn, keys, 5 Dec)
 
 ## Sheets and menus

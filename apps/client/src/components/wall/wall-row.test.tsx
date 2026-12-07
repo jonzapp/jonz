@@ -29,6 +29,7 @@ const feedRow = (overrides: Partial<WallFeedRow> = {}): WallFeedRow => ({
   top: null,
   reactions: { nice: { count: 2, mine: false }, fire: none, sparkle: none, eyes: none },
   board: { assignmentId: 'a1', vote: false },
+  month: null,
   full: 'Checking\nToday, 12:00',
   label: 'Megan ticked Food waste caddy out, Checking, 6h',
   john: 'Food waste caddy out',

@@ -1,5 +1,5 @@
 import { type MetaPart } from '@app/core';
-import { TrendingDownIcon } from 'lucide-react-native';
+import { TrendingDownIcon, TrendingUpIcon } from 'lucide-react-native';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { STATUS_ICON } from '@/components/status-mark';
@@ -48,32 +48,42 @@ export function MetaLine({ parts }: { parts: readonly MetaPart[] }) {
 /**
  * An amount as a row's one trailing item, in tabular Body with its sign.
  * Money lost is in hazard, with a falling-line mark (left off where the row
- * already carries a hazard mark) and said in words to a screen reader.
+ * already carries a hazard mark) and said in words to a screen reader;
+ * money gained (a closed month's, 7 Dec 2026) in good green with a rising one.
  */
 export function Money({
   value,
   losing = false,
+  gaining = false,
   marked = true,
   testID,
 }: {
   value: string;
   losing?: boolean;
+  gaining?: boolean;
   marked?: boolean;
   testID?: string;
 }) {
   const words = useWords();
   const { colors } = useTheme();
-  if (!losing) {
+  if (!losing && !gaining) {
     return (
       <Body numberOfLines={1} style={styles.value} testID={testID}>
         {value}
       </Body>
     );
   }
+  const Mark = losing ? TrendingDownIcon : TrendingUpIcon;
+  const colour = losing ? colors.hazard : colors.good;
   return (
-    <View accessible accessibilityLabel={words('house.page.losing', { amount: value })} style={styles.losing} testID={testID}>
-      {marked ? <TrendingDownIcon size={16} color={colors.hazard} aria-hidden /> : null}
-      <Body numberOfLines={1} style={[styles.value, { color: colors.hazard }]}>
+    <View
+      accessible
+      accessibilityLabel={words(losing ? 'house.page.losing' : 'house.page.gaining', { amount: value })}
+      style={styles.losing}
+      testID={testID}
+    >
+      {marked ? <Mark size={16} color={colour} aria-hidden /> : null}
+      <Body numberOfLines={1} style={[styles.value, { color: colour }]}>
         {value}
       </Body>
     </View>

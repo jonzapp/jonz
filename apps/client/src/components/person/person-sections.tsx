@@ -106,7 +106,7 @@ export function PersonSections({
           <Row
             title={words('house.history.record')}
             meta={words('people.person.trackRecordMeta')}
-            href={{ pathname: '/week/record/[userId]', params: { userId: person.userId, span: 'year' } }}
+            href={{ pathname: '/week/record', params: { who: person.userId } }}
             chevron
             testID="person-to-record"
           />

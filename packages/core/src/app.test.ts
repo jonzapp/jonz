@@ -255,12 +255,6 @@ describe("the shell's words", () => {
   });
 });
 
-describe("STAKE_HISTORY_COPY", () => {
-  it("says the stake under its title", () => {
-    expect(words('house.stake.sub', { stake: "£20" })).toBe("£20 a month each");
-  });
-});
-
 describe("every word in the words files", () => {
   const all: string[] = Object.values(EN);
   const said = all;

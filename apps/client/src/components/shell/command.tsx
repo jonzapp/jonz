@@ -77,7 +77,6 @@ function HouseCommand({
   const sheet = useJohnSheet();
   const house: CommandHouse = {
     userId,
-    family: view?.snapshot.house.kind === 'family',
     kid: view?.snapshot.house.kind === 'family' && view.me?.role !== 'admin',
     people: view?.snapshot.members ?? [],
     johns: list.data?.johns ?? [],

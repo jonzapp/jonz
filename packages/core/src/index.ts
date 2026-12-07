@@ -79,6 +79,7 @@ export * from "./promotions";
 export * from "./proof";
 export * from "./qr-shape";
 export * from "./record";
+export * from "./record-johns";
 export * from "./recent-record";
 export * from "./record-period";
 export * from "./repeat";

@@ -10,7 +10,6 @@ const john = (id: string, name: string, kindId: string | null): JohnDef => ({ ..
 
 const HOUSE: CommandHouse = {
   userId: 'me',
-  family: false,
   kid: false,
   people: [
     { userId: 'me', name: 'Alex Bin' },
@@ -38,7 +37,6 @@ describe('commandGroups', () => {
       'House rules',
       'Time away',
       'The Wall',
-      'Money by month',
       'House Pass',
       'Guide',
       'Settings',
@@ -68,10 +66,10 @@ describe('commandGroups', () => {
     expect(people!.hits[0]!.meta).toBe('You');
   });
 
-  it('leaves out the Stake in a family, and the Pass for a kid', () => {
+  it('leaves out the Pass for a kid', () => {
     const pages = (house: CommandHouse) => found('', house)[0]!.hits.map((p) => p.title);
-    expect(pages({ ...HOUSE, family: true })).not.toContain('Money by month');
-    expect(pages({ ...HOUSE, family: true, kid: true })).not.toContain('House Pass');
+    expect(pages(HOUSE)).toContain('House Pass');
+    expect(pages({ ...HOUSE, kid: true })).not.toContain('House Pass');
   });
 
   it('sends a page to its address, a John to its own opener and a housemate to their page', () => {

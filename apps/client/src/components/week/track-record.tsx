@@ -6,13 +6,13 @@ import { Avatar } from '@/components/avatar';
 import { Group, GroupItem, Hairline, useRowInset } from '@/components/group';
 import { Money } from '@/components/house-page/money';
 import { Meta, RowTitle } from '@/components/text';
-import { KeyBar, MonthBars, WeekStrip } from '@/components/week/week-strip';
+import { KeyBar, WeekStrip } from '@/components/week/week-strip';
 import { useWords } from '@/hooks/use-words';
 import { ROW_GAP, SPACE, useTheme } from '@/theme';
 
 /**
  * The track record's grid: one row per person, their on-time share as the
- * figure, their bars under their name (on Year, a split bar a month), and
+ * figure, their bars under their name, and
  * what they add up to under those. Each row's bars fill its width, however
  * few: one John is one bar across the row. A row opens that person's
  * breakdown: on a phone as a page of its own, on a laptop beside the grid,
@@ -44,11 +44,10 @@ export function RecordGrid({
 }) {
   return (
     <Group testID="record-grid">
-      {rows.map((row, i) => (
+      {rows.map((row) => (
         <RecordLine
           key={row.userId}
           row={row}
-          first={i === 0}
           you={row.userId === viewerId}
           name={nameOf(row.userId)}
           onOpen={onOpen}
@@ -63,7 +62,6 @@ export function RecordGrid({
 
 function RecordLine({
   row,
-  first,
   you,
   name,
   onOpen,
@@ -71,8 +69,6 @@ function RecordLine({
   extra,
 }: {
   row: RecordRow;
-  /** The top row, which names the months on Year. */
-  first: boolean;
   you: boolean;
   name: string;
   onOpen?: (userId: string) => void;
@@ -110,8 +106,8 @@ function RecordLine({
         <Text style={[type.rowTitle, styles.pct]}>{pct}</Text>
       </View>
       {/* With nothing to show yet, just the name and its dash: no empty strip, no "0 on time". */}
-      {row.months ? <MonthBars months={row.months} labels={first} /> : row.cells.length > 0 ? <WeekStrip cells={row.cells} /> : null}
-      {row.months || row.cells.length > 0 ? (
+      {row.cells.length > 0 ? <WeekStrip cells={row.cells} /> : null}
+      {row.cells.length > 0 ? (
         <View style={styles.foot}>
           <Meta numberOfLines={2} style={styles.counts}>
             {counts}

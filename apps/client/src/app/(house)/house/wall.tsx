@@ -1,5 +1,6 @@
 import { dayLabel, undoForPost, wallDays, wallFeedRow, type WallFeedRow } from '@app/core';
 import { MegaphoneIcon } from 'lucide-react-native';
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 
@@ -80,9 +81,12 @@ function WallFor({ houseId, userId }: { houseId: string; userId: string }) {
       <WallEventRow
         row={row}
         problem={problemAt === row.id && open !== row.id ? problem : null}
-        onPress={() =>
-          row.board ? johnSheet.open(row.board.assignmentId, row.board.vote ? 'vote' : undefined, row.reactable ? row.id : undefined) : show(row.id)
-        }
+        onPress={() => {
+          if (row.board) johnSheet.open(row.board.assignmentId, row.board.vote ? 'vote' : undefined, row.reactable ? row.id : undefined);
+          // A month's closing post opens that month's money, on the Track record.
+          else if (row.month) router.push({ pathname: '/week/record', params: { span: 'month', at: row.month, money: '1' } });
+          else show(row.id);
+        }}
         onReactions={() => show(row.id)}
       />
       {row.photoPath && photos[row.photoPath] ? <WallPhoto uri={photos[row.photoPath]} john={row.john} /> : null}

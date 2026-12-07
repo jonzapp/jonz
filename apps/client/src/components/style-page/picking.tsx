@@ -29,7 +29,6 @@ const none = () => {};
 /** The sample house as the command box searches it. */
 const COMMAND_HOUSE: CommandHouse = {
   userId: SAMPLE_HOUSE.viewerId,
-  family: false,
   kid: false,
   people: SAMPLE_HOUSE.people,
   johns: SAMPLE_HOUSE.johns,

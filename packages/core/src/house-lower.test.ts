@@ -188,6 +188,9 @@ describe("wallFeedRow", () => {
     expect(closed.title).toBe("September is closed");
     expect(closed.detail).toBe(words('wall.feed.sharedOut'));
     expect(closed.actor).toBeNull();
+    // Tapping it opens that month's money on the Track record.
+    expect(closed.month).toBe("2026-09");
+    expect(upheld.month).toBeNull();
   });
 
   it("says who is away, and what that moved", () => {
@@ -308,6 +311,7 @@ describe("wallFeedRow", () => {
     expect(row({ data: {} }).john).toBeNull();
     for (const data of [{}, { month: "" }, { month: "2026-13" }, { month: "soon" }]) {
       expect(row({ kind: "month_closed", user_id: null, data }).title).toBe("The month is closed");
+      expect(row({ kind: "month_closed", user_id: null, data }).month).toBeNull();
     }
   });
 

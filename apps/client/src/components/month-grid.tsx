@@ -28,7 +28,7 @@ export interface GridDay {
 }
 
 /**
- * The month calendar the house's pages share (Who's away, Money by month):
+ * The month calendar the house's pages share (Who's away):
  * the month between two arrows, the days of the week from the house's first
  * day, then the weeks, each day DAY_HEIGHT tall with its date over a line of
  * its own (`dayOf` says what), the days of the months either side and the

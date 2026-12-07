@@ -26,8 +26,8 @@ const SPLITWISE_URL = 'https://secure.splitwise.com/';
  * you with its "Mark received" (the first one the page's amber button). A
  * house that settles up in Splitwise gets each amount to copy across and
  * "Added to Splitwise" in place of "Mark received", with Open Splitwise
- * under them. Nothing to settle, it isn't there: the months' money is under
- * History, as Money by month.
+ * under them. Nothing to settle, it isn't there: a closed month's money is
+ * on the Track record's Month.
  */
 export function SettleUpSection({
   houseId,

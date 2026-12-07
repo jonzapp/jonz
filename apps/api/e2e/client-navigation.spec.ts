@@ -88,6 +88,7 @@ const PUSHED = [
 test.describe("a house with its week dealt", () => {
   let houseName: string;
   let mateId: string;
+  let meId: string;
 
   test.beforeEach(async ({ context, browser }) => {
     houseName = `Nav ${rightNow().getTime() % 100_000}`;
@@ -105,6 +106,7 @@ test.describe("a house with its week dealt", () => {
     await mate.close();
     made.push(userId, ...housemateIds);
     mateId = housemateIds[0];
+    meId = userId;
   });
 
   test("every row on House opens its page, and back comes home to House", async ({ page }) => {
@@ -148,7 +150,6 @@ test.describe("a house with its week dealt", () => {
     { path: "/house/rules" },
     { path: "/house/away" },
     { path: "/house/wall" },
-    { path: "/house/stake" },
     { path: "/house/pass" },
     { path: "/house/describe" },
     { path: "/house/groups", lands: "/house/johns" },
@@ -240,7 +241,8 @@ test.describe("a house with its week dealt", () => {
 
     await page.getByRole("tab", { name: words('common.section.today') }).click();
     await page.getByTestId("today-screen").getByTestId("your-weeks-record").filter({ visible: true }).click();
-    await expect(page).toHaveURL(/\/week\/record$/);
+    // Your weeks opens the Track record with you picked.
+    await expect(page).toHaveURL(new RegExp(`/week/record\\?who=${meId}$`));
     await tapBack(page, words('common.section.today'));
     await expect(page).toHaveURL(/\/today$/);
   });
@@ -250,8 +252,8 @@ test.describe("a house with its week dealt", () => {
     await page.getByTestId("house-table").getByTestId("record-row").filter({ hasText: "Ben" }).click();
     await expect(page).toHaveURL(new RegExp(`/house/people/${mateId}$`));
     await page.getByTestId("person-screen").getByTestId("person-to-record").click();
-    // On a phone their own page; on a laptop the grid, them open beside it.
-    await expect(page).toHaveURL(/\/week\/record/);
+    // The Track record, them picked.
+    await expect(page).toHaveURL(new RegExp(`/week/record\\?who=${mateId}$`));
     await tapBack(page, "Ben Nav");
     await expect(page).toHaveURL(new RegExp(`/house/people/${mateId}$`));
     await tapBack(page, words('common.section.house'));
@@ -262,6 +264,16 @@ test.describe("a house with its week dealt", () => {
     await page.goto("/week/record");
     await tapBack(page, words('common.section.week'));
     await expect(page).toHaveURL(/\/week$/);
+  });
+
+  test("an old link to Money by month or someone's own record lands on the Track record, and goes back to Week", async ({ page }) => {
+    await page.goto("/house/stake");
+    await expect(page).toHaveURL(/\/week\/record\?span=month$/);
+    await tapBack(page, words('common.section.week'));
+    await expect(page).toHaveURL(/\/week$/);
+    await page.goto(`/week/record/${mateId}?span=year`);
+    await expect(page).toHaveURL(new RegExp(`/week/record\\?span=month&who=${mateId}$`));
+    await expect(page.getByTestId("record-screen").getByTestId("record-breakdown")).toContainText("Ben");
   });
 
   test("the Privacy Policy opened from Settings goes back to Settings", async ({ page }) => {

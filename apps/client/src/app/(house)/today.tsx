@@ -219,7 +219,7 @@ function TodayView({
 
   // How your last few weeks went: on a laptop in the panel, under the house's week.
   const weeksRead = useYourWeeks(view, userId);
-  const weeks = <YourWeeks read={weeksRead} />;
+  const weeks = <YourWeeks read={weeksRead} userId={userId} />;
 
   // Whether the panel has anything to show. Before the first deal (and in a week not yet out) the house's week
   // isn't there for WeekGlance, and often nothing else is either: then there's no panel, and Next up runs across.
