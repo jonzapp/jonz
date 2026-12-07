@@ -57,7 +57,7 @@ export function RecordJohns({ of }: { of: RecordJohnsOf }) {
   const userId = view.me?.userId ?? '';
   const viewer = { userId, disputeHours: view.snapshot.rules.disputeHours };
   const sections = [...of.weeks].reverse().flatMap((week) => {
-    const all = recordWeekItems(input, week, view.board, viewer);
+    const all = recordWeekItems(input, week, { board: view.board, viewer });
     const items = oneRowPerJob(who ? whoseJohns(all, who) : all, userId);
     return items.length > 0 ? [{ week, items }] : [];
   });

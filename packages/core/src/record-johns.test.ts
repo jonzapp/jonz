@@ -79,12 +79,12 @@ describe("recordWeekItems", () => {
   const board = { week: { id: THIS.id }, items: [carried, live] } as unknown as WeekBoard;
 
   it("takes this week's from the board, live, leaving out what last week carried in", () => {
-    expect(recordWeekItems(input([john("x", THIS)]), THIS, board, VIEWER)).toEqual([live]);
+    expect(recordWeekItems(input([john("x", THIS)]), THIS, { board, viewer: VIEWER })).toEqual([live]);
   });
 
   it("builds any other week's from the record, and any week's with no board", () => {
-    expect(recordWeekItems(input([john("x", LAST)]), LAST, board, VIEWER).map((i) => i.id)).toEqual(["x"]);
-    expect(recordWeekItems(input([john("x", THIS)]), THIS, null, VIEWER).map((i) => i.id)).toEqual(["x"]);
+    expect(recordWeekItems(input([john("x", LAST)]), LAST, { board, viewer: VIEWER }).map((i) => i.id)).toEqual(["x"]);
+    expect(recordWeekItems(input([john("x", THIS)]), THIS, { board: null, viewer: VIEWER }).map((i) => i.id)).toEqual(["x"]);
   });
 });
 

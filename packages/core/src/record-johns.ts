@@ -69,8 +69,7 @@ export function recordBoard(
 export function recordWeekItems(
   input: Pick<RecordInput, "johns" | "crew" | "memberIds" | "now">,
   week: RecordWeek,
-  board: WeekBoard | null,
-  viewer: RecordViewer,
+  { board, viewer }: { board: WeekBoard | null; viewer: RecordViewer },
 ): BoardItem[] {
   if (board?.week?.id === week.id) return board.items.filter((i) => !i.carried);
   return recordBoard(input, week, viewer).items;
