@@ -32,6 +32,7 @@ import { Row } from '@/components/row';
 import { STATUS_ICON } from '@/components/status-mark';
 import { Meta } from '@/components/text';
 import { Photo } from '@/components/photo';
+import type { RecordRows } from '@/api/record';
 import type { HouseView } from '@/hooks/use-house';
 import { FONT, HAIR, INSET, LEADING, RADIUS, ROW_GAP, SPACE, TABULAR, type Theme, useTheme } from '@/theme';
 import { useWords } from '@/hooks/use-words';
@@ -124,16 +125,18 @@ export const REACTION_ICON: Record<ReactionKind, LucideIcon> = {
 /**
  * What the Wall's rows need from the house: who's looking, who lives here,
  * the clock times are said on (`zone`: the reader's own, or the house's),
- * where this week's Johns have got to, and which ticks among `events` the
- * house struck out. `clock` sets the time as "14:10" (the whole Wall, by
- * day) rather than "3h" (House).
+ * where this week's Johns have got to, which earlier weeks' Johns the
+ * Track record has (`record`, once read: their posts open them too), and
+ * which ticks among `events` the house struck out. `clock` sets the time
+ * as "14:10" (the whole Wall, by day) rather than "3h" (House).
  */
 export function wallScene(
   view: HouseView,
-  { userId, events, words, zone, clock = false }: { userId: string; events: readonly WallEvent[]; words: Words; zone: string; clock?: boolean },
+  { userId, events, words, zone, clock = false, record }: { userId: string; events: readonly WallEvent[]; words: Words; zone: string; clock?: boolean; record?: Pick<RecordRows, 'johns'> },
 ): WallScene {
   const status = new Map(view.board.items.map((item) => [item.id, item.status]));
   const held = new Map(view.board.items.map((item) => [item.id, { userId: item.userId, dueAt: item.dueAt }]));
+  const earlier = new Set(record?.johns.map((john) => john.id));
   return {
     me: userId,
     members: view.snapshot.members,
@@ -142,6 +145,7 @@ export function wallScene(
     now: view.now,
     statusOf: (id) => status.get(id),
     heldBy: (id) => held.get(id),
+    opens: (id) => earlier.has(id),
     struck: struckAt(events),
     clock,
     words,
@@ -153,8 +157,8 @@ export function wallScene(
  * whoever did it leads (an icon for the house's own news), one sentence,
  * the time level with it at the trailing edge, and under it the meta line's
  * words, then what the house gave it, counts only. The row holds nothing to
- * press but itself: tapping it (`onPress`) opens this week's John in the
- * John sheet, or else the event in full, where its reactions and Undo are;
+ * press but itself: tapping it (`onPress`) opens its John in the John
+ * sheet, whatever its week, or else the event in full, where its reactions and Undo are;
  * holding it down (`onReactions`) shows the event with all four reactions.
  * A flag still open says its time left under the words. `problem` is a
  * reaction's refusal, said under the row it was made on. A John that went

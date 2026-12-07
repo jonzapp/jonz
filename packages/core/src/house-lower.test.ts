@@ -288,6 +288,19 @@ describe("wallFeedRow", () => {
     expect(row(dispute, { statusOf: status("done") }).board?.vote).toBe(false);
   });
 
+  it("opens an earlier week's John from its row too, while the house still has it", () => {
+    const opens = (id: string) => id === "a1";
+    expect(row({}, { opens }).board).toEqual({ assignmentId: "a1", vote: false });
+    // Its wording still goes by the event, not by how its week ended.
+    expect(row({}, { opens }).detail).toBe(row().detail);
+    // Gone (a reset), or about no John, the row opens the post instead.
+    expect(row({ assignment_id: "a9" }, { opens }).board).toBeNull();
+    expect(row({ kind: "joined", assignment_id: null }, { opens }).board).toBeNull();
+    // A dispute on an earlier week's John: the sheet opens at its top.
+    const dispute = { kind: "disputed", data: { name: "Clean the bathroom", against: "priya", reason: "Hair" } };
+    expect(row(dispute, { opens }).board).toEqual({ assignmentId: "a1", vote: false });
+  });
+
   it("says the meta line in full for its sheet, with the day and the time", () => {
     const dispute = row({
       kind: "disputed",

@@ -59,7 +59,7 @@ export interface JohnSheetContext {
   members: Housemate[];
   /** You in this house: your role and your tokens. */
   me: Housemate | null;
-  /** This week's board, live: the other side of a swap, the house's open Johns. */
+  /** The John's week's board: this week's, live (the other side of a swap, the house's open Johns), or an earlier week's, from the record. */
   board: WeekBoard;
   /** The Stake, when a screen has read it: it caps what lateness costs. */
   stake: StakeView | null;

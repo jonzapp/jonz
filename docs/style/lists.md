@@ -100,9 +100,10 @@
   level with it at the trailing edge, then the meta line with what the
   house gave it as counts after the words, so a row that took reactions is
   no taller than one that didn't. Reactions and Undo are given in the sheet
-  the row opens, its John's or its post's. (Wall row C, 13 Nov) A month's
-  "closed" post opens that month on the Track record, with its money's
-  sheet open. (Track record as one view, 7 Dec)
+  the row opens, its John's or its post's. (Wall row C, 13 Nov) A post
+  about a John opens that John's sheet, whatever its week, while the house
+  still has it; a month's "closed" post opens that month on the Track
+  record, with its money's sheet open. (Track record as one view, 7 Dec)
 
 ## Groups and spacing
 

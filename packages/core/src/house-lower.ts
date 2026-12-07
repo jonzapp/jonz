@@ -57,8 +57,9 @@ export interface WallFeedRow {
   /** Every reaction, counted, with yours marked. */
   reactions: WallEvent["reactions"];
   /**
-   * This week's John it's about, while it's on the board: tapping the row
-   * opens its John sheet, at the vote while its dispute waits on the viewer.
+   * The John it's about, this week's or an earlier week's while the house
+   * still has it: tapping the row opens its John sheet, at the vote while
+   * this week's dispute waits on the viewer.
    */
   board: { assignmentId: string; vote: boolean } | null;
   /** A month's closing post: the month (`yyyy-MM`), whose money tapping it opens on the Track record. */
@@ -225,7 +226,7 @@ export function wallFeedRow(event: WallEvent, scene: WallScene, words: Words): W
     top: topReaction(event.reactions),
     reactions: event.reactions,
     board:
-      event.assignmentId && status
+      event.assignmentId && (status || scene.opens?.(event.assignmentId))
         ? { assignmentId: event.assignmentId, vote: status === "disputed" && owner !== me }
         : null,
     month: closedMonth(event),

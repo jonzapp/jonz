@@ -70,6 +70,9 @@ export interface RecordJohn {
   job_id?: string | null;
   /** When its roll call left its holder off, when read. */
   absent_at?: string | null;
+  /** Its photo receipt, and the group it was dealt to, when read. */
+  photo_path?: string | null;
+  group_name?: string | null;
   /** An admin changed its result (a reset): its bar is drawn paler. */
   changed_by?: string | null;
 }
