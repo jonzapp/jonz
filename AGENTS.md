@@ -442,8 +442,12 @@ at `<house>/<assignment>/<file>`.
 
 - Vercel's git integration builds `apps/api` (the `jonz-api` project, Root
   Directory `apps/api`) and Supabase's GitHub integration applies migrations.
-  `main` is production; CI only proves, and must be green to merge. There is
-  no preview database yet, so preview deployments get no keys.
+  `main` is production; CI only proves, and must be green to merge.
+- Vercel builds only `main` and `staging` (`git.deploymentEnabled` in each
+  project's `vercel.json`): a push to a PR's branch builds nothing. When
+  Glyn asks to see a PR live, give it the label `preview`: the Preview
+  workflow puts it on `preview/pr-<number>`, which `jonz-web` alone builds
+  (on staging's data). DEPLOYMENT.md, "Staging".
 - From the Phase 13 cutover, a second project, `jonz-web` (Root Directory
   `apps/client`, configured by `apps/client/vercel.json`), serves
   jonz.app with the Expo web build and passes `/api/*` on to `jonz-api`,

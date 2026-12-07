@@ -291,7 +291,15 @@ own with a demo house in it.
 
 How it works:
 
-- **Every PR's preview runs on staging's data.** The web build's preview
+- **A PR builds a preview only when asked.** Both projects build only
+  `main` and `staging` (`git.deploymentEnabled` in `apps/client/vercel.json`
+  and `apps/api/vercel.json`), so pushing to a PR costs no build minutes.
+  Give a PR the label `preview` and the **Preview** workflow
+  (`.github/workflows/preview.yml`) puts its latest commit on
+  `preview/pr-<number>`, which `jonz-web` builds (the Vercel check on the
+  PR links to it); each push moves it, and taking the label off or closing
+  the PR deletes it. `jonz-api` never builds a PR: see the next point.
+- **Every preview runs on staging's data.** The web build's preview
   calls staging's API, api.staging.jonz.app
   (`apps/client/scripts/build-web.mjs`), cross-origin: `apps/api` lets
   staging's origins in through `ALLOWED_ORIGINS`, which takes `*` for one
