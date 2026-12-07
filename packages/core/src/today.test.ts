@@ -3,8 +3,9 @@ import { describe, expect, it } from "vitest";
 import type { AwayPeriod } from "./away";
 import { buildWeekBoard, type BoardItem, type DisputeView, type WeekBoard } from "./board";
 import { DEFAULT_RULES, type HouseRules } from "./domain";
+import type { HistoryItem } from "./history";
 import { buildStake } from "./stake";
-import { canSwap, cantOptions, coverOffer, coverTitle, johnSheetMode, settledLine, sheetKind, sheetWhen, swapChoice, swapMeta, tickedLine, undoWarning, voteCloses, voteMeta, voteTally, voteTitle } from "./john-sheet";
+import { canSwap, cantOptions, claimOffer, coverOffer, coverTitle, johnHistory, johnSheetMode, sharersOf, settledLine, sheetKind, sheetWhen, swapChoice, swapMeta, tickedLine, undoWarning, voteCloses, voteMeta, voteTally, voteTitle } from "./john-sheet";
 import { awayShare, awayLine, awayTodayUntil, clearUntil, forfeitRoom, nextUp, nextUpMeta, nextUpState, restOfWeek, setupChecklist, todayPage, whoDeals } from "./today";
 import { wordsFor } from "./words-for";
 
@@ -811,5 +812,116 @@ describe("covering a housemate's John", () => {
 
   it("leaves the undo warning off a cover", () => {
     expect(undoWarning(priyas({ status: "covered", coveredBy: ME, doneAt: at(-1) }), RULES, now, words)).toBeNull();
+  });
+});
+
+describe("saying you did a housemate's John", () => {
+  const view = { people: PEOPLE, viewerId: ME, rules: RULES, now, zone: RULES.timezone, words };
+  const priyas = (overrides: Partial<BoardItem> = {}) => item("Bins", { userId: "priya", points: 2, ...overrides });
+  const dealt = (to: string, weighed: string[], away: string[] = []) => ({ to, by: "behind" as const, weighed: weighed.map((userId) => ({ userId, standing: 0 })), away });
+
+  it("offers I did this on a housemate's open John, before it's due and in the grace after", () => {
+    expect(claimOffer(priyas(), view, 4)).toEqual({ kind: "claim", text: "Did it for Priya? Say so and its 2 pts are yours. Priya isn’t blamed." });
+    expect(claimOffer(priyas({ status: "upcoming", dueAt: at(50) }), view, 4).kind).toBe("claim");
+    // Overdue by an hour, inside the 3h grace: still a claim, not a cover.
+    expect(claimOffer(priyas({ status: "overdue", dueAt: at(-1) }), view, 4).kind).toBe("claim");
+    // No week on, so no limit to say: still a claim.
+    expect(claimOffer(priyas(), view, null).kind).toBe("claim");
+  });
+
+  it("asks you to leave it once you're two even shares ahead", () => {
+    expect(claimOffer(priyas(), view, 0)).toEqual({
+      kind: "cap",
+      text: "You’re well ahead of the house, so leave this one for Priya. You can do other people’s Johns again once you’re back within two weeks of everyone.",
+    });
+    expect(claimOffer(priyas(), view, -1.5).kind).toBe("cap");
+  });
+
+  it("offers nothing once its cover opens, nor on your own, a flag, one done together, or one already done", () => {
+    expect(claimOffer(priyas({ status: "overdue", dueAt: at(-7) }), view, 4).kind).toBeNull();
+    expect(claimOffer(priyas({ userId: ME }), view, 4).kind).toBeNull();
+    expect(claimOffer(priyas({ flaggedAt: at(-1), flaggedBy: "megan" }), view, 4).kind).toBeNull();
+    expect(claimOffer(priyas({ jobId: "job", together: ["priya", "megan"] }), view, 4).kind).toBeNull();
+    expect(claimOffer(priyas({ status: "checking", doneAt: at(-1) }), view, 4).kind).toBeNull();
+    expect(claimOffer(priyas({ status: "excused" }), view, 4).kind).toBeNull();
+  });
+
+  it("keeps a group's John to the people who share it", () => {
+    expect(claimOffer(priyas({ groupName: "Top floor", dealt: dealt("priya", ["priya", "megan"]) }), view, 4).kind).toBeNull();
+    expect(claimOffer(priyas({ groupName: "Top floor", dealt: dealt("priya", ["priya"], [ME]) }), view, 4).kind).toBe("claim");
+    // Its deal not kept: the database says.
+    expect(claimOffer(priyas({ groupName: "Top floor", dealt: null }), view, 4).kind).toBe("claim");
+    expect(sharersOf({ dealt: dealt("priya", ["megan"], [ME]) })).toEqual(["megan", ME, "priya"]);
+    expect(sharersOf({ dealt: null })).toBeNull();
+  });
+
+  it("says a claimed John was ticked by whoever did it, and is theirs to undo", () => {
+    const claimed = priyas({ status: "claimed", coveredBy: ME, claimed: true, doneAt: at(-2), standsAt: at(21) });
+    expect(johnSheetMode(claimed, ME)).toBe("yours-checking");
+    expect(johnSheetMode(claimed, "priya")).toBe("theirs-checking");
+    expect(tickedLine(claimed, view)).toBe("You ticked this at 10:00, questions close tomorrow 09:00");
+  });
+});
+
+describe("a John's History", () => {
+  const view = { people: PEOPLE, viewerId: ME, rules: RULES, now, zone: RULES.timezone, words };
+  const move = (overrides: Partial<HistoryItem>): HistoryItem => ({
+    id: "m1",
+    kind: "tick",
+    actor: "priya",
+    subject: "priya",
+    assignmentId: "Bins",
+    ref: null,
+    data: { name: "Bins" },
+    at: at(-1),
+    undoneAt: null,
+    undoneBy: null,
+    reach: "own",
+    ...overrides,
+  });
+  // Due at 06:00 today: its cover opened at 09:00.
+  const bins = item("Bins", { userId: "priya", dueAt: at(-6), status: "claimed", coveredBy: ME, claimed: true, doneAt: at(-4) });
+
+  it("lists its moves newest first, then who it was dealt to and when", () => {
+    const lines = johnHistory(bins, { moves: [move({ id: "old", kind: "flag", actor: "megan", at: at(-30) }), move({ id: "claim", kind: "cover", actor: ME, at: at(-4) })], dealtOn: WEEK.startsAt }, view);
+    expect(lines).toEqual([
+      { id: "claim", title: "You did Priya’s Bins", meta: "Today 08:00" },
+      { id: "old", title: "Megan flagged Bins", meta: "Yesterday 06:00" },
+      { id: "dealt-Bins", title: "Dealt to Priya", meta: "Mon 12 Oct" },
+    ]);
+  });
+
+  it("says a cover after its grace as a cover, and marks an undone move", () => {
+    const covered = { ...bins, status: "covered" as const, claimed: false, doneAt: at(-1) };
+    const lines = johnHistory(covered, { moves: [move({ id: "cover", kind: "cover", actor: "megan", at: at(-1) }), move({ id: "claim", kind: "cover", actor: ME, at: at(-4), undoneAt: at(-3), undoneBy: ME })], dealtOn: null }, view);
+    expect(lines.map((l) => [l.title, l.meta])).toEqual([
+      ["Megan covered Priya’s Bins", "Today 11:00"],
+      ["You did Priya’s Bins", "Today 08:00, undone"],
+      ["Dealt to Priya", ""],
+    ]);
+  });
+
+  it("marks a tick or cover its John's own Undo took back", () => {
+    const ticked = { ...bins, status: "checking" as const, coveredBy: null, claimed: false, doneAt: at(-1) };
+    const lines = johnHistory(
+      ticked,
+      {
+        moves: [
+          move({ id: "tick", kind: "tick", actor: "priya", at: at(-1), data: { name: "Bins", done_at: at(-1).toISOString() } }),
+          move({ id: "claim", kind: "cover", actor: ME, at: at(-4), data: { name: "Bins", done_at: at(-4).toISOString() } }),
+        ],
+        dealtOn: null,
+      },
+      view,
+    );
+    expect(lines.map((l) => l.meta)).toEqual(["Today 11:00", "Today 08:00, undone", ""]);
+  });
+
+  it("keeps to this John, a swap either way included", () => {
+    const lines = johnHistory(bins, { moves: [move({ id: "other", assignmentId: "Hob" }), move({ id: "swap", kind: "swap", assignmentId: "Hob", ref: "Bins", data: { name: "Hob", gave: "Bins" } })], dealtOn: null }, view);
+    expect(lines.map((l) => l.id)).toEqual(["swap", "dealt-Bins"]);
+    // Dealt to Megan, it's Priya's since the swap.
+    const swapped = johnHistory({ ...bins, dealt: { to: "megan", by: "behind", weighed: [], away: [] } }, { moves: [], dealtOn: null }, view);
+    expect(swapped.map((l) => l.title)).toEqual(["Dealt to Megan"]);
   });
 });

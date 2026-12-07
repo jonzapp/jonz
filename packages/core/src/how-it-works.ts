@@ -148,6 +148,7 @@ const TOPICS: Record<HowTopic, (at: Telling) => string> = {
   covering: ({ rules, words, staked }) =>
     lines(
       words("door.guide.page.covering.lead", { hours: rules.coverGraceHours }),
+      words("door.guide.page.covering.cover"),
       words("door.guide.page.covering.counts"),
       staked ? words("door.guide.page.covering.forfeit") : "",
     ),

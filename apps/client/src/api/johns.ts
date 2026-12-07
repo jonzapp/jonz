@@ -53,6 +53,15 @@ export async function claimJohn(assignmentId: string, crew?: readonly string[], 
 }
 
 /**
+ * How many points you may still say you did of other people's Johns this
+ * week, before you're two even shares ahead of the house; null with no week
+ * on.
+ */
+export async function claimRoom(houseId: string): Promise<number | null> {
+  return callV1('claim_room', { houseId });
+}
+
+/**
  * Cover a housemate's overdue John: you did it instead. It counts as their
  * miss, and its points and their missed forfeit come to you once it stands.
  */

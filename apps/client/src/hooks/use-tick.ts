@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-import { coverJohn, markDone, rollCall } from '@/api/johns';
+import { claimJohn, coverJohn, markDone, rollCall } from '@/api/johns';
 import { pickPhoto, uploadProof } from '@/api/photos';
 import { useMove } from '@/hooks/use-move';
 import { useUndoOffer } from '@/hooks/use-undo-offer';
@@ -11,24 +11,30 @@ import { useWords } from '@/hooks/use-words';
  * library, uploaded first. `problem` is the sentence to show when the photo
  * or the database said no. With `cover`, the John is a housemate's and the
  * tick covers it (cover_john) rather than marking your own done. With
- * `crew`, it's ticked with who did it (the roll call, crew.ts). A tick that
- * lands offers Undo in a toast.
+ * `claimFor` (its holder), it's a housemate's John you did before it could
+ * be covered (claim_john, claims.md). With `crew`, it's ticked with who
+ * did it (the roll call, crew.ts), or claimed with them. A tick that lands
+ * offers Undo in a toast.
  */
 export type TickVia = 'tick' | 'camera' | 'library';
 
 export function useTick(
   houseId: string,
   assignmentId: string,
-  { cover = false, crew }: { cover?: boolean; crew?: readonly string[] } = {},
+  { cover = false, claimFor, crew }: { cover?: boolean; claimFor?: string; crew?: readonly string[] } = {},
 ) {
   const words = useWords();
-  const done = crew
+  const done = claimFor
     ? async (id: string, photoPath?: string) => {
-        await rollCall(id, crew, photoPath);
+        await claimJohn(id, crew, photoPath);
       }
-    : cover
-      ? coverJohn
-      : markDone;
+    : crew
+      ? async (id: string, photoPath?: string) => {
+          await rollCall(id, crew, photoPath);
+        }
+      : cover
+        ? coverJohn
+        : markDone;
   const move = useMove(houseId);
   const offer = useUndoOffer(houseId);
   const photo = usePhotoProof(houseId, assignmentId);
@@ -43,7 +49,10 @@ export function useTick(
   }
 
   function offered() {
-    offer(cover ? words('wall.history.covered') : words('wall.history.ticked'), cover ? 'cover' : 'tick', assignmentId);
+    if (cover) return offer(words('wall.history.covered'), 'cover', assignmentId);
+    // A claim is kept as a cover, unless its holder is among who did it: then it's their tick (claims.md).
+    const asCover = claimFor !== undefined && !crew?.includes(claimFor);
+    offer(words('wall.history.ticked'), asCover ? 'cover' : 'tick', assignmentId);
   }
 
   async function tick() {

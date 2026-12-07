@@ -8,7 +8,7 @@ import type { Housemate, HouseSnapshot } from '@/api/board';
 import { loadHouse } from '@/api/board';
 import { loadHistory, undoAction } from '@/api/history';
 import { castVote } from '@/api/disputes';
-import { coverJohn, holdCover, markDone, removeFlag, rollCall, spendImmunity, spendSwap, undoCover, undoDone } from '@/api/johns';
+import { claimJohn, claimRoom, coverJohn, holdCover, markDone, removeFlag, rollCall, spendImmunity, spendSwap, undoCover, undoDone } from '@/api/johns';
 import { pickPhoto } from '@/api/photos';
 import { applyReset, previewReset } from '@/api/resets';
 import { loadWall, setReaction, signPhoto } from '@/api/wall';
@@ -30,6 +30,8 @@ jest.mock('@/api/johns', () => ({
   rollCall: jest.fn(),
   undoDone: jest.fn(),
   coverJohn: jest.fn(),
+  claimJohn: jest.fn(),
+  claimRoom: jest.fn(),
   holdCover: jest.fn(),
   undoCover: jest.fn(),
   spendImmunity: jest.fn(),
@@ -114,6 +116,8 @@ beforeEach(() => {
   (rollCall as jest.Mock).mockResolvedValue(2);
   (undoDone as jest.Mock).mockResolvedValue(undefined);
   (coverJohn as jest.Mock).mockResolvedValue(undefined);
+  (claimJohn as jest.Mock).mockResolvedValue(1);
+  (claimRoom as jest.Mock).mockResolvedValue(6);
   (undoCover as jest.Mock).mockResolvedValue(undefined);
   (spendImmunity as jest.Mock).mockResolvedValue(undefined);
   (spendSwap as jest.Mock).mockResolvedValue(undefined);
@@ -614,11 +618,21 @@ describe("a housemate's John", () => {
     );
   });
 
-  it('says whose it is while it is open, with nothing to do', async () => {
+  it('says whose it is while it is open, and that you can say you did it', async () => {
     await show(house([binsOut(), samsBath()]));
     const body = await openOn('Open a4');
     expect(within(body).getByText(words('john.sheet.theirs', { owner: 'Sam' }))).toBeOnTheScreen();
-    // Only an admin's Fix the result, which every John has.
+    expect(within(body).getByTestId('claim-body')).toHaveTextContent('Did it for Sam? Say so and its 4 pts are yours. Sam isn’t blamed.');
+    // Besides an admin's Fix the result, which every John has.
+    expect(notChangeResult(body).map((b) => b.props.accessibilityLabel ?? '')).toHaveLength(2);
+  });
+
+  it("offers nothing on a group's John you don't share", async () => {
+    const dealt = { to: 'sam', by: 'behind', weighed: [{ userId: 'sam', standing: 0 }], away: [] };
+    await show(house([binsOut(), samsBath({ group_name: 'Top floor', dealt })]));
+    const body = await openOn('Open a4');
+    expect(within(body).getByText(words('john.sheet.theirs', { owner: 'Sam' }))).toBeOnTheScreen();
+    expect(within(body).queryByTestId('claim-body')).toBeNull();
     expect(notChangeResult(body)).toEqual([]);
   });
 
@@ -658,8 +672,9 @@ describe("covering a housemate's John", () => {
     expect(markDone).not.toHaveBeenCalled();
   });
 
-  it('says when covering opens while it is still in the grace', async () => {
-    await show(house([binsOut(), samsBath({ due_at: at(-1) })]));
+  it("says when covering opens while it is still in the grace, on a John you can't say you did", async () => {
+    const dealt = { to: 'sam', by: 'behind', weighed: [{ userId: 'sam', standing: 0 }], away: [] };
+    await show(house([binsOut(), samsBath({ due_at: at(-1), group_name: 'Top floor', dealt })]));
     const body = await openOn('Open a4');
     expect(within(body).getByTestId('cover-soon')).toHaveTextContent(/^It’s still Sam’s to do\. Anyone else can cover it from /);
     expect(within(body).queryByRole('button', { name: words('john.sheet.coverIt') })).toBeNull();
@@ -699,6 +714,129 @@ describe("covering a housemate's John", () => {
     await fireEvent.press(within(body).getByRole('button', { name: words('john.row.undo') }));
     expect(undoCover).toHaveBeenCalledWith('a4');
     expect(undoDone).not.toHaveBeenCalled();
+  });
+});
+
+describe("saying you did a housemate's John", () => {
+  it('says so before it can be covered, in the grace too, and claims it', async () => {
+    await show(house([binsOut(), samsBath({ due_at: at(-1) })]));
+    const body = await openOn('Open a4');
+    expect(within(body).queryByTestId('cover-soon')).toBeNull();
+    await fireEvent.press(within(body).getByRole('button', { name: words('john.sheet.coverIt') }));
+    expect(claimJohn).toHaveBeenCalledWith('a4', undefined, undefined);
+    expect(coverJohn).not.toHaveBeenCalled();
+    expect(markDone).not.toHaveBeenCalled();
+  });
+
+  it("asks you to leave it once you're well ahead of the house", async () => {
+    (claimRoom as jest.Mock).mockResolvedValue(0);
+    await show(house([binsOut(), samsBath()]));
+    const body = await openOn('Open a4');
+    expect(await within(body).findByTestId('claim-cap')).toHaveTextContent(/^You’re well ahead of the house, so leave this one for Sam\./);
+    expect(within(body).queryByRole('button', { name: words('john.sheet.coverIt') })).toBeNull();
+    expect(claimRoom).toHaveBeenCalledWith('h1');
+  });
+
+  it("doesn't read how far ahead you are on your own John", async () => {
+    await show(house([binsOut()]));
+    await openOn('Open a1');
+    expect(claimRoom).not.toHaveBeenCalled();
+  });
+
+  it('done with help, starts with its holder ticked as having helped, and says who did it', async () => {
+    await show(house([binsOut(), samsBath()]));
+    const body = await openOn('Open a4');
+    await fireEvent.press(within(body).getByTestId('claim-with-help'));
+    const holders = within(body).getAllByTestId('roll-call-holder');
+    expect(holders.map((h) => h.props.accessibilityLabel)).toEqual([expect.stringMatching(/^You/), expect.stringMatching(/^Sam/)]);
+    expect(within(body).getByText(words('john.crew.helped'))).toBeOnTheScreen();
+    expect(within(body).getByTestId('roll-call-split')).toHaveTextContent('4 pts ÷ 2, 2 pts each');
+    await fireEvent.press(within(body).getByTestId('roll-call-done'));
+    expect(claimJohn).toHaveBeenCalledWith('a4', ['priya', 'sam'], undefined);
+    expect(rollCall).not.toHaveBeenCalled();
+  });
+
+  it("unticked, its holder didn't help and isn't blamed: the John is yours", async () => {
+    await show(house([binsOut(), samsBath()]));
+    const body = await openOn('Open a4');
+    await fireEvent.press(within(body).getByTestId('claim-with-help'));
+    await fireEvent.press(within(body).getAllByTestId('roll-call-holder')[1]);
+    expect(within(body).getByText(words('john.crew.notBlamed'))).toBeOnTheScreen();
+    expect(within(body).getByTestId('roll-call-split')).toHaveTextContent('4 pts ÷ 1, 4 pts each');
+    await fireEvent.press(within(body).getByTestId('roll-call-done'));
+    expect(claimJohn).toHaveBeenCalledWith('a4', ['priya'], undefined);
+  });
+
+  it('cancelled, goes back to the John', async () => {
+    await show(house([binsOut(), samsBath()]));
+    const body = await openOn('Open a4');
+    await fireEvent.press(within(body).getByTestId('claim-with-help'));
+    await fireEvent.press(within(body).getByTestId('roll-call-cancel'));
+    expect(within(body).getByTestId('claim-body')).toBeOnTheScreen();
+  });
+
+  it('tells its holder they are not blamed, and leaves the checking to the rest of the house', async () => {
+    await show(house([binsOut({ done_at: at(-1), covered_by: 'sam', claimed: true })]));
+    const body = await openOn('Open a1');
+    expect(within(body).getByTestId('cover-of-yours')).toHaveTextContent('Sam did this for you, so you’re not blamed. The rest of the house checks it, not you.');
+    expect(within(body).queryByRole('button', { name: words('john.dispute.open') })).toBeNull();
+  });
+
+  it('says who did it with you, and that they helped you', async () => {
+    const crew = [
+      { user_id: 'priya', helper: true, points: 2 },
+      { user_id: 'megan', helper: true, points: 2 },
+    ];
+    await show(house([binsOut(), samsBath({ done_at: at(-1), covered_by: 'priya', claimed: true, crew })], [...snapshot().members, MEGAN]));
+    const body = await openOn('Open a4');
+    const [you, megan] = within(body).getAllByTestId('crew-member');
+    expect(you).toHaveTextContent(/You2 pts$/);
+    expect(megan).toHaveTextContent(/MeganHelped2 pts$/);
+  });
+
+  it('is yours to undo while it is checked', async () => {
+    const claimed = samsBath({ done_at: at(-1), covered_by: 'priya', claimed: true });
+    await show(house([binsOut(), claimed]));
+    const body = await openOn('Open a4');
+    expect(within(body).getByTestId('ticked-line')).toHaveTextContent(/^You ticked this .+, questions close/);
+    await fireEvent.press(within(body).getByRole('button', { name: words('john.row.undo') }));
+    expect(undoCover).toHaveBeenCalledWith('a4');
+  });
+});
+
+describe("a John's History", () => {
+  const move = (overrides: Partial<ActionRow>): ActionRow => ({
+    id: 'm1',
+    kind: 'cover',
+    done_by: 'priya',
+    subject_user_id: 'sam',
+    assignment_id: 'a4',
+    ref: null,
+    data: { name: 'Clean the bath' },
+    created_at: at(-1),
+    undone_at: null,
+    undone_by: null,
+    reach: 'own',
+    ...overrides,
+  });
+
+  it('says what happened to it, newest first, then who it was dealt to', async () => {
+    (loadHistory as jest.Mock).mockResolvedValue(historyItems([move({ id: 'm2', kind: 'flag', done_by: 'sam', created_at: at(-20) }), move({})]));
+    await show(house([binsOut(), samsBath({ done_at: at(-1), covered_by: 'priya', claimed: true })]));
+    const body = await openOn('Open a4');
+    const history = await within(body).findByTestId('john-history');
+    const lines = within(history).getAllByTestId('john-history-line');
+    expect(lines).toHaveLength(3);
+    expect(lines[0]).toHaveTextContent(/^You did Sam’s Clean the bath/);
+    expect(lines[1]).toHaveTextContent(/^Sam flagged Clean the bath/);
+    expect(lines[2]).toHaveTextContent(/^Dealt to Sam/);
+  });
+
+  it("isn't there on a John nobody has touched", async () => {
+    await show(house([binsOut(), samsBath()]));
+    const body = await openOn('Open a4');
+    await waitFor(() => expect(loadHistory).toHaveBeenCalled());
+    expect(within(body).queryByTestId('john-history')).toBeNull();
   });
 });
 

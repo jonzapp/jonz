@@ -1,4 +1,4 @@
-import { cantOptions, coverOffer, firstName, dueInLine, holdable, plannable, swapChoice, type BoardItem, type CantOptions } from '@app/core';
+import { cantOptions, claimOffer, coverOffer, firstName, dueInLine, holdable, plannable, swapChoice, type BoardItem, type CantOptions } from '@app/core';
 import { CameraIcon, CheckIcon, HandIcon, RepeatIcon, ShieldIcon, UsersIcon } from 'lucide-react-native';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -18,6 +18,7 @@ import { useToastIfAny } from '@/components/toast';
 import { Body } from '@/components/text';
 import { useMove } from '@/hooks/use-move';
 import { PhotoTick } from '@/components/john-sheet/photo-tick';
+import { useClaimRoom } from '@/hooks/use-claim-room';
 import { useTick } from '@/hooks/use-tick';
 import { useUndoOffer } from '@/hooks/use-undo-offer';
 import { SPACE, useTheme } from '@/theme';
@@ -340,26 +341,67 @@ function SwapChoice({
 }
 
 /**
- * A housemate's John still to do: whose it is. Once it's overdue past the
- * house's grace, what covering it means and amber "I did this" (with a
- * photo, for a photo John); overdue inside the grace, when that opens.
+ * A housemate's John still to do: whose it is. Before its cover opens, if
+ * it's one you share, that you can say you did it (claims.md): amber "I did
+ * this" (with a photo, for a photo John) and "Done with help", which opens
+ * the roll call; or, once you're two even shares ahead, to leave it for
+ * them. Once it's overdue past the house's grace, what covering it means
+ * and "I did this" as a cover.
  */
-export function TheirsOpen({ item, context }: { item: BoardItem; context: JohnSheetContext }) {
+export function TheirsOpen({ item, context, onRollCall }: { item: BoardItem; context: JohnSheetContext; onRollCall: () => void }) {
   const words = useWords();
   const owner = context.members.find((m) => m.userId === item.userId);
-  const offer = coverOffer(item, viewingOf(context, words));
+  const viewing = viewingOf(context, words);
+  // How far ahead you are is read only for a John you could say you did; till it's read, nothing holds you back (the database checks).
+  const claimable = claimOffer(item, viewing, null).kind !== null;
+  const room = useClaimRoom(context.houseId, claimable);
+  const claim = claimOffer(item, viewing, room.data ?? null);
+  const offer = coverOffer(item, viewing);
   return (
     <SheetLines>
       <View style={styles.owner}>
         <Avatar name={context.nameOf(item.userId)} userId={item.userId} />
         <Body style={styles.shrink}>{words('john.sheet.theirs', { owner: owner ? firstName(owner.name) : words('common.shell.formerHousemate') })}</Body>
       </View>
-      {offer.kind === 'cover' && offer.text ? (
+      {claim.kind === 'claim' && claim.text ? (
+        <Claim item={item} context={context} body={claim.text} onRollCall={onRollCall} />
+      ) : claim.text ? (
+        <Body testID="claim-cap">{claim.text}</Body>
+      ) : offer.kind === 'cover' && offer.text ? (
         <Cover item={item} context={context} body={offer.text} />
       ) : offer.text ? (
         <Body testID="cover-soon">{offer.text}</Body>
       ) : null}
     </SheetLines>
+  );
+}
+
+/**
+ * Saying you did a housemate's John before its cover opens: what it means,
+ * the sheet's one amber, as ticking your own looks, then "Done with help".
+ */
+function Claim({ item, context, body, onRollCall }: { item: BoardItem; context: JohnSheetContext; body: string; onRollCall: () => void }) {
+  const words = useWords();
+  const tick = useTick(context.houseId, item.id, { claimFor: item.userId });
+  return (
+    <>
+      <Body testID="claim-body">{body}</Body>
+      {item.needsPhoto ? (
+        <PhotoTick tick={tick} label={words('john.sheet.coverPhoto')} testID="sheet-claim" />
+      ) : (
+        <Button
+          icon={CheckIcon}
+          label={words('john.sheet.coverIt')}
+          busy={tick.waiting === 'tick'}
+          busyLabel={tick.busyLabel}
+          disabled={tick.held('tick')}
+          onPress={() => void tick.tick()}
+          testID="sheet-claim"
+        />
+      )}
+      <Button variant="ghost" icon={UsersIcon} label={words('john.crew.withHelp')} disabled={tick.waiting !== null} onPress={onRollCall} testID="claim-with-help" />
+      {tick.problem ? <Alert message={tick.problem} /> : null}
+    </>
   );
 }
 

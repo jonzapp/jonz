@@ -283,6 +283,16 @@ describe("buildWeekBoard", () => {
     expect(shut.items[0].needsPhoto).toBe(false);
   });
 
+  it("says a John done in its holder's place before its cover opened is claimed, and one after it covered", () => {
+    const [claimed, covered] = board([
+      john("claimed", { user_id: YOU, covered_by: ME, claimed: true, due_at: at(-1), done_at: at(-2) }),
+      john("covered", { user_id: YOU, covered_by: ME, due_at: at(-6), done_at: at(-1) }),
+    ]).items.sort((a, b) => a.name.localeCompare(b.name));
+    expect(claimed).toMatchObject({ status: "claimed", claimed: true, coveredBy: ME });
+    expect(covered.status).toBe("covered");
+    expect(covered.claimed).toBeUndefined();
+  });
+
   it("gives every John its live status, in due order", () => {
     const items = board([
       john("later", { due_at: at(48) }),

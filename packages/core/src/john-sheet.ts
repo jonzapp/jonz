@@ -4,15 +4,17 @@ import { isOpen } from "./board-views";
 import { type BoardItem, type DisputeView, type WeekBoard } from "./board";
 import { andNames } from "./crew";
 import type { HouseRules } from "./domain";
-import { dateIn, dueInLine, firstName, pointsLabel, relative, sinceLabel, statusLabel, STATUS_MARK } from "./format";
+import { dateIn, dueInLine, dueLabel, firstName, pointsLabel, relative, sinceLabel, statusLabel, STATUS_MARK } from "./format";
+import { actionLine, type HistoryItem } from "./history";
 import { johnKind, questionsLine } from "./john-row";
 import { formatMoney } from "./money";
-import { canCover, coverOpensAt, OK_WAIT_HOURS, okStandsAt } from "./outcome";
+import { canClaim, canCover, coverOpensAt, OK_WAIT_HOURS, okStandsAt } from "./outcome";
 import { oftenWords } from "./repeat";
 import { called, firstNameIn, forfeits, overdueCost, SETTLED, tickerOf, type Person } from "./today-parts";
 import type { Viewing } from "./viewing";
 import type { Words } from "./words-for";
 import { localDate } from "./week";
+import { whoseOf } from "./word-keys";
 import { clocksDiffer } from "./zones";
 
 // The John sheet and the cards beside it: a vote, a parent's OK, a
@@ -210,7 +212,7 @@ export function tickedLine(item: BoardItem, { people, viewerId, now, zone, words
   const who = ticker === viewerId ? words('john.sheet.you') : firstNameIn(people, ticker, words);
   const whom = item.userId === viewerId ? words('john.sheet.byYou') : firstNameIn(people, item.userId, words);
   const ticked = item.doneAt
-    ? words(item.coveredBy ? 'john.sheet.covered' : 'john.sheet.ticked', { who, when: tickedAt(item.doneAt, now, zone, words) })
+    ? words(item.coveredBy && !item.claimed ? 'john.sheet.covered' : 'john.sheet.ticked', { who, when: tickedAt(item.doneAt, now, zone, words) })
     : item.absentAt
       ? words('john.crew.without', { who, when: tickedAt(item.absentAt, now, zone, words), whom })
       : null;
@@ -294,6 +296,94 @@ export function coverOffer(item: BoardItem, { people, viewerId, rules, now, zone
     return { kind: "soon", text: words('john.sheet.coverSoon', { owner: upperFirst(owner), when: dueInLine(opens, now, zone, words) }) };
   }
   return { kind: null, text: null };
+}
+
+/** What the John sheet says and offers on a housemate's John you might say you did. */
+export interface ClaimOffer {
+  /** "claim": I did this and Done with help; "cap": you're too far ahead to; null: not yours to claim. */
+  kind: "claim" | "cap" | null;
+  text: string | null;
+}
+
+/**
+ * Who shares a John, as the deal weighed it (everyone it could have gone
+ * to, home or away); null when its deal didn't say (a flag, or one dealt
+ * before the deal kept it), so the house shares it.
+ */
+export function sharersOf(item: Pick<BoardItem, "dealt">): string[] | null {
+  if (!item.dealt) return null;
+  return [...new Set([...item.dealt.weighed.map((w) => w.userId), ...item.dealt.away, item.dealt.to])];
+}
+
+/**
+ * On a housemate's open John before its cover opens (docs/specs/claims.md):
+ * "Did it for Sam? Say so and its 2 pts are yours. Sam isn’t blamed.",
+ * with I did this and Done with help; once you're two even shares ahead
+ * (`room`, from claim_room, 0 or less), to leave it for them. Nothing on
+ * your own, one done together, a flag, a group's John you're not in, or
+ * once its cover opens. `room` null: no cap to say (no week on).
+ */
+export function claimOffer(item: BoardItem, { people, viewerId, rules, now, words }: Viewing, room: number | null): ClaimOffer {
+  const sharers = sharersOf(item);
+  const together = (item.together?.length ?? 0) > 1;
+  const open = item.status === "upcoming" || item.status === "due-soon" || item.status === "overdue";
+  if (!open || together || (item.groupName && sharers && !sharers.includes(viewerId))) return { kind: null, text: null };
+  if (!canClaim(item, { userId: viewerId, now, graceHours: rules.coverGraceHours })) return { kind: null, text: null };
+  const owner = upperFirst(called(people, item.userId, words));
+  if (room !== null && room <= 0) return { kind: "cap", text: words('john.sheet.claimCap', { owner }) };
+  return { kind: "claim", text: words('john.sheet.claimBody', { owner, points: pointsLabel(item.points, words) }) };
+}
+
+/** One line of a John's History on its sheet: what happened, and when. */
+export interface JohnHistoryLine {
+  id: string;
+  title: string;
+  meta: string;
+}
+
+/**
+ * A John's History on its sheet, newest first: every move about it that
+ * the house's history holds (a tick, a cover or a claim, a swap, a skip, a
+ * question, a vote) among the house's `moves`, said as History says it,
+ * an undone one marked so; then who it was dealt to (before any swap), on
+ * the day its week began (`dealtOn`; null leaves the day off, for a John
+ * carried from last week).
+ */
+export function johnHistory(
+  item: BoardItem,
+  { moves, dealtOn }: { moves: readonly HistoryItem[]; dealtOn: Date | null },
+  { people, viewerId, rules, now, zone, words }: Viewing,
+): JohnHistoryLine[] {
+  const name = (id: string | null) => (id === viewerId ? words('wall.feed.you') : firstNameIn(people, id, words));
+  const opens = coverOpensAt(item.dueAt, rules.coverGraceHours, item.closesAt);
+  const lines = moves
+    .filter((m) => m.assignmentId === item.id || (m.kind === "swap" && m.ref === item.id))
+    .sort((a, b) => b.at.getTime() - a.at.getTime())
+    .map((m) => {
+      const who = name(m.actor);
+      // The database writes a claim down as a cover (claims.md): one before its cover opened was a claim, said as the Wall says it.
+      const claim = m.kind === "cover" && m.at < opens;
+      const title = claim
+        ? words('wall.feed.claimed', { who, you: m.actor === viewerId, whose: whoseOf(name(m.subject), words), john: item.name })
+        : actionLine(m.kind, m.data, who, name(m.subject), rules.currency, words);
+      const when = dueLabel(m.at, now, zone, words);
+      return { id: m.id, title, meta: taken(m, item) ? words('john.sheet.historyUndone', { when }) : when };
+    });
+  // Who the deal gave it to, before any swap.
+  const to = item.dealt?.to ?? item.userId;
+  const dealt = { id: `dealt-${item.id}`, title: words('john.sheet.dealtTo', { owner: called(people, to, words) }), meta: dealtOn ? dateIn(dealtOn, "weekdayDayMonth", zone, words) : "" };
+  return [...lines, dealt];
+}
+
+/**
+ * Whether a move no longer stands: undone from History, or a tick or cover
+ * its John's own Undo took back (or a dispute struck), which leaves the
+ * John's tick time different from the one the move kept.
+ */
+function taken(m: HistoryItem, item: Pick<BoardItem, "doneAt">): boolean {
+  if (m.undoneAt) return true;
+  if ((m.kind !== "tick" && m.kind !== "cover") || typeof m.data.done_at !== "string") return false;
+  return item.doneAt?.getTime() !== new Date(m.data.done_at).getTime();
 }
 
 /** Needs you's title for a John you could cover: "Cover Sam’s Bins". */
