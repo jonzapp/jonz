@@ -211,6 +211,8 @@ export type AssignmentRow = Pick<
   job_id?: string | null;
   /** When a roll call left its holder off, when read. */
   absent_at?: string | null;
+  /** Done by covered_by before its cover opened (claims.md), when read. */
+  claimed?: boolean;
   /** Who did it, on the place a roll call was ticked from (`crew(user_id, is_helper, points)`), when read. */
   crew?: CrewRow[] | null;
   /** When its holder planned to do it (Plan it), when read. */
@@ -273,6 +275,8 @@ export interface BoardItem {
   photoPath: string | null;
   /** The housemate who covered it, when it was done by someone other than `userId`. */
   coveredBy: string | null;
+  /** Done by `coveredBy` before its cover opened, so `userId` isn't blamed (claims.md). */
+  claimed?: boolean;
   outcome: Outcome | null;
   status: LiveStatus;
   /** When a tick in the dispute window stands, if nothing changes; null while it waits for a parent's OK. */
@@ -369,6 +373,9 @@ interface BoardSetting {
 }
 
 /** One John on the board, from its row: its live status, its dispute and who it's done with. */
+/** Done in its holder's place before its cover opened (claims.md). */
+const claimedRow = (a: AssignmentRow) => a.claimed === true && a.covered_by !== null;
+
 function boardItem(a: AssignmentRow, at: BoardSetting): BoardItem {
   const { input, week } = at;
   const job = jobKey({ id: a.id, jobId: a.job_id });
@@ -391,7 +398,7 @@ function boardItem(a: AssignmentRow, at: BoardSetting): BoardItem {
     closesAt: a.closes_at ? new Date(a.closes_at) : null,
     absentAt,
   };
-  const status = liveStatus({ ...facts, outcome, coveredBy: a.covered_by }, input.now, input.disputeHours);
+  const status = liveStatus({ ...facts, outcome, coveredBy: a.covered_by, claimed: claimedRow(a) }, input.now, input.disputeHours);
   const checkedFrom = doneAt ?? absentAt;
   return {
     id: a.id,
@@ -408,6 +415,7 @@ function boardItem(a: AssignmentRow, at: BoardSetting): BoardItem {
     doneAt,
     photoPath: a.photo_path,
     coveredBy: a.covered_by,
+    ...(claimedRow(a) ? { claimed: true } : {}),
     outcome,
     status,
     standsAt: checkedFrom && !outcome && !facts.awaitsOk ? standsAt(checkedFrom, input.disputeHours) : null,

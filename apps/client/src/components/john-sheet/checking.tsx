@@ -83,8 +83,8 @@ export function TheirsChecking({ item, context }: { item: BoardItem; context: Jo
     <SheetLines>
       <Body testID="ticked-line">{tickedLine(item, viewingOf(context, words))}</Body>
       {item.coveredBy && item.userId === context.userId ? (
-        // A housemate covered your John: the rest of the house checks the cover, not you.
-        <Body testID="cover-of-yours">{words('john.sheet.coverOfYours', { name: context.nameOf(item.coveredBy) })}</Body>
+        // A housemate covered your John, or did it for you: the rest of the house checks it, not you.
+        <Body testID="cover-of-yours">{words(item.claimed ? 'john.sheet.claimOfYours' : 'john.sheet.coverOfYours', { name: context.nameOf(item.coveredBy) })}</Body>
       ) : disputing ? (
         <DisputeForm houseId={context.houseId} assignmentId={item.id} />
       ) : (

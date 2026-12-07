@@ -8,7 +8,7 @@ Nobody may claim once they're two weeks of an even share ahead of the people at 
 
 Glyn picked this package on 7 December 2026 ("This looks great"). The fairness lab (`docs/specs/fairness-lab.md`, `packages/core/src/steady-claims.ts`) showed claims stay fair only with the cap: with no cap, an early riser ends 68 points ahead at worst 1 in 20 houses and the deal can't pay it back.
 
-This is part 2 of the build. It changes the database and the engine only. The John sheet's buttons, its history and the "Not dealt that week" fold are part 3. Doing a John early as its next turn, and admins changing anyone's entry, come after.
+Part 2 of the build changed the database and the engine. Part 3 puts it on the John sheet: the buttons, the cap's sentence and the John's History. The "Not dealt that week" fold, doing a John early as its next turn, Wall posts opening past Johns, and admins changing anyone's entry come after.
 
 ## Inputs and outputs
 
@@ -44,6 +44,17 @@ A claim is done in its holder's place, as a cover is, so it reuses `assignments.
 - Words: the status is "Done by someone else"; the Wall says "Megan did Tom's Bins"; the holder is told "Bins was done for you" with why it doesn't count against them.
 - A question's voters leave out the claimer and the holder, as for a cover.
 
+## The John sheet (part 3)
+
+On a housemate's open John, before its cover opens, the sheet says whose it is, then (`claimOffer` in `packages/core/src/john-sheet.ts`):
+
+- "Did it for Sam? Say so and its 2 pts are yours. Sam isn’t blamed.", amber **I did this** (with a photo, for a photo John) and **Done with help**.
+- Done with help opens the roll call, "Who did it?": you first and locked, the holder ticked as having helped, "Add someone who helped" (only whoever shares a group's John), the split, Mark done and Cancel. Left ticked, the holder's own John is done with help; unticked, the holder "Didn’t help, and isn’t blamed" and it's a claim.
+- Once `claim_room` says 0 or less: "You’re well ahead of the house, so leave this one for Sam. You can do other people’s Johns again once you’re back within two weeks of everyone." `claim_room` is read only when the sheet could offer a claim; until it's read, the buttons show and the database decides.
+- Nothing on your own John, one done together, a flag, a group's John you don't share, or one already done. After the grace, the cover as before.
+- Claimed and being checked: "You ticked this at 18:12, questions close tomorrow 18:12" and Undo (`undo_cover`) for whoever did it; its holder reads "Sam did this for you, so you’re not blamed. The rest of the house checks it, not you." "Who did it" marks the others as having helped, not whoever said so.
+- History, on every John once anything has happened to it (`johnHistory`): each move about it from `house_history`, newest first, said as the Wall says it ("You did Sam’s Bins out"; a cover before its cover opened is a claim), one taken back marked "undone", then "Dealt to Sam" on the day its week began (who the deal gave it to, before any swap).
+
 ## Edge cases
 
 - Two housemates claim the same John at once: the row is locked, so the second gets `already_done`.
@@ -54,10 +65,11 @@ A claim is done in its holder's place, as a cover is, so it reuses `assignments.
 
 ## Platforms
 
-The same on every platform: this part has no screen.
+The same on every platform: the John sheet is one component for the phone apps and the web, a sheet on a phone and a dialog on a laptop.
 
 ## Done when
 
 - [x] Database tests (pretend clock): a claim, a claim with help, each refusal, the cap, undo, settle, balances and the streak (`apps/api/tests/db/claims.test.ts`).
 - [x] Engine tests for the `claimed` outcome, points, streak, record, words and the Wall.
 - [x] `npm run db:standards`, `npm run code:standards`, the registry and the OpenAPI diff pass.
+- [x] Part 3: core tests for the offer, the cap and the History (`today.test.ts`), the sheet's tests (`john-sheet.test.tsx`), and the e2e claim, undo and Done with help from the board (`client-week.spec.ts`).

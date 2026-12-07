@@ -23,6 +23,7 @@ import { ChangeResult } from './change-result';
 import { TheirsChecking, YoursChecking } from './checking';
 import { TheirsOpen, YoursOpen } from './open';
 import { FlagPart } from './flag';
+import { HistoryPart } from './history';
 import { CrewPart, RollCall } from './roll-call';
 import { Settled } from './settled';
 import { PostReactions } from './reactions';
@@ -74,14 +75,16 @@ export interface JohnSheetContext {
  * The John sheet's content for one John, live: its header, then what can
  * be done with it from here, by whose it is and where it has got to (core's
  * johnSheetMode). Yours and open: the tick, and "If you can't" while you
- * hold a token. Being checked: when it stands, and Undo for yours or
+ * hold a token. A housemate's, open: whose it is, and saying you did it
+ * before it can be covered, or covering it after. Being checked: when it stands, and Undo for yours or
  * Dispute for a housemate's, under its photo if it has one. Then Undo for
  * any other move about it that can still be taken back (undo.tsx). Disputed: the reason, the tally and the vote.
  * Settled: the photo, if it had one (the header says what happened). An
  * open flag: Remove flag, for whoever raised it or an admin. A John
  * done together, or with help, says who's on it (crew.ts); ticking one is
- * its roll call, "Who did it?", in place of the rest. Then, whatever its
- * state, an admin's "Fix the result", the Wall post's reactions when it
+ * its roll call, "Who did it?", in place of the rest, as is saying you
+ * did a housemate's with help. Its History, once anything has happened to
+ * it (history.tsx). Then, whatever its state, an admin's "Fix the result", the Wall post's reactions when it
  * was opened from one (reactions.tsx), and "Why?": why it's whose it is, and
  * what's at stake.
  */
@@ -89,7 +92,7 @@ export function JohnSheetBody({ item, context }: { item: BoardItem; context: Joh
   const mode = johnSheetMode(item, context.userId);
   // "Who did it?" takes over the content until it's sent or cancelled; once sent, the John is being checked.
   const [rollCalling, setRollCalling] = useState(false);
-  const calling = rollCalling && mode === 'yours-open';
+  const calling = rollCalling && (mode === 'yours-open' || mode === 'theirs-open');
   return (
     <View testID="john-sheet-body">
       <JohnSheetHeader item={item} context={context} />
@@ -101,6 +104,7 @@ export function JohnSheetBody({ item, context }: { item: BoardItem; context: Joh
           <UndoPart item={item} context={context} />
           <FlagPart item={item} context={context} />
           <CrewPart item={item} context={context} />
+          <HistoryPart item={item} context={context} />
           <ChangeResult item={item} context={context} />
           <PostReactions context={context} />
         </>
@@ -115,7 +119,7 @@ function ModeContent({ item, context, onRollCall }: { item: BoardItem; context: 
     case 'yours-open':
       return <YoursOpen item={item} context={context} onRollCall={onRollCall} />;
     case 'theirs-open':
-      return <TheirsOpen item={item} context={context} />;
+      return <TheirsOpen item={item} context={context} onRollCall={onRollCall} />;
     // Being checked: its photo first, what anyone deciding whether to dispute it needs to see.
     case 'yours-checking':
       return (

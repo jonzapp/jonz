@@ -242,8 +242,10 @@
 
 ## One move, one place
 
-Every John action (tick, photo, undo, immunity, swap, dispute, vote) lives in
-the John sheet, opened by tapping that John anywhere. (Focus, #17)
+Every John action (tick, photo, undo, immunity, swap, dispute, vote, saying
+you did a housemate's John) lives in the John sheet, opened by tapping that
+John anywhere. (Focus, #17) What has happened to a John is said there too,
+in its History, once anything has. (Claims, 2026-12-07)
 
 ## State and focus
 

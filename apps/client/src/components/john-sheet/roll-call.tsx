@@ -1,4 +1,4 @@
-import { firstName, jobPlaces, pointsLabel, rollCallPlace, rollCallPlan, rollCallStart, shareLabel, type BoardItem } from '@app/core';
+import { firstName, jobPlaces, pointsLabel, rollCallPlace, rollCallPlan, rollCallStart, shareLabel, sharersOf, type BoardItem } from '@app/core';
 import { CheckIcon, PlusIcon } from 'lucide-react-native';
 import { useState } from 'react';
 
@@ -25,18 +25,26 @@ import { useWords } from '@/hooks/use-words';
  * ("Counts as a miss for Sam"). "Add someone who helped" lists the rest of
  * the house to add. Under the list, how the points split ("12 pts ÷ 3,
  * 4 pts each"), then Mark done (with a photo, for a photo John) and Cancel.
+ * On a housemate's John (saying you did it with help, claims.md) its holder
+ * starts ticked as having helped, which makes it theirs done with help;
+ * untick them and it's yours (and your helpers'), and they aren't blamed.
+ * Helpers then come from whoever shares it.
  */
 export function RollCall({ item, context, onCancel }: { item: BoardItem; context: JohnSheetContext; onCancel: () => void }) {
   const words = useWords();
   const places = jobPlaces(item, context.board.items).map(rollCallPlace);
+  const claim = item.userId !== context.userId;
   const [holders] = useState(() => rollCallStart(places, context.userId));
   const [helpers, setHelpers] = useState<string[]>([]);
   const [off, setOff] = useState<string[]>([]);
   const [adding, setAdding] = useState(false);
   const crew = [...holders, ...helpers].filter((id) => !off.includes(id));
   const plan = rollCallPlan(places, crew);
-  const tick = useTick(context.houseId, item.id, { crew });
-  const others = context.members.filter((m) => !holders.includes(m.userId) && !helpers.includes(m.userId));
+  const tick = useTick(context.houseId, item.id, { crew, claimFor: claim ? item.userId : undefined });
+  const sharers = claim && item.groupName ? sharersOf(item) : null;
+  const others = context.members.filter(
+    (m) => !holders.includes(m.userId) && !helpers.includes(m.userId) && (!sharers || sharers.includes(m.userId)),
+  );
   const name = (id: string) => (id === context.userId ? words('john.sheet.you') : context.nameOf(id));
 
   const toggle = (id: string) => setOff((was) => (was.includes(id) ? was.filter((x) => x !== id) : [...was, id]));
@@ -61,7 +69,7 @@ export function RollCall({ item, context, onCancel }: { item: BoardItem; context
                 role="checkbox"
                 leading={<Avatar name={context.nameOf(id)} me={you} />}
                 label={name(id)}
-                meta={you ? words('john.crew.youDidIt') : on ? undefined : words('john.crew.leftOff', { name: firstName(context.nameOf(id)) })}
+                meta={you ? words('john.crew.youDidIt') : claim ? words(on ? 'john.crew.helped' : 'john.crew.notBlamed') : on ? undefined : words('john.crew.leftOff', { name: firstName(context.nameOf(id)) })}
                 checked={on}
                 // Whoever ticks it did it: you can't leave yourself off.
                 disabled={you}
@@ -144,8 +152,9 @@ export function RollCall({ item, context, onCancel }: { item: BoardItem; context
 /**
  * Who's on a John done together, or with help: before its roll call, "On
  * it" (everyone with a place in it, and where their place has got to);
- * once ticked, "Who did it", each with their share, helpers marked, and
- * anyone left off as not there. Nothing on a John done by one alone.
+ * once ticked, "Who did it", each with their share, helpers marked (not
+ * whoever said they did a housemate's John), and anyone left off as not
+ * there. Nothing on a John done by one alone.
  */
 export function CrewPart({ item, context }: { item: BoardItem; context: JohnSheetContext }) {
   const words = useWords();
@@ -179,7 +188,8 @@ export function CrewPart({ item, context }: { item: BoardItem; context: JohnShee
             key={c.userId}
             leading={avatar(c.userId)}
             title={name(c.userId)}
-            meta={c.isHelper ? words('john.crew.helped') : undefined}
+            // Who said they did someone else's John did it; the rest helped them (claims.md).
+            meta={c.isHelper && !(item.claimed && c.userId === item.coveredBy) ? words('john.crew.helped') : undefined}
             trailing={shareLabel(c.points, words)}
             testID="crew-member"
           />

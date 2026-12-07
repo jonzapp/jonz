@@ -88,3 +88,56 @@ test("dispute a housemate's tick from the board, and the house of two decides wh
   const { data: struck } = await admin().from("disputes").select("resolution").eq("house_id", houseId);
   expect(struck).toEqual([{ resolution: "upheld" }]);
 });
+
+// Anyone who shares a John can say they did it before it can be covered
+// (docs/specs/claims.md): its points are theirs and its holder isn't blamed;
+// with its holder ticked as having helped, it's the holder's own John done
+// with help. Either way its History, on its sheet, says what happened.
+test("say you did a housemate's John from the board, then that they helped, and see it in its History", async ({ browser }) => {
+  const avaContext = await browser.newContext();
+  const benContext = await browser.newContext();
+  const { userId, houseId, housemateIds } = await dealtHouseInClient(
+    avaContext,
+    "Ava Claim",
+    "Flat 22",
+    [
+      { name: "Bins out", preset: "bins" },
+      { name: "Wipe the hob", preset: "kitchen" },
+    ],
+    [{ context: benContext, name: "Ben Claim" }],
+  );
+  made.push(userId, ...housemateIds);
+  const benId = housemateIds[0];
+  const { data: bens } = await admin().from("assignments").select("id, name").eq("house_id", houseId).eq("user_id", benId);
+  expect(bens).toHaveLength(1);
+  const benJohn = bens![0];
+
+  // Ava opens Ben's John from the board: she can say she did it.
+  const ava = await avaContext.newPage();
+  await ava.goto("/week");
+  await onBoard(ava, benJohn.name).getByRole("button", { name: benJohn.name }).click();
+  const sheet = ava.getByTestId("john-sheet");
+  await expect(sheet.getByTestId("claim-body")).toHaveText(words('john.sheet.claimBody', { owner: "Ben", points: "2 pts" }));
+  await sheet.getByTestId("sheet-claim").click();
+
+  // It's hers, being checked, and Ben isn't blamed.
+  await expect(sheet.getByTestId("ticked-line")).toContainText(words('john.sheet.ticked', { who: words('john.sheet.you'), when: "" }).trim());
+  const { data: claimed } = await admin().from("assignments").select("claimed, covered_by").eq("id", benJohn.id).single();
+  expect(claimed).toEqual({ claimed: true, covered_by: userId });
+  const history = sheet.getByTestId("john-history").getByTestId("john-history-line");
+  await expect(history.first()).toContainText(`You did Ben’s ${benJohn.name}`);
+  await expect(history.last()).toContainText("Dealt to Ben");
+
+  // She takes it back, and says it again with Ben as having helped: his John, done with help.
+  await sheet.getByTestId("sheet-undo").click();
+  await sheet.getByTestId("claim-with-help").click();
+  await expect(sheet.getByTestId("roll-call-split")).toHaveText("2 pts ÷ 2, 1 pt each");
+  await sheet.getByTestId("roll-call-done").click();
+  await expect(sheet.getByTestId("crew-part").getByTestId("crew-member")).toHaveCount(2);
+  const { data: helped } = await admin().from("assignments").select("claimed, covered_by, done_at").eq("id", benJohn.id).single();
+  expect(helped).toMatchObject({ claimed: false, covered_by: null, done_at: expect.any(String) });
+  const { data: crew } = await admin().from("crew_members").select("user_id, is_helper").eq("assignment_id", benJohn.id);
+  expect(crew).toEqual(expect.arrayContaining([{ user_id: benId, is_helper: false }, { user_id: userId, is_helper: true }]));
+  await expect(history.nth(1)).toContainText(`You did Ben’s ${benJohn.name}`);
+  await expect(history.nth(1)).toContainText("undone");
+});
