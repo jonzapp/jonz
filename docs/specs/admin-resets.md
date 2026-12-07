@@ -14,7 +14,7 @@ keeps one admin (the database checks). The only admin leaves from House by
 picking who looks after the house: "Make Sam admin and leave" is one step
 (`hand_over`).
 
-## The six resets
+## The seven resets
 
 | Reset | Where | What it does |
 | --- | --- | --- |
@@ -24,6 +24,7 @@ picking who looks after the house: "Make Sam admin and leave" is one step
 | Re-deal this week | Week ••• | As reset, then the week is dealt again from the list as it is now. Allowed after ticks now. Only this week. |
 | Skip this week | Week ••• | The week counts for nothing: no shares, no credit, no forfeits. Whatever wasn't done is let off. Streaks neither grow nor break. The Track record shows it grey. |
 | Let everyone off a month | Stake history | The month's forfeits go. Marks stay; the month is labelled "Let off". |
+| Change who did a John | John sheet › Admin › Change who did it | Who did it, from the whole house, until its month's money is split (refused after, `month_shared`). Points split between them; without its holder, a claim before its cover opened, a cover after (the holder's miss and forfeit). When it was done stays. Not on the admin's own (docs/specs/claims.md, "Changing who did it"). |
 
 To take the whole house back to before its first deal, see
 `docs/specs/house-reset.md` (Reset history and Reset everything, in House

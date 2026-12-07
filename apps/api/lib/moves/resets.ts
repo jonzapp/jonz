@@ -92,7 +92,7 @@ export async function resetHouse(
     }
   }
 
-  const target = { week: request.week, user: request.user, assignment: request.assignment, outcome: request.outcome, month: request.month };
+  const target = { week: request.week, user: request.user, assignment: request.assignment, outcome: request.outcome, month: request.month, crew: request.crew };
   const { data, error } = await admin.rpc("admin_reset", {
     p_actor: caller.userId,
     p_house: request.houseId,
@@ -120,20 +120,29 @@ export async function resetHouse(
 }
 
 /**
- * An admin can't change their own result (a John of theirs, or one they
- * covered) or reset their own week: another admin does, or the house
- * questions it. Someone alone in a house still can, as nobody else could.
+ * An admin can't change their own result (a John of theirs, one they
+ * covered or helped with, or who did one to take them in) or reset their
+ * own week: another admin does, or the house questions it. Someone alone
+ * in a house still can, as nobody else could.
  */
 async function ownResult(caller: Caller, request: ResetRequest): Promise<Refusal | null> {
   let mine = false;
-  if (request.kind === "result" && request.assignment) {
+  if ((request.kind === "result" || request.kind === "crew") && request.assignment) {
     const { data: a } = await caller.db
       .from("assignments")
-      .select("user_id, covered_by")
+      .select("id, job_id, user_id, covered_by")
       .eq("id", request.assignment)
       .eq("house_id", request.houseId)
       .maybeSingle();
     mine = !!a && (a.user_id === caller.userId || a.covered_by === caller.userId);
+    if (a && !mine && request.kind === "crew") {
+      const { count } = await caller.db
+        .from("crew_members")
+        .select("user_id", { count: "exact", head: true })
+        .eq("job_id", a.job_id ?? a.id)
+        .eq("user_id", caller.userId);
+      mine = (count ?? 0) > 0 || (request.crew ?? []).includes(caller.userId);
+    }
   } else if (request.kind === "person_week") {
     mine = request.user === caller.userId;
   }

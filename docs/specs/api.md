@@ -84,6 +84,10 @@ when the executor's check is taken away.
     `keepsDay`, `isHelper`, `upholds`, `targetId`, `reminderCount`,
     `immunityTokenCount`, `swapTokenCount`, `wantsReminders` (and `Checks`,
     `Flags`, `Deal`), `peopleCount` and `wallCount` (Glyn, 2026-12-07).
+  - A reset may be a new kind: `kind` in `reset_house`'s preview and in Ask
+    Jonz's Resets card can gain a value, as `crew` (an admin changing who
+    did a John) did. A caller shows a kind it doesn't know as a reset
+    (Glyn, 2026-12-07).
 - **The OpenAPI document.** It is OpenAPI 3.1, built from the operations
   themselves and served at `/v1/openapi.json`.
 - **Retiring an operation.** It gets `Deprecation` (RFC 9745) and `Sunset`

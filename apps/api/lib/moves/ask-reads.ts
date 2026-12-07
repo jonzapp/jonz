@@ -157,8 +157,8 @@ const readHistory = (at: Reading): HouseReads["history"] => async () => {
   const { caller, houseId, ctx, nameOf, when } = at;
   const { data: rows } = await caller.db.rpc("house_history", { p_house: houseId, p_limit: 40 });
   const lines = historyItems(rows ?? []).map((item) => {
-    const who = item.actor === caller.userId ? "You" : nameOf(item.actor);
-    return `${when(item.at.toISOString())}: ${actionLine(item.kind, item.data, who, nameOf(item.subject), ctx.rules.currency, wordsFor("en", houseKind(ctx.house.kind)))}${item.undoneAt ? " (undone)" : ""}, ref ${askRef(item.id)}`;
+    const line = actionLine(item, { nameOf: (id) => (id === caller.userId ? "You" : nameOf(id)), currency: ctx.rules.currency, words: wordsFor("en", houseKind(ctx.house.kind)) });
+    return `${when(item.at.toISOString())}: ${line}${item.undoneAt ? " (undone)" : ""}, ref ${askRef(item.id)}`;
   });
   return lines.join("\n") || "Nothing in History yet.";
 };

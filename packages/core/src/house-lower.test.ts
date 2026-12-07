@@ -725,3 +725,19 @@ describe("wallFeedRow for a cover", () => {
     expect(row({ kind: "covered", user_id: "megan", data: { name: "Oven", for: "tom", claimed: true, early: true } }).detail).toBe("Done early");
   });
 });
+
+describe("wallFeedRow for a change to who did a John (claims.md, last part)", () => {
+  const crew = (who: string, data: Record<string, unknown>) => row({ kind: "crew", user_id: who, data: { name: "Bins", for: "tom", ...data } });
+
+  it("says who helped, who came off, and whom someone added or took off", () => {
+    expect(crew("megan", { how: "joined", added: ["megan"], crew: ["tom", "megan"] }).title).toBe("Megan helped with Tom’s Bins");
+    expect(crew("sam", { how: "left", removed: ["sam"], crew: ["tom"] }).title).toBe("You came off Tom’s Bins");
+    expect(crew("tom", { how: "added", added: ["megan", "sam"], crew: ["tom", "megan", "sam"] }).title).toBe("Tom added Megan and you to Bins");
+    expect(crew("tom", { how: "removed", removed: ["megan"], crew: ["tom"] }).title).toBe("Tom took Megan off Bins");
+    expect(crew("tom", { how: "changed", crew: ["tom"] }).title).toBe("Tom changed who helped with Bins");
+  });
+
+  it("says who did it now", () => {
+    expect(crew("megan", { how: "joined", added: ["megan"], crew: ["tom", "megan"] }).detail).toBe("Done by Tom and Megan");
+  });
+});

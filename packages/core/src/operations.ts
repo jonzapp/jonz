@@ -219,6 +219,7 @@ export const OPERATIONS = {
   // --- A house: anyone in it ------------------------------------------------------------------
   claim_john: op({ about: "Say you did someone else's John, alone or with help, before it can be covered", scope: "house", effect: "write", guard: perm("ticks:write_own"), rpc: { name: "claim_john" }, entitlement: "photos", entitlementWhen: "photoPath" }),
   claim_next_turn: op({ about: "Say you did a John nobody was dealt in a week: it counts as its next turn, or as done early", scope: "house", effect: "write", guard: perm("ticks:write_own"), rpc: { name: "claim_next_turn" }, entitlement: "photos", entitlementWhen: "photoPath" }),
+  change_crew: op({ about: "Change who did a John while it's being checked: add yourself if you helped, take yourself off, or on your own tick add or take off who helped", scope: "house", effect: "write", guard: perm("ticks:write_own"), rpc: { name: "change_crew" }, server: true }),
   claim_room: op({ about: "Points you may still claim this week, before you're two even shares ahead of the people at home", scope: "house", effect: "read", guard: perm("weeks:read"), rpc: { name: "claim_room" } }),
   cover_john: op({ about: "Do someone else's overdue John", scope: "house", effect: "write", guard: perm("swaps:write_own"), rpc: { name: "cover_john" }, entitlement: "photos", entitlementWhen: "photoPath" }),
   hold_cover: op({ about: "Say you're on someone else's overdue John", scope: "house", effect: "write", guard: perm("swaps:write_own"), rpc: { name: "hold_cover" } }),

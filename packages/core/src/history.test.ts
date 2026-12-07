@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   actionLine,
   historyItems,
+  type ActionKind,
   type ActionRow,
   undoable,
   undoableOn,
@@ -48,8 +49,9 @@ describe("historyItems", () => {
 });
 
 describe("actionLine", () => {
-  const say = (kind: Parameters<typeof actionLine>[0], data: Record<string, unknown>, who = "Ben", subject = "Ben") =>
-    actionLine(kind, data, who, subject, "GBP", words);
+  // Each person stands for themselves here: their id is their name.
+  const say = (kind: ActionKind, data: Record<string, unknown>, who = "Ben", subject = "Ben") =>
+    actionLine({ kind, data, actor: who, subject }, { nameOf: (id) => id ?? "Someone", currency: "GBP", words });
 
   it("says each move", () => {
     expect(say("tick", { name: "Bins" })).toBe("Ben ticked Bins");
@@ -65,8 +67,16 @@ describe("actionLine", () => {
     expect(say("away", { starts_on: "2026-11-02", ends_on: "2026-11-04" }, "Cal")).toMatch(/^Cal booked time away, /);
     expect(say("role", { from: "member", to: "admin" }, "You", "Cal")).toBe("You made Cal an admin");
     expect(say("role", { from: "admin", to: "member" }, "Cal", "You")).toBe("Cal made you a housemate");
-    expect(actionLine("role", { to: "admin" }, "You", "Cal", "GBP", wordsFor("en", "family"))).toBe("You made Cal a parent");
+    expect(actionLine({ kind: "role", data: { to: "admin" }, actor: "You", subject: "Cal" }, { nameOf: (id) => id ?? "", currency: "GBP", words: wordsFor("en", "family") })).toBe("You made Cal a parent");
     expect(say("remove", {}, "You", "Cal")).toBe("You removed Cal from the house");
+  });
+
+  it("says who changed who did a John, and whom", () => {
+    expect(say("crew", { name: "Bins", how: "joined" }, "Jo", "Sam")).toBe("Jo helped with Sam’s Bins");
+    expect(say("crew", { name: "Bins", how: "left" }, "You", "Sam")).toBe("You came off Sam’s Bins");
+    expect(say("crew", { name: "Bins", how: "added", added: ["Jo", "You"] }, "Sam", "Sam")).toBe("Sam added Jo and you to Bins");
+    expect(say("crew", { name: "Bins", how: "removed", removed: ["Jo"] }, "You", "You")).toBe("You took Jo off Bins");
+    expect(say("crew", { name: "Bins", how: "changed" }, "Sam", "Sam")).toBe("Sam changed who helped with Bins");
   });
 
   it("copes with a John with no name", () => {

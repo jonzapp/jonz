@@ -56,6 +56,7 @@ notification's button, Ask Jonz) and the move functions stay as they were:
 | away | `set_away` | as `cancel_away`, for whoever it was |
 | role | `set_member_role` | the role before |
 | remove | `remove_member` (by an admin) | them back, with streak and tokens, within 7 days; the join code stays new |
+| crew | `change_crew` | who did it as it was, while its tick is checked (an admin's until its month's money is split), and only while no later change to it stands |
 
 Leaving yourself isn't recorded (rejoin with the code). The engine's own
 writes aren't moves and aren't recorded.

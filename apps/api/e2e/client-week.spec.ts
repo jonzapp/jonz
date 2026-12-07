@@ -141,3 +141,50 @@ test("say you did a housemate's John from the board, then that they helped, and 
   await expect(history.nth(1)).toContainText(`You did Ben’s ${benJohn.name}`);
   await expect(history.nth(1)).toContainText("undone");
 });
+
+// Who did it can change afterwards, while it's being checked (claims.md,
+// "Changing who did it"): a housemate who helped says so beside Dispute, its
+// History says it, and an Undo that says what it undoes takes it back.
+test("say you helped with a housemate's ticked John, see it in its History, and take it back", async ({ browser }) => {
+  const avaContext = await browser.newContext();
+  const benContext = await browser.newContext();
+  const { userId, houseId, housemateIds } = await dealtHouseInClient(
+    avaContext,
+    "Ava Helped",
+    "Flat 23",
+    [
+      { name: "Bins out", preset: "bins" },
+      { name: "Wipe the hob", preset: "kitchen" },
+    ],
+    [{ context: benContext, name: "Ben Helped" }],
+  );
+  made.push(userId, ...housemateIds);
+  const benId = housemateIds[0];
+  const { data: bens } = await admin().from("assignments").select("id, name").eq("house_id", houseId).eq("user_id", benId);
+  expect(bens).toHaveLength(1);
+  const benJohn = bens![0];
+
+  // Ben ticks his John.
+  const ben = await benContext.newPage();
+  await ben.goto("/today");
+  await ben.getByTestId("today-screen").getByTestId("next-up").getByRole("button", { name: words("john.row.markDone"), exact: true }).click();
+  await expect.poll(async () => (await admin().from("assignments").select("done_at").eq("id", benJohn.id).single()).data?.done_at).not.toBeNull();
+
+  // Ava helped: she says so, and it's split between them.
+  const ava = await avaContext.newPage();
+  await ava.goto("/week");
+  await onBoard(ava, benJohn.name).getByRole("button", { name: benJohn.name }).click();
+  const sheet = ava.getByTestId("john-sheet");
+  await sheet.getByTestId("crew-change-open").click();
+  await expect(sheet.getByTestId("crew-change-split")).toHaveText("2 pts ÷ 2, 1 pt each");
+  await sheet.getByTestId("crew-change-save").click();
+  await expect(sheet.getByTestId("crew-part").getByTestId("crew-member")).toHaveCount(2);
+  const { data: crew } = await admin().from("crew_members").select("user_id, is_helper").eq("assignment_id", benJohn.id);
+  expect(crew).toEqual(expect.arrayContaining([{ user_id: benId, is_helper: false }, { user_id: userId, is_helper: true }]));
+  const said = `You helped with Ben’s ${benJohn.name}`;
+  await expect(sheet.getByTestId("john-history").getByTestId("john-history-line").first()).toContainText(said);
+
+  // She takes it back.
+  await sheet.getByRole("button", { name: words("wall.history.undoLabel", { line: said }) }).click();
+  await expect.poll(async () => (await admin().from("crew_members").select("user_id").eq("assignment_id", benJohn.id)).data?.length).toBe(0);
+});

@@ -151,6 +151,7 @@ const TOPICS: Record<HowTopic, (at: Telling) => string> = {
       words("door.guide.page.covering.cover"),
       words("door.guide.page.covering.counts"),
       staked ? words("door.guide.page.covering.forfeit") : "",
+      words("door.guide.page.covering.helped"),
     ),
   stake: ({ rules, words, money, staked }) => {
     if (!staked) return words("door.guide.page.stake.none");

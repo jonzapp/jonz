@@ -100,7 +100,6 @@
     "packages/core/src/format.ts#dueSaid": 5,
     "packages/core/src/format.ts#sinceLabel": 4,
     "packages/core/src/format.ts#weekRange": 4,
-    "packages/core/src/history.ts#actionLine": 6,
     "packages/core/src/house-draft.ts#tidyDraft": 4,
     "packages/core/src/house-draft.ts#whole": 4,
     "packages/core/src/house-lower.ts#dayName": 4,

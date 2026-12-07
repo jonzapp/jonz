@@ -30,7 +30,7 @@ export function UndoMove({ item, scene, spell = false }: { item: HistoryItem; sc
   const move = useMove(scene.houseId);
   const toast = useToastIfAny();
   const name = (id: string | null) => (id === scene.me ? words('wall.feed.you') : id ? scene.nameOf(id) : words('wall.history.someone'));
-  const line = actionLine(item.kind, item.data, name(item.actor), name(item.subject), scene.currency, words);
+  const line = actionLine(item, { nameOf: name, currency: scene.currency, words });
   const label = words('wall.history.undoLabel', { line });
   return (
     <>

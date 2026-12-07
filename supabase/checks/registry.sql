@@ -20,6 +20,7 @@ insert into callable values
   ('can_upload_proof'),
   ('cancel_away'),
   ('cast_vote'),
+  ('change_crew'),
   ('change_john'),
   ('claim_john'),
   ('claim_next_turn'),

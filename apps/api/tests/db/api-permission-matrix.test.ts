@@ -377,6 +377,7 @@ describe("every operation /v1 serves", () => {
     catch_up: "house:read",
     proof_upload: "ticks:write_own",
     roll_call: "ticks:write_own",
+    change_crew: "ticks:write_own",
     offer_swap: "swaps:write_own",
     raise_flag: "flags:write_own",
     raise_dispute: "disputes:write_own",

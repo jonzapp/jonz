@@ -2,7 +2,7 @@ import type { Currency } from "./domain";
 import { dateRange } from "./format";
 import { formatMoney } from "./money";
 import { resetWhat } from "./resets";
-import { whomOf, whoseOf } from "./word-keys";
+import { nameList, whomOf, whoseOf } from "./word-keys";
 import type { Words } from "./words-for";
 
 // Undo: the moves people made in the house (house_history), each saying
@@ -23,6 +23,7 @@ export const ACTION_KINDS = [
   "role",
   "remove",
   "reset",
+  "crew",
 ] as const;
 export type ActionKind = (typeof ACTION_KINDS)[number];
 
@@ -126,18 +127,25 @@ export function undoableOn(assignmentId: string, items: readonly HistoryItem[]):
   return undoable(items).filter((i) => i.assignmentId === assignmentId || (i.kind === "swap" && i.targetId === assignmentId));
 }
 
+/** How a move's line names people: "You" for the reader, as the Wall does; and the house's money. */
+export interface LineNames {
+  nameOf: (userId: string | null) => string;
+  currency: Currency;
+  words: Words;
+}
+
 /**
- * What a move was, in words, for its Undo and the Wall's "undone"
- * line. `nameOf` gives "You" for the viewer, as the Wall's does.
+ * What a move was, in words, for its Undo, the John's History and the
+ * Wall's "undone" line: said by whoever made it (`actor`) about whoever's
+ * it was (`subject`).
  */
 export function actionLine(
-  kind: ActionKind,
-  data: Record<string, unknown>,
-  who: string,
-  subject: string,
-  currency: Currency,
-  words: Words,
+  item: Pick<HistoryItem, "kind" | "data" | "actor" | "subject">,
+  { nameOf, currency, words }: LineNames,
 ): string {
+  const { kind, data } = item;
+  const who = nameOf(item.actor);
+  const subject = nameOf(item.subject);
   const john = String(data.name ?? words("wall.feed.aJohn"));
   // "You" starts a sentence; anywhere else it's "you", "your".
   const whose = whoseOf(subject, words);
@@ -165,7 +173,44 @@ export function actionLine(
       return words("wall.history.line.remove", { who, whom });
     case "reset":
       return words("wall.history.line.reset", { who, what: resetWhat(data, subject, words) });
+    case "crew":
+      return crewChangeLine(data, { who, whose, john, names: (key) => nameList(words, idsIn(data[key]).map((id) => whomOf(nameOf(id), words))) }, words);
   }
+}
+
+/** What a change to who did a John (change_crew) says, from its words: who made it, whose John, and whom it added or took off. */
+export interface CrewTelling {
+  who: string;
+  whose: string;
+  john: string;
+  /** The people a key of the change names, as one phrase: "Jo and you". */
+  names: (key: "added" | "removed" | "crew") => string;
+}
+
+/**
+ * A change to who did a John, as History and the Wall both say it:
+ * someone said they helped, came off it, added or took others off, or
+ * changed both at once (`data.how`).
+ */
+export function crewChangeLine(data: Record<string, unknown>, t: CrewTelling, words: Words): string {
+  const said = { who: t.who, you: t.who === words("wall.feed.you"), whose: t.whose, john: t.john };
+  switch (data.how) {
+    case "joined":
+      return words("wall.feed.crewJoined", said);
+    case "left":
+      return words("wall.feed.crewLeft", said);
+    case "added":
+      return words("wall.feed.crewAdded", { ...said, names: t.names("added") });
+    case "removed":
+      return words("wall.feed.crewRemoved", { ...said, names: t.names("removed") });
+    default:
+      return words("wall.feed.crewChanged", said);
+  }
+}
+
+/** The ids a move's data lists under one key ("added": ["…"]); none when it lists none. */
+export function idsIn(value: unknown): string[] {
+  return Array.isArray(value) ? value.filter((v): v is string => typeof v === "string") : [];
 }
 
 /** What was undone, as the Wall says it to whoever's move it was: "your tick on Bins". */
@@ -174,4 +219,4 @@ export function undoneWhat(kind: string, name: string | null, words: Words): str
   return (UNDONE_KINDS as readonly string[]).includes(kind) ? words(`wall.history.undoneWhat.${kind as (typeof UNDONE_KINDS)[number]}`, { john }) : words("wall.history.undoneWhat.other");
 }
 
-const UNDONE_KINDS = ["tick", "cover", "flag", "swap", "immunity", "dispute", "vote", "payment", "away", "role", "remove", "reset"] as const;
+const UNDONE_KINDS = ["tick", "cover", "flag", "swap", "immunity", "dispute", "vote", "payment", "away", "role", "remove", "reset", "crew"] as const;

@@ -26,6 +26,7 @@ export * from "./board-views";
 export * from "./chat-moves";
 export * from "./cors";
 export * from "./crew";
+export * from "./crew-change";
 export * from "./deal";
 export * from "./dispute";
 export * from "./domain";

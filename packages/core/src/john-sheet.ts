@@ -366,7 +366,7 @@ export function johnHistory(
       const claim = m.kind === "cover" && m.at < opens;
       const title = claim
         ? words('wall.feed.claimed', { who, you: m.actor === viewerId, whose: whoseOf(name(m.subject), words), john: item.name })
-        : actionLine(m.kind, m.data, who, name(m.subject), rules.currency, words);
+        : actionLine(m, { nameOf: name, currency: rules.currency, words });
       const when = dueLabel(m.at, now, zone, words);
       return { id: m.id, title, meta: taken(m, item) ? words('john.sheet.historyUndone', { when }) : when };
     });
