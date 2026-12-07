@@ -1,4 +1,4 @@
-import { firstName, memberCan, roleCopy } from '@app/core';
+import { firstName, memberCan, roleCopy, type Words } from '@app/core';
 import { ShieldCheckIcon } from 'lucide-react-native';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -29,8 +29,6 @@ import { useWords } from '@/hooks/use-words';
  */
 export function AdminsList({ houseId, userId, view }: { houseId: string; userId: string; view: HouseView }) {
   const words = useWords();
-  const role = useMove(houseId);
-  const offer = useUndoOffer(houseId);
   const [adding, setAdding] = useState(false);
   const [pick, setPick] = useState<string | null>(null);
   const { members } = view.snapshot;
@@ -39,36 +37,20 @@ export function AdminsList({ houseId, userId, view }: { houseId: string; userId:
   const amAdmin = memberCan(view.me, 'members:write');
   const say = useWords(view.snapshot.house.kind);
   const copy = roleCopy(say).admins;
-
-  function change(person: Housemate, to: 'admin' | 'member') {
-    const name = firstName(person.name);
-    return role.run(() => setRole(houseId, person.userId, to)).then((done) => {
-      if (done) offer(say(to === 'admin' ? 'wall.history.madeAdmin' : 'wall.history.madeMember', { name }), 'role', person.userId);
-      return done;
-    });
-  }
+  const role = useRoleChange(houseId, say);
 
   const chosen = others.find((m) => m.userId === pick) ?? null;
   return (
     <View style={styles.stack}>
       <Group testID="admins-list">
         {admins.map((m) => (
-          <Row
+          <AdminRow
             key={m.userId}
-            leading={<Avatar name={m.name} me={m.userId === userId} />}
-            title={m.userId === userId ? copy.you(m.name) : m.name}
-            trailing={
-              amAdmin && admins.length > 1 && m.userId !== userId ? (
-                <TextButton
-                  label={copy.remove}
-                  accessibilityLabel={copy.removeLabel(firstName(m.name))}
-                  disabled={role.pending}
-                  onPress={() => void change(m, 'member')}
-                  testID="remove-admin"
-                />
-              ) : undefined
-            }
-            testID="admin-row"
+            houseId={houseId}
+            person={m}
+            me={m.userId === userId}
+            removable={amAdmin && admins.length > 1 && m.userId !== userId}
+            say={say}
           />
         ))}
         {amAdmin ? (
@@ -102,7 +84,7 @@ export function AdminsList({ houseId, userId, view }: { houseId: string; userId:
         busyLabel={words('common.busy.saving')}
         problem={role.problem}
         onConfirm={() =>
-          void change(chosen!, 'admin').then((done) => {
+          void role.change(chosen!, 'admin').then((done) => {
             if (done) setAdding(false);
           })
         }
@@ -125,6 +107,56 @@ export function AdminsList({ houseId, userId, view }: { houseId: string; userId:
       </ConfirmSheet>
     </View>
   );
+}
+
+/**
+ * One admin, and for another admin Remove, which steps them down at once.
+ * The row has a move of its own, so Remove waits on its row alone
+ * (states.md, "Waiting": one row's tap never greys another), and a refusal
+ * shows under the row it was made on.
+ */
+function AdminRow({ houseId, person, me, removable, say }: { houseId: string; person: Housemate; me: boolean; removable: boolean; say: Words }) {
+  const copy = roleCopy(say).admins;
+  const remove = useRoleChange(houseId, say);
+  return (
+    <>
+      <Row
+        leading={<Avatar name={person.name} me={me} />}
+        title={me ? copy.you(person.name) : person.name}
+        trailing={
+          removable ? (
+            <TextButton
+              label={copy.remove}
+              accessibilityLabel={copy.removeLabel(firstName(person.name))}
+              disabled={remove.pending}
+              onPress={() => void remove.change(person, 'member')}
+              testID="remove-admin"
+            />
+          ) : undefined
+        }
+        testID="admin-row"
+      />
+      {remove.problem ? (
+        <GroupItem>
+          <Alert message={remove.problem} />
+        </GroupItem>
+      ) : null}
+    </>
+  );
+}
+
+/** Making someone an admin or a housemate again through its own move, then offering Undo in the toast. */
+function useRoleChange(houseId: string, say: Words) {
+  const move = useMove(houseId);
+  const offer = useUndoOffer(houseId);
+  const change = (person: Housemate, to: 'admin' | 'member') => {
+    const name = firstName(person.name);
+    return move.run(() => setRole(houseId, person.userId, to)).then((done) => {
+      if (done) offer(say(to === 'admin' ? 'wall.history.madeAdmin' : 'wall.history.madeMember', { name }), 'role', person.userId);
+      return done;
+    });
+  };
+  return { pending: move.pending, problem: move.problem, change };
 }
 
 const styles = StyleSheet.create({

@@ -94,6 +94,18 @@ it('lets an admin step another down, and shows housemates the list alone', async
   expect(theirs.queryByTestId('remove-admin')).toBeNull();
 });
 
+it('waits on the admin stepped down alone: the others can still be', async () => {
+  const [priya, sam] = snapshot().members;
+  (loadHouse as jest.Mock).mockResolvedValue(snapshot({ members: [priya, { ...sam, role: 'admin' }, { ...ADA, role: 'admin' }] }));
+  // The change never comes back, so Ada's row is still waiting when it's looked at.
+  (setRole as jest.Mock).mockReturnValue(new Promise(() => {}));
+  const list = await open();
+  await fireEvent.press(list.getByRole('button', { name: ADMINS.removeLabel('Ada') }));
+  await waitFor(() => expect(setRole).toHaveBeenCalledWith('h1', 'ada', 'member'));
+  expect(list.getByRole('button', { name: ADMINS.removeLabel('Ada') })).toBeDisabled();
+  expect(list.getByRole('button', { name: ADMINS.removeLabel('Sam') })).toBeEnabled();
+});
+
 describe('in a family', () => {
   beforeEach(() => {
     const family = snapshot({ members: [...snapshot().members, ADA] });

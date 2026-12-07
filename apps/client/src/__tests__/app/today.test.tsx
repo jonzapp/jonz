@@ -833,6 +833,33 @@ describe('On call', () => {
     expect(raiseFlag).toHaveBeenCalledWith('j-bins');
   });
 
+  it('waits on the row tapped alone: the John beside it stays as it was', async () => {
+    const GARBAGE = { john_id: 'j-garbage', user_id: 'sam', johns: { name: 'Garbage out', kind_name: 'Bins' } };
+    const KITCHEN = { john_id: 'j-kitchen', user_id: 'priya', johns: { name: 'Kitchen tidy', kind_name: 'Kitchen' } };
+    // The flag never comes back, so the tapped row is still waiting when it's looked at.
+    (raiseFlag as jest.Mock).mockReturnValue(new Promise(() => {}));
+    read.mockResolvedValue(snapshot({ onCall: [GARBAGE, KITCHEN] }));
+    await open();
+    const section = within(await screen.findByTestId('on-call'));
+    await fireEvent.press(section.getByTestId('on-call-done'));
+    await waitFor(() => expect(raiseFlag).toHaveBeenCalledWith('j-kitchen'));
+    expect(section.getByTestId('on-call-done')).toBeDisabled();
+    expect(section.getAllByText(words('today.onCall.flagging'))).toHaveLength(1);
+    // Garbage out wasn't touched: it still says Needs doing, and can be tapped.
+    expect(section.getByText(words('today.onCall.needsDoing'))).toBeOnTheScreen();
+    expect(section.getByTestId('on-call-flag')).toBeEnabled();
+  });
+
+  it('says a refusal under the row it came from', async () => {
+    (raiseFlag as jest.Mock).mockRejectedValue(new Error('Someone has just flagged it.'));
+    read.mockResolvedValue(snapshot({ onCall: [BINS_ON_CALL] }));
+    await open();
+    const section = within(await screen.findByTestId('on-call'));
+    await fireEvent.press(section.getByTestId('on-call-flag'));
+    expect(await section.findByRole('alert')).toHaveTextContent('Someone has just flagged it.');
+    expect(section.getByTestId('on-call-flag')).toBeEnabled();
+  });
+
   it('shows a Done it as done for ten minutes, so another tap can’t count it twice', async () => {
     const doneIt = assignment({
       id: 'f1',
