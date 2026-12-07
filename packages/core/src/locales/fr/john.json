@@ -85,6 +85,8 @@
   "john.sheet.held": "Tu t’en occupes. Les remplacements attendent jusqu’à {when}.",
   "john.sheet.coveredSettled": "{who} l’a fait pour {owner}, donc ça compte comme un oubli {whose}.",
   "john.sheet.coveredSettledWhen": "{who} l’a fait pour {owner} {when}, donc ça compte comme un oubli {whose}.",
+  "john.sheet.claimedSettled": "{who} l’a fait pour {owner} à temps, donc personne n’est en faute.",
+  "john.sheet.claimedSettledWhen": "{who} l’a fait pour {owner} {when}, à temps, donc personne n’est en faute.",
   "john.sheet.coveredWasDue": "Remplacé, il était prévu {when}",
   "john.sheet.your": "de ta part",
   "john.crew.doneBy": "Fait par",

@@ -110,6 +110,28 @@ describe("standings with covers", () => {
   });
 });
 
+describe("standings with claims (docs/specs/claims.md)", () => {
+  it("credits whoever claimed it in full, and never gives its holder a miss", () => {
+    const [glyn, sam] = standings([{ userId: "sam", points: 3, status: "claimed", coveredBy: "glyn" }], ["glyn", "sam"]);
+    expect(glyn).toMatchObject({ points: 3, covered: 1 });
+    expect(sam).toMatchObject({ points: 0, missed: 0 });
+  });
+
+  it("shares a claim with help through its crew, once", () => {
+    const [ana, glyn, sam] = standings(
+      [{ userId: "sam", points: 4, status: "claimed", coveredBy: "glyn", shared: true }],
+      ["glyn", "sam", "ana"],
+      [{ status: "claimed", points: 4, crew: [{ userId: "glyn", helper: true }, { userId: "ana", helper: true }] }],
+    ).sort((a, b) => a.userId.localeCompare(b.userId));
+    expect([ana.points, glyn.points, sam.points]).toEqual([2, 2, 0]);
+  });
+
+  it("keeps its holder's week clean, as a skip does", () => {
+    expect(isCleanWeek(["done", "claimed"])).toBe(true);
+    expect(pointsEarned("claimed", 3)).toBe(3);
+  });
+});
+
 describe("streaks", () => {
   it("knows a clean week", () => {
     expect(isCleanWeek(["done", "excused"])).toBe(true);

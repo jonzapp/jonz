@@ -88,7 +88,7 @@ export function johnSheetMode(
   viewerId: string,
 ): JohnSheetMode {
   const ticks = tickerOf(item) === viewerId;
-  if (item.status === "covered" && !item.outcome) return ticks ? "yours-checking" : "theirs-checking";
+  if ((item.status === "covered" || item.status === "claimed") && !item.outcome) return ticks ? "yours-checking" : "theirs-checking";
   // Left off a roll call: a miss once it stands, and until then it can be disputed.
   if (item.status === "missed" && item.absentAt && !item.outcome) return ticks ? "yours-checking" : "theirs-checking";
   if (SETTLED.has(item.status)) return "settled";
@@ -150,6 +150,7 @@ export function sheetWhen(
     return { sign: "covered", text: words('john.sheet.coveredWasDue', { when: sinceLabel(item.dueAt, now, zone, words) }) };
   }
   if (item.status === "covered") return { sign: "covered", text: settledLine(item, viewing) };
+  if (item.status === "claimed") return { sign: null, text: settledLine(item, viewing) };
   if (SETTLED.has(item.status)) {
     const sign = item.status === "late" || item.status === "missed" ? item.status : null;
     return { sign, text: settledLine(item, viewing) };
@@ -245,6 +246,11 @@ export function settledLine(item: BoardItem, { people, viewerId, now, zone, word
       return ticked
         ? words('john.sheet.coveredSettledWhen', { who: coverer, owner, whose, when: ticked })
         : words('john.sheet.coveredSettled', { who: coverer, owner, whose });
+    }
+    case "claimed": {
+      const doer = item.coveredBy === viewerId ? words('john.sheet.you') : firstNameIn(people, item.coveredBy, words);
+      const owner = item.userId === viewerId ? words('john.sheet.byYou') : called(people, item.userId, words);
+      return ticked ? words('john.sheet.claimedSettledWhen', { who: doer, owner, when: ticked }) : words('john.sheet.claimedSettled', { who: doer, owner });
     }
     default:
       return "";

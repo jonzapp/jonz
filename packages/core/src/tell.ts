@@ -68,9 +68,11 @@ export function tellOf(
   switch (e.kind) {
     case "covered": {
       const to = here(Array.isArray(e.data.for_all) ? (e.data.for_all as string[]) : [e.data.for as string]);
-      return to.length
-        ? { to, title: words('wall.tell.coveredTitle', { john }), body: words('wall.tell.coveredBody', { who: nameOf(e.userId) }), url: "/today", kind: "checks", tag }
-        : null;
+      if (!to.length) return null;
+      // A claim (docs/specs/claims.md): done for them in time, so it doesn't count against them.
+      return e.data.claimed
+        ? { to, title: words('wall.tell.claimedTitle', { john }), body: words('wall.tell.claimedBody', { who: nameOf(e.userId) }), url: "/today", kind: "checks", tag }
+        : { to, title: words('wall.tell.coveredTitle', { john }), body: words('wall.tell.coveredBody', { who: nameOf(e.userId) }), url: "/today", kind: "checks", tag };
     }
     case "swap_used": {
       const to = here([e.data.with as string]);

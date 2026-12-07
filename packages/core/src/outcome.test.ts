@@ -184,6 +184,13 @@ describe("covering", () => {
     expect(settleOutcome(covered, at("2026-10-12T00:00:00Z"), 0)).toBe("covered");
   });
 
+  it("settles a claim as claimed once it stands, and shows it so from the start", () => {
+    const claimed = { ...covered, claimed: true };
+    expect(settleOutcome(claimed, at("2026-10-09T21:59:00Z"), 24)).toBeNull();
+    expect(settleOutcome(claimed, at("2026-10-09T22:00:00Z"), 24)).toBe("claimed");
+    expect(liveStatus({ ...claimed, outcome: null }, at("2026-10-08T23:00:00Z"), 24)).toBe("claimed");
+  });
+
   it("holds a disputed cover like any tick", () => {
     expect(settleOutcome({ ...covered, disputeOpen: true }, at("2026-10-20T00:00:00Z"), 24)).toBeNull();
   });

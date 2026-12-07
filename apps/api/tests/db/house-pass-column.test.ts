@@ -59,6 +59,7 @@ const INPUTS: Record<string, (f: Fixture) => { on: Record<string, unknown>; off?
   }),
   answer_dispute: (f) => ({ on: { disputeId: f.disputeId, photoPath: f.photoPath } }),
   cover_john: (f) => ({ on: { assignmentId: f.assignmentId, photoPath: f.photoPath }, off: { assignmentId: f.assignmentId } }),
+  claim_john: (f) => ({ on: { assignmentId: f.assignmentId, photoPath: f.photoPath }, off: { assignmentId: f.assignmentId } }),
   confirm_payment: (f) => ({ on: { houseId: f.house.id, fromId: f.house.members[0].userId, amount: 500 } }),
 };
 

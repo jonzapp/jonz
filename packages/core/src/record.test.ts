@@ -98,6 +98,11 @@ describe("heldMark", () => {
     expect(heldMark({ outcome: null, covered_by: null, excused: false, done_at: null })).toBe("open");
   });
 
+  it("reads a claim by someone else as not counting for its holder (docs/specs/claims.md)", () => {
+    expect(heldMark({ outcome: "claimed", covered_by: "ana", excused: false, done_at: "x" })).toBe("letOff");
+    expect(heldMark({ outcome: null, covered_by: "ana", claimed: true, excused: false, done_at: "x" })).toBe("letOff");
+  });
+
   it("counts a tick as done at once, before its questions close: on time, or late after the due time", () => {
     const due = "2026-10-13T18:00:00Z";
     expect(heldMark({ outcome: null, covered_by: null, excused: false, done_at: "2026-10-13T17:00:00Z", due_at: due })).toBe("clean");

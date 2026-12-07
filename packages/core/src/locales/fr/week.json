@@ -101,6 +101,7 @@
   "week.record.missedMeta": "Un oubli ne compte comme travail pour personne",
   "week.record.openMeta": "compte pour la personne jusqu’à ce qu’il soit fait ou oublié",
   "week.record.coveredIt": "{name} l’a fait à sa place",
+  "week.record.claimedIt": "{name} l’a fait à temps",
   "week.record.coveredFor": "pour {name}",
   "week.record.doneWith": "avec {names}",
   "week.record.leftOff": "pas sur la liste de ceux qui l’ont fait",

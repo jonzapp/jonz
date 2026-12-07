@@ -4753,6 +4753,9 @@
                     }
                   ]
                 },
+                "claimed": {
+                  "type": "boolean"
+                },
                 "everyWeeks": {
                   "anyOf": [
                     {
@@ -4851,6 +4854,7 @@
                 "handedByAwayPeriodId",
                 "coverToldAt",
                 "coverHoldEndsAt",
+                "claimed",
                 "everyWeeks",
                 "everyMonths",
                 "kindName",
@@ -7396,6 +7400,109 @@
       }
     },
     {
+      "name": "claim_john",
+      "about": "Say you did someone else's John, alone or with help, before it can be covered",
+      "scope": "house",
+      "effect": "write",
+      "guard": {
+        "by": "permission",
+        "permission": "ticks:write_own"
+      },
+      "entitlement": "photos",
+      "entitlementWhen": "photoPath",
+      "destructive": false,
+      "method": "POST",
+      "path": "/v1/assignments/{assignmentId}/claim",
+      "pathKeys": [
+        "assignmentId"
+      ],
+      "rpc": {
+        "name": "claim_john",
+        "server": false,
+        "args": {
+          "assignmentId": "p_assignment",
+          "crew": "p_crew",
+          "photoPath": "p_photo_path"
+        }
+      },
+      "tables": [],
+      "page": null,
+      "input": {
+        "type": "object",
+        "properties": {
+          "assignmentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "crew": {
+            "minItems": 1,
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "photoPath": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "assignmentId"
+        ]
+      },
+      "output": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 9007199254740991
+      }
+    },
+    {
+      "name": "claim_room",
+      "about": "Points you may still claim this week, before you're two even shares ahead of the people at home",
+      "scope": "house",
+      "effect": "read",
+      "guard": {
+        "by": "permission",
+        "permission": "weeks:read"
+      },
+      "entitlement": null,
+      "entitlementWhen": null,
+      "destructive": false,
+      "method": "GET",
+      "path": "/v1/houses/{houseId}/claim-room",
+      "pathKeys": [
+        "houseId"
+      ],
+      "rpc": {
+        "name": "claim_room",
+        "server": false,
+        "args": {
+          "houseId": "p_house"
+        }
+      },
+      "tables": [],
+      "page": null,
+      "input": {
+        "type": "object",
+        "properties": {
+          "houseId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "houseId"
+        ]
+      },
+      "output": {
+        "type": [
+          "number",
+          "null"
+        ]
+      }
+    },
+    {
       "name": "cover_john",
       "about": "Do someone else's overdue John",
       "scope": "house",
@@ -8552,6 +8659,7 @@
                         "offer_swap",
                         "answer_swap",
                         "undo_action",
+                        "claim_john",
                         "cover_john",
                         "hold_cover",
                         "undo_cover",
