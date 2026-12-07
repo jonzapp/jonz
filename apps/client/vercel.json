@@ -3,6 +3,9 @@
   "framework": null,
   "buildCommand": "node scripts/build-web.mjs",
   "outputDirectory": "dist",
+  "git": {
+    "deploymentEnabled": { "**": false, "main": true, "staging": true }
+  },
   "redirects": [
     { "source": "/wall", "destination": "/house/wall", "permanent": false },
     { "source": "/stake", "destination": "/house/stake", "permanent": false },
