@@ -24,7 +24,7 @@ jest.mock('@/hooks/use-membership', () => ({
   useMembership: () => ({ session: { user: { id: mockMe } }, house: { id: 'h1', name: 'Flat 3' } }),
 }));
 
-const ADA = { userId: 'ada', name: 'Ada', photo: null, role: 'member' as const, streak: 0, immunityTokens: 0, swapTokens: 0, prefs: { days: [], bestTime: null, rather: {} } };
+const ADA = { userId: 'ada', name: 'Ada', photo: null, role: 'member' as const, streak: 0, immunityTokenCount: 0, swapTokenCount: 0, prefs: { days: [], bestTime: null, rather: {} } };
 
 function Rules() {
   return (

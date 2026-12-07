@@ -315,7 +315,7 @@ export type Database = {
           photo_path: string | null
           planned_at: string | null
           points: number
-          reminded: number
+          reminder_count: number
           settled_at: string | null
           user_id: string
           week_id: string
@@ -355,7 +355,7 @@ export type Database = {
           photo_path?: string | null
           planned_at?: string | null
           points: number
-          reminded?: number
+          reminder_count?: number
           settled_at?: string | null
           user_id: string
           week_id: string
@@ -395,7 +395,7 @@ export type Database = {
           photo_path?: string | null
           planned_at?: string | null
           points?: number
-          reminded?: number
+          reminder_count?: number
           settled_at?: string | null
           user_id?: string
           week_id?: string
@@ -550,7 +550,7 @@ export type Database = {
         Row: {
           assignment_id: string
           created_at: string
-          helper: boolean
+          is_helper: boolean
           house_id: string
           job_id: string
           points: number
@@ -559,7 +559,7 @@ export type Database = {
         Insert: {
           assignment_id: string
           created_at?: string
-          helper?: boolean
+          is_helper?: boolean
           house_id: string
           job_id: string
           points: number
@@ -568,7 +568,7 @@ export type Database = {
         Update: {
           assignment_id?: string
           created_at?: string
-          helper?: boolean
+          is_helper?: boolean
           house_id?: string
           job_id?: string
           points?: number
@@ -602,19 +602,19 @@ export type Database = {
         Row: {
           created_at: string
           dispute_id: string
-          uphold: boolean
+          upholds: boolean
           user_id: string
         }
         Insert: {
           created_at?: string
           dispute_id: string
-          uphold: boolean
+          upholds: boolean
           user_id: string
         }
         Update: {
           created_at?: string
           dispute_id?: string
-          uphold?: boolean
+          upholds?: boolean
           user_id?: string
         }
         Relationships: [
@@ -824,7 +824,7 @@ export type Database = {
           house_id: string
           id: string
           kind: string
-          ref: string | null
+          target_id: string | null
           subject_user_id: string | null
           undone_at: string | null
           undone_by: string | null
@@ -837,7 +837,7 @@ export type Database = {
           house_id: string
           id?: string
           kind: string
-          ref?: string | null
+          target_id?: string | null
           subject_user_id?: string | null
           undone_at?: string | null
           undone_by?: string | null
@@ -850,7 +850,7 @@ export type Database = {
           house_id?: string
           id?: string
           kind?: string
-          ref?: string | null
+          target_id?: string | null
           subject_user_id?: string | null
           undone_at?: string | null
           undone_by?: string | null
@@ -899,7 +899,7 @@ export type Database = {
           house_id: string | null
           id: string
           input_tokens: number
-          johns: number
+          john_count: number
           outcome: string
           output_tokens: number
           reset_at: string | null
@@ -910,7 +910,7 @@ export type Database = {
           house_id?: string | null
           id?: string
           input_tokens?: number
-          johns?: number
+          john_count?: number
           outcome: string
           output_tokens?: number
           reset_at?: string | null
@@ -921,7 +921,7 @@ export type Database = {
           house_id?: string | null
           id?: string
           input_tokens?: number
-          johns?: number
+          john_count?: number
           outcome?: string
           output_tokens?: number
           reset_at?: string | null
@@ -1131,8 +1131,8 @@ export type Database = {
           anchor_week: number
           archived_at: string | null
           created_at: string
-          crew: number
-          due_dow: number
+          crew_count: number
+          due_weekday: number
           due_time: string
           every_months: number | null
           every_weeks: number
@@ -1140,7 +1140,7 @@ export type Database = {
           house_id: string
           id: string
           john_kind_id: string | null
-          keep_day: boolean
+          keeps_day: boolean
           kind: string
           min_age: number | null
           name: string
@@ -1156,8 +1156,8 @@ export type Database = {
           anchor_week: number
           archived_at?: string | null
           created_at?: string
-          crew?: number
-          due_dow?: number
+          crew_count?: number
+          due_weekday?: number
           due_time?: string
           every_months?: number | null
           every_weeks?: number
@@ -1165,7 +1165,7 @@ export type Database = {
           house_id: string
           id?: string
           john_kind_id?: string | null
-          keep_day?: boolean
+          keeps_day?: boolean
           kind?: string
           min_age?: number | null
           name: string
@@ -1181,8 +1181,8 @@ export type Database = {
           anchor_week?: number
           archived_at?: string | null
           created_at?: string
-          crew?: number
-          due_dow?: number
+          crew_count?: number
+          due_weekday?: number
           due_time?: string
           every_months?: number | null
           every_weeks?: number
@@ -1190,7 +1190,7 @@ export type Database = {
           house_id?: string
           id?: string
           john_kind_id?: string | null
-          keep_day?: boolean
+          keeps_day?: boolean
           kind?: string
           min_age?: number | null
           name?: string
@@ -1298,7 +1298,7 @@ export type Database = {
           best_time: string | null
           born_year: number | null
           house_id: string
-          immunity_tokens: number
+          immunity_token_count: number
           joined_at: string
           moving_out_on: string | null
           rather: Json
@@ -1307,14 +1307,14 @@ export type Database = {
           start_balance: number | null
           streak: number
           suits_days: number[]
-          swap_tokens: number
+          swap_token_count: number
           user_id: string
         }
         Insert: {
           best_time?: string | null
           born_year?: number | null
           house_id: string
-          immunity_tokens?: number
+          immunity_token_count?: number
           joined_at?: string
           moving_out_on?: string | null
           rather?: Json
@@ -1323,14 +1323,14 @@ export type Database = {
           start_balance?: number | null
           streak?: number
           suits_days?: number[]
-          swap_tokens?: number
+          swap_token_count?: number
           user_id: string
         }
         Update: {
           best_time?: string | null
           born_year?: number | null
           house_id?: string
-          immunity_tokens?: number
+          immunity_token_count?: number
           joined_at?: string
           moving_out_on?: string | null
           rather?: Json
@@ -1339,7 +1339,7 @@ export type Database = {
           start_balance?: number | null
           streak?: number
           suits_days?: number[]
-          swap_tokens?: number
+          swap_token_count?: number
           user_id?: string
         }
         Relationships: [
@@ -1578,37 +1578,37 @@ export type Database = {
       }
       notification_prefs: {
         Row: {
-          checks: boolean
+          wants_checks: boolean
           created_at: string
-          deal: boolean
-          flags: boolean
+          wants_deal: boolean
+          wants_flags: boolean
           quiet_from: number | null
           quiet_until: number | null
-          reminders: boolean
+          wants_reminders: boolean
           timezone: string | null
           updated_at: string
           user_id: string
         }
         Insert: {
-          checks?: boolean
+          wants_checks?: boolean
           created_at?: string
-          deal?: boolean
-          flags?: boolean
+          wants_deal?: boolean
+          wants_flags?: boolean
           quiet_from?: number | null
           quiet_until?: number | null
-          reminders?: boolean
+          wants_reminders?: boolean
           timezone?: string | null
           updated_at?: string
           user_id?: string
         }
         Update: {
-          checks?: boolean
+          wants_checks?: boolean
           created_at?: string
-          deal?: boolean
-          flags?: boolean
+          wants_deal?: boolean
+          wants_flags?: boolean
           quiet_from?: number | null
           quiet_until?: number | null
-          reminders?: boolean
+          wants_reminders?: boolean
           timezone?: string | null
           updated_at?: string
           user_id?: string
@@ -1789,12 +1789,12 @@ export type Database = {
           created_at: string
           house_id: string | null
           id: string
-          people: number
+          people_count: number
           person_id: string | null
           sent_at: string
           sent_by: string | null
           subject: string
-          walls: number
+          wall_count: number
         }
         Insert: {
           audience: string
@@ -1805,12 +1805,12 @@ export type Database = {
           created_at?: string
           house_id?: string | null
           id?: string
-          people: number
+          people_count: number
           person_id?: string | null
           sent_at?: string
           sent_by?: string | null
           subject: string
-          walls?: number
+          wall_count?: number
         }
         Update: {
           audience?: string
@@ -1821,12 +1821,12 @@ export type Database = {
           created_at?: string
           house_id?: string | null
           id?: string
-          people?: number
+          people_count?: number
           person_id?: string | null
           sent_at?: string
           sent_by?: string | null
           subject?: string
-          walls?: number
+          wall_count?: number
         }
         Relationships: [
           {
@@ -2843,7 +2843,7 @@ export type Database = {
       can_upload_proof: { Args: { object_name: string }; Returns: boolean }
       cancel_away: { Args: { p_away: string }; Returns: undefined }
       cast_vote: {
-        Args: { p_dispute: string; p_uphold: boolean }
+        Args: { p_dispute: string; p_upholds: boolean }
         Returns: undefined
       }
       checked_place: {
@@ -3012,7 +3012,7 @@ export type Database = {
           id: string
           kind: string
           reach: string
-          ref: string
+          target_id: string
           subject_user_id: string
           undone_at: string
           undone_by: string
@@ -3081,7 +3081,7 @@ export type Database = {
           photo_path: string | null
           planned_at: string | null
           points: number
-          reminded: number
+          reminder_count: number
           settled_at: string | null
           user_id: string
           week_id: string
@@ -3275,12 +3275,12 @@ export type Database = {
           by_push: boolean
           by_wall: boolean
           id: string
-          people: number
+          people_count: number
           sent_at: string
           subject: string
           to_name: string
           waiting: number
-          walls: number
+          wall_count: number
         }[]
       }
       owner_messages_page: {
@@ -3301,12 +3301,12 @@ export type Database = {
           by_push: boolean
           by_wall: boolean
           id: string
-          people: number
+          people_count: number
           sent_at: string
           subject: string
           to_name: string
           waiting: number
-          walls: number
+          wall_count: number
         }[]
       }
       owner_overview: {
@@ -3444,7 +3444,7 @@ export type Database = {
         Args: {
           p_assignment: string
           p_dispute: string
-          p_uphold: boolean
+          p_upholds: boolean
           p_user: string
         }
         Returns: undefined

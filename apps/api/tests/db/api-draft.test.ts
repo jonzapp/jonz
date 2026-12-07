@@ -41,7 +41,7 @@ const chatAs = (actor: Actor | undefined, { houseId, ...body }: { houseId: strin
   v1(actor, `POST /v1/houses/${houseId}/ask`, body);
 
 async function turnsIn(houseId: string) {
-  const { data } = await db.from("house_drafts").select("outcome, johns, input_tokens, output_tokens, user_id").eq("house_id", houseId);
+  const { data } = await db.from("house_drafts").select("outcome, john_count, input_tokens, output_tokens, user_id").eq("house_id", houseId);
   return data!;
 }
 
@@ -110,7 +110,7 @@ describe("chatTurn, with Claude stood in for", () => {
   const firstGo = claude(
     [
       { kind: "add", john: { name: "Upstairs bathroom", kind: "Bathroom", points: 4, group: "Upstairs" } },
-      { kind: "add", john: { name: "Bins out", kind: "Bins & recycling", points: 1, dueDow: 2, dueTime: "21:00" } },
+      { kind: "add", john: { name: "Bins out", kind: "Bins & recycling", points: 1, dueWeekday: 2, dueTime: "21:00" } },
     ],
     [["Upstairs", ["me", "Ben", "Priya"]]],
   );
@@ -137,7 +137,7 @@ describe("chatTurn, with Claude stood in for", () => {
     expect(HouseDraft.parse(result.draft).johns.map((j) => j.name)).toEqual(["Upstairs bathroom", "Bins out"]);
     expect(result.draft!.groups).toEqual([{ name: "Upstairs", memberIds: [house.admin.userId, house.members[0].userId], waitingFor: ["Priya"] }]);
     expect(await turnsIn(house.id)).toEqual([
-      { outcome: "ai", johns: 2, input_tokens: 1200, output_tokens: 600, user_id: house.admin.userId },
+      { outcome: "ai", john_count: 2, input_tokens: 1200, output_tokens: 600, user_id: house.admin.userId },
     ]);
   });
 
@@ -157,7 +157,7 @@ describe("chatTurn, with Claude stood in for", () => {
       expect(tools.edit({ kind: "remove", ref: "nobody" }).ok).toBe(false);
       expect(tools.edit({ kind: "change", ref: bath.id.slice(0, 8), set: { points: 4 } }).ok).toBe(true);
       expect(tools.edit({ kind: "remove", ref: "bins out" }).ok).toBe(true);
-      expect(tools.edit({ kind: "add", john: { name: "Oven clean", kind: "Kitchen", points: 5, everyMonths: 1, weekOfMonth: 1, dueDow: 6 } }).ok).toBe(true);
+      expect(tools.edit({ kind: "add", john: { name: "Oven clean", kind: "Kitchen", points: 5, everyMonths: 1, weekOfMonth: 1, dueWeekday: 6 } }).ok).toBe(true);
       return { raw: { reply: "Bathroom's 4 now.\n\nOven clean added, bins off.", ask: { kind: "none" } }, inputTokens: 10, outputTokens: 5 };
     });
     expect(told!.editing).toBe(true);
@@ -323,7 +323,7 @@ describe("chatTurn, with Claude stood in for", () => {
     expect(told!.messages).toEqual(messages.slice(fold));
     expect(told!.earlier).toBe("- Bins go out on Tuesday.\n- Ben is away in May.");
     expect(result.summed).toEqual({ text: "- Bins go out on Tuesday.\n- Ben is away in May.", count: fold });
-    expect(await turnsIn(house.id)).toEqual([{ outcome: "ai", johns: 0, input_tokens: 1500, output_tokens: 640, user_id: house.admin.userId }]);
+    expect(await turnsIn(house.id)).toEqual([{ outcome: "ai", john_count: 0, input_tokens: 1500, output_tokens: 640, user_id: house.admin.userId }]);
   });
 
   it("carries on a short chat with the summary it was sent, summing up nothing", async () => {
@@ -368,7 +368,7 @@ describe("chatTurn, with Claude stood in for", () => {
       outputTokens: 5,
     }));
     expect(result).toEqual({ reply: "That’s the lot for a couple.", ask: null, draft: null, source: "ai", allowance: expect.objectContaining({ left: expect.any(Number) }) });
-    expect((await turnsIn(house.id)).map((d) => d.johns)).toEqual([0]);
+    expect((await turnsIn(house.id)).map((d) => d.john_count)).toEqual([0]);
   });
 
   it("offers a starter list when Claude doesn't answer, and counts the try", async () => {

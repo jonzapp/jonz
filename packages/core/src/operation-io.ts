@@ -212,8 +212,8 @@ const messageRow = z.object({
   byPush: bool,
   byWall: bool,
   byEmail: bool,
-  people: count,
-  walls: count,
+  peopleCount: count,
+  wallCount: count,
   waiting: count,
 });
 const deletionRow = z.object({ userId: id, name: text.nullable(), email: text.nullable(), houseName: text.nullable(), requestedAt: at, deletesAt: at, requestedBy: text });
@@ -305,7 +305,7 @@ const historyRow = z.object({
   doneBy: id.nullable(),
   subjectUserId: id.nullable(),
   assignmentId: id.nullable(),
-  ref: id.nullable(),
+  targetId: id.nullable(),
   data: json,
   createdAt: at,
   undoneAt: at.nullable(),
@@ -316,7 +316,7 @@ const historyRow = z.object({
 });
 
 // The rows the table operations answer with (table-rows.ts is each table as the database has it).
-const crew = z.array(T.crew_members.pick({ userId: true, helper: true, points: true }));
+const crew = z.array(T.crew_members.pick({ userId: true, isHelper: true, points: true }));
 const awayRow = T.away_periods.pick({ id: true, userId: true, startsOn: true, endsOn: true, note: true });
 /**
  * Someone's share and work over every week before one. `startBalance` is where they started (null until their first
@@ -335,7 +335,7 @@ const today = z.object({
   house: T.houses,
   members: z.array(
     T.members
-      .pick({ userId: true, role: true, streak: true, immunityTokens: true, swapTokens: true, suitsDays: true, bestTime: true, rather: true, movingOutOn: true, signsIn: true, bornYear: true })
+      .pick({ userId: true, role: true, streak: true, immunityTokenCount: true, swapTokenCount: true, suitsDays: true, bestTime: true, rather: true, movingOutOn: true, signsIn: true, bornYear: true })
       .extend({ name: text.nullable(), photo: text.nullable() }),
   ),
   week: T.weeks.pick({ id: true, startsOn: true, startsAt: true, endsAt: true, waiting: true, ahead: true }).nullable(),
@@ -344,7 +344,7 @@ const today = z.object({
   disputes: z.array(
     T.disputes
       .pick({ id: true, assignmentId: true, raisedBy: true, reason: true, closesAt: true, photoPath: true })
-      .extend({ votes: z.array(T.dispute_votes.pick({ userId: true, uphold: true })) }),
+      .extend({ votes: z.array(T.dispute_votes.pick({ userId: true, upholds: true })) }),
   ),
   onCall: z.array(
     T.on_call_picks.pick({ johnId: true, userId: true }).extend({ john: T.johns.pick({ name: true, needsPhoto: true, archivedAt: true }).extend({ kindName: text.nullable(), kindColour: text.nullable() }).nullable() }),
@@ -486,7 +486,7 @@ export const OPERATION_IO = {
   time_zones: io(none, z.array(z.string().describe("An IANA time zone, such as Europe/London")), "GET /v1/time-zones"),
   my_notifications: io(
     none,
-    T.notification_prefs.pick({ reminders: true, checks: true, flags: true, deal: true, quietFrom: true, quietUntil: true, timezone: true }).nullable(),
+    T.notification_prefs.pick({ wantsReminders: true, wantsChecks: true, wantsFlags: true, wantsDeal: true, quietFrom: true, quietUntil: true, timezone: true }).nullable(),
     "GET /v1/me/notifications",
   ),
   save_notifications: io(NotificationPrefsDraft, nothing, "PATCH /v1/me/notifications"),
@@ -526,15 +526,15 @@ export const OPERATION_IO = {
           weekOfMonth: true,
           anchorMonth: true,
           anchorWeek: true,
-          dueDow: true,
+          dueWeekday: true,
           dueTime: true,
           needsPhoto: true,
           groupId: true,
           kind: true,
           respondHours: true,
           perWeek: true,
-          crew: true,
-          keepDay: true,
+          crewCount: true,
+          keepsDay: true,
           payMinor: true,
           minAge: true,
         }),
@@ -595,7 +595,7 @@ export const OPERATION_IO = {
           absentAt: true,
         }),
       ),
-      crew: z.array(T.crew_members.pick({ jobId: true, assignmentId: true, userId: true, helper: true, points: true })),
+      crew: z.array(T.crew_members.pick({ jobId: true, assignmentId: true, userId: true, isHelper: true, points: true })),
     }),
     "GET /v1/houses/{houseId}/record",
   ),

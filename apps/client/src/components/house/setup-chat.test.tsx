@@ -68,8 +68,8 @@ const drafted = tidyDraft(
   {
     groups: [{ name: 'Upstairs', members: ['me', 'Priya'] }],
     johns: [
-      { name: 'Upstairs bathroom', kind: 'Bathroom', points: 4, everyWeeks: 1, dueDow: 6, dueTime: '18:00', group: 'Upstairs' },
-      { name: 'Bins out', kind: 'Bins & recycling', points: 1, everyWeeks: 1, dueDow: 1, dueTime: '21:00', why: 'collection is Tuesday' },
+      { name: 'Upstairs bathroom', kind: 'Bathroom', points: 4, everyWeeks: 1, dueWeekday: 6, dueTime: '18:00', group: 'Upstairs' },
+      { name: 'Bins out', kind: 'Bins & recycling', points: 1, everyWeeks: 1, dueWeekday: 1, dueTime: '21:00', why: 'collection is Tuesday' },
     ],
     note: 'I guessed the bins go out Monday night.',
   },

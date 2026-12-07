@@ -102,14 +102,14 @@ export const DraftedJohn = z.object({
   everyMonths: z.number().int().min(1).max(60).nullable().default(null),
   /** Which of its due day in the month (5 the last); null for a John that repeats in weeks. */
   weekOfMonth: z.number().int().min(1).max(5).nullable().default(null),
-  dueDow: z.number().int().min(1).max(7),
+  dueWeekday: z.number().int().min(1).max(7),
   dueTime: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/),
   needsPhoto: z.boolean(),
   when: z.enum(JOHN_WHEN),
   respondHours: z.number().int().min(1).max(72),
   perWeek: z.number().int().min(1).max(14),
   /** Done by: how many do it together (1 to 6), or 0 for everyone home (crew.ts). One for an on-call John. */
-  crew: z.number().int().min(0).max(6).default(1),
+  crewCount: z.number().int().min(0).max(6).default(1),
   /** The drafted group that shares it, by name; null for everyone. */
   group: z.string().nullable(),
   /** A few words on why: "two bathrooms, so one each". Empty when it's obvious. */
@@ -199,13 +199,13 @@ export interface RawDraft {
     everyWeeks?: unknown;
     everyMonths?: unknown;
     weekOfMonth?: unknown;
-    dueDow?: unknown;
+    dueWeekday?: unknown;
     dueTime?: unknown;
     needsPhoto?: unknown;
     onCall?: unknown;
     respondHours?: unknown;
     perWeek?: unknown;
-    crew?: unknown;
+    crewCount?: unknown;
     group?: unknown;
     why?: unknown;
   }[];
@@ -310,13 +310,13 @@ function tidyJohn(j: NonNullable<RawDraft["johns"]>[number], group: string | nul
     everyWeeks: everyMonths ? 1 : whole(j.everyWeeks, 1, MAX_EVERY_WEEKS, 1),
     everyMonths,
     weekOfMonth: everyMonths ? whole(j.weekOfMonth, 1, LAST_OF_MONTH, 1) : null,
-    dueDow: whole(j.dueDow, 1, 7, 7),
+    dueWeekday: whole(j.dueWeekday, 1, 7, 7),
     dueTime: time(j.dueTime),
     needsPhoto: j.needsPhoto === true,
     when: onCall ? "on_call" : "day",
     respondHours: whole(j.respondHours, 1, 72, 12),
     perWeek: whole(j.perWeek, 1, 14, 2),
-    crew: onCall ? 1 : whole(j.crew, 0, 6, 1),
+    crewCount: onCall ? 1 : whole(j.crewCount, 0, 6, 1),
     group,
     why: text(j.why, 120),
   };
@@ -374,7 +374,7 @@ export interface DraftPlan {
   everyoneForNow: string[];
 }
 
-const JOHN_BASICS = ["name", "points", "everyWeeks", "everyMonths", "weekOfMonth", "dueDow", "dueTime", "needsPhoto", "when", "respondHours", "perWeek", "crew"] as const;
+const JOHN_BASICS = ["name", "points", "everyWeeks", "everyMonths", "weekOfMonth", "dueWeekday", "dueTime", "needsPhoto", "when", "respondHours", "perWeek", "crewCount"] as const;
 type JohnBasic = (typeof JOHN_BASICS)[number];
 
 /** What a John on the list and a John in a draft both say: what it is, how often, when it's due and who it takes. */
@@ -397,7 +397,7 @@ export function draftPlan(draft: HouseDraft, keep: readonly number[], existingGr
       ...johnBasics(j),
       // Its kind by name, made on the way if new; null for No kind.
       ...(j.kind === null ? { kindId: null } : { kindName: j.kind }),
-      keepDay: false,
+      keepsDay: false,
     };
     let groupName: string | null = null;
     if (j.group) {

@@ -212,8 +212,8 @@ describe("johnWhy: a John done together", () => {
       tickedBy: ME,
       total: 8,
       people: [
-        { userId: ME, helper: false, points: 4 },
-        { userId: "megan", helper: true, points: 4 },
+        { userId: ME, isHelper: false, points: 4 },
+        { userId: "megan", isHelper: true, points: 4 },
       ],
     };
     const done = { ...mine, status: "done" as const, doneAt: at(-30), outcome: "done" as const, crew };

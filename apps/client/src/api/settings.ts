@@ -52,15 +52,15 @@ export async function loadJohnList(houseId: string): Promise<JohnList> {
         week_of_month: j.weekOfMonth,
         anchor_month: j.anchorMonth,
         anchor_week: j.anchorWeek,
-        due_dow: j.dueDow,
+        due_weekday: j.dueWeekday,
         due_time: j.dueTime,
         needs_photo: j.needsPhoto,
         group_id: j.groupId,
         kind: j.kind,
         respond_hours: j.respondHours,
         per_week: j.perWeek,
-        crew: j.crew,
-        keep_day: j.keepDay,
+        crew_count: j.crewCount,
+        keeps_day: j.keepsDay,
         pay_minor: j.payMinor,
         min_age: j.minAge,
       }),
@@ -92,9 +92,9 @@ function johnInput(draft: JohnDraftInput, rules: HouseRules, now: Date): { id?: 
       everyMonths: repeat.every_months,
       weekOfMonth: repeat.week_of_month,
       anchorMonth: repeat.anchor_month,
-      // On call is always one person (johns_crew_on_call), and has no day to keep (johns_keep_day_on_call).
-      crew: j.when === 'on_call' ? 1 : j.crew,
-      keepDay: j.when !== 'on_call' && j.keepDay,
+      // On call is always one person (johns_crew_count_on_call), and has no day to keep (johns_keeps_day_on_call).
+      crewCount: j.when === 'on_call' ? 1 : j.crewCount,
+      keepsDay: j.when !== 'on_call' && j.keepsDay,
     },
   };
 }

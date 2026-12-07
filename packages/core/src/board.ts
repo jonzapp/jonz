@@ -32,7 +32,7 @@ export interface JohnDef {
   anchorMonth: number | null;
   /** The week a weekly John counts from; absent on one not saved yet. */
   anchorWeek?: number;
-  dueDow: IsoDow;
+  dueWeekday: IsoDow;
   /** "21:00": the database's time, to the minute. */
   dueTime: string;
   needsPhoto: boolean;
@@ -45,9 +45,9 @@ export interface JohnDef {
   /** On call: about how many times a week it needs doing, which is what the deal weighs it as. */
   perWeek: number;
   /** Done by: how many do it together (1 to 6), or 0 for everyone home (crew.ts). Its points are per person. */
-  crew: number;
+  crewCount: number;
   /** Keeps its day: always dealt, on its own day, whatever the budget (steady.ts). Never on call. */
-  keepDay: boolean;
+  keepsDay: boolean;
   /** In a family: what it earns a kid, in minor units (pocket money); 0 or absent earns nothing. */
   payMinor?: number;
   /** In a family: how old a kid has to be to be dealt it (johns.min_age), or null for anyone. */
@@ -62,24 +62,24 @@ export const NEW_JOHN: Omit<JohnDef, "id"> = {
   everyMonths: null,
   weekOfMonth: null,
   anchorMonth: null,
-  dueDow: 7,
+  dueWeekday: 7,
   dueTime: "21:00",
   needsPhoto: false,
   groupId: null,
   when: "day",
   respondHours: 12,
   perWeek: 2,
-  crew: 1,
-  keepDay: false,
+  crewCount: 1,
+  keepsDay: false,
   payMinor: 0,
   minAge: null,
 };
 
 /** A John on the list, from its row (a read without the on-call or monthly columns gets a weekly John due on a day). */
 export function johnDef(
-  row: Pick<Row<"johns">, "id" | "name" | "points" | "every_weeks" | "due_dow" | "due_time" | "needs_photo" | "group_id"> &
+  row: Pick<Row<"johns">, "id" | "name" | "points" | "every_weeks" | "due_weekday" | "due_time" | "needs_photo" | "group_id"> &
     Partial<
-      Pick<Row<"johns">, "john_kind_id" | "kind" | "respond_hours" | "per_week" | "every_months" | "week_of_month" | "anchor_month" | "anchor_week" | "crew" | "keep_day" | "pay_minor" | "min_age">
+      Pick<Row<"johns">, "john_kind_id" | "kind" | "respond_hours" | "per_week" | "every_months" | "week_of_month" | "anchor_month" | "anchor_week" | "crew_count" | "keeps_day" | "pay_minor" | "min_age">
     >,
 ): JohnDef {
   return {
@@ -92,15 +92,15 @@ export function johnDef(
     weekOfMonth: row.week_of_month ?? null,
     anchorMonth: row.anchor_month ?? null,
     ...(row.anchor_week !== undefined ? { anchorWeek: row.anchor_week } : {}),
-    dueDow: row.due_dow as IsoDow,
+    dueWeekday: row.due_weekday as IsoDow,
     dueTime: row.due_time.slice(0, 5),
     needsPhoto: row.needs_photo,
     groupId: row.group_id,
     when: row.kind === "on_call" ? "on_call" : "day",
     respondHours: row.respond_hours ?? NEW_JOHN.respondHours,
     perWeek: row.per_week ?? NEW_JOHN.perWeek,
-    crew: row.kind === "on_call" ? 1 : (row.crew ?? 1),
-    keepDay: row.kind !== "on_call" && (row.keep_day ?? false),
+    crewCount: row.kind === "on_call" ? 1 : (row.crew_count ?? 1),
+    keepsDay: row.kind !== "on_call" && (row.keeps_day ?? false),
     payMinor: row.pay_minor ?? 0,
     minAge: row.min_age ?? null,
   };
@@ -125,7 +125,7 @@ export function groupDef(row: Pick<Row<"groups">, "id" | "name"> & { group_membe
  * everyone home, `people`: the house).
  */
 export function weeklyEffort(
-  johns: readonly (Pick<JohnDef, "points" | "everyWeeks"> & Partial<Pick<JohnDef, "when" | "perWeek" | "everyMonths" | "crew">>)[],
+  johns: readonly (Pick<JohnDef, "points" | "everyWeeks"> & Partial<Pick<JohnDef, "when" | "perWeek" | "everyMonths" | "crewCount">>)[],
   people = 1,
 ): number {
   return johns.reduce((sum, j) => {
@@ -135,7 +135,7 @@ export function weeklyEffort(
         : j.everyMonths
           ? (j.points * timesAYear({ everyWeeks: j.everyWeeks, everyMonths: j.everyMonths })) / WEEKS_A_YEAR
           : j.points / j.everyWeeks;
-    const crew = j.when === "on_call" ? 1 : (j.crew ?? 1);
+    const crew = j.when === "on_call" ? 1 : (j.crewCount ?? 1);
     return sum + each * (crew === 0 ? Math.max(1, people) : crew);
   }, 0);
 }
@@ -213,7 +213,7 @@ export type AssignmentRow = Pick<
   absent_at?: string | null;
   /** Done by covered_by before its cover opened (claims.md), when read. */
   claimed?: boolean;
-  /** Who did it, on the place a roll call was ticked from (`crew(user_id, helper, points)`), when read. */
+  /** Who did it, on the place a roll call was ticked from (`crew(user_id, is_helper, points)`), when read. */
   crew?: CrewRow[] | null;
   /** When its holder planned to do it (Plan it), when read. */
   planned_at?: string | null;
@@ -232,7 +232,7 @@ export interface DisputeRow {
   raised_by: string | null;
   reason: string;
   closes_at: string;
-  dispute_votes: { user_id: string; uphold: boolean }[] | null;
+  dispute_votes: { user_id: string; upholds: boolean }[] | null;
   /** A photo whoever ticked it answered with (answer_dispute). Absent when the read didn't ask. */
   photo_path?: string | null;
 }
@@ -352,9 +352,9 @@ function disputesByJob(input: BoardInput): Map<string, DisputeView> {
       raisedBy: d.raised_by,
       reason: d.reason,
       closesAt: new Date(d.closes_at),
-      uphold: votes.filter((v) => v.uphold).length,
-      reject: votes.filter((v) => !v.uphold).length,
-      myVote: votes.find((v) => v.user_id === input.userId)?.uphold ?? null,
+      uphold: votes.filter((v) => v.upholds).length,
+      reject: votes.filter((v) => !v.upholds).length,
+      myVote: votes.find((v) => v.user_id === input.userId)?.upholds ?? null,
       answered: Boolean(d.photo_path),
     });
   }

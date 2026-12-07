@@ -110,9 +110,9 @@ describe("RaiseDispute", () => {
 
 describe("CastVote and MoveResponse", () => {
   it("takes a yes or a no, and nothing else", () => {
-    expect(CastVote.parse({ uphold: true })).toEqual({ uphold: true });
-    expect(CastVote.parse({ uphold: false })).toEqual({ uphold: false });
-    expect(CastVote.safeParse({ uphold: "yes" }).success).toBe(false);
+    expect(CastVote.parse({ upholds: true })).toEqual({ upholds: true });
+    expect(CastVote.parse({ upholds: false })).toEqual({ upholds: false });
+    expect(CastVote.safeParse({ upholds: "yes" }).success).toBe(false);
     expect(CastVote.safeParse({}).success).toBe(false);
   });
 
@@ -180,7 +180,7 @@ describe("JohnDraft", () => {
     name: " Bins ",
     points: 2,
     everyWeeks: 1,
-    dueDow: 7,
+    dueWeekday: 7,
     dueTime: "21:00",
     needsPhoto: false,
     groupId: null,
@@ -193,8 +193,8 @@ describe("JohnDraft", () => {
       when: "day",
       respondHours: 12,
       perWeek: 2,
-      crew: 1,
-      keepDay: false,
+      crewCount: 1,
+      keepsDay: false,
       everyMonths: null,
       weekOfMonth: null,
       anchorMonth: null,
@@ -258,8 +258,8 @@ describe("JohnDraft", () => {
       { everyMonths: 3, weekOfMonth: 6 },
       { everyMonths: 3 },
       { weekOfMonth: 1 },
-      { dueDow: 0 },
-      { dueDow: 8 },
+      { dueWeekday: 0 },
+      { dueWeekday: 8 },
       { kindName: "x".repeat(31) },
       { name: "x".repeat(61) },
       { groupId: "upstairs" },

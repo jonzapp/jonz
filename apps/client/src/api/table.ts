@@ -27,7 +27,7 @@ export async function loadTable(
   const monthRows: MonthRow[] = read.assignments.map(({ weekEndsAt, crew, ...a }) => ({
     ...(snakeKeys(a) as Omit<MonthRow, 'weeks' | 'crew'>),
     weeks: { ends_at: weekEndsAt },
-    crew: crew.map((c) => ({ user_id: c.userId, helper: c.helper, points: c.points })),
+    crew: crew.map((c) => ({ user_id: c.userId, is_helper: c.isHelper, points: c.points })),
   }));
   const { balances, usualShare } = recentBalances(
     {

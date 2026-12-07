@@ -133,7 +133,7 @@ describe("start_house_from", () => {
     const house = await makeHouse(["Ava", "Ben"]);
     const ben = house.members[0];
     const week = thisWeek();
-    const [bins] = await addJohns(house.id, [{ name: "Bins", points: 3, dueDow: 2 }, { name: "Hoover", crew: 2 }], week);
+    const [bins] = await addJohns(house.id, [{ name: "Bins", points: 3, dueWeekday: 2 }, { name: "Hoover", crew: 2 }], week);
     const { data: groupId } = await house.admin.db.rpc("save_group", {
       p_house: house.id,
       p_group: null as unknown as string,
@@ -159,12 +159,12 @@ describe("start_house_from", () => {
     expectOk(res);
     const { data: johns } = await db
       .from("johns")
-      .select("name, points, due_dow, crew, group_id, anchor_week")
+      .select("name, points, due_weekday, crew_count, group_id, anchor_week")
       .eq("house_id", res.data!)
       .order("name");
     expect(johns).toEqual([
-      { name: "Bins", points: 3, due_dow: 2, crew: 1, group_id: null, anchor_week: expect.any(Number) },
-      { name: "Hoover", points: 2, due_dow: 7, crew: 2, group_id: null, anchor_week: expect.any(Number) },
+      { name: "Bins", points: 3, due_weekday: 2, crew_count: 1, group_id: null, anchor_week: expect.any(Number) },
+      { name: "Hoover", points: 2, due_weekday: 7, crew_count: 2, group_id: null, anchor_week: expect.any(Number) },
     ]);
     const { data: role } = await db.from("members").select("role").eq("house_id", res.data!).eq("user_id", ben.userId).single();
     expect(role!.role).toBe("admin");
@@ -211,7 +211,7 @@ describe("the deal and moving out", () => {
     const wednesday = addDaysTo(week.startsOn, 2);
     await addJohns(
       house.id,
-      [1, 2, 3, 4, 5, 6, 7].map((d) => ({ name: `Day ${d}`, dueDow: d as 1 | 2 | 3 | 4 | 5 | 6 | 7, keepDay: true })),
+      [1, 2, 3, 4, 5, 6, 7].map((d) => ({ name: `Day ${d}`, dueWeekday: d as 1 | 2 | 3 | 4 | 5 | 6 | 7, keepsDay: true })),
       week,
     );
     await db.from("members").update({ moving_out_on: wednesday }).eq("user_id", ben.userId);
@@ -272,7 +272,7 @@ describe("the one reminder", () => {
     expectOk(
       await db.from("notification_prefs").insert({ user_id: ben.userId, quiet_from: hour, quiet_until: (hour + 2) % 24, timezone: ZONE }),
     );
-    expectOk(await db.from("notification_prefs").insert({ user_id: cal.userId, reminders: false }));
+    expectOk(await db.from("notification_prefs").insert({ user_id: cal.userId, wants_reminders: false }));
     const r = recorder();
     await remindMovers(db, now, r.notify);
     expect(r.sent.filter((s) => s.to.includes(ben.userId) || s.to.includes(cal.userId))).toEqual([]);

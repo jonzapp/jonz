@@ -125,7 +125,7 @@ const john = (johnId: string, over: Partial<SteadyJohn> = {}): SteadyJohn => ({
   points: 2,
   period: 1,
   day: 3,
-  keepDay: false,
+  keepsDay: false,
   crew: 1,
   onCall: false,
   sharers: ["a", "b", "c"],
@@ -217,7 +217,7 @@ describe("a John missed twice running, in one week's deal", () => {
   });
 
   test("a John that keeps its day is handed on, on its day", () => {
-    const r = steadyWeek(week({ johns: [john("bins", { passed: "b", keepDay: true, day: 5, due: true })] }));
+    const r = steadyWeek(week({ johns: [john("bins", { passed: "b", keepsDay: true, day: 5, due: true })] }));
     expect(r.places).toHaveLength(1);
     expect(r.places[0]).toMatchObject({ day: 5, why: { passedFrom: "b" } });
     expect(r.places[0].userId).not.toBe("b");

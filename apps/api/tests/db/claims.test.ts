@@ -30,7 +30,7 @@ async function dealtJohn(dueInHours: number, john: { name: string; points?: numb
 }
 
 async function crewOf(assignmentId: string) {
-  const { data } = await db.from("crew_members").select("user_id, helper, points").eq("assignment_id", assignmentId).order("user_id");
+  const { data } = await db.from("crew_members").select("user_id, is_helper, points").eq("assignment_id", assignmentId).order("user_id");
   return (data ?? []).map((c) => ({ ...c, points: Number(c.points) }));
 }
 
@@ -101,7 +101,7 @@ describe("claim_john", () => {
     expectRule(await claimer.db.rpc("claim_john", { p_assignment: a.id, p_crew: [third.userId] }), "not_in_crew");
     const { data } = await claimer.db.rpc("claim_john", { p_assignment: a.id, p_crew: [claimer.userId, third.userId, claimer.userId] });
     expect(data).toBe(2);
-    const expected = [claimer.userId, third.userId].sort().map((user_id) => ({ user_id, helper: true, points: 2 }));
+    const expected = [claimer.userId, third.userId].sort().map((user_id) => ({ user_id, is_helper: true, points: 2 }));
     expect(await crewOf(a.id)).toEqual(expected);
   });
 
@@ -114,8 +114,8 @@ describe("claim_john", () => {
     const row = await reread("assignments", a.id);
     expect([row.covered_by, row.claimed, row.done_at === null]).toEqual([null, false, false]);
     const expected = [
-      { user_id: claimer.userId, helper: true, points: 2 },
-      { user_id: holder.userId, helper: false, points: 2 },
+      { user_id: claimer.userId, is_helper: true, points: 2 },
+      { user_id: holder.userId, is_helper: false, points: 2 },
     ].sort((x, y) => x.user_id.localeCompare(y.user_id));
     expect(await crewOf(a.id)).toEqual(expected);
     const { data: posts } = await house.admin.db.from("events").select("kind, user_id, data").eq("assignment_id", a.id);
@@ -213,7 +213,7 @@ describe("what the clock does with a claim", () => {
     const doneAt = new Date(new Date(a.due_at).getTime() - HOUR).toISOString();
     expectOk(await db.from("assignments").update({ done_at: doneAt, covered_by: claimer.userId, claimed: true }).eq("id", a.id));
     if (crew === "with help") {
-      const rows = [claimer, third].map((p) => ({ job_id: a.id, assignment_id: a.id, house_id: house.id, user_id: p.userId, helper: true, points: 2, created_at: doneAt }));
+      const rows = [claimer, third].map((p) => ({ job_id: a.id, assignment_id: a.id, house_id: house.id, user_id: p.userId, is_helper: true, points: 2, created_at: doneAt }));
       expectOk(await db.from("crew_members").insert(rows));
     }
     await tickHouse(db, house.id, new Date(week.endsAt.getTime() + 2 * DAY));

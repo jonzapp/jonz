@@ -96,7 +96,7 @@ export async function applyDraft(
       const was = list.johns.find((j) => j.id === c.john.id);
       // What the chat doesn't know about (keeps its day, pocket money, age) stays as it was.
       const next = written(c.at);
-      if (was) await saveJohn(houseId, rules, { ...was, ...next, keepDay: next.when === 'on_call' ? false : was.keepDay, id: was.id }, now);
+      if (was) await saveJohn(houseId, rules, { ...was, ...next, keepsDay: next.when === 'on_call' ? false : was.keepsDay, id: was.id }, now);
     } else if (c.kind === 'remove' && c.before.id) {
       await archiveJohn(houseId, c.before.id, now);
     }

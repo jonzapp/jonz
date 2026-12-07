@@ -61,7 +61,7 @@ export interface JohnSpec {
   points?: number;
   /** The old starting kind it goes in (made if the house hasn't it), as the app writes it by its kind's id; No kind unless given. */
   preset?: Category;
-  dueDow?: IsoDow;
+  dueWeekday?: IsoDow;
   dueTime?: string;
   everyWeeks?: number;
   /** Every N months on the Nth of its due day in the month, counting from the month its date in the anchor week falls in. */
@@ -74,7 +74,7 @@ export interface JohnSpec {
   /** Done by: how many do it together (1 to 6), or 0 for everyone home. */
   crew?: number;
   /** Always dealt, always on its own day, whatever the budget. */
-  keepDay?: boolean;
+  keepsDay?: boolean;
   /** In a family, what it earns a kid, in pence. */
   pay?: number;
   /** In a family, the youngest a kid can be to be dealt it. */
@@ -112,12 +112,12 @@ export async function addJohns(houseId: string, specs: JohnSpec[], anchor: WeekW
         name: s.name,
         points: s.points ?? 2,
         john_kind_id: kindOf(s.preset),
-        due_dow: s.dueDow ?? 7,
+        due_weekday: s.dueWeekday ?? 7,
         due_time: s.dueTime ?? "21:00",
         every_weeks: s.everyWeeks ?? 1,
         every_months: s.monthly?.everyMonths ?? null,
         week_of_month: s.monthly?.weekOfMonth ?? null,
-        anchor_month: s.monthly ? monthIndex(dateInWeek(anchor.startsOn, 1, s.dueDow ?? 7)) : null,
+        anchor_month: s.monthly ? monthIndex(dateInWeek(anchor.startsOn, 1, s.dueWeekday ?? 7)) : null,
         needs_photo: s.needsPhoto ?? false,
         group_id: s.groupId ?? null,
         anchor_week: weekIndex(anchor.startsOn),
@@ -126,8 +126,8 @@ export async function addJohns(houseId: string, specs: JohnSpec[], anchor: WeekW
         kind: s.onCall ? "on_call" : "day",
         respond_hours: s.onCall?.respondHours ?? 12,
         per_week: s.onCall?.perWeek ?? 2,
-        crew: s.crew ?? 1,
-        keep_day: s.keepDay ?? false,
+        crew_count: s.crew ?? 1,
+        keeps_day: s.keepsDay ?? false,
         pay_minor: s.pay ?? 0,
         min_age: s.minAge ?? null,
       })),

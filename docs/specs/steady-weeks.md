@@ -150,7 +150,7 @@ come.
 - Migration `20261103090000_steady_weeks.sql`:
   - `houses.deal_mode` (`smart` | `classic`, default `smart`) and
     `houses.deal_budget` (0, 2, 4, 6), admins update them.
-  - `johns.keep_day` (never on an on-call John).
+  - `johns.keeps_day` (never on an on-call John).
   - `members.suits_days`, `best_time`, `rather` (John id → 1 or -1), written
     only by `save_prefs(p_house, p_days, p_best_time, p_rather)`.
   - `assignments.planned_at`, written by `plan_john(p_assignment, p_at)`;

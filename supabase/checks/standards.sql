@@ -20,7 +20,7 @@ insert into allowed values
   -- Ids that point at nothing on purpose.
   ('uuid has a foreign key', 'admin_audit.actor', 'append-only log: a delete could not clear it'),
   ('uuid has a foreign key', 'assignments.job_id', 'names a shared John''s places; there is no jobs table'),
-  ('uuid has a foreign key', 'house_actions.ref', 'points at different tables by kind');
+  ('uuid has a foreign key', 'house_actions.target_id', 'points at different tables by kind');
 
 -- What signed-in people may call and reach directly: the operation
 -- registry (packages/core/src/operations.ts), written out as SQL. Adding to

@@ -60,10 +60,10 @@ beforeEach(() => {
     kinds: KINDS,
     johns: [
       { ...NEW_JOHN, id: 'mop', name: 'Mopping', points: 3 },
-      { ...NEW_JOHN, id: 'bins', name: 'Garbage', points: 1, dueDow: 4 },
-      { ...NEW_JOHN, id: 'sweep', name: 'Sweeping', points: 2, dueDow: 3 },
-      { ...NEW_JOHN, id: 'kitchen', name: 'Kitchen', points: 2, dueDow: 3 },
-      { ...NEW_JOHN, id: 'recycling', name: 'Recycling', points: 1, dueDow: 4 },
+      { ...NEW_JOHN, id: 'bins', name: 'Garbage', points: 1, dueWeekday: 4 },
+      { ...NEW_JOHN, id: 'sweep', name: 'Sweeping', points: 2, dueWeekday: 3 },
+      { ...NEW_JOHN, id: 'kitchen', name: 'Kitchen', points: 2, dueWeekday: 3 },
+      { ...NEW_JOHN, id: 'recycling', name: 'Recycling', points: 1, dueWeekday: 4 },
     ],
     groups: [],
   });

@@ -85,14 +85,14 @@ describe("johnsByKind", () => {
 
 describe("listLine", () => {
   it("says when a weekly John is due and nothing more", () => {
-    expect(listLine(john({ everyWeeks: 1, dueDow: 7, dueTime: "21:00" }), words)).toBe("Sun 21:00");
+    expect(listLine(john({ everyWeeks: 1, dueWeekday: 7, dueTime: "21:00" }), words)).toBe("Sun 21:00");
   });
 
   it("adds what sets it apart: how often, the photo, the group", () => {
-    expect(listLine(john({ everyWeeks: 2, dueDow: 4, dueTime: "07:00", needsPhoto: true }), words, "Upstairs bathroom")).toBe(
+    expect(listLine(john({ everyWeeks: 2, dueWeekday: 4, dueTime: "07:00", needsPhoto: true }), words, "Upstairs bathroom")).toBe(
       "Thu 07:00, every 2 weeks, photo, Upstairs bathroom",
     );
-    expect(listLine(john({ everyMonths: 6, weekOfMonth: 5, dueDow: 7, dueTime: "10:00" }), words)).toBe("last Sun 10:00, twice a year");
+    expect(listLine(john({ everyMonths: 6, weekOfMonth: 5, dueWeekday: 7, dueTime: "10:00" }), words)).toBe("last Sun 10:00, twice a year");
   });
 
   it("says an on-call John's window", () => {
@@ -103,8 +103,8 @@ describe("listLine", () => {
 
 describe("listCells", () => {
   it("splits a John's line into when, how often and what else", () => {
-    expect(listCells(john({ everyWeeks: 1, dueDow: 7, dueTime: "21:00" }), words)).toEqual({ when: "Sun 21:00", often: "Every week", also: [] });
-    expect(listCells(john({ everyWeeks: 2, dueDow: 4, dueTime: "07:00", needsPhoto: true, crew: 2 }), words, "Upstairs")).toEqual({
+    expect(listCells(john({ everyWeeks: 1, dueWeekday: 7, dueTime: "21:00" }), words)).toEqual({ when: "Sun 21:00", often: "Every week", also: [] });
+    expect(listCells(john({ everyWeeks: 2, dueWeekday: 4, dueTime: "07:00", needsPhoto: true, crewCount: 2 }), words, "Upstairs")).toEqual({
       when: "Thu 07:00",
       often: "Every 2 weeks",
       also: ["Photo", "Upstairs", "2 people"],
@@ -118,26 +118,26 @@ describe("listCells", () => {
 
 describe("scheduleLine", () => {
   it("says how often, the day and time, and the photo", () => {
-    expect(scheduleLine(john({ everyWeeks: 1, dueDow: 7, dueTime: "21:00", needsPhoto: true }), words)).toBe(
+    expect(scheduleLine(john({ everyWeeks: 1, dueWeekday: 7, dueTime: "21:00", needsPhoto: true }), words)).toBe(
       "Every week, Sun 21:00, photo",
     );
   });
 
   it("leaves out the photo when there's none, and adds the group that shares it", () => {
-    expect(scheduleLine(john({ everyWeeks: 2, dueDow: 4, dueTime: "07:00" }), words, "Upstairs bathroom")).toBe(
+    expect(scheduleLine(john({ everyWeeks: 2, dueWeekday: 4, dueTime: "07:00" }), words, "Upstairs bathroom")).toBe(
       "Every 2 weeks, Thu 07:00, Upstairs bathroom",
     );
-    expect(scheduleLine(john({ everyWeeks: 1, dueDow: 1, dueTime: "09:30" }), words, null)).toBe("Every week, Mon 09:30");
+    expect(scheduleLine(john({ everyWeeks: 1, dueWeekday: 1, dueTime: "09:30" }), words, null)).toBe("Every week, Mon 09:30");
   });
 
   it("says a cadence the list doesn't name", () => {
-    expect(scheduleLine(john({ everyWeeks: 6, dueDow: 3, dueTime: "12:00" }), words)).toBe("Every 6 weeks, Wed 12:00");
+    expect(scheduleLine(john({ everyWeeks: 6, dueWeekday: 3, dueTime: "12:00" }), words)).toBe("Every 6 weeks, Wed 12:00");
   });
 
   it("says a monthly John's period and which of its weekday", () => {
-    expect(scheduleLine(john({ everyMonths: 3, weekOfMonth: 1, dueDow: 6, dueTime: "21:00" }), words)).toBe("Every 3 months, first Sat 21:00");
-    expect(scheduleLine(john({ everyMonths: 6, weekOfMonth: 5, dueDow: 7, dueTime: "10:00" }), words)).toBe("Twice a year, last Sun 10:00");
-    expect(scheduleLine(john({ everyMonths: 12, weekOfMonth: 2, dueDow: 1, dueTime: "09:00" }), words)).toBe("Every year, second Mon 09:00");
+    expect(scheduleLine(john({ everyMonths: 3, weekOfMonth: 1, dueWeekday: 6, dueTime: "21:00" }), words)).toBe("Every 3 months, first Sat 21:00");
+    expect(scheduleLine(john({ everyMonths: 6, weekOfMonth: 5, dueWeekday: 7, dueTime: "10:00" }), words)).toBe("Twice a year, last Sun 10:00");
+    expect(scheduleLine(john({ everyMonths: 12, weekOfMonth: 2, dueWeekday: 1, dueTime: "09:00" }), words)).toBe("Every year, second Mon 09:00");
   });
 
   it("says an on-call John's window and how often, not a day", () => {
@@ -150,7 +150,7 @@ describe("scheduleLine", () => {
 
 describe("johnFacts", () => {
   it("reads a John out in full", () => {
-    expect(johnFacts(john({ points: 1, everyWeeks: 2, dueDow: 5, dueTime: "18:00", needsPhoto: true }), { group: "Upstairs", kind: "Bathroom" }, words)).toEqual([
+    expect(johnFacts(john({ points: 1, everyWeeks: 2, dueWeekday: 5, dueTime: "18:00", needsPhoto: true }), { group: "Upstairs", kind: "Bathroom" }, words)).toEqual([
       { label: "Kind", value: "Bathroom" },
       { label: "Who it’s for", value: "Upstairs" },
       { label: "Effort", value: "1 pt" },
@@ -161,7 +161,7 @@ describe("johnFacts", () => {
   });
 
   it("reads a monthly John's day as which of its weekday", () => {
-    const facts = johnFacts(john({ everyMonths: 3, weekOfMonth: 1, dueDow: 6, dueTime: "21:00" }), {}, words);
+    const facts = johnFacts(john({ everyMonths: 3, weekOfMonth: 1, dueWeekday: 6, dueTime: "21:00" }), {}, words);
     expect(facts.slice(3, 5)).toEqual([
       { label: "How often", value: "Every 3 months" },
       { label: "Due", value: "First Saturday 21:00" },

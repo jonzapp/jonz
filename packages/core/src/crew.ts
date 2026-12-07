@@ -3,7 +3,7 @@
  *
  * The one rule: a John's points are shared evenly by everyone who did it.
  *
- * A John's "Done by" (johns.crew) is 1, 2 to 6, or 0 for everyone home; its
+ * A John's "Done by" (johns.crew_count) is 1, 2 to 6, or 0 for everyone home; its
  * points are per person. The deal hands a Together John out as one place per
  * person, linked by a job (assignments.job_id), so in the week's shares a
  * 3-person garden tidy at 4 points counts as 12.
@@ -28,10 +28,10 @@ import type { SharedJob, TableInput } from "./points";
 /** "Done by", as the list keeps it: 1 to 6 people, or 0 for everyone home. */
 export const CREW_CHOICES = [1, 2, 3, 4, 5, 6, 0] as const;
 
-/** A roll call's row as read: `crew(user_id, helper, points)` on the place it was ticked from. */
+/** A roll call's row as read: `crew(user_id, is_helper, points)` on the place it was ticked from. */
 export interface CrewRow {
   user_id: string;
-  helper: boolean;
+  is_helper: boolean;
   /** Numeric in the database: PostgREST may hand it back as a string. */
   points: number | string;
 }
@@ -39,7 +39,7 @@ export interface CrewRow {
 export interface CrewMember {
   userId: string;
   /** Held no place it settled: came to help. */
-  helper: boolean;
+  isHelper: boolean;
   /** What they earned: the job's points over how many did it. */
   points: number;
 }
@@ -63,7 +63,7 @@ export function jobKey(place: { id: string; jobId?: string | null }): string {
 
 /**
  * Each roll call, by job, from assignments read with their crew embedded
- * (`crew(user_id, helper, points)`, on the place it was ticked from).
+ * (`crew(user_id, is_helper, points)`, on the place it was ticked from).
  */
 export function crewByJob(
   rows: readonly { id: string; user_id: string; job_id?: string | null; crew?: readonly CrewRow[] | null }[],
@@ -72,7 +72,7 @@ export function crewByJob(
   for (const r of rows) {
     if (!r.crew || r.crew.length === 0) continue;
     const people = r.crew
-      .map((c) => ({ userId: c.user_id, helper: c.helper, points: Number(c.points) }))
+      .map((c) => ({ userId: c.user_id, isHelper: c.is_helper, points: Number(c.points) }))
       .sort((a, b) => Number(b.userId === r.user_id) - Number(a.userId === r.user_id));
     const total = Math.round(people.reduce((sum, p) => sum + p.points, 0));
     out.set(r.job_id ?? r.id, { tickedFrom: r.id, tickedBy: r.user_id, people, total });

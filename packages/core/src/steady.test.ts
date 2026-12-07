@@ -280,7 +280,7 @@ const john = (johnId: string, points: number, day: number, over: Partial<SteadyJ
   points,
   period: 1,
   day,
-  keepDay: false,
+  keepsDay: false,
   crew: 1,
   onCall: false,
   sharers: ["a", "b"],
@@ -351,7 +351,7 @@ describe("steadyWeek", () => {
   });
 
   test("a John that keeps its day always goes out, on its day, and doesn't use up anyone's one John", () => {
-    const r = steadyWeek(week({ members: [member("a")], johns: [john("bins", 1, 4, { keepDay: true, sharers: ["a"], home: ["a"] }), john("k", 2, 4, { sharers: ["a"], home: ["a"] })] }));
+    const r = steadyWeek(week({ members: [member("a")], johns: [john("bins", 1, 4, { keepsDay: true, sharers: ["a"], home: ["a"] }), john("k", 2, 4, { sharers: ["a"], home: ["a"] })] }));
     expect(r.places.map((p) => [p.johnId, p.day])).toEqual([
       ["bins", 4],
       ["k", 3],

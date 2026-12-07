@@ -72,7 +72,7 @@ export function pushNotifier(db: AdminClient): Notify | undefined {
       db.from("push_subscriptions").select("id, user_id, endpoint, p256dh, auth").in("user_id", userIds),
       db
         .from("notification_prefs")
-        .select("user_id, reminders, checks, flags, deal, quiet_from, quiet_until, timezone")
+        .select("user_id, wants_reminders, wants_checks, wants_flags, wants_deal, quiet_from, quiet_until, timezone")
         .in("user_id", userIds),
       db.from("profiles").select("id, language").in("id", userIds),
     ]);

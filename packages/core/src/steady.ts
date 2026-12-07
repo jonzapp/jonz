@@ -220,7 +220,7 @@ export function steadyWeek(input: SteadyInput): SteadyResult {
     const r: Row = { pid, room, fits: owed(pid) || j.points <= room + EPS, lastTime, pref, score: 0, standing: 0, roomy: true };
     if (B) {
       const ahead = lead(j, pid);
-      r.score = -room - pref + ahead + (j.keepDay && pinnedDays.get(pid)!.has(j.day) ? 3 : 0);
+      r.score = -room - pref + ahead + (j.keepsDay && pinnedDays.get(pid)!.has(j.day) ? 3 : 0);
       r.standing = usePools ? poolRel(pid, poolKey(j)) : rel.get(pid)!;
     } else {
       const P = poolKey(j);

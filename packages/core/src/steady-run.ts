@@ -44,7 +44,7 @@ export function dueWeeks(sched: Sched, day: number, from: number, to: number, st
   if ("months" in sched) {
     const first = Math.max(from, sched.from ?? 1);
     if (first > to) return [];
-    const anchor = startMonths({ everyMonths: sched.months, weekOfMonth: sched.nth, dueDow: day as IsoDow }, startsOf(first), weekStarts)[0];
+    const anchor = startMonths({ everyMonths: sched.months, weekOfMonth: sched.nth, dueWeekday: day as IsoDow }, startsOf(first), weekStarts)[0];
     if (!anchor) return [];
     const repeat: Repeat = {
       everyWeeks: 1,
@@ -52,7 +52,7 @@ export function dueWeeks(sched: Sched, day: number, from: number, to: number, st
       weekOfMonth: sched.nth,
       anchorMonth: anchor.month,
       anchorWeek: 0,
-      dueDow: day as IsoDow,
+      dueWeekday: day as IsoDow,
     };
     return range(first, to).filter((w) => landsInWeek(repeat, startsOf(w), weekStarts));
   }
@@ -64,7 +64,7 @@ export function dueWeeks(sched: Sched, day: number, from: number, to: number, st
     weekOfMonth: null,
     anchorMonth: null,
     anchorWeek: weekIndex(startsOf(s)),
-    dueDow: day as IsoDow,
+    dueWeekday: day as IsoDow,
   };
   return range(Math.max(from, s), to).filter((w) => landsInWeek(repeat, startsOf(w), weekStarts));
 }
@@ -236,7 +236,7 @@ export function steadyRun(house: RunHouse, opts: RunOptions): { prepared: RunPre
         points: j.ptsAt[w],
         period: per,
         day: j.dayAt[w],
-        keepDay: !!j.fixed,
+        keepsDay: !!j.fixed,
         crew: j.crew ?? 1,
         onCall: !!j.onCall,
         sharers: sharersOf(j),

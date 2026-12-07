@@ -162,9 +162,9 @@ export async function dealtHouseInClient(
       points: 2,
       // Sunday night: anything already due when the week is dealt gets a day's grace. Each keeps its day, so
       // the deal's one a day doesn't move any of them off Sunday, and the order a test names them in holds.
-      // An on-call John has no day to keep (johns_keep_day_on_call).
-      due_dow: 7,
-      keep_day: !j.onCall,
+      // An on-call John has no day to keep (johns_keeps_day_on_call).
+      due_weekday: 7,
+      keeps_day: !j.onCall,
       due_time: j.dueTime ?? "21:00",
       every_weeks: 1,
       anchor_week: weekIndex(week.startsOn),
@@ -204,7 +204,7 @@ export async function undealtHouseInClient(
   const { error: johnsError } = await admin()
     .from("johns")
     .insert(
-      johns.map((john) => ({ house_id: houseId, name: john, john_kind_id: null, points: 2, due_dow: 7, due_time: "21:00", every_weeks: 1, anchor_week: anchor })),
+      johns.map((john) => ({ house_id: houseId, name: john, john_kind_id: null, points: 2, due_weekday: 7, due_time: "21:00", every_weeks: 1, anchor_week: anchor })),
     );
   if (johnsError) throw johnsError;
   return { userId: id, houseId };

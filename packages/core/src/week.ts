@@ -93,11 +93,11 @@ export function dueAt(
   week: WeekWindow,
   zone: string,
   weekStarts: IsoDow,
-  dueDow: IsoDow,
+  dueWeekday: IsoDow,
   dueTime: string,
 ): Date {
   const [hours, minutes] = dueTime.split(":").map(Number);
-  const offset = (dueDow - weekStarts + 7) % 7;
+  const offset = (dueWeekday - weekStarts + 7) % 7;
   const day = addDays(new TZDate(week.startsAt, zone), offset);
   const due = set(day, { hours, minutes, seconds: 0, milliseconds: 0 });
   return new Date(due.getTime());

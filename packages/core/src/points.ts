@@ -56,7 +56,7 @@ export interface SharedJob {
   status: LiveStatus;
   /** The points of every place it settled. */
   points: number;
-  crew: readonly { userId: string; helper: boolean }[];
+  crew: readonly { userId: string; isHelper: boolean }[];
 }
 
 /**
@@ -107,7 +107,7 @@ export function standings(
       const row = by.get(c.userId);
       if (!row) continue;
       row.points += each;
-      if (c.helper) row.helped += 1;
+      if (c.isHelper) row.helped += 1;
     }
   }
   for (const row of by.values()) row.points = Math.round(row.points * 100) / 100;

@@ -51,7 +51,7 @@ describe("a house's kinds", () => {
   it("are none in a new house: its setup chat makes them with its Johns (14 Nov)", async () => {
     const house = await makeHouse(["Ava"]);
     expect(await kindsOf(house.id)).toEqual([]);
-    const made = await rpc(house.admin, "add_john", { p_house: house.id, p_name: "Dishes", p_points: 2, p_every_weeks: 1, p_due_dow: 7, p_due_time: "21:00", p_needs_photo: false, p_group: null, p_kind_name: "Kitchen" });
+    const made = await rpc(house.admin, "add_john", { p_house: house.id, p_name: "Dishes", p_points: 2, p_every_weeks: 1, p_due_weekday: 7, p_due_time: "21:00", p_needs_photo: false, p_group: null, p_kind_name: "Kitchen" });
     expectOk(made);
     expect(await kindsOf(house.id)).toEqual([{ id: expect.any(String), name: "Kitchen", colour: "#7a4e2d", position: 0, preset: null }]);
   });
@@ -178,7 +178,7 @@ describe("a John's kind", () => {
     p_name: "Lawn",
     p_points: 2,
     p_every_weeks: 1,
-    p_due_dow: 6,
+    p_due_weekday: 6,
     p_due_time: "12:00",
     p_needs_photo: false,
     p_group: null,

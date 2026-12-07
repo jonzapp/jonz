@@ -108,7 +108,7 @@ describe("a message to a house", () => {
     const out = watching();
     const sent = await sendMessage({ db: owner.db, userId: owner.userId }, message({ wall: true }), out, FAR());
     if ("refusal" in sent) throw new Error(sent.refusal.message);
-    expect(sent).toMatchObject({ people: 2, walls: 1, sent: 2 });
+    expect(sent).toMatchObject({ peopleCount: 2, wallCount: 1, sent: 2 });
 
     expect(out.told).toHaveLength(1);
     expect(new Set(out.told[0].to)).toEqual(new Set([ava.userId, ben.userId]));
@@ -140,7 +140,7 @@ describe("a message to a person", () => {
     const out = watching();
     const sent = await sendMessage({ db: owner.db, userId: owner.userId }, message({ audience: "person", personId: ben.userId, houseId: null, email: true }), out, FAR());
     if ("refusal" in sent) throw new Error(sent.refusal.message);
-    expect(sent.people).toBe(1);
+    expect(sent.peopleCount).toBe(1);
     expect(out.told.map((t) => t.to)).toEqual([[ben.userId]]);
     expect(out.emails).toEqual([{ to: await emailOf(ben), subject, key: `message-${sent.id}-${ben.userId}` }]);
 
@@ -161,7 +161,7 @@ describe("a test", () => {
     const out = watching();
     const sent = await sendMessage({ db: owner.db, userId: owner.userId }, message({ audience: "test", houseId: null, wall: true, email: true }), out, FAR());
     if ("refusal" in sent) throw new Error(sent.refusal.message);
-    expect(sent).toMatchObject({ people: 1, walls: 0 });
+    expect(sent).toMatchObject({ peopleCount: 1, wallCount: 0 });
     expect(out.told.map((t) => t.to)).toEqual([[owner.userId]]);
     expect(out.emails.map((e) => e.subject)).toEqual([`Test: ${subject}`]);
     const { data: wall } = await db.from("events").select("id").eq("kind", "jonz_message").contains("data", { message: sent.id });
@@ -237,7 +237,7 @@ describe("the sent list", () => {
     const page = await owner.db.rpc("owner_messages_page", { p_q: subject });
     expectOk(page);
     expect(page.data!.map((m) => m.id)).toEqual([second.id, first.id]);
-    expect(page.data![0]).toMatchObject({ audience: "house", people: 2, waiting: 0, by_push: true });
+    expect(page.data![0]).toMatchObject({ audience: "house", people_count: 2, waiting: 0, by_push: true });
 
     const byWords = await owner.db.rpc("owner_messages_page", { p_q: "another thing" });
     expect(byWords.data!.map((m) => m.id)).toContain(second.id);

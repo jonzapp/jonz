@@ -39,7 +39,7 @@ export interface Repeat {
   anchorMonth: number | null;
   /** weekIndex of a week it lands in, for a John that repeats in weeks. */
   anchorWeek: number;
-  dueDow: IsoDow;
+  dueWeekday: IsoDow;
 }
 
 /** Months counted from year 0, so "every 3 months" means the same on every machine. `date` is `yyyy-MM-dd` or `yyyy-MM`. */
@@ -76,7 +76,7 @@ export function landsInWeek(repeat: Repeat, startsOn: string, weekStarts: IsoDow
   if (repeat.everyMonths === null || repeat.weekOfMonth === null) {
     return isDueInWeek(repeat.everyWeeks, repeat.anchorWeek, weekIndex(startsOn));
   }
-  const date = dateInWeek(startsOn, weekStarts, repeat.dueDow);
+  const date = dateInWeek(startsOn, weekStarts, repeat.dueWeekday);
   if (!rightWeekday(repeat.weekOfMonth, date)) return false;
   const month = monthIndex(date);
   const anchor = repeat.anchorMonth ?? month;
@@ -93,7 +93,7 @@ export function nextLandings(repeat: Repeat, fromStartsOn: string, weekStarts: I
   const out: string[] = [];
   for (let w = 0; w < 522 && out.length < count; w++) {
     const startsOn = addDaysTo(fromStartsOn, w * 7);
-    if (landsInWeek(repeat, startsOn, weekStarts)) out.push(dateInWeek(startsOn, weekStarts, repeat.dueDow));
+    if (landsInWeek(repeat, startsOn, weekStarts)) out.push(dateInWeek(startsOn, weekStarts, repeat.dueWeekday));
   }
   return out;
 }
@@ -105,7 +105,7 @@ export function nextLandings(repeat: Repeat, fromStartsOn: string, weekStarts: I
  * where a new John starts.
  */
 export function startMonths(
-  repeat: Pick<Repeat, "everyMonths" | "weekOfMonth" | "dueDow">,
+  repeat: Pick<Repeat, "everyMonths" | "weekOfMonth" | "dueWeekday">,
   fromStartsOn: string,
   weekStarts: IsoDow,
 ): { month: number; date: string }[] {
@@ -113,7 +113,7 @@ export function startMonths(
   const wanted = Math.min(repeat.everyMonths, 12);
   const out: { month: number; date: string }[] = [];
   for (let w = 0; w < 80 && out.length < wanted; w++) {
-    const date = dateInWeek(addDaysTo(fromStartsOn, w * 7), weekStarts, repeat.dueDow);
+    const date = dateInWeek(addDaysTo(fromStartsOn, w * 7), weekStarts, repeat.dueWeekday);
     const month = monthIndex(date);
     if (rightWeekday(repeat.weekOfMonth, date) && !out.some((o) => o.month === month)) out.push({ month, date });
   }
@@ -190,7 +190,7 @@ export function nextStartsOn(now: Date, zone: string, weekStarts: IsoDow): strin
  * lands in after this week; a weekly John clears the monthly columns.
  */
 export function repeatColumns(
-  john: { everyWeeks: number; everyMonths: number | null; weekOfMonth: number | null; anchorMonth: number | null; dueDow: number },
+  john: { everyWeeks: number; everyMonths: number | null; weekOfMonth: number | null; anchorMonth: number | null; dueWeekday: number },
   now: Date,
   zone: string,
   weekStarts: IsoDow,
@@ -198,7 +198,7 @@ export function repeatColumns(
   if (john.everyMonths === null || john.weekOfMonth === null) {
     return { every_weeks: john.everyWeeks, every_months: null, week_of_month: null, anchor_month: null };
   }
-  const repeat = { everyMonths: john.everyMonths, weekOfMonth: john.weekOfMonth, dueDow: john.dueDow as IsoDow };
+  const repeat = { everyMonths: john.everyMonths, weekOfMonth: john.weekOfMonth, dueWeekday: john.dueWeekday as IsoDow };
   const anchor = john.anchorMonth ?? startMonths(repeat, nextStartsOn(now, zone, weekStarts), weekStarts)[0]?.month ?? null;
   return { every_weeks: 1, every_months: john.everyMonths, week_of_month: john.weekOfMonth, anchor_month: anchor };
 }
@@ -221,20 +221,20 @@ export function landingLabel(date: string, words: Words, opts: { day?: boolean; 
  * first.
  */
 export function previewLandings(
-  john: { everyWeeks: number; everyMonths: number | null; weekOfMonth: number | null; anchorMonth: number | null; anchorWeek?: number; dueDow: number },
+  john: { everyWeeks: number; everyMonths: number | null; weekOfMonth: number | null; anchorMonth: number | null; anchorWeek?: number; dueWeekday: number },
   now: Date,
   zone: string,
   weekStarts: IsoDow,
   count: number,
 ): string[] {
   const from = nextStartsOn(now, zone, weekStarts);
-  const dueDow = john.dueDow as IsoDow;
+  const dueWeekday = john.dueWeekday as IsoDow;
   const anchorWeek = john.anchorWeek ?? weekIndex(weekWindow(now, zone, weekStarts).startsOn);
   const monthly = john.everyMonths !== null && john.weekOfMonth !== null;
   const anchorMonth = monthly
-    ? (john.anchorMonth ?? startMonths({ everyMonths: john.everyMonths, weekOfMonth: john.weekOfMonth, dueDow }, from, weekStarts)[0]?.month ?? null)
+    ? (john.anchorMonth ?? startMonths({ everyMonths: john.everyMonths, weekOfMonth: john.weekOfMonth, dueWeekday }, from, weekStarts)[0]?.month ?? null)
     : null;
-  return nextLandings({ ...john, dueDow, anchorWeek, anchorMonth }, from, weekStarts, count);
+  return nextLandings({ ...john, dueWeekday, anchorWeek, anchorMonth }, from, weekStarts, count);
 }
 
 /** "Next: Sat 7 Nov, then 6 Feb, 1 May, 7 Aug", or null when it can't land. */
@@ -265,7 +265,7 @@ export interface ComingUp {
  * up: they come round when they're flagged.
  */
 export function comingUp(
-  johns: readonly (Pick<JohnDef, "id" | "name" | "points" | "everyWeeks" | "everyMonths" | "weekOfMonth" | "anchorMonth" | "anchorWeek" | "dueDow" | "when">)[],
+  johns: readonly (Pick<JohnDef, "id" | "name" | "points" | "everyWeeks" | "everyMonths" | "weekOfMonth" | "anchorMonth" | "anchorWeek" | "dueWeekday" | "when">)[],
   startsOn: string,
   weekStarts: IsoDow, words: Words,
 ): ComingUp[] {
@@ -276,7 +276,7 @@ export function comingUp(
     for (let w = 1; w <= COMING_UP_WEEKS; w++) {
       const week = addDaysTo(startsOn, w * 7);
       if (!landsInWeek(repeat, week, weekStarts)) continue;
-      const date = dateInWeek(week, weekStarts, j.dueDow);
+      const date = dateInWeek(week, weekStarts, j.dueWeekday);
       out.push({
         johnId: j.id,
         name: j.name,

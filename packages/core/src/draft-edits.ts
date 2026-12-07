@@ -17,7 +17,7 @@ export const JOHN_FIELDS = [
   "everyWeeks",
   "everyMonths",
   "weekOfMonth",
-  "dueDow",
+  "dueWeekday",
   "dueTime",
   "needsPhoto",
   "onCall",

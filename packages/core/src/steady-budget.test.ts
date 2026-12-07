@@ -11,10 +11,10 @@ const john = (id: string, points: number, over: Partial<BudgetJohn> = {}): Budge
 // The design's two-person list: about 9 points a week.
 const LIST = [
   john("mopping", 3),
-  john("garbage", 1, { dueDow: 4 }),
-  john("sweeping", 2, { dueDow: 3 }),
-  john("kitchen", 2, { dueDow: 3 }),
-  john("recycling", 1, { dueDow: 4 }),
+  john("garbage", 1, { dueWeekday: 4 }),
+  john("sweeping", 2, { dueWeekday: 3 }),
+  john("kitchen", 2, { dueWeekday: 3 }),
+  john("recycling", 1, { dueWeekday: 4 }),
 ];
 const TWO = ["ava", "ben"];
 
@@ -31,7 +31,7 @@ describe("comesRound", () => {
   });
 
   it("always deals a John that keeps its day, and counts on call at its calls a week", () => {
-    const bins = john("bins", 1, { keepDay: true, dueDow: 2 });
+    const bins = john("bins", 1, { keepsDay: true, dueWeekday: 2 });
     expect(comesRound([...LIST, bins], TWO, {}, "smart", 2).gaps.get("bins")).toBeCloseTo(1);
     // On call seven times a week is seven points, so on Light it's someone's one John when it's dealt.
     const dishes = john("dishes", 1, { when: "on_call", perWeek: 7 });
@@ -67,7 +67,7 @@ describe("budgetChoices", () => {
   });
 
   it("says when even Busy can't keep up, and how much the list asks", () => {
-    const huge = Array.from({ length: 16 }, (_, i) => john(`j${i}`, 5, { dueDow: ((i % 7) + 1) as BudgetJohn["dueDow"] }));
+    const huge = Array.from({ length: 16 }, (_, i) => john(`j${i}`, 5, { dueWeekday: ((i % 7) + 1) as BudgetJohn["dueWeekday"] }));
     const { choices, need, tooLong } = budgetChoices(huge, TWO, {}, "smart", words);
     expect(tooLong).toBe(true);
     expect(need).toBeCloseTo(40);

@@ -20,7 +20,7 @@ function row(overrides: Partial<ActionRow> = {}): ActionRow {
     done_by: "ben",
     subject_user_id: "ben",
     assignment_id: "a1",
-    ref: null,
+    target_id: null,
     data: { name: "Bins" },
     created_at: "2026-10-29T20:04:00Z",
     undone_at: null,
@@ -59,8 +59,8 @@ describe("actionLine", () => {
     expect(say("swap", { name: "Hoover", gave: "Bins" }, "You", "Cal")).toBe("You swapped Bins for Cal’s Hoover");
     expect(say("immunity", { name: "Oven" })).toBe("Ben used a skip on Oven");
     expect(say("dispute", { name: "Bins" }, "Cal", "Ben")).toBe("Cal disputed Ben’s Bins");
-    expect(say("vote", { name: "Bins", uphold: true }, "You", "Ben")).toBe("You voted to strike Ben’s Bins");
-    expect(say("vote", { name: "Bins", uphold: false }, "Cal", "You")).toBe("Cal voted to keep your Bins");
+    expect(say("vote", { name: "Bins", upholds: true }, "You", "Ben")).toBe("You voted to strike Ben’s Bins");
+    expect(say("vote", { name: "Bins", upholds: false }, "Cal", "You")).toBe("Cal voted to keep your Bins");
     expect(say("payment", { amount: 401 }, "You", "Ben")).toBe("You got £4.01 from Ben");
     expect(say("away", { starts_on: "2026-11-02", ends_on: "2026-11-04" }, "Cal")).toMatch(/^Cal booked time away, /);
     expect(say("role", { from: "member", to: "admin" }, "You", "Cal")).toBe("You made Cal an admin");
@@ -89,10 +89,10 @@ describe("undo from a post's sheet", () => {
     row({ id: "done-before", data: { name: "Bins", event: "e-old" }, undone_at: "2026-10-29T21:00:00Z" }),
     row({ id: "settled", data: { name: "Hob", event: "e-settled" }, reach: null }),
     row({ id: "flag", kind: "flag", assignment_id: "a-flag", data: { name: "Bin bags" } }),
-    row({ id: "away", kind: "away", assignment_id: null, ref: "away-1", data: { starts_on: "2026-11-02", ends_on: "2026-11-04" } }),
+    row({ id: "away", kind: "away", assignment_id: null, target_id: "away-1", data: { starts_on: "2026-11-02", ends_on: "2026-11-04" } }),
     row({ id: "remove", kind: "remove", done_by: "ava", subject_user_id: "cal", assignment_id: null, created_at: "2026-10-29T20:04:30Z", data: {} }),
-    row({ id: "swap", kind: "swap", assignment_id: "a-took", ref: "a-gave", data: { name: "Hob", gave: "Bath", event: "e-swap" } }),
-    row({ id: "vote", kind: "vote", assignment_id: "a1", data: { name: "Bins", uphold: true } }),
+    row({ id: "swap", kind: "swap", assignment_id: "a-took", target_id: "a-gave", data: { name: "Hob", gave: "Bath", event: "e-swap" } }),
+    row({ id: "vote", kind: "vote", assignment_id: "a1", data: { name: "Bins", upholds: true } }),
   ]);
   const post = (over: Partial<Parameters<typeof undoForPost>[0]>) => ({
     id: "e-x", kind: "done", userId: "ben", assignmentId: "a1", data: {}, createdAt: new Date("2026-10-29T20:04:00Z"), ...over,

@@ -90,7 +90,7 @@ beforeEach(() => {
   const base = snapshot();
   (loadHouse as jest.Mock).mockResolvedValue(
     snapshot({
-      members: [...base.members, { userId: 'alex', name: 'Alex Moss', photo: null, role: 'member', streak: 0, immunityTokens: 0, swapTokens: 0, prefs: { days: [], bestTime: null, rather: {} } }],
+      members: [...base.members, { userId: 'alex', name: 'Alex Moss', photo: null, role: 'member', streak: 0, immunityTokenCount: 0, swapTokenCount: 0, prefs: { days: [], bestTime: null, rather: {} } }],
     }),
   );
   (catchUp as jest.Mock).mockResolvedValue(false);

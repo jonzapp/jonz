@@ -37,7 +37,7 @@ const fridge: Repeat = {
   weekOfMonth: 1,
   anchorMonth: NOV_2026,
   anchorWeek: 0,
-  dueDow: 6,
+  dueWeekday: 6,
 };
 
 describe("months and weekdays", () => {
@@ -67,7 +67,7 @@ describe("months and weekdays", () => {
 describe("landsInWeek", () => {
   it("keeps weekly Johns on their anchor week, as before", () => {
     const a = weekIndex("2026-11-02");
-    const weekly: Repeat = { everyWeeks: 2, everyMonths: null, weekOfMonth: null, anchorMonth: null, anchorWeek: a, dueDow: 7 };
+    const weekly: Repeat = { everyWeeks: 2, everyMonths: null, weekOfMonth: null, anchorMonth: null, anchorWeek: a, dueWeekday: 7 };
     expect(landsInWeek(weekly, "2026-11-02", 1)).toBe(true);
     expect(landsInWeek(weekly, "2026-11-09", 1)).toBe(false);
     expect(landsInWeek({ ...weekly, everyWeeks: 26 }, "2027-05-03", 1)).toBe(true);
@@ -90,10 +90,10 @@ describe("landsInWeek", () => {
   });
 
   it("lands on the right side of a year end, and in a leap February", () => {
-    const sunday: Repeat = { ...fridge, everyMonths: 1, weekOfMonth: 1, dueDow: 7 };
+    const sunday: Repeat = { ...fridge, everyMonths: 1, weekOfMonth: 1, dueWeekday: 7 };
     // The week of Mon 28 Dec 2026 holds Sun 3 Jan 2027: January's first Sunday.
     expect(landsInWeek(sunday, "2026-12-28", 1)).toBe(true);
-    const leap: Repeat = { ...fridge, everyMonths: 12, weekOfMonth: LAST_OF_MONTH, anchorMonth: monthIndex("2028-02"), dueDow: 2 };
+    const leap: Repeat = { ...fridge, everyMonths: 12, weekOfMonth: LAST_OF_MONTH, anchorMonth: monthIndex("2028-02"), dueWeekday: 2 };
     expect(landsInWeek(leap, "2028-02-28", 1)).toBe(true);
     expect(landsInWeek(leap, "2029-02-26", 1)).toBe(true); // Tue 27 Feb 2029
     expect(landsInWeek(leap, "2028-03-27", 1)).toBe(false);
@@ -203,7 +203,7 @@ describe("previewLandings and nextLine", () => {
   });
 
   it("previews a new fortnightly John from this week, as saving it does", () => {
-    const dates = previewLandings({ everyWeeks: 2, everyMonths: null, weekOfMonth: null, anchorMonth: null, dueDow: 7 }, now, "Europe/London", 1, 2);
+    const dates = previewLandings({ everyWeeks: 2, everyMonths: null, weekOfMonth: null, anchorMonth: null, dueWeekday: 7 }, now, "Europe/London", 1, 2);
     // This week (from Mon 26 Oct) is its first, so next week's is skipped: Sun 15 Nov, then 29 Nov.
     expect(dates).toEqual(["2026-11-15", "2026-11-29"]);
     expect(nextLine([], words)).toBeNull();
@@ -222,7 +222,7 @@ describe("comingUp", () => {
       { ...base, ...fridge, id: "fridge", name: "Fridge deep clean" },
       { ...base, ...fridge, id: "gutters", name: "Clear the gutters", everyMonths: 12, weekOfMonth: 3, points: 15 },
       { ...base, ...fridge, id: "later", name: "Oven", everyMonths: 12, anchorMonth: monthIndex("2027-03") },
-      { ...base, id: "bins", name: "Bins", everyWeeks: 1, everyMonths: null, weekOfMonth: null, anchorMonth: null, anchorWeek: 0, dueDow: 7 as const },
+      { ...base, id: "bins", name: "Bins", everyWeeks: 1, everyMonths: null, weekOfMonth: null, anchorMonth: null, anchorWeek: 0, dueWeekday: 7 as const },
       { ...base, ...fridge, id: "call", name: "On call", when: "on_call" as const },
     ];
     // This week starts Mon 26 Oct; the four after it run to Sun 29 Nov.
@@ -234,7 +234,7 @@ describe("comingUp", () => {
 
   it("includes an every-4-weeks John, from its anchor week", () => {
     const a = weekIndex("2026-10-26");
-    const john = { ...base, id: "w", name: "Descale", everyWeeks: 4, everyMonths: null, weekOfMonth: null, anchorMonth: null, anchorWeek: a, dueDow: 6 as const };
+    const john = { ...base, id: "w", name: "Descale", everyWeeks: 4, everyMonths: null, weekOfMonth: null, anchorMonth: null, anchorWeek: a, dueWeekday: 6 as const };
     expect(comingUp([john], "2026-10-26", 1, words).map((c) => c.date)).toEqual(["2026-11-28"]);
   });
 });

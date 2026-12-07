@@ -104,7 +104,7 @@ describe("a swap token", () => {
       expectOk(await db.from("assignments").update({ due_at: fromNow(10 * HOUR).toISOString() }).eq("id", x.id));
     }
     const me = actorFor(house, mine.user_id);
-    expectOk(await db.from("members").update({ swap_tokens: 1 }).eq("user_id", me.userId));
+    expectOk(await db.from("members").update({ swap_token_count: 1 }).eq("user_id", me.userId));
     return { mine, theirs, me };
   }
 

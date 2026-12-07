@@ -16,7 +16,7 @@ export interface SteadyJohn {
   /** ISO weekday it's due on (1 Monday … 7 Sunday). */
   day: number;
   /** It keeps its own day (bins night): always dealt, always on that day. */
-  keepDay: boolean;
+  keepsDay: boolean;
   /** How many do it: 1 alone, 0 everyone home, 2 to 6 that many. More than one goes out like a John that keeps its day. */
   crew: number;
   /** On call for the week (johns.kind = 'on_call'). */
@@ -164,5 +164,5 @@ export interface SteadyResult {
 }
 
 /** A John that keeps its day or is done together always goes out. */
-export const pinnedOf = (j: SteadyJohn) => j.keepDay || j.crew !== 1;
+export const pinnedOf = (j: SteadyJohn) => j.keepsDay || j.crew !== 1;
 export const togetherOf = (j: SteadyJohn) => j.crew !== 1;

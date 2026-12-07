@@ -70,8 +70,8 @@ export async function raiseDispute(caller: Caller, assignmentId: string, reason:
 }
 
 /** Vote on a dispute, and decide it now if this vote made a majority, rather than on the next tick. */
-export async function castVote(caller: Caller, disputeId: string, uphold: boolean, now: Date): Promise<Refusal | null> {
-  const { error } = await caller.db.rpc("cast_vote", { p_dispute: disputeId, p_uphold: uphold });
+export async function castVote(caller: Caller, disputeId: string, upholds: boolean, now: Date): Promise<Refusal | null> {
+  const { error } = await caller.db.rpc("cast_vote", { p_dispute: disputeId, p_upholds: upholds });
   if (error) return error;
 
   // The house is the one the caller just voted in, read through RLS.

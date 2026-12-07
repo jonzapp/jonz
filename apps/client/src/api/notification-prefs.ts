@@ -11,21 +11,30 @@ import { callV1 } from './v1';
 /** Your settings, or the defaults if you've never changed them. */
 export async function loadPrefs(_userId: string): Promise<NotificationPrefs> {
   const row = await callV1('my_notifications', {});
-  return prefsOf(row && { ...row, quiet_from: row.quietFrom, quiet_until: row.quietUntil });
+  return prefsOf(
+    row && {
+      wants_reminders: row.wantsReminders,
+      wants_checks: row.wantsChecks,
+      wants_flags: row.wantsFlags,
+      wants_deal: row.wantsDeal,
+      quiet_from: row.quietFrom,
+      quiet_until: row.quietUntil,
+      timezone: row.timezone,
+    },
+  );
 }
 
 /** Save them all at once. Quiet hours, and the times pushes say, are kept in this device's zone. */
 export async function savePrefs(_userId: string, prefs: NotificationPrefs): Promise<void> {
-  const parsed = NotificationPrefsDraft.safeParse({ ...prefs, timezone: deviceTimeZone() });
-  if (!parsed.success) throw new Error(parsed.error.issues[0].message);
-  const p = parsed.data;
-  await callV1('save_notifications', {
-    reminders: p.reminders,
-    checks: p.checks,
-    flags: p.flags,
-    deal: p.deal,
-    quietFrom: p.quietFrom,
-    quietUntil: p.quietUntil,
-    timezone: p.timezone,
+  const parsed = NotificationPrefsDraft.safeParse({
+    wantsReminders: prefs.reminders,
+    wantsChecks: prefs.checks,
+    wantsFlags: prefs.flags,
+    wantsDeal: prefs.deal,
+    quietFrom: prefs.quietFrom,
+    quietUntil: prefs.quietUntil,
+    timezone: deviceTimeZone(),
   });
+  if (!parsed.success) throw new Error(parsed.error.issues[0].message);
+  await callV1('save_notifications', parsed.data);
 }

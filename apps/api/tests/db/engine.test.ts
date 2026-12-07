@@ -43,7 +43,7 @@ describe("dealing", () => {
   it("never deals a John that is already overdue", async () => {
     const house = await makeHouse();
     const week = thisWeek();
-    await addJohns(house.id, [{ name: "Monday bins", dueDow: 1, dueTime: "07:00" }], week);
+    await addJohns(house.id, [{ name: "Monday bins", dueWeekday: 1, dueTime: "07:00" }], week);
     const now = rightNow();
     const { assignments } = await deal(house.id, week, now);
     expect(new Date(assignments[0].due_at).getTime()).toBeGreaterThan(now.getTime());
@@ -67,7 +67,7 @@ describe("any-length repeats", () => {
     const week = weeksAgo(6);
     // Whichever Wednesday this week holds, as the Nth Wednesday of its month: the John lands here.
     const nth = weekdayOfMonth(dateInWeek(week.startsOn, 1, 3)).nth;
-    await addJohns(house.id, [{ name: "Fridge deep clean", points: 8, dueDow: 3, monthly: { everyMonths: 3, weekOfMonth: nth } }, { name: "Bins" }], week);
+    await addJohns(house.id, [{ name: "Fridge deep clean", points: 8, dueWeekday: 3, monthly: { everyMonths: 3, weekOfMonth: nth } }, { name: "Bins" }], week);
     const first = await deal(house.id, week, week.startsAt);
     expect(first.assignments.map((a) => a.name).sort()).toEqual(["Bins", "Fridge deep clean"]);
     expect(first.assignments.find((a) => a.name === "Fridge deep clean")!.points).toBe(8);
@@ -160,11 +160,11 @@ describe("settling a week", () => {
     // Ticking at a later `now` also deals that later week; check the one we closed.
     const { data: w } = await db.from("weeks").select("closed_at").eq("id", weekId).single();
     expect(w!.closed_at).not.toBeNull();
-    const { data: members } = await db.from("members").select("user_id, streak, swap_tokens").eq("house_id", house.id);
+    const { data: members } = await db.from("members").select("user_id, streak, swap_token_count").eq("house_id", house.id);
     const winner = members!.find((m) => m.user_id === bathroom.user_id)!;
     const loser = members!.find((m) => m.user_id !== bathroom.user_id)!;
-    expect([winner.streak, winner.swap_tokens]).toEqual([1, 1]);
-    expect([loser.streak, loser.swap_tokens]).toEqual([0, 0]);
+    expect([winner.streak, winner.swap_token_count]).toEqual([1, 1]);
+    expect([loser.streak, loser.swap_token_count]).toEqual([0, 0]);
     const { data: events } = await db.from("events").select("kind, user_id").eq("house_id", house.id).eq("kind", "swap_earned");
     expect(events).toEqual([{ kind: "swap_earned", user_id: bathroom.user_id }]);
   });
@@ -180,7 +180,7 @@ describe("disputes, decided by the tick", () => {
     await owner.db.rpc("mark_done", { p_assignment: a.id });
     const voters = house.everyone.filter((x) => x.userId !== owner.userId);
     const { data: disputeId } = await voters[0].db.rpc("raise_dispute", { p_assignment: a.id, p_reason: "Ring in the bath" });
-    expectOk(await voters[1].db.rpc("cast_vote", { p_dispute: disputeId!, p_uphold: true }));
+    expectOk(await voters[1].db.rpc("cast_vote", { p_dispute: disputeId!, p_upholds: true }));
 
     const summary = await tickHouse(db, house.id, rightNow());
     expect(summary.disputes).toBe(1);
@@ -220,8 +220,8 @@ describe("disputes, decided by the tick", () => {
     const accuser = someoneElse(house, a.user_id);
     const { data: disputeId } = await accuser.db.rpc("raise_dispute", { p_assignment: a.id, p_reason: "Hmm" });
     const third = house.everyone.find((x) => x.userId !== a.user_id && x.userId !== accuser.userId)!;
-    await accuser.db.rpc("cast_vote", { p_dispute: disputeId!, p_uphold: false });
-    await third.db.rpc("cast_vote", { p_dispute: disputeId!, p_uphold: false });
+    await accuser.db.rpc("cast_vote", { p_dispute: disputeId!, p_upholds: false });
+    await third.db.rpc("cast_vote", { p_dispute: disputeId!, p_upholds: false });
     await tickHouse(db, house.id, rightNow());
     const { data: row } = await db.from("assignments").select("done_at").eq("id", a.id).single();
     expect(row!.done_at).not.toBeNull();

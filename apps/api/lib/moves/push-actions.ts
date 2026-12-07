@@ -29,7 +29,7 @@ export async function answerPush({ token, action }: PushActionRequest, now: Date
       p_user: grant.userId,
       p_assignment: grant.assignmentId,
       p_dispute: null as unknown as string,
-      p_uphold: null as unknown as boolean,
+      p_upholds: null as unknown as boolean,
     });
     const { data: a } = await admin.from("assignments").select("name").eq("id", grant.assignmentId).maybeSingle();
     const name = a?.name ?? "That John";
@@ -43,7 +43,7 @@ export async function answerPush({ token, action }: PushActionRequest, now: Date
     p_user: grant.userId,
     p_assignment: null as unknown as string,
     p_dispute: grant.disputeId,
-    p_uphold: action === "struck",
+    p_upholds: action === "struck",
   });
   if (error) return { refusal: error };
   // Decide it now if this vote made a majority, as a vote in the app does.

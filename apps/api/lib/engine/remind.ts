@@ -11,7 +11,7 @@ const HOUR = 3_600_000;
 /**
  * The day before a John is due, and again a few hours before, its owner hears
  * what's due and when, with a Done button unless it needs a photo. Each stage
- * is sent once (`assignments.reminded`). Someone who turned reminders off is
+ * is sent once (`assignments.reminder_count`). Someone who turned reminders off is
  * passed over for good; someone in quiet hours is passed over until a tick
  * after they end, while there's still time.
  */
@@ -23,24 +23,24 @@ async function dueForReminder(db: Db, house: HouseRow, now: Date) {
   return Promise.all([
     db
       .from("assignments")
-      .select("id, user_id, name, due_at, needs_photo, reminded, job_id, planned_at")
+      .select("id, user_id, name, due_at, needs_photo, reminder_count, job_id, planned_at")
       .eq("house_id", house.id)
       .is("outcome", null)
       .is("done_at", null)
       .is("absent_at", null)
       .is("planned_at", null)
-      .lt("reminded", 2)
+      .lt("reminder_count", 2)
       .gt("due_at", now.toISOString())
       .lte("due_at", new Date(now.getTime() + 24 * HOUR).toISOString()),
     // A plan's reminder comes at its time, and up to two hours after if the clock was away.
     db
       .from("assignments")
-      .select("id, user_id, name, due_at, needs_photo, reminded, job_id, planned_at")
+      .select("id, user_id, name, due_at, needs_photo, reminder_count, job_id, planned_at")
       .eq("house_id", house.id)
       .is("outcome", null)
       .is("done_at", null)
       .is("absent_at", null)
-      .lt("reminded", PLANNED)
+      .lt("reminder_count", PLANNED)
       .lte("planned_at", now.toISOString())
       .gt("planned_at", new Date(now.getTime() - 2 * HOUR).toISOString()),
   ]).then(([a, b]) => [...must(a, "reminders"), ...must(b, "planned reminders")]);
@@ -85,7 +85,7 @@ export async function sendReminders(db: Db, house: HouseRow, now: Date, notify: 
   const prefs = must(
     await db
       .from("notification_prefs")
-      .select("user_id, reminders, checks, flags, deal, quiet_from, quiet_until, timezone")
+      .select("user_id, wants_reminders, wants_checks, wants_flags, wants_deal, quiet_from, quiet_until, timezone")
       .in("user_id", [...new Set(soon.map((a) => a.user_id))]),
     "notification settings",
   );
@@ -93,16 +93,16 @@ export async function sendReminders(db: Db, house: HouseRow, now: Date, notify: 
   for (const a of soon) {
     const left = new Date(a.due_at).getTime() - now.getTime();
     const stage = a.planned_at ? PLANNED : left <= 3 * HOUR ? 2 : 1;
-    if (a.reminded >= stage) continue;
+    if (a.reminder_count >= stage) continue;
     const when = reminderFor(prefsOf(prefs.find((p) => p.user_id === a.user_id)), now, zone);
     if (when === "wait") continue;
     // Claim the reminder before sending it, so two ticks never both send.
     const claimed = must(
       await db
         .from("assignments")
-        .update({ reminded: stage })
+        .update({ reminder_count: stage })
         .eq("id", a.id)
-        .lt("reminded", stage)
+        .lt("reminder_count", stage)
         .select("id"),
       "claim reminder",
     );
@@ -141,7 +141,7 @@ export async function remindMovers(db: Db, now: Date, notify: Notify) {
     db.from("members").select("user_id").in("user_id", userIds),
     db
       .from("notification_prefs")
-      .select("user_id, reminders, checks, flags, deal, quiet_from, quiet_until, timezone")
+      .select("user_id, wants_reminders, wants_checks, wants_flags, wants_deal, quiet_from, quiet_until, timezone")
       .in("user_id", userIds),
   ]).then(([h, p]) => [must(h, "members"), must(p, "notification settings")] as const);
   let sent = 0;

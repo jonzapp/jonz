@@ -91,8 +91,8 @@ begin
          (house, 'Errands & shopping', '#6a3d9a', 4, 'errands');
 
   -- Each in its kind.
-  insert into public.johns (house_id, name, john_kind_id, points, every_weeks, anchor_week, due_dow, due_time, needs_photo, group_id)
-  select house, v.name, k.id, v.points, v.every_weeks, this_week, v.due_dow, v.due_time::time, v.needs_photo, v.group_id
+  insert into public.johns (house_id, name, john_kind_id, points, every_weeks, anchor_week, due_weekday, due_time, needs_photo, group_id)
+  select house, v.name, k.id, v.points, v.every_weeks, this_week, v.due_weekday, v.due_time::time, v.needs_photo, v.group_id
   from (values
     (1, 'Kitchen surfaces', 'kitchen', 2, 1, 3, '21:00', false, null::uuid),
     (2, 'Kitchen deep clean', 'kitchen', 4, 1, 7, '18:00', true, null),
@@ -101,7 +101,7 @@ begin
     (5, 'Hoover the stairs', 'floors', 2, 2, 5, '21:00', false, null),
     (6, 'Mop the kitchen floor', 'floors', 2, 1, 4, '21:00', false, null),
     (7, 'Loo roll and washing-up liquid', 'errands', 1, 2, 6, '17:00', false, null)
-  ) as v (n, name, preset, points, every_weeks, due_dow, due_time, needs_photo, group_id)
+  ) as v (n, name, preset, points, every_weeks, due_weekday, due_time, needs_photo, group_id)
   left join public.john_kinds k on k.house_id = house and k.preset = v.preset
   order by v.n;
 

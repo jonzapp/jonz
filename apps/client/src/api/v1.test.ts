@@ -31,10 +31,10 @@ beforeEach(() => {
 
 describe('v1Request', () => {
   it('puts path keys in the path and the rest in a JSON body', () => {
-    expect(v1Request('cast_vote', { disputeId: DISPUTE, uphold: true })).toEqual({
+    expect(v1Request('cast_vote', { disputeId: DISPUTE, upholds: true })).toEqual({
       method: 'POST',
       url: `https://api.example.test/v1/disputes/${DISPUTE}/votes`,
-      body: JSON.stringify({ uphold: true }),
+      body: JSON.stringify({ upholds: true }),
     });
   });
 
@@ -49,7 +49,7 @@ describe('v1Request', () => {
 describe('callV1', () => {
   it('writes as the signed-in person, once, and checks the answer', async () => {
     fetchMock.mockResolvedValue(reply(200, { ok: true }));
-    await expect(callV1('cast_vote', { disputeId: DISPUTE, uphold: false })).resolves.toEqual({ ok: true });
+    await expect(callV1('cast_vote', { disputeId: DISPUTE, upholds: false })).resolves.toEqual({ ok: true });
     expect(fetchMock).toHaveBeenCalledWith(`https://api.example.test/v1/disputes/${DISPUTE}/votes`, {
       method: 'POST',
       headers: {
@@ -59,13 +59,13 @@ describe('callV1', () => {
         'Content-Type': 'application/json',
         'Idempotency-Key': 'idem-1',
       },
-      body: JSON.stringify({ uphold: false }),
+      body: JSON.stringify({ upholds: false }),
     });
   });
 
   it('turns a problem into a sentence, keeping the status', async () => {
     fetchMock.mockResolvedValue(reply(400, { title: 'rejected', status: 400, detail: 'vote_closed' }));
-    const refusal = await callV1('cast_vote', { disputeId: DISPUTE, uphold: true }).catch((e: unknown) => e);
+    const refusal = await callV1('cast_vote', { disputeId: DISPUTE, upholds: true }).catch((e: unknown) => e);
     expect(refusal).toBeInstanceOf(ApiRequestError);
     expect(refusal).toMatchObject({ message: 'Voting on that has closed.', status: 400 });
   });
@@ -73,26 +73,26 @@ describe('callV1', () => {
   it('turns the app to Update Jonz when the API says this build is too old', async () => {
     resetTooOld();
     fetchMock.mockResolvedValue(reply(426, { title: 'client_too_old', status: 426, detail: 'This version of Jonz is too old. Update it to keep going.' }));
-    await expect(callV1('cast_vote', { disputeId: DISPUTE, uphold: true })).rejects.toMatchObject({ status: 426 });
+    await expect(callV1('cast_vote', { disputeId: DISPUTE, upholds: true })).rejects.toMatchObject({ status: 426 });
     expect(isTooOld()).toBe(true);
     resetTooOld();
   });
 
   it('leaves the app as it is for any other refusal', async () => {
     fetchMock.mockResolvedValue(reply(403, { title: 'forbidden', status: 403 }));
-    await callV1('cast_vote', { disputeId: DISPUTE, uphold: true }).catch(() => undefined);
+    await callV1('cast_vote', { disputeId: DISPUTE, upholds: true }).catch(() => undefined);
     expect(isTooOld()).toBe(false);
   });
 
   it("refuses an answer that isn't the contract's", async () => {
     fetchMock.mockResolvedValue(reply(200, { ok: 'yes' }));
-    await expect(callV1('cast_vote', { disputeId: DISPUTE, uphold: true })).rejects.toThrow();
+    await expect(callV1('cast_vote', { disputeId: DISPUTE, upholds: true })).rejects.toThrow();
   });
 
   it("checks the input, and doesn't call signed out", async () => {
-    await expect(callV1('cast_vote', { disputeId: 'd1', uphold: true })).rejects.toThrow();
+    await expect(callV1('cast_vote', { disputeId: 'd1', upholds: true })).rejects.toThrow();
     token.mockResolvedValue(null);
-    await expect(callV1('cast_vote', { disputeId: DISPUTE, uphold: true })).rejects.toMatchObject({ status: 401 });
+    await expect(callV1('cast_vote', { disputeId: DISPUTE, upholds: true })).rejects.toMatchObject({ status: 401 });
     expect(fetchMock).not.toHaveBeenCalled();
   });
 });
@@ -117,7 +117,7 @@ describe('problemSentence', () => {
       expect(problemSentence({ title: 'rejected', detail: 'admins_only' })).toBe(yours('errors.admins_only'));
       expect(problemSentence(null)).toBe(yours('errors.other'));
       fetchMock.mockResolvedValue(reply(200, { ok: true }));
-      await callV1('cast_vote', { disputeId: DISPUTE, uphold: true });
+      await callV1('cast_vote', { disputeId: DISPUTE, upholds: true });
       expect(fetchMock.mock.calls.at(-1)?.[1].headers['Accept-Language']).toBe('en-XA');
     } finally {
       setApiReader('en', 'housemates');

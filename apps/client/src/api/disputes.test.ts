@@ -33,7 +33,7 @@ describe('raiseDispute', () => {
 describe('castVote and answerTick', () => {
   it('vote on the dispute, and answer the tick', async () => {
     await castVote(DISPUTE, true);
-    expect(call).toHaveBeenCalledWith('cast_vote', { disputeId: DISPUTE, uphold: true });
+    expect(call).toHaveBeenCalledWith('cast_vote', { disputeId: DISPUTE, upholds: true });
     await answerTick(JOHN, false);
     expect(call).toHaveBeenLastCalledWith('answer_tick', { assignmentId: JOHN, ok: false });
   });

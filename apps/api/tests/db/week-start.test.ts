@@ -28,7 +28,7 @@ const DAY = 24 * HOUR;
 async function running(names = ["Ava", "Ben"]): Promise<{ house: House; week: WeekWindow }> {
   const house = await makeHouse(names);
   const week = nextWeek(thisWeek(), ZONE, 1);
-  await addJohns(house.id, [{ name: "Bins", dueDow: 3 }, { name: "Hob", dueDow: 5 }], week);
+  await addJohns(house.id, [{ name: "Bins", dueWeekday: 3 }, { name: "Hob", dueWeekday: 5 }], week);
   await deal(house.id, week, week.startsAt);
   expectOk(await db.from("houses").update({ first_dealt_at: week.startsAt.toISOString() }).eq("id", house.id));
   return { house, week };

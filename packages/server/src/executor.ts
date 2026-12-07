@@ -272,12 +272,12 @@ function onlyInJonz(claims: Claims, op: Operation) {
 
 async function rateLimit(engine: Engine, who: { userId: string; effect: "read" | "write" }, at: Date) {
   const window = new Date(Math.floor(at.getTime() / 60_000) * 60_000);
-  const [row] = await engine.sql<{ hits: number }[]>`
-    insert into public.api_rate_limits (bucket, window_started_at, hits)
+  const [row] = await engine.sql<{ request_count: number }[]>`
+    insert into public.api_rate_limits (bucket, window_started_at, request_count)
     values (${`${who.userId}:${who.effect}`}, ${window}, 1)
-    on conflict (bucket, window_started_at) do update set hits = public.api_rate_limits.hits + 1
-    returning hits`;
-  if (row.hits > engine.limits[who.effect]) {
+    on conflict (bucket, window_started_at) do update set request_count = public.api_rate_limits.request_count + 1
+    returning request_count`;
+  if (row.request_count > engine.limits[who.effect]) {
     const retry = Math.max(1, Math.ceil((window.getTime() + 60_000 - at.getTime()) / 1000));
     throw new Problem("rate_limited", "That's a lot of requests. Wait a moment and try again.", { "Retry-After": String(retry) });
   }

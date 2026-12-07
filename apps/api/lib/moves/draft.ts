@@ -45,7 +45,7 @@ async function readHouse(caller: Caller, houseId: string) {
     caller.db.from("members").select("user_id, role, joined_at, profiles(display_name, language)").eq("house_id", houseId).order("joined_at"),
     caller.db
       .from("johns")
-      .select("id, name, john_kind_id, points, every_weeks, every_months, week_of_month, anchor_month, due_dow, due_time, needs_photo, group_id, kind, respond_hours, per_week, crew")
+      .select("id, name, john_kind_id, points, every_weeks, every_months, week_of_month, anchor_month, due_weekday, due_time, needs_photo, group_id, kind, respond_hours, per_week, crew_count")
       .eq("house_id", houseId)
       .is("archived_at", null)
       .order("created_at"),
@@ -336,7 +336,7 @@ export async function chatTurn(
   const draft = draftOut(scene, sitting);
   await admin
     .from("house_drafts")
-    .update({ johns: draft?.johns.length ?? 0, input_tokens: answer.inputTokens + spent.input, output_tokens: answer.outputTokens + spent.output })
+    .update({ john_count: draft?.johns.length ?? 0, input_tokens: answer.inputTokens + spent.input, output_tokens: answer.outputTokens + spent.output })
     .eq("id", claim.turn);
   const reply = tidyReply(answer.raw.reply);
   const { resets, moves } = sitting;

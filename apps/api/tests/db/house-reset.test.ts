@@ -27,7 +27,7 @@ async function lived(): Promise<{ house: House; johnId: string }> {
   expectOk(await who.db.rpc("mark_done", { p_assignment: mine.id }));
   expectOk(await db.from("ledger_entries").insert({ house_id: house.id, user_id: house.admin.userId, kind: "forfeit", amount_minor: -100, month: "2026-01" }));
   expectOk(await db.from("month_closes").insert({ house_id: house.id, month: "2026-01" }));
-  expectOk(await db.from("members").update({ streak: 3, immunity_tokens: 1, swap_tokens: 1 }).eq("house_id", house.id));
+  expectOk(await db.from("members").update({ streak: 3, immunity_token_count: 1, swap_token_count: 1 }).eq("house_id", house.id));
   expectOk(await db.from("away_periods").insert({ house_id: house.id, user_id: house.members[0].userId, starts_on: "2030-01-01", ends_on: "2030-01-07" }));
   expectOk(await db.from("groups").insert({ house_id: house.id, name: "Kitchen" }));
   expectOk(await db.from("houses").update({ stake_minor: 5000, late_forfeit_minor: 250 }).eq("id", house.id));
@@ -64,10 +64,10 @@ describe("reset_house_data", () => {
     expect(await count("members", house.id)).toBe(2);
     expect(await count("away_periods", house.id)).toBe(1);
     expect(await count("groups", house.id)).toBe(1);
-    const { data: people } = await db.from("members").select("role, streak, immunity_tokens, swap_tokens").eq("house_id", house.id).order("joined_at");
+    const { data: people } = await db.from("members").select("role, streak, immunity_token_count, swap_token_count").eq("house_id", house.id).order("joined_at");
     expect(people).toEqual([
-      { role: "admin", streak: 0, immunity_tokens: 0, swap_tokens: 0 },
-      { role: "member", streak: 0, immunity_tokens: 0, swap_tokens: 0 },
+      { role: "admin", streak: 0, immunity_token_count: 0, swap_token_count: 0 },
+      { role: "member", streak: 0, immunity_token_count: 0, swap_token_count: 0 },
     ]);
     const after = (await db.from("houses").select("name, stake_minor, late_forfeit_minor, pass_plan, first_dealt_at").eq("id", house.id).single()).data;
     expect(after).toEqual({ ...before, first_dealt_at: null });

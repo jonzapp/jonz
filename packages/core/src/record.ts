@@ -75,7 +75,7 @@ export interface RecordCrew {
   job_id: string;
   assignment_id: string;
   user_id: string;
-  helper: boolean;
+  is_helper: boolean;
   points: number | string;
 }
 
@@ -201,7 +201,7 @@ export function recordRows(input: RecordInput, weeks: readonly RecordWeek[], spa
     }
     const coveredFor = johns.filter((j) => j.covered_by === userId && j.user_id !== userId);
     counts.covered = coveredFor.length;
-    counts.helped = (input.crew ?? []).filter((c) => c.helper && c.user_id === userId && johns.some((j) => j.id === c.assignment_id)).length;
+    counts.helped = (input.crew ?? []).filter((c) => c.is_helper && c.user_id === userId && johns.some((j) => j.id === c.assignment_id)).length;
     const settled = counts.onTime + counts.late + counts.missed;
 
     const cells: RecordCell[] =
@@ -250,7 +250,7 @@ const SETTLED: readonly RecordMark[] = ["clean", "covered", "late", "missed"];
  */
 export function yourWeeks(
   input: RecordInput,
-  member: { userId: string; streak: number; immunityTokens: number },
+  member: { userId: string; streak: number; immunityTokenCount: number },
   words: Words,
 ): YourWeeks | null {
   const { userId } = member;
@@ -282,7 +282,7 @@ export function yourWeeks(
           ? words('today.weeks.goodStart', { weeks: member.streak })
           : words('today.weeks.going', { weeks: Math.max(member.streak, 1) });
   const meta =
-    member.immunityTokens >= IMMUNITY_CAP
+    member.immunityTokenCount >= IMMUNITY_CAP
       ? words('people.person.fullImmunity', { n: IMMUNITY_CAP })
       : member.streak > 0
         ? words('people.person.nextImmunity', { weeks: IMMUNITY_EVERY - (member.streak % IMMUNITY_EVERY) })
@@ -440,7 +440,7 @@ export function recordBreakdown(
   }
   // Helping: a John ticked from a place they didn't hold.
   for (const c of input.crew ?? []) {
-    if (!c.helper || c.user_id !== userId) continue;
+    if (!c.is_helper || c.user_id !== userId) continue;
     const j = johns.find((x) => x.id === c.assignment_id);
     if (j) addJohn(tally, j, { key: "helped", note: doneWith(tally, j), credit: Number(c.points) });
   }

@@ -320,7 +320,7 @@ describe("readSpan and signedPoints", () => {
 describe("yourWeeks", () => {
   /** Monday weeks back from this one, earliest first. */
   const back = (n: number) => Array.from({ length: n }, (_, i) => week(new Date(Date.UTC(2026, 9, 12 - 7 * (n - 1 - i))).toISOString().slice(0, 10)));
-  const run = (outcomes: (string | null)[], member = { streak: 0, immunityTokens: 0 }) => {
+  const run = (outcomes: (string | null)[], member = { streak: 0, immunityTokenCount: 0 }) => {
     const weeks = back(outcomes.length);
     return yourWeeks(
       input(
@@ -345,15 +345,15 @@ describe("yourWeeks", () => {
   });
 
   it("cheers a good start, and a good run", () => {
-    expect(run(["done", "done", null], { streak: 2, immunityTokens: 0 })!.cheer).toBe("2 weeks on time so far. Good start.");
-    const good = run(["late", "done", "done", "done", "done", "done", "done", "done", "done", null], { streak: 8, immunityTokens: 1 })!;
+    expect(run(["done", "done", null], { streak: 2, immunityTokenCount: 0 })!.cheer).toBe("2 weeks on time so far. Good start.");
+    const good = run(["late", "done", "done", "done", "done", "done", "done", "done", "done", null], { streak: 8, immunityTokenCount: 1 })!;
     // Only the last 8 weeks, this week last.
     expect(good.marks).toEqual(["clean", "clean", "clean", "clean", "clean", "clean", "clean", "open"]);
     expect(good.onTimePct).toBe(100);
     expect(good.cheer).toBe("8 weeks on time in a row. Good going.");
     expect(good.meta).toBe("Next skip in 4 weeks");
-    expect(run(["late", "done", null], { streak: 1, immunityTokens: 0 })!.cheer).toBe("On time last week. Keep it going.");
-    expect(run(["done", null], { streak: 9, immunityTokens: 2 })!.meta).toBe("2 skips, the most anyone can hold");
+    expect(run(["late", "done", null], { streak: 1, immunityTokenCount: 0 })!.cheer).toBe("On time last week. Keep it going.");
+    expect(run(["done", null], { streak: 9, immunityTokenCount: 2 })!.meta).toBe("2 skips, the most anyone can hold");
   });
 
   it("meets a slip with a fresh start, never a telling off", () => {

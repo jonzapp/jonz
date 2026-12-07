@@ -85,13 +85,13 @@ describe("undoing your own", () => {
 
   it("gives an immunity token back and opens the John", async () => {
     const { house, a, owner } = await dealtHouse();
-    await db.from("members").update({ immunity_tokens: 1 }).eq("house_id", house.id).eq("user_id", owner.userId);
+    await db.from("members").update({ immunity_token_count: 1 }).eq("house_id", house.id).eq("user_id", owner.userId);
     expectOk(await owner.db.rpc("use_immunity", { p_assignment: a.id }));
     expectOk(await owner.db.rpc("undo_latest", { p_kind: "immunity", p_about: a.id }));
     const row = await reread("assignments", a.id);
     expect(row).toMatchObject({ outcome: null, excused: false });
-    const { data: m } = await db.from("members").select("immunity_tokens").eq("house_id", house.id).eq("user_id", owner.userId).single();
-    expect(m!.immunity_tokens).toBe(1);
+    const { data: m } = await db.from("members").select("immunity_token_count").eq("house_id", house.id).eq("user_id", owner.userId).single();
+    expect(m!.immunity_token_count).toBe(1);
   });
 
   it("withdraws a dispute nobody else has voted on, and takes back a vote", async () => {
@@ -100,7 +100,7 @@ describe("undoing your own", () => {
     const raiser = someoneElse(house, owner.userId);
     const voter = house.everyone.find((m) => m.userId !== owner.userId && m.userId !== raiser.userId)!;
     const { data: disputeId } = await raiser.db.rpc("raise_dispute", { p_assignment: a.id, p_reason: "Still full" });
-    expectOk(await voter.db.rpc("cast_vote", { p_dispute: disputeId!, p_uphold: true }));
+    expectOk(await voter.db.rpc("cast_vote", { p_dispute: disputeId!, p_upholds: true }));
     // Someone else has voted: the raiser can't withdraw it now.
     const raisers = await history(raiser, house.id);
     expect(raisers.find((r) => r.kind === "dispute")!.reach).toBe(raiser.userId === house.admin.userId ? "admin" : null);
@@ -153,11 +153,11 @@ describe("an admin undoing someone else's", () => {
     const { data: role } = await db.from("members").select("role").eq("house_id", house.id).eq("user_id", ben.userId).single();
     expect(role!.role).toBe("member");
 
-    await db.from("members").update({ streak: 3, swap_tokens: 1 }).eq("house_id", house.id).eq("user_id", ben.userId);
+    await db.from("members").update({ streak: 3, swap_token_count: 1 }).eq("house_id", house.id).eq("user_id", ben.userId);
     expectOk(await house.admin.db.rpc("remove_member", { p_house: house.id, p_user: ben.userId }));
     expectOk(await house.admin.db.rpc("undo_latest", { p_kind: "remove", p_about: ben.userId }));
-    const { data: back } = await db.from("members").select("role, streak, swap_tokens").eq("house_id", house.id).eq("user_id", ben.userId).single();
-    expect(back).toEqual({ role: "member", streak: 3, swap_tokens: 1 });
+    const { data: back } = await db.from("members").select("role, streak, swap_token_count").eq("house_id", house.id).eq("user_id", ben.userId).single();
+    expect(back).toEqual({ role: "member", streak: 3, swap_token_count: 1 });
   });
 });
 
