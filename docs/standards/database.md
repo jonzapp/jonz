@@ -65,8 +65,8 @@ Sources, named on each rule:
    at `profiles`; rows that only make sense while they're in the house (time
    away, groups, Ask Jonz chats) point at `members (house_id, user_id)`.
    *Ours.* Checked.
-10. **Every foreign key has an index that starts with its columns.**
-    *Supabase linter 0001.* Checked.
+10. **Every foreign key has an index that starts with its columns, in the
+    key's order.** *Supabase linter 0001.* Checked.
 11. **A row under a house that also has another parent ties its house copy
     to that parent**, so the two can never disagree:
 

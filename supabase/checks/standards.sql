@@ -66,16 +66,16 @@ from pg_constraint k
 where k.contype = 'f' and k.connamespace = 'public'::regnamespace
   and k.confrelid = 'auth.users'::regclass and k.conrelid <> 'public.profiles'::regclass;
 
--- 6. Every foreign key has an index that starts with its columns.
+-- 6. Every foreign key has an index that starts with its columns, in the
+-- key's order (as Supabase's linter 0001 reads it).
 insert into breaks
 select 'foreign key has an index', k.conrelid::regclass::text || '.' || k.conname
 from pg_constraint k
 where k.contype = 'f' and k.connamespace = 'public'::regnamespace
   and not exists (
     select 1 from pg_index i
-    where i.indrelid = k.conrelid
-      and (select array_agg(x order by x) from unnest((i.indkey::int2[])[0:cardinality(k.conkey) - 1]) x)
-        = (select array_agg(x order by x) from unnest(k.conkey) x));
+    where i.indrelid = k.conrelid and i.indisvalid
+      and (i.indkey::int2[])[0:cardinality(k.conkey) - 1] = k.conkey);
 
 -- 7. Moments are timestamptz named _at; calendar days are date named _on.
 insert into breaks
