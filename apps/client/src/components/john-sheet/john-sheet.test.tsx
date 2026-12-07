@@ -838,6 +838,17 @@ describe("a John's History", () => {
     await waitFor(() => expect(loadHistory).toHaveBeenCalled());
     expect(within(body).queryByTestId('john-history')).toBeNull();
   });
+
+  it('on a John done early, says only what was done: nobody was dealt it, and Why says so', async () => {
+    (loadHistory as jest.Mock).mockResolvedValue(historyItems([move({ kind: 'tick', done_by: 'priya', subject_user_id: 'priya', assignment_id: 'a1', data: { name: 'Bins out' } })]));
+    await show(house([binsOut({ done_at: at(-1), done_early: true }), samsBath()]));
+    const body = await openOn('Open a1');
+    const history = await within(body).findByTestId('john-history');
+    const lines = within(history).getAllByTestId('john-history-line');
+    expect(lines).toHaveLength(1);
+    expect(lines[0]).toHaveTextContent(/^You ticked Bins out/);
+    expect(within(body).getByText(words('john.why.early'))).toBeOnTheScreen();
+  });
 });
 
 describe('a disputed John', () => {

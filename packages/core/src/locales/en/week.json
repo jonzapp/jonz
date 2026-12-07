@@ -209,6 +209,7 @@
   "week.record.whose": "Whose Johns",
   "week.record.noneOf": "{you, select, true {You had no Johns then.} other {{name} had no Johns then.}}",
   "week.record.noJohns": "No Johns then.",
+  "week.record.undealt": "{thisWeek, select, true {Not dealt this week} other {Not dealt that week}} ({n})",
   "week.record.which.week": "Which week",
   "week.record.which.month": "Which month",
   "week.record.openMetaYou": "counts as yours until it’s done or missed",

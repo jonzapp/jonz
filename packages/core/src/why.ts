@@ -215,6 +215,7 @@ function whyRows(why: DealWhy, { say, words }: WhyAsking): WhyRow[] {
 function dealtPart(item: BoardItem, asking: WhyAsking): Pick<WhyView, "answer" | "rows"> {
   const { words } = asking;
   if (item.flaggedAt) return { answer: words('john.why.flag'), rows: [] };
+  if (item.doneEarly) return { answer: words('john.why.early'), rows: [] };
   const why = item.dealt;
   if (!why) return { answer: words('john.why.unknown'), rows: [] };
   return { answer: whyLines(item, why, asking).join(" "), rows: whyRows(why, asking) };

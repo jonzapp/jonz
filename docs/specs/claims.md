@@ -8,7 +8,7 @@ Nobody may claim once they're two weeks of an even share ahead of the people at 
 
 Glyn picked this package on 7 December 2026 ("This looks great"). The fairness lab (`docs/specs/fairness-lab.md`, `packages/core/src/steady-claims.ts`) showed claims stay fair only with the cap: with no cap, an early riser ends 68 points ahead at worst 1 in 20 houses and the deal can't pay it back.
 
-Part 2 of the build changed the database and the engine. Part 3 puts it on the John sheet: the buttons, the cap's sentence and the John's History. The "Not dealt that week" fold, doing a John early as its next turn, Wall posts opening past Johns, and admins changing anyone's entry come after.
+Part 2 of the build changed the database and the engine. Part 3 puts it on the John sheet: the buttons, the cap's sentence and the John's History. Part 4 is the "Not dealt that week" fold and doing a John as its next turn, early if none is dealt yet. Wall posts opening past Johns, and admins changing anyone's entry come after.
 
 ## Inputs and outputs
 
@@ -55,7 +55,27 @@ On a housemate's open John, before its cover opens, the sheet says whose it is, 
 - Claimed and being checked: "You ticked this at 18:12, questions close tomorrow 18:12" and Undo (`undo_cover`) for whoever did it; its holder reads "Sam did this for you, so you’re not blamed. The rest of the house checks it, not you." "Who did it" marks the others as having helped, not whoever said so.
 - History, on every John once anything has happened to it (`johnHistory`): each move about it from `house_history`, newest first, said as the Wall says it ("You did Sam’s Bins out"; a cover before its cover opened is a claim), one taken back marked "undone", then "Dealt to Sam" on the day its week began (who the deal gave it to, before any swap).
 
-## Edge cases
+## A John nobody was dealt (part 4)
+
+Glyn's rule (7 December 2026): saying you did a John nobody was dealt in a week counts as that John's **next turn** after that week.
+
+- Its next turn is a housemate's, still open or missed: it becomes a claim on that turn (`covered_by` you, `claimed`), so the points are yours and its holder isn't blamed, even after its cover opened. A missed one loses its forfeit and its "missed" post, and settles as `claimed`. Refused with `month_shared` once that forfeit is in a closed month.
+- Its next turn is done (or covered, let off, settled any way but missed): it can't count, `not_needed`, "the house only needed it once".
+- Its next turn is yours: tick it there, `tick_it_yourself`.
+- No turn dealt since: it's **done early**, a new assignment in this week (`done_early`), yours and done at once, its share added to `week_shares` (and `week_group_shares`) as a flag's is. The next deal that would hand the John out counts it as that turn instead (`spent_on`, its week's first day) and deals it no more that week; `steadyDeal` learns this as `early`, a count per John, and lists what it counted in `spent`. An early turn can be taken back (its post's Undo, or the sheet's) until a deal has counted it.
+
+`claim_next_turn(p_john, p_week, p_crew, p_photo_path)` does all of this. It returns the turn done. It's for a John on the list before the week ended, done by one (not on call or done together), in a week that wasn't skipped, by people who lived here by then and share it; never for a week the John was dealt in (`already_dealt`). Only while a week is on (`no_week_on`). The cap counts these claims and early turns as it counts other claims. A photo goes in the John's own folder (`<house>/<john>/<file>`), and `can_upload_proof` now lets anyone in the house put a photo with a housemate's open John too (part 3's claims before the cover opened couldn't).
+
+On the Track record, with nobody picked, each week you lived here ends with a fold, "Not dealt that week (2)" ("this week" for this one), of the Johns nobody was dealt that you could have done. Each opens the John sheet: "Nobody was dealt it in 23–29 Nov", what saying so counts as (`nextTurnOffer` in `packages/core/src/undealt.ts`), and amber I did this with Done with help, as on a housemate's John. Said, the sheet moves on to the turn it counted as, with Undo in a toast.
+
+- "Did it that week? It counts as its next turn, Sam’s on Wed 2 Dec, which was missed. Its 2 pts are yours, and Sam isn’t blamed for it." (or "…Sam needn’t do it." while it's open)
+- "Did it that week? It counts as its next turn, so the next deal leaves it out. Its 2 pts are yours."
+- "Its next turn, on Wed 2 Dec, was already done, so this can’t count: the house only needed it once."
+- Past the cap, the cap's sentence; before you lived here, "You didn’t live here that week."
+
+A turn done early was dealt to nobody, so its sheet says so: its History is its moves alone (no "Dealt to" line), and Why? says "Nobody was dealt it, so doing it early counted as its next turn, and the next deal leaves it out." (`john.why.early`; the board reads `done_early` from `house_today`).
+
+## Edge cases## Edge cases
 
 - Two housemates claim the same John at once: the row is locked, so the second gets `already_done`.
 - The holder ticks it after a claim: `already_done`.
@@ -73,3 +93,4 @@ The same on every platform: the John sheet is one component for the phone apps a
 - [x] Engine tests for the `claimed` outcome, points, streak, record, words and the Wall.
 - [x] `npm run db:standards`, `npm run code:standards`, the registry and the OpenAPI diff pass.
 - [x] Part 3: core tests for the offer, the cap and the History (`today.test.ts`), the sheet's tests (`john-sheet.test.tsx`), and the e2e claim, undo and Done with help from the board (`client-week.spec.ts`).
+- [x] Part 4: database tests (`claims-next-turn.test.ts`), the deal skipping a John done early (`steady-deal.test.ts`), core tests for the fold and the sheet (`undealt.test.ts`), the sheet's tests (`undealt.test.tsx`, `record.test.tsx`) and the e2e from the Track record (`client-record.spec.ts`).

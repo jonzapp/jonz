@@ -144,6 +144,10 @@ describe("johnWhy: why it went where it did", () => {
     expect(why(item(null, { flaggedAt: at(-1) })).answer).toBe(words('john.why.flag'));
     expect(why(item(null)).answer).toBe(words('john.why.unknown'));
   });
+
+  it("says a John done early went to nobody: it counted as its next turn", () => {
+    expect(why(item(null, { doneEarly: true })).answer).toBe(words('john.why.early'));
+  });
 });
 
 describe("johnWhy: what's at stake", () => {

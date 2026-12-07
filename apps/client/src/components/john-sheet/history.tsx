@@ -22,7 +22,8 @@ export function HistoryPart({ item, context }: { item: BoardItem; context: JohnS
   // Dealt when its week began; one carried from last week, some day before.
   const dealtOn = item.carried ? null : (context.board.week?.startsAt ?? null);
   const lines = johnHistory(item, { moves: history.data, dealtOn }, viewingOf(context, words));
-  if (lines.length <= 1) return null;
+  // Who it was dealt to alone says nothing new; one done early was dealt to nobody.
+  if (lines.length <= (item.doneEarly ? 0 : 1)) return null;
   return (
     <SheetSection>
       <Section label={words('john.sheet.history')} testID="john-history">

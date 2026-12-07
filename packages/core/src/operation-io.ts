@@ -537,7 +537,9 @@ export const OPERATION_IO = {
           keepsDay: true,
           payMinor: true,
           minAge: true,
-        }),
+        })
+        // When it went on the list (claims.md, part 4): left out by an answer from before it, as the app and the API deploy apart.
+        .extend(T.johns.pick({ createdAt: true }).partial().shape),
       ),
       kinds: z.array(T.john_kinds.pick({ id: true, name: true, colour: true, position: true, preset: true })),
       groups: z.array(z.object({ id, name: text, members: z.array(id) })),
@@ -593,7 +595,9 @@ export const OPERATION_IO = {
           changedBy: true,
           jobId: true,
           absentAt: true,
-        }),
+        })
+        // What claims added (claims.md): left out by an answer from before them, as the app and the API deploy apart.
+        .extend(T.assignments.pick({ claimed: true, doneEarly: true, photoPath: true, johnId: true, groupName: true }).partial().shape),
       ),
       crew: z.array(T.crew_members.pick({ jobId: true, assignmentId: true, userId: true, isHelper: true, points: true })),
     }),
@@ -647,6 +651,7 @@ export const OPERATION_IO = {
 
   // A house: anyone in it
   claim_john: io(z.object({ assignmentId: id, crew: z.array(id).min(1).max(20).optional(), photoPath: text.optional() }), count, "POST /v1/assignments/{assignmentId}/claim"),
+  claim_next_turn: io(z.object({ johnId: id, weekId: id, crew: z.array(id).min(1).max(20).optional(), photoPath: text.optional() }), id, "POST /v1/johns/{johnId}/next-turn"),
   claim_room: io(z.object({ houseId: id }), z.number().nullable(), "GET /v1/houses/{houseId}/claim-room"),
   cover_john: io(z.object({ assignmentId: id, photoPath: text.optional() }), nothing, "POST /v1/assignments/{assignmentId}/cover"),
   hold_cover: io(z.object({ assignmentId: id }), at, "POST /v1/assignments/{assignmentId}/cover/hold"),

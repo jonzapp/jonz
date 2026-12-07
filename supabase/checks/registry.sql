@@ -22,6 +22,7 @@ insert into callable values
   ('cast_vote'),
   ('change_john'),
   ('claim_john'),
+  ('claim_next_turn'),
   ('claim_owner_ask'),
   ('claim_room'),
   ('claim_support_draft'),

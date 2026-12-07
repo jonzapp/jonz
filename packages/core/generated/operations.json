@@ -4756,6 +4756,21 @@
                 "claimed": {
                   "type": "boolean"
                 },
+                "doneEarly": {
+                  "type": "boolean"
+                },
+                "spentOn": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "date",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
                 "everyWeeks": {
                   "anyOf": [
                     {
@@ -4855,6 +4870,8 @@
                 "coverToldAt",
                 "coverHoldEndsAt",
                 "claimed",
+                "doneEarly",
+                "spentOn",
                 "everyWeeks",
                 "everyMonths",
                 "kindName",
@@ -5302,6 +5319,11 @@
                       "type": "null"
                     }
                   ]
+                },
+                "createdAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
                 }
               },
               "required": [
@@ -6344,6 +6366,35 @@
                     {
                       "type": "null"
                     }
+                  ]
+                },
+                "claimed": {
+                  "type": "boolean"
+                },
+                "doneEarly": {
+                  "type": "boolean"
+                },
+                "photoPath": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "johnId": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "groupName": {
+                  "type": [
+                    "string",
+                    "null"
                   ]
                 }
               },
@@ -7455,6 +7506,69 @@
         "type": "integer",
         "minimum": 0,
         "maximum": 9007199254740991
+      }
+    },
+    {
+      "name": "claim_next_turn",
+      "about": "Say you did a John nobody was dealt in a week: it counts as its next turn, or as done early",
+      "scope": "house",
+      "effect": "write",
+      "guard": {
+        "by": "permission",
+        "permission": "ticks:write_own"
+      },
+      "entitlement": "photos",
+      "entitlementWhen": "photoPath",
+      "destructive": false,
+      "method": "POST",
+      "path": "/v1/johns/{johnId}/next-turn",
+      "pathKeys": [
+        "johnId"
+      ],
+      "rpc": {
+        "name": "claim_next_turn",
+        "server": false,
+        "args": {
+          "johnId": "p_john",
+          "weekId": "p_week",
+          "crew": "p_crew",
+          "photoPath": "p_photo_path"
+        }
+      },
+      "tables": [],
+      "page": null,
+      "input": {
+        "type": "object",
+        "properties": {
+          "johnId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "weekId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "crew": {
+            "minItems": 1,
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "photoPath": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "johnId",
+          "weekId"
+        ]
+      },
+      "output": {
+        "type": "string",
+        "format": "uuid"
       }
     },
     {
@@ -8660,6 +8774,7 @@
                         "answer_swap",
                         "undo_action",
                         "claim_john",
+                        "claim_next_turn",
                         "cover_john",
                         "hold_cover",
                         "undo_cover",

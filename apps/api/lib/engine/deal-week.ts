@@ -1,5 +1,6 @@
 import { addDaysTo, AHEAD_WEEKS, dealtMembers, lastTurns, localDate, movingOutAway, ON_CALL_WEEKS, onCallUsual, recentBalances, rulesOf, houseKind, steadyAhead, steadyDeal, stillHere, USUAL_WEEKS, weekStateOf, weekTurn, weekWindow, oldEnough, type AwayPeriod, type IsoDow, type Json, type SteadyDealArgs, type SteadyLastTurn, type WeekWindow, type Words } from "@app/core";
 
+import { readEarly } from "./early";
 import { must, type Db, type HouseRow, type MemberRow, type Notify, type PushLine } from "./shared";
 
 // Dealing: the balances a week starts from, the deal itself, and making sure this week exists.
@@ -120,6 +121,7 @@ async function readAround(db: Db, house: HouseRow, span: { johnIds: string[]; fr
 }
 
 type JohnRow = Awaited<ReturnType<typeof readList>>["list"][number];
+
 type Around = Awaited<ReturnType<typeof readAround>>;
 
 /** Each John's last turn before this week (steady-deal.ts lastTurns); on call, whoever held it last. */
@@ -244,7 +246,7 @@ function steadyJohn(j: JohnRow, sharing: Sharing): SteadyDealArgs["johns"][numbe
 }
 
 /** Everything the deal is handed, as read. */
-interface DealFacts extends Pick<SteadyDealArgs, "week" | "now" | "away" | "last" | "previous" | "onCallPoints"> {
+interface DealFacts extends Pick<SteadyDealArgs, "week" | "now" | "away" | "last" | "previous" | "onCallPoints" | "early"> {
   house: HouseRow;
   dealt: readonly MemberRow[];
   list: readonly JohnRow[];
@@ -319,10 +321,12 @@ interface DealToSave extends ReturnType<typeof dealtRows> {
   memberIds: readonly string[];
   plan: Plan;
   ahead: ReturnType<typeof steadyAhead>;
+  /** The early turns this deal counted, by id (deal_week marks them spent). */
+  spent: string[];
 }
 
 /** Saves the deal (deal_week), then the part of the shares that was each group's Johns, for the next deal's pools (house_group_balances). */
-async function saveDeal(db: Db, house: HouseRow, { week, replace, memberIds, plan, ahead, assignments, onCallDealt }: DealToSave) {
+async function saveDeal(db: Db, house: HouseRow, { week, replace, memberIds, plan, ahead, spent, assignments, onCallDealt }: DealToSave) {
   const weekId = must(
     await db.rpc("deal_week", {
       p_house: house.id,
@@ -333,7 +337,7 @@ async function saveDeal(db: Db, house: HouseRow, { week, replace, memberIds, pla
       p_shares: memberIds.map((id) => ({ user_id: id, share: Math.round((plan.shares.get(id) ?? 0) * 100) / 100 })),
       p_replace: replace,
       p_on_call: onCallDealt,
-      p_state: { ...plan.state, ahead } as unknown as Json,
+      p_state: { ...plan.state, ahead, spent } as unknown as Json,
     }),
     "deal_week",
   );
@@ -397,15 +401,18 @@ export async function dealWeek(
   const [{ balances }, groupBalances] = await Promise.all([loadBalances(db, house.id, week.startsOn, memberIds), loadGroupBalances(db, house.id, week.startsOn)]);
   const poolGroups = [...new Set(list.map((j) => sharersOf(j).groupId).filter((g): g is string => !!g))];
   const pools = poolGroups.length ? poolSplit(around.groups, poolGroups, groupBalances) : null;
-  const read = { away, last: lastTurnsOf(around), previous: previous ? weekStateOf(previous) : null, onCallPoints };
+  const early = await readEarly(db, house.id, week.startsOn);
+  const read = { away, last: lastTurnsOf(around), previous: previous ? weekStateOf(previous) : null, onCallPoints, early: early.counts };
   const args = dealArgs({ house, week, now, dealt, list, sharersOf, balances, pools, ...read });
   const plan = steadyDeal(args);
 
   const rows = dealtRows(plan, { list, sharersOf }, byUser);
-  if (rows.assignments.length === 0 && rows.onCallDealt.length === 0 && Object.keys(plan.state.waiting).length === 0) {
+  // Each John not handed out for an early turn spends its oldest.
+  const spent = plan.spent.flatMap((johnId) => early.ids.get(johnId)?.slice(0, 1) ?? []);
+  if (rows.assignments.length === 0 && rows.onCallDealt.length === 0 && Object.keys(plan.state.waiting).length === 0 && spent.length === 0) {
     return { weekId: null, byUser };
   }
-  const weekId = await saveDeal(db, house, { week, replace, memberIds, plan, ahead: steadyAhead(args, plan), ...rows });
+  const weekId = await saveDeal(db, house, { week, replace, memberIds, plan, ahead: steadyAhead(args, plan), spent, ...rows });
   return { weekId: weekId ?? null, byUser };
 }
 

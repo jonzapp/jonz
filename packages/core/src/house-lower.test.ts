@@ -706,4 +706,9 @@ describe("wallFeedRow for a cover", () => {
     expect(row(claimed).title).toBe("Megan did Tom’s Bins");
     expect(row({ ...claimed, data: { name: "Bins", for: "sam", claimed: true } }).title).toBe("Megan did your Bins");
   });
+
+  it("says a John said about a week nobody was dealt it in was done early (claims.md, part 4)", () => {
+    expect(row({ data: { name: "Oven", early: true } }).detail).toBe("Done early");
+    expect(row({ kind: "covered", user_id: "megan", data: { name: "Oven", for: "tom", claimed: true, early: true } }).detail).toBe("Done early");
+  });
 });

@@ -293,6 +293,7 @@ export type Database = {
           created_at: string
           dealt: Json | null
           done_at: string | null
+          done_early: boolean
           due_at: string
           excused: boolean
           flagged_at: string | null
@@ -317,6 +318,7 @@ export type Database = {
           points: number
           reminder_count: number
           settled_at: string | null
+          spent_on: string | null
           user_id: string
           week_id: string
         }
@@ -333,6 +335,7 @@ export type Database = {
           created_at?: string
           dealt?: Json | null
           done_at?: string | null
+          done_early?: boolean
           due_at: string
           excused?: boolean
           flagged_at?: string | null
@@ -357,6 +360,7 @@ export type Database = {
           points: number
           reminder_count?: number
           settled_at?: string | null
+          spent_on?: string | null
           user_id: string
           week_id: string
         }
@@ -373,6 +377,7 @@ export type Database = {
           created_at?: string
           dealt?: Json | null
           done_at?: string | null
+          done_early?: boolean
           due_at?: string
           excused?: boolean
           flagged_at?: string | null
@@ -397,6 +402,7 @@ export type Database = {
           points?: number
           reminder_count?: number
           settled_at?: string | null
+          spent_on?: string | null
           user_id?: string
           week_id?: string
         }
@@ -2879,6 +2885,15 @@ export type Database = {
       claim_john: {
         Args: { p_assignment: string; p_crew?: string[]; p_photo_path?: string }
         Returns: number
+      }
+      claim_next_turn: {
+        Args: {
+          p_crew?: string[]
+          p_john: string
+          p_photo_path?: string
+          p_week: string
+        }
+        Returns: string
       }
       claim_owner_ask: {
         Args: { p_limit: number; p_question: string }

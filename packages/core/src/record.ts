@@ -62,6 +62,10 @@ export interface RecordJohn {
   covered_by: string | null;
   /** covered_by did it before its cover opened (a claim): it doesn't count against its holder. */
   claimed?: boolean;
+  /** The John on the list it was dealt from, when read. */
+  john_id?: string | null;
+  /** Done before any deal handed it out, as its John's next turn (claims.md, part 4), when read. */
+  done_early?: boolean;
   /** A John done together's job, when read (crew.ts). */
   job_id?: string | null;
   /** When its roll call left its holder off, when read. */

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   canCover,
+  claimParts,
   closesAt,
   coverOpensAt,
   holdable,
@@ -250,5 +251,17 @@ describe("covering", () => {
     expect(holdable({ ...a, jobId: "j1" }, "sam", open, 3)).toBe(false);
     expect(holdable({ ...a, doneAt: open }, "sam", open, 3)).toBe(false);
     expect(holdable(a, "sam", closes, 3)).toBe(false);
+  });
+});
+
+describe("claimParts", () => {
+  it("says claimed only when someone did it in the holder's place, and done early when the row says so", () => {
+    expect(claimParts({ claimed: true, covered_by: "jo" })).toEqual({ claimed: true });
+    // Claimed with nobody covering is the holder's own John done with help: not a claim.
+    expect(claimParts({ claimed: true, covered_by: null })).toEqual({});
+    expect(claimParts({ claimed: false, covered_by: "jo" })).toEqual({});
+    expect(claimParts({ covered_by: null, done_early: true })).toEqual({ doneEarly: true });
+    // An answer from before claims leaves both out.
+    expect(claimParts({ covered_by: null })).toEqual({});
   });
 });

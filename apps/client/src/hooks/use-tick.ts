@@ -1,10 +1,41 @@
 import { useState } from 'react';
 
-import { claimJohn, coverJohn, markDone, rollCall } from '@/api/johns';
+import { claimJohn, claimNextTurn, coverJohn, markDone, rollCall } from '@/api/johns';
 import { pickPhoto, uploadProof } from '@/api/photos';
 import { useMove } from '@/hooks/use-move';
 import { useUndoOffer } from '@/hooks/use-undo-offer';
 import { useWords } from '@/hooks/use-words';
+
+/**
+ * Saying you did a John nobody was dealt in a week (claims.md, part 4): the
+ * John and the week, whether that claims a housemate's turn (else it's done
+ * early), and what to do with the turn once it's done (open its sheet).
+ */
+export interface NextTurnTarget {
+  johnId: string;
+  weekId: string;
+  claims: boolean;
+  then?: (turnId: string) => void;
+}
+
+/** How a tick goes: covering, claiming, with who did it, or as a John nobody was dealt. */
+interface TickHow {
+  cover?: boolean;
+  claimFor?: string;
+  crew?: readonly string[];
+  nextTurn?: NextTurnTarget;
+}
+
+/** Send a tick, with a photo's path only when there is one. It answers with the John done: this one, or the turn a John nobody was dealt counted as. */
+async function sendTick(assignmentId: string, { cover, claimFor, crew, nextTurn }: TickHow, ...photo: [] | [string]): Promise<string> {
+  const [photoPath] = photo;
+  if (nextTurn) return claimNextTurn(nextTurn.johnId, nextTurn.weekId, { crew, photoPath });
+  if (claimFor) await claimJohn(assignmentId, crew, photoPath);
+  else if (crew) await rollCall(assignmentId, crew, photoPath);
+  else if (cover) await coverJohn(assignmentId, ...photo);
+  else await markDone(assignmentId, ...photo);
+  return assignmentId;
+}
 
 /**
  * Ticking one John: as it is, or with a photo receipt from the camera or the
@@ -13,54 +44,52 @@ import { useWords } from '@/hooks/use-words';
  * tick covers it (cover_john) rather than marking your own done. With
  * `claimFor` (its holder), it's a housemate's John you did before it could
  * be covered (claim_john, claims.md). With `crew`, it's ticked with who
- * did it (the roll call, crew.ts), or claimed with them. A tick that lands
+ * did it (the roll call, crew.ts), or claimed with them. With `nextTurn`,
+ * it's a John nobody was dealt in a week, said done as its next turn
+ * (claim_next_turn), its photo kept with the John. A tick that lands
  * offers Undo in a toast.
  */
 export type TickVia = 'tick' | 'camera' | 'library';
 
-export function useTick(
-  houseId: string,
-  assignmentId: string,
-  { cover = false, claimFor, crew }: { cover?: boolean; claimFor?: string; crew?: readonly string[] } = {},
-) {
+export function useTick(houseId: string, assignmentId: string, how: TickHow = {}) {
+  const { cover = false, claimFor, crew, nextTurn } = how;
   const words = useWords();
-  const done = claimFor
-    ? async (id: string, photoPath?: string) => {
-        await claimJohn(id, crew, photoPath);
-      }
-    : crew
-      ? async (id: string, photoPath?: string) => {
-          await rollCall(id, crew, photoPath);
-        }
-      : cover
-        ? coverJohn
-        : markDone;
   const move = useMove(houseId);
   const offer = useUndoOffer(houseId);
-  const photo = usePhotoProof(houseId, assignmentId);
+  const photo = usePhotoProof(houseId, nextTurn?.johnId ?? assignmentId);
   const { uploading } = photo;
   // The way the latest tick went, so only the button tapped looks busy.
   const [via, setVia] = useState<TickVia>('tick');
 
+  async function run(...photo: [] | [string]): Promise<boolean> {
+    let turn = assignmentId;
+    const ok = await move.run(async () => {
+      turn = await sendTick(assignmentId, how, ...photo);
+    });
+    if (ok) {
+      offered(turn);
+      nextTurn?.then?.(turn);
+    }
+    return ok;
+  }
+
   async function tickWithPhoto(source: 'camera' | 'library') {
     setVia(source);
     const path = await photo.take(source);
-    if (path && (await move.run(() => done(assignmentId, path)))) offered();
+    if (path) await run(path);
   }
 
-  function offered() {
-    if (cover) return offer(words('wall.history.covered'), 'cover', assignmentId);
+  function offered(turn: string) {
+    if (cover) return offer(words('wall.history.covered'), 'cover', turn);
     // A claim is kept as a cover, unless its holder is among who did it: then it's their tick (claims.md).
-    const asCover = claimFor !== undefined && !crew?.includes(claimFor);
-    offer(words('wall.history.ticked'), asCover ? 'cover' : 'tick', assignmentId);
+    const asCover = nextTurn ? nextTurn.claims : claimFor !== undefined && !crew?.includes(claimFor);
+    offer(words('wall.history.ticked'), asCover ? 'cover' : 'tick', turn);
   }
 
   async function tick() {
     photo.clear();
     setVia('tick');
-    const ok = await move.run(() => done(assignmentId));
-    if (ok) offered();
-    return ok;
+    return run();
   }
 
   return {

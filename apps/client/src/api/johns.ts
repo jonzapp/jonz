@@ -53,6 +53,20 @@ export async function claimJohn(assignmentId: string, crew?: readonly string[], 
 }
 
 /**
+ * Say you did a John nobody was dealt in that week: it counts as its next
+ * turn (the holder isn't blamed), or, with none dealt yet, as done early so
+ * the next deal leaves it out. With who helped (you among them) and its
+ * photo, when it has them. Returns the turn's id.
+ */
+export async function claimNextTurn(
+  johnId: string,
+  weekId: string,
+  { crew, photoPath }: { crew?: readonly string[]; photoPath?: string } = {},
+): Promise<string> {
+  return callV1('claim_next_turn', { johnId, weekId, ...(crew ? { crew: [...crew] } : {}), ...(photoPath ? { photoPath } : {}) });
+}
+
+/**
  * How many points you may still say you did of other people's Johns this
  * week, before you're two even shares ahead of the house; null with no week
  * on.

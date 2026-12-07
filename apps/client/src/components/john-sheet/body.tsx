@@ -150,13 +150,14 @@ function ModeContent({ item, context, onRollCall }: { item: BoardItem; context: 
  * what's left of their stake, once the Stake is read), and once it's
  * settled, what happened. The sheet sits on the pavement, so overdue,
  * disputed, late and missed are said in ink after their status's icon in
- * hazard, never in hazard words.
+ * hazard, never in hazard words. A John nobody was dealt says so instead
+ * (`said`, undealt.tsx).
  */
-function JohnSheetHeader({ item, context }: { item: BoardItem; context: JohnSheetContext }) {
+export function JohnSheetHeader({ item, context, said }: { item: BoardItem; context: JohnSheetContext; said?: string }) {
   const words = useWords();
   const { colors, type } = useTheme();
   const room = forfeitRoom(context.stake, item.userId, monthOf(item.dueAt, context.rules.timezone));
-  const when = sheetWhen(item, viewingOf(context, words), room);
+  const when = said !== undefined ? { text: said, sign: null } : sheetWhen(item, viewingOf(context, words), room);
   const icon = when.sign ? STATUS_MARK[when.sign].icon : null;
   const Sign = icon ? STATUS_ICON[icon] : null;
   return (

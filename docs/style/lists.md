@@ -218,7 +218,10 @@ Built for very many rows from the start. (Admin lists, 31 Oct)
   drive everything under them, in this order: everyone's bars, a closed
   month's money (one row opening the month's sheet), then that span's
   Johns, a section a week, newest first, each John a row opening its
-  sheet, done ones folded. Tapping a name picks them: their row is marked,
+  sheet, done ones folded, then the Johns on the list nobody was dealt that
+  week in their own fold at its foot ("Not dealt that week (2)", a dashed
+  circle and the points on each, each opening its sheet; only for a week
+  you lived here, and not while someone is picked). Tapping a name picks them: their row is marked,
   where their points come from shows under the bars on a phone and beside
   them on a laptop (yours until you pick someone), and only their Johns
   show; tapping them again, or Everyone in the Johns' Select, shows
@@ -226,7 +229,8 @@ Built for very many rows from the start. (Admin lists, 31 Oct)
   Today's Your weeks open the Track record with them picked. House's
   History leads to it ("Every week since July 2025, and its Johns").
   (Glyn, Track record as one view, 7 Dec; was a page for one person, and
-  Money by month on its own page)
+  Money by month on its own page. The undealt fold: Glyn, 7 Dec, in place
+  of an "Add a John you did" button, so the move stays on the John sheet)
 - A week an admin changed (a reset, a let off) is drawn paler, in its own
   colour, and the key names a paler bar "Changed by an admin" when one
   shows, other than a let-off one, which its own word names. No dot or

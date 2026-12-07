@@ -1,14 +1,16 @@
-import { hasPass, recordBoard, rulesAsStaked, UTC, type BoardItem, type StakeView } from '@app/core';
+import { hasPass, readUndealtId, recordBoard, rulesAsStaked, undealtItem, type BoardItem, type StakeView } from '@app/core';
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
 
 import type { RecordRows } from '@/api/record';
+import type { JohnList } from '@/api/settings';
 import { Sheet } from '@/components/sheet';
-import { recordKey, stakeKey } from '@/hooks/keys';
+import { listKey, recordKey, stakeKey } from '@/hooks/keys';
 import { useHouse, type HouseView } from '@/hooks/use-house';
 import { useShownZone } from '@/hooks/use-shown-zone';
 
 import { JohnSheetBody, type JohnSheetContext, type JohnSheetFocus } from './body';
 import { useCached } from './cached';
+import { UndealtSheetBody, type UndealtJohn } from './undealt';
 import { useWords } from '@/hooks/use-words';
 
 export type { JohnSheetFocus } from './body';
@@ -52,6 +54,20 @@ function pastJohn(record: RecordRows | undefined, id: string, view: HouseView): 
 }
 
 /**
+ * A John nobody was dealt in an earlier week (or this one), as the Track
+ * record's fold lists it: from the record and the John list already read.
+ * Null when either isn't there, or the John has gone from the list.
+ */
+function undealtJohn(id: string, view: HouseView, { record, list }: { record?: RecordRows; list?: JohnList }): UndealtJohn | null {
+  const named = readUndealtId(id);
+  const week = named && record?.weeks.find((w) => w.id === named.weekId);
+  const john = named && list?.johns.find((j) => j.id === named.johnId);
+  if (!record || !list || !week || !john) return null;
+  const item = undealtItem(john, week, { viewerId: view.me?.userId ?? '', kinds: list.kinds, groups: list.groups, photos: view.board.photos !== false });
+  return { item, john, week, record, groups: list.groups };
+}
+
+/**
  * The one John sheet: every John action lives in it, opened by tapping a
  * John anywhere (Today, Week, House, the Track record). Mounted once, in the
  * house layout. It reads the John live from the house's board by id, so it
@@ -66,6 +82,7 @@ export function JohnSheetProvider({ houseId, userId, children }: { houseId: stri
   // What lateness costs is capped at the stake: the sheet knows how near once a screen has read the Stake.
   const stake = useCached<StakeView>(stakeKey(houseId)) ?? null;
   const record = useCached<RecordRows>(recordKey(houseId));
+  const list = useCached<JohnList>(listKey(houseId));
   const [shown, setShown] = useState<{ id: string; focus: JohnSheetFocus | null; post: string | null } | null>(null);
 
   const open = useCallback(
@@ -75,7 +92,8 @@ export function JohnSheetProvider({ houseId, userId, children }: { houseId: stri
   const close = useCallback(() => setShown(null), []);
   const api = useMemo(() => ({ open, close }), [open, close]);
 
-  const item = shown && view ? (view.board.items.find((i) => i.id === shown.id) ?? pastJohn(record, shown.id, view)) : null;
+  const undealt = shown && view ? undealtJohn(shown.id, view, { record, list }) : null;
+  const item = shown && view ? (undealt?.item ?? view.board.items.find((i) => i.id === shown.id) ?? pastJohn(record, shown.id, view)) : null;
   // Asked for a John the board doesn't have (any more, after a re-deal):
   // put the sheet away, so it stays shut should that id come back. (Set
   // while rendering, as React suggests for state that follows other state.)
@@ -102,7 +120,12 @@ export function JohnSheetProvider({ houseId, userId, children }: { houseId: stri
     };
     // Keyed by the John and what it was opened for, so what one John's sheet
     // had under way (a swap, a dispute's words) never carries to the next.
-    body = <JohnSheetBody key={`${item.id}:${shown.focus ?? ''}:${shown.post ?? ''}`} item={item} context={context} />;
+    body = undealt ? (
+      // Once said, the sheet moves on to the turn it counted as.
+      <UndealtSheetBody key={item.id} of={undealt} context={context} open={open} />
+    ) : (
+      <JohnSheetBody key={`${item.id}:${shown.focus ?? ''}:${shown.post ?? ''}`} item={item} context={context} />
+    );
   }
 
   return (

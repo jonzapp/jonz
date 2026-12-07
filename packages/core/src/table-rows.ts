@@ -81,6 +81,8 @@ export const TABLE_ROWS = {
     coverToldAt: at.nullable(),
     coverHoldEndsAt: at.nullable(),
     claimed: bool,
+    doneEarly: bool,
+    spentOn: day.nullable(),
   }),
   away_periods: z.object({
     id,

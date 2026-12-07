@@ -1,4 +1,5 @@
 import {
+  livedIn,
   oneRowPerJob,
   recordWeekItems,
   recordWeekLabel,
@@ -6,7 +7,9 @@ import {
   weekList,
   weekWho,
   whoseJohns,
+  undealtJohns,
   type BoardItem,
+  type JohnDef,
   type RecordInput,
   type RecordWeek,
 } from '@app/core';
@@ -21,8 +24,10 @@ import { Section } from '@/components/section';
 import { Select } from '@/components/select';
 import { Body, Meta } from '@/components/text';
 import { TourSpot } from '@/components/tour/tour-spot';
+import { UndealtFold } from '@/components/week/undealt-fold';
 import { WeekTable } from '@/components/week/week-table';
 import type { HouseView } from '@/hooks/use-house';
+import { useJohnList } from '@/hooks/use-john-list';
 import { useShownZone } from '@/hooks/use-shown-zone';
 import { useWords } from '@/hooks/use-words';
 import { INSET, SECTION_GAP, SPACE } from '@/theme';
@@ -49,17 +54,21 @@ export interface RecordJohnsOf {
  * naming the span with whose Johns beside it, then a section a week,
  * newest first, its Johns in a line at its right ("5 done, 2 missed").
  * Each John opens its sheet, where anything about it is done; the finished
- * ones fold away, as on Week.
+ * ones fold away, as on Week. With nobody picked, the Johns on the list
+ * nobody was dealt that week fold at its foot, for a week you lived here.
  */
 export function RecordJohns({ of }: { of: RecordJohnsOf }) {
   const words = useWords();
   const { view, input, who } = of;
   const userId = view.me?.userId ?? '';
   const viewer = { userId, disputeHours: view.snapshot.rules.disputeHours };
+  const list = useJohnList(view.snapshot.house.id).data;
   const sections = [...of.weeks].reverse().flatMap((week) => {
     const all = recordWeekItems(input, week, { board: view.board, viewer });
     const items = oneRowPerJob(who ? whoseJohns(all, who) : all, userId);
-    return items.length > 0 ? [{ week, items }] : [];
+    const undealt =
+      !who && list && livedIn(week, input, userId) ? undealtJohns(list.johns, { week, johns: input.johns, groups: list.groups, viewerId: userId }) : [];
+    return items.length > 0 || undealt.length > 0 ? [{ week, items, undealt }] : [];
   });
   const people = [
     { value: '', label: words('week.record.everyone') },
@@ -75,8 +84,8 @@ export function RecordJohns({ of }: { of: RecordJohnsOf }) {
           </Meta>
           <Select small options={people} value={who ?? ''} onChange={(v) => of.pick(v || null)} label={words('week.record.whose')} testID="record-who" />
         </View>
-        {sections.map(({ week, items }) => (
-          <WeekSection key={week.id} week={week} items={items} of={of} />
+        {sections.map(({ week, items, undealt }) => (
+          <WeekSection key={week.id} week={week} items={items} undealt={undealt} of={of} />
         ))}
         {sections.length === 0 ? (
           <View style={styles.top}>
@@ -88,8 +97,8 @@ export function RecordJohns({ of }: { of: RecordJohnsOf }) {
   );
 }
 
-/** One week of the span: its Johns, what needs seeing first, the finished ones folded. */
-function WeekSection({ week, items, of }: { week: RecordWeek; items: BoardItem[]; of: RecordJohnsOf }) {
+/** One week of the span: its Johns, what needs seeing first, the finished ones folded, then the ones nobody was dealt. */
+function WeekSection({ week, items, undealt, of }: { week: RecordWeek; items: BoardItem[]; undealt: readonly JohnDef[]; of: RecordJohnsOf }) {
   const words = useWords();
   const zone = useShownZone();
   const { view, input } = of;
@@ -104,10 +113,11 @@ function WeekSection({ week, items, of }: { week: RecordWeek; items: BoardItem[]
   };
   const ended = Date.parse(week.ends_at) <= input.now.getTime();
   const list = weekList(items, null);
+  const fold = <UndealtFold week={week} johns={undealt} now={input.now} />;
   return (
     <Section label={recordWeekLabel(week, input, words)} right={recordWeekLine(items, ended, words)} testID="record-week">
       {of.table ? (
-        <WeekTable rows={list.rows} folded={list.folded} context={context} />
+        <WeekTable rows={list.rows} folded={list.folded} context={context} foot={fold} />
       ) : (
         <>
           {list.rows.map((item) => (
@@ -118,6 +128,7 @@ function WeekSection({ week, items, of }: { week: RecordWeek; items: BoardItem[]
               <RecordJohnRow key={item.id} item={item} context={context} />
             ))}
           </DoneFold>
+          {fold}
         </>
       )}
     </Section>
