@@ -279,8 +279,8 @@ own with a demo house in it.
 | --- | --- | --- |
 | Database | Supabase project `Johns` | Its persistent branch `staging` (Micro, about $10 a month; branching compute isn't covered by the plan's credits) |
 | Code | git `main` | git `staging`: main, or main with one PR merged in |
-| Web | `jonz-web`, jonz.app | `jonz-web`'s `staging` branch, staging.jonz.app (also every PR preview) |
-| API | `jonz-api`, api.jonz.app | `jonz-api`'s `staging` branch, api.staging.jonz.app (also every PR preview) |
+| Web | `jonz-web`, jonz.app | `jonz-web`'s `staging` branch, staging.jonz.app |
+| API | `jonz-api`, api.jonz.app | `jonz-api`'s `staging` branch, api.staging.jonz.app |
 | Vercel environment | Production | Preview |
 | Sign-in | Google, Apple, email and password | Google (same client), plus four demo housemates with a password |
 | Stripe | Jonz (live, once it's on) | The Jonz sandbox, with a webhook of its own |
@@ -291,18 +291,21 @@ own with a demo house in it.
 
 How it works:
 
-- **Every PR's preview runs on staging's data.** The web build's preview
-  calls staging's API, api.staging.jonz.app
-  (`apps/client/scripts/build-web.mjs`), cross-origin: `apps/api` lets
-  staging's origins in through `ALLOWED_ORIGINS`, which takes `*` for one
-  DNS label. Always staging's, never the PR's own preview of `apps/api`,
-  so one API serves every preview. To try a PR that changes `apps/api`,
-  put it on staging (below). Production's web
+- **Vercel builds only `main` and `staging`, as Supabase does.**
+  `git.deploymentEnabled` in `apps/client/vercel.json` and
+  `apps/api/vercel.json` turns off every other branch, so pushing to a PR
+  builds nothing and costs no build minutes (they cost about $34 a month
+  when every push built both projects). To try a PR live, put it on
+  staging (below).
+- **Staging's web build calls staging's API**, api.staging.jonz.app
+  (`apps/client/scripts/build-web.mjs`, from Vercel's Preview environment),
+  cross-origin: `apps/api` lets staging's origins in through
+  `ALLOWED_ORIGINS`, which takes `*` for one DNS label. Production's web
   build is unchanged: `/api/*` on its own origin.
 - **The `staging` branch follows `main`.** The **Staging** workflow
   (`.github/workflows/staging.yml`) puts `main` on it after every merge.
-  To try a PR that changes the database, run the workflow with "Put a PR on
-  staging" and its number: staging becomes main with that PR merged in, and
+  To try a PR (its screens, its API or its database), run the workflow with
+  "Put a PR on staging" and its number: staging becomes main with that PR merged in, and
   Supabase applies its migrations to staging's database only. It stays until
   the next merge to main. A PR put there and then dropped leaves its tables
   behind, so staging's database then lags git until "Reset the database".
