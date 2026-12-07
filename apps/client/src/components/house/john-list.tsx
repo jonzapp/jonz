@@ -235,7 +235,7 @@ function ListedJohn({
   const earns = family && j.payMinor ? words('house.pocket.earns', { money: pocketMoney(j.payMinor, rules.currency, words) }) : null;
   const aged = family && j.minAge ? words('people.kids.minAgeLine', { age: j.minAge }) : null;
   // Whether it keeps its day is in its own sheet, with the rest of its details.
-  const line = [listLine(j, words, group), j.crew === 1 ? null : words('john.crew.choice', { crew: j.crew }), earns, aged]
+  const line = [listLine(j, words, group), j.crewCount === 1 ? null : words('john.crew.choice', { crew: j.crewCount }), earns, aged]
     .filter(Boolean)
     .join(', ');
   const points = pointsLabel(j.points, words);

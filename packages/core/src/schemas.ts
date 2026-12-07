@@ -114,7 +114,7 @@ export const JohnFields = z.object({
   anchorMonth: z.number().int().nullable().default(null),
   /** The week a weekly John counts from: set when it's added, and kept. */
   anchorWeek: z.number().int().optional(),
-  dueDow: z.coerce.number().int().min(1).max(7),
+  dueWeekday: z.coerce.number().int().min(1).max(7),
   dueTime: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Give a time like 21:00."),
   needsPhoto: z.boolean(),
   groupId: z.uuid().nullable(),
@@ -123,11 +123,11 @@ export const JohnFields = z.object({
   when: z.enum(JOHN_WHEN).default("day"),
   respondHours: z.coerce.number().int().min(1, "Give between 1 and 72 hours.").max(72, "Give between 1 and 72 hours.").default(12),
   perWeek: z.coerce.number().int().min(1).max(14).default(2),
-  // Done by (johns.crew): how many do it together, 1 to 6, or 0 for everyone
+  // Done by (johns.crew_count): how many do it together, 1 to 6, or 0 for everyone
   // home. Its points are per person. On call is always one.
-  crew: z.coerce.number().int().min(0).max(6).default(1),
-  // Keep its day (johns.keep_day): always dealt, on its own day. Never on call.
-  keepDay: z.boolean().default(false),
+  crewCount: z.coerce.number().int().min(0).max(6).default(1),
+  // Keep its day (johns.keeps_day): always dealt, on its own day. Never on call.
+  keepsDay: z.boolean().default(false),
   // In a family (johns.pay_minor): what it earns a kid. Absent from a form
   // that doesn't show it, which leaves the John's as it is.
   payMinor: amount.optional(),
@@ -205,8 +205,8 @@ export function disputeProblem(issues: readonly { path: readonly PropertyKey[]; 
   return issues.find((issue) => issue.path[0] === "reason")?.message ?? "Say which John to dispute.";
 }
 
-/** cast_vote on /v1: `uphold` true says it wasn't done. */
-export const CastVote = z.object({ uphold: z.boolean() });
+/** cast_vote on /v1: `upholds` true says it wasn't done. */
+export const CastVote = z.object({ upholds: z.boolean() });
 export type CastVote = z.infer<typeof CastVote>;
 
 /** answer_tick on /v1: a parent answers a kid's tick (family step 2). `ok` false is Not yet. */

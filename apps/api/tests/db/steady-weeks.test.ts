@@ -52,7 +52,7 @@ describe("house rules", () => {
 
   it("keep an on-call John off Keep its day, which needs a day", async () => {
     const house = await makeHouse(["Ava"]);
-    await expect(addJohns(house.id, [{ name: "Dishwasher", onCall: {}, keepDay: true }], thisWeek())).rejects.toBeTruthy();
+    await expect(addJohns(house.id, [{ name: "Dishwasher", onCall: {}, keepsDay: true }], thisWeek())).rejects.toBeTruthy();
   });
 });
 
@@ -81,7 +81,7 @@ describe("the budget", () => {
     const house = await makeHouse(["Ava", "Ben"]);
     await rules(house, { deal_budget: 2 });
     const week = weeksAgo(2);
-    await addJohns(house.id, ["Bins", "Recycling", "Garden", "Hob"].map((name) => ({ name, keepDay: true, dueDow: 4 as IsoDow })), week);
+    await addJohns(house.id, ["Bins", "Recycling", "Garden", "Hob"].map((name) => ({ name, keepsDay: true, dueWeekday: 4 as IsoDow })), week);
     const { weekId, assignments } = await deal(house.id, week, week.startsAt);
     expect(assignments).toHaveLength(4);
     expect(assignments.every((a) => localDate(new Date(a.due_at), ZONE) === addDaysTo(week.startsOn, 3))).toBe(true);
@@ -234,7 +234,7 @@ describe("fresh starts", () => {
     const house = await makeHouse(["Ava", "Ben"]);
     await rules(house, { deal_budget: 0 });
     const week = weeksAgo(2);
-    await addJohns(house.id, [{ name: "Bins", dueDow: 1, keepDay: true }, { name: "Hoover", dueDow: 1 }, { name: "Hob", dueDow: 5 }], week);
+    await addJohns(house.id, [{ name: "Bins", dueWeekday: 1, keepsDay: true }, { name: "Hoover", dueWeekday: 1 }, { name: "Hob", dueWeekday: 5 }], week);
     // Wednesday noon.
     const now = new Date(week.startsAt.getTime() + 2.5 * DAY);
     const { assignments } = await deal(house.id, week, now);
@@ -254,8 +254,8 @@ describe("time zones", () => {
     await addJohns(
       house.id,
       [
-        { name: "Bins", dueDow: 7, dueTime: "09:00", keepDay: true },
-        { name: "Recycling", dueDow: 6, dueTime: "21:00", keepDay: true },
+        { name: "Bins", dueWeekday: 7, dueTime: "09:00", keepsDay: true },
+        { name: "Recycling", dueWeekday: 6, dueTime: "21:00", keepsDay: true },
       ],
       week,
     );
@@ -351,7 +351,7 @@ describe("save_prefs", () => {
       // Level, with no limit: "rather do" decides it.
       await rules(house, { deal_budget: 0 });
       const week = weeksAgo(1);
-      const [hoover] = await addJohns(house.id, [{ name: "Hoover", dueDow: 2 }], week);
+      const [hoover] = await addJohns(house.id, [{ name: "Hoover", dueWeekday: 2 }], week);
       const ben = house.members[0];
       expectOk(await ben.db.rpc("save_prefs", { p_house: house.id, p_days: [6], p_best_time: "morning", p_rather: { [hoover.id]: 1 } }));
       const { assignments } = await deal(house.id, week, week.startsAt);
@@ -566,11 +566,11 @@ describe("Plan it reminders", () => {
     expect(r.sent[0].to).toEqual([owner.userId]);
     expect(r.sent[0].message.title).toBe("Time for Bins");
     expect(r.sent[0].message.body).toMatch(/^You planned it for now\. Due /);
-    expect((await reread("assignments", bins.id)).reminded).toBe(3);
+    expect((await reread("assignments", bins.id)).reminder_count).toBe(3);
 
     // A new plan gets its own reminder.
     expectOk(await owner.db.rpc("plan_john", { p_assignment: bins.id, p_at: plan.toISOString() }));
-    expect((await reread("assignments", bins.id)).reminded).toBe(0);
+    expect((await reread("assignments", bins.id)).reminder_count).toBe(0);
   });
 });
 

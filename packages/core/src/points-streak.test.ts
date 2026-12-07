@@ -121,7 +121,7 @@ describe("standings with claims (docs/specs/claims.md)", () => {
     const [ana, glyn, sam] = standings(
       [{ userId: "sam", points: 4, status: "claimed", coveredBy: "glyn", shared: true }],
       ["glyn", "sam", "ana"],
-      [{ status: "claimed", points: 4, crew: [{ userId: "glyn", helper: true }, { userId: "ana", helper: true }] }],
+      [{ status: "claimed", points: 4, crew: [{ userId: "glyn", isHelper: true }, { userId: "ana", isHelper: true }] }],
     ).sort((a, b) => a.userId.localeCompare(b.userId));
     expect([ana.points, glyn.points, sam.points]).toEqual([2, 2, 0]);
   });

@@ -247,7 +247,7 @@ export function todayPage(input: {
   mine: readonly BoardItem[];
   userId: string;
   /** You in the house, with the tokens you hold; null if you've just left. */
-  me: { userId: string; immunityTokens: number; swapTokens: number } | null;
+  me: { userId: string; immunityTokenCount: number; swapTokenCount: number } | null;
   members: readonly (Person & { role: string; prefs?: MyPrefs })[];
   rules: HouseRules;
   /** Time away as read: today in the house and everyone's trips. */

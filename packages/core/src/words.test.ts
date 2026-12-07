@@ -8,7 +8,7 @@ import { stringsOf } from "./strings-of";
 /**
  * The Jonz words (docs/style/words.md, "One word for each thing"): what
  * people read never uses a name the glossary retired. Only the text inside
- * strings is checked, so code names that keep the old words (immunity_tokens,
+ * strings is checked, so code names that keep the old words (immunity_token_count,
  * the excused outcome, IMMUNITY_EVERY) are fine.
  */
 const FILES = [

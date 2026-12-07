@@ -65,16 +65,16 @@ describe("a swap token (finding 10)", () => {
     const house = await makeHouse(["Ava", "Ben", "Cal"]);
     const [ava, ben, cal] = house.everyone;
     const week = nextWeek(thisWeek(), ZONE, 1);
-    const [bins, hob] = await addJohns(house.id, [{ name: "Bins", dueDow: 3 }, { name: "Hob", dueDow: 5 }], week);
+    const [bins, hob] = await addJohns(house.id, [{ name: "Bins", dueWeekday: 3 }, { name: "Hob", dueWeekday: 5 }], week);
     const { weekId } = await deal(house.id, week, week.startsAt);
     expectOk(await db.from("assignments").update({ user_id: ava.userId }).eq("week_id", weekId).eq("name", "Bins"));
     expectOk(await db.from("assignments").update({ user_id: ben.userId }).eq("week_id", weekId).eq("name", "Hob"));
-    expectOk(await db.from("members").update({ swap_tokens: 1 }).eq("house_id", house.id).eq("user_id", ava.userId));
+    expectOk(await db.from("members").update({ swap_token_count: 1 }).eq("house_id", house.id).eq("user_id", ava.userId));
     const { data: rows } = await db.from("assignments").select("id, name, due_at").eq("week_id", weekId);
     const row = (name: string) => rows!.find((r) => r.name === name)!;
     const swap = () => ava.db.rpc("use_swap", { p_mine: row("Bins").id, p_theirs: row("Hob").id });
     const dayOf = (name: string) => localDate(new Date(row(name).due_at), ZONE);
-    const tokens = async () => (await db.from("members").select("swap_tokens").eq("house_id", house.id).eq("user_id", ava.userId).single()).data!.swap_tokens;
+    const tokens = async () => (await db.from("members").select("swap_token_count").eq("house_id", house.id).eq("user_id", ava.userId).single()).data!.swap_token_count;
     return { house, ava, ben, cal, bins, hob, row, swap, dayOf, tokens };
   }
 
@@ -176,7 +176,7 @@ describe("immunity on a flag (finding 14)", () => {
     const { data: onCall } = await db.from("on_call_picks").select("user_id").eq("week_id", weekId).eq("john_id", bins.id);
     const holder = actorFor(house, onCall![0].user_id);
     const { data: flagId } = await someoneElse(house, holder.userId).db.rpc("raise_flag", { p_john: bins.id });
-    expectOk(await db.from("members").update({ immunity_tokens: 1 }).eq("house_id", house.id).eq("user_id", holder.userId));
+    expectOk(await db.from("members").update({ immunity_token_count: 1 }).eq("house_id", house.id).eq("user_id", holder.userId));
     return { house, holder, weekId, flagId: flagId! };
   }
 
@@ -190,11 +190,11 @@ describe("immunity on a flag (finding 14)", () => {
 
     expectOk(await holder.db.rpc("use_immunity", { p_assignment: flagId }));
     const after = await reread("assignments", flagId);
-    expect(after).toMatchObject({ user_id: next.userId, handed_from_user_id: holder.userId, outcome: null, excused: false, done_at: null, reminded: 0 });
+    expect(after).toMatchObject({ user_id: next.userId, handed_from_user_id: holder.userId, outcome: null, excused: false, done_at: null, reminder_count: 0 });
     expect(Date.parse(after.flagged_at as string)).toBeGreaterThanOrEqual(Date.parse(before.flagged_at as string));
     expect(Date.parse(after.due_at as string) - Date.parse(after.flagged_at as string)).toBe(12 * HOUR);
-    const { data: m } = await db.from("members").select("immunity_tokens").eq("house_id", house.id).eq("user_id", holder.userId).single();
-    expect(m!.immunity_tokens).toBe(0);
+    const { data: m } = await db.from("members").select("immunity_token_count").eq("house_id", house.id).eq("user_id", holder.userId).single();
+    expect(m!.immunity_token_count).toBe(0);
     const { data: posts } = await db.from("events").select("user_id, data").eq("assignment_id", flagId).eq("kind", "immunity_used");
     expect(posts).toEqual([{ user_id: holder.userId, data: { name: "Bins", to: next.userId } }]);
 
@@ -220,7 +220,7 @@ describe("immunity on a flag (finding 14)", () => {
     await addJohns(house.id, [{ name: "Hob" }], week);
     const { assignments } = await deal(house.id, week, week.startsAt);
     const me = actorFor(house, assignments[0].user_id);
-    expectOk(await db.from("members").update({ immunity_tokens: 1 }).eq("house_id", house.id).eq("user_id", me.userId));
+    expectOk(await db.from("members").update({ immunity_token_count: 1 }).eq("house_id", house.id).eq("user_id", me.userId));
     expectOk(await me.db.rpc("use_immunity", { p_assignment: assignments[0].id }));
     expect(await reread("assignments", assignments[0].id)).toMatchObject({ user_id: me.userId, excused: true, outcome: "excused" });
   });

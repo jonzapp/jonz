@@ -57,7 +57,7 @@ jest.mock('@/hooks/use-membership', () => ({
 const read = loadHouse as jest.Mock;
 const HOUR = 3_600_000;
 
-const MEGAN: Housemate = { userId: 'megan', name: 'Megan', photo: null, role: 'member', streak: 0, immunityTokens: 0, swapTokens: 0, prefs: { days: [], bestTime: null, rather: {} } };
+const MEGAN: Housemate = { userId: 'megan', name: 'Megan', photo: null, role: 'member', streak: 0, immunityTokenCount: 0, swapTokenCount: 0, prefs: { days: [], bestTime: null, rather: {} } };
 
 /** Priya, with what she holds changed. */
 function priyaWith(tokens: Partial<Housemate>): Housemate[] {
@@ -262,9 +262,9 @@ describe('Next up', () => {
   });
 
   it.each([
-    [{ immunityTokens: 1 }, words('today.nextUp.cant', { skip: true, swap: false }), 'skip-confirm'],
-    [{ swapTokens: 1 }, words('today.nextUp.cant', { skip: false, swap: true }), 'swap-picker'],
-    [{ immunityTokens: 2, swapTokens: 1 }, words('today.nextUp.cant', { skip: true, swap: true }), 'if-you-cant'],
+    [{ immunityTokenCount: 1 }, words('today.nextUp.cant', { skip: true, swap: false }), 'skip-confirm'],
+    [{ swapTokenCount: 1 }, words('today.nextUp.cant', { skip: false, swap: true }), 'swap-picker'],
+    [{ immunityTokenCount: 2, swapTokenCount: 1 }, words('today.nextUp.cant', { skip: true, swap: true }), 'if-you-cant'],
   ])('offers to skip or swap while you hold %o, and opens the sheet on it', async (tokens, words, part) => {
     read.mockResolvedValue(snapshot({ members: priyaWith(tokens) }));
     await open();
@@ -275,7 +275,7 @@ describe('Next up', () => {
   });
 
   it("offers no swap with nobody's John to swap for", async () => {
-    read.mockResolvedValue(snapshot({ members: priyaWith({ swapTokens: 1 }), assignments: snapshot().assignments.slice(0, 3) }));
+    read.mockResolvedValue(snapshot({ members: priyaWith({ swapTokenCount: 1 }), assignments: snapshot().assignments.slice(0, 3) }));
     await open();
     expect(screen.queryByTestId('skip-or-swap')).toBeNull();
   });
@@ -542,7 +542,7 @@ describe('Needs you', () => {
       raised_by: 'megan',
       reason: 'Ring round the bath',
       closes_at: at(17.5),
-      dispute_votes: [{ user_id: 'megan', uphold: true }],
+      dispute_votes: [{ user_id: 'megan', upholds: true }],
     };
     return snapshot({
       members: [...snapshot().members, MEGAN],
@@ -696,7 +696,7 @@ describe('the rest of your week', () => {
       raised_by: 'sam',
       reason: 'Stairs still dusty',
       closes_at: at(17.5),
-      dispute_votes: [{ user_id: 'sam', uphold: true }],
+      dispute_votes: [{ user_id: 'sam', upholds: true }],
     };
     read.mockResolvedValue(
       snapshot({

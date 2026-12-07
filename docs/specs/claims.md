@@ -30,7 +30,7 @@ A claim is done in its holder's place, as a cover is, so it reuses `assignments.
 
 - `assignments.claimed boolean not null default false`: done by `covered_by` before its cover opened, so its holder isn't blamed (rules 14, 16). A check, `assignments_claimed_check`, keeps it to a John with `covered_by`. A trigger, `assignments_claim_follows_cover`, clears it whenever `covered_by` is cleared (undo, a question upheld, a reset).
 - Word lists (rule 15), with the same word in `packages/core/src/domain.ts`: `assignments.outcome` gains `claimed`. The Wall post is a `covered` event with `data.claimed = true`, so the move is a `cover` in `house_actions` and undoes like one.
-- Helpers are `crew_members` rows (`helper = true`), split evenly as a roll call splits them. `job_follows` removes them when the claim is taken back.
+- Helpers are `crew_members` rows (`is_helper = true`), split evenly as a roll call splits them. `job_follows` removes them when the claim is taken back.
 - `claim_john` and `claim_room` are `security definer` with `search_path = ''` (rule 21). They revoke EXECUTE from `public, anon, authenticated` and grant it back to `authenticated` only. `claim_john` checks `ticks:write_own` inside, `claim_room` checks `weeks:read`, and both join the operation registry (rules 22, 26). `claim_room_in` is server-only.
 - `house_balances` and `house_group_balances` credit a John's crew when its crew includes whoever did it (`covered_by`, or else its holder). A John with a crew counts only through its crew.
 - `recount_streaks` counts `claimed` as excused, and `undo_reset` restores `claimed` with the rest of the row.

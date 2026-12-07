@@ -33,8 +33,8 @@ export function standingExtras(input: {
   return new Map<string, StandingExtra>(input.members.map((member) => {
     const perks = [
       member.streak > 0 ? words('house.page.streak', { weeks: member.streak }) : null,
-      member.immunityTokens > 0 ? words('house.page.immunity', { skips: member.immunityTokens }) : null,
-      member.swapTokens > 0 ? words('house.page.swap') : null,
+      member.immunityTokenCount > 0 ? words('house.page.immunity', { skips: member.immunityTokenCount }) : null,
+      member.swapTokenCount > 0 ? words('house.page.swap') : null,
     ].filter((perk): perk is string => perk !== null);
     if (input.family) return [member.userId, { perks, money: earned ? pocketMoney(earned[member.userId] ?? 0, currency, words) : null, losing: false }];
     const net = projection ? (projection.find((p) => p.userId === member.userId)?.net ?? 0) : null;

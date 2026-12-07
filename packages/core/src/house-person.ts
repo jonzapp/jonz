@@ -23,7 +23,7 @@ export interface PersonLine {
 }
 
 /** Their streak (and how far to the next immunity token), then the tokens they hold. */
-export function perkLines(member: Pick<PageMember, "streak" | "immunityTokens" | "swapTokens">, words: Words): PersonLine[] {
+export function perkLines(member: Pick<PageMember, "streak" | "immunityTokenCount" | "swapTokenCount">, words: Words): PersonLine[] {
   const lines: PersonLine[] = [
     member.streak > 0
       ? {
@@ -32,7 +32,7 @@ export function perkLines(member: Pick<PageMember, "streak" | "immunityTokens" |
           meta: [
             {
               text:
-                member.immunityTokens >= IMMUNITY_CAP
+                member.immunityTokenCount >= IMMUNITY_CAP
                   ? words('people.person.fullImmunity', { n: IMMUNITY_CAP })
                   : words('people.person.nextImmunity', { weeks: IMMUNITY_EVERY - (member.streak % IMMUNITY_EVERY) }),
             },
@@ -40,11 +40,11 @@ export function perkLines(member: Pick<PageMember, "streak" | "immunityTokens" |
         }
       : { key: "streak", title: words('people.person.noStreak'), meta: [{ text: words('people.person.startsStreak') }] },
   ];
-  if (member.immunityTokens > 0) {
-    lines.push({ key: "immunity", title: words('people.person.immunity', { n: member.immunityTokens }), meta: [{ text: words('people.person.immunityMeta') }] });
+  if (member.immunityTokenCount > 0) {
+    lines.push({ key: "immunity", title: words('people.person.immunity', { n: member.immunityTokenCount }), meta: [{ text: words('people.person.immunityMeta') }] });
   }
-  if (member.swapTokens > 0) lines.push({ key: "swap", title: words('people.person.swap'), meta: [{ text: words('people.person.swapMeta') }] });
-  if (member.immunityTokens <= 0 && member.swapTokens <= 0) {
+  if (member.swapTokenCount > 0) lines.push({ key: "swap", title: words('people.person.swap'), meta: [{ text: words('people.person.swapMeta') }] });
+  if (member.immunityTokenCount <= 0 && member.swapTokenCount <= 0) {
     lines.push({ key: "tokens", title: words('people.person.noTokens'), meta: [{ text: words('people.person.noTokensMeta') }] });
   }
   return lines;

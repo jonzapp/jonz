@@ -70,8 +70,8 @@ test("sends the owner a test, then a message to a house that lands on its Wall",
   await page.getByTestId("message-test").click();
   await expect(page.getByText(words('admin.messages.testToast'))).toBeVisible();
   const db = admin();
-  const { data: test } = await db.from("owner_messages").select("audience, people, by_wall").eq("subject", subject).single();
-  expect(test).toEqual({ audience: "test", people: 1, by_wall: false });
+  const { data: test } = await db.from("owner_messages").select("audience, people_count, by_wall").eq("subject", subject).single();
+  expect(test).toEqual({ audience: "test", people_count: 1, by_wall: false });
 
   // Then the house.
   await page.getByTestId("message-send").click();

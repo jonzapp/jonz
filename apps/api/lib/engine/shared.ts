@@ -8,7 +8,7 @@ export type Db = SupabaseClient<Database>;
 export type HouseRow = Database["public"]["Tables"]["houses"]["Row"];
 export type MemberRow = Pick<
   Database["public"]["Tables"]["members"]["Row"],
-  "user_id" | "role" | "joined_at" | "streak" | "immunity_tokens" | "swap_tokens" | "suits_days" | "rather" | "moving_out_on" | "born_year"
+  "user_id" | "role" | "joined_at" | "streak" | "immunity_token_count" | "swap_token_count" | "suits_days" | "rather" | "moving_out_on" | "born_year"
 >;
 
 /**
@@ -79,7 +79,7 @@ export async function loadHouse(db: Db, houseId: string) {
   const members = must(
     await db
       .from("members")
-      .select("user_id, role, joined_at, streak, immunity_tokens, swap_tokens, suits_days, rather, moving_out_on, born_year")
+      .select("user_id, role, joined_at, streak, immunity_token_count, swap_token_count, suits_days, rather, moving_out_on, born_year")
       .eq("house_id", houseId)
       .order("joined_at")
       .order("user_id"),

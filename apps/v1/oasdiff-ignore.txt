@@ -47,3 +47,68 @@ GET /v1/pages/{pageId} added the new 'settings' enum value to the 'id' response 
 # 2026-12-07, standing rule (Glyn, 2026-11-11): Ask Jonz's house moves can say you did someone else's John (claims, PR #323).
 POST /v1/houses/{houseId}/ask added the new `claim_john` enum value to the `moves/items/oneOf[subschema #3]/operation` response property for the response status `201`
 POST /v1/houses/{houseId}/ask added the new 'claim_john' enum value to the 'moves/items/oneOf[subschema #3]/operation' response property for the response status '201'
+# 2026-12-07, Glyn: the older database names that broke the naming rules are renamed ("rename all if they genuinely are not following rules and it's safe"), and /v1 says what the database says: dueWeekday, crewCount, keepsDay, isHelper, upholds, targetId, reminderCount, immunityTokenCount, swapTokenCount, wantsReminders/Checks/Flags/Deal, peopleCount, wallCount. Only Jonz itself, Claude and ChatGPT call /v1, and the assistants read the operations afresh.
+GET /v1/admin/messages removed the required property `data/items/people` from the response with the `200` status
+GET /v1/admin/messages removed the required property 'data/items/people' from the response with the '200' status
+GET /v1/admin/messages removed the required property `data/items/walls` from the response with the `200` status
+GET /v1/admin/messages removed the required property 'data/items/walls' from the response with the '200' status
+POST /v1/admin/messages removed the required property `people` from the response with the `201` status
+POST /v1/admin/messages removed the required property 'people' from the response with the '201' status
+POST /v1/admin/messages removed the required property `walls` from the response with the `201` status
+POST /v1/admin/messages removed the required property 'walls' from the response with the '201' status
+GET /v1/admin/messages/find removed the required property `items/people` from the response with the `200` status
+GET /v1/admin/messages/find removed the required property 'items/people' from the response with the '200' status
+GET /v1/admin/messages/find removed the required property `items/walls` from the response with the `200` status
+GET /v1/admin/messages/find removed the required property 'items/walls' from the response with the '200' status
+POST /v1/disputes/{disputeId}/votes added the new required request property `upholds`
+POST /v1/disputes/{disputeId}/votes added the new required request property 'upholds'
+POST /v1/houses/{houseId}/ask added the new required request property `draft/anyOf[subschema #1]/johns/items/dueWeekday`
+POST /v1/houses/{houseId}/ask added the new required request property 'draft/anyOf[subschema #1]/johns/items/dueWeekday'
+POST /v1/houses/{houseId}/ask removed the required property `draft/anyOf[subschema #1]/johns/items/crew` from the response with the `201` status
+POST /v1/houses/{houseId}/ask removed the required property 'draft/anyOf[subschema #1]/johns/items/crew' from the response with the '201' status
+POST /v1/houses/{houseId}/ask removed the required property `draft/anyOf[subschema #1]/johns/items/dueDow` from the response with the `201` status
+POST /v1/houses/{houseId}/ask removed the required property 'draft/anyOf[subschema #1]/johns/items/dueDow' from the response with the '201' status
+GET /v1/houses/{houseId}/history removed the required property `items/ref` from the response with the `200` status
+GET /v1/houses/{houseId}/history removed the required property 'items/ref' from the response with the '200' status
+GET /v1/houses/{houseId}/johns removed the required property `johns/items/crew` from the response with the `200` status
+GET /v1/houses/{houseId}/johns removed the required property 'johns/items/crew' from the response with the '200' status
+GET /v1/houses/{houseId}/johns removed the required property `johns/items/dueDow` from the response with the `200` status
+GET /v1/houses/{houseId}/johns removed the required property 'johns/items/dueDow' from the response with the '200' status
+GET /v1/houses/{houseId}/johns removed the required property `johns/items/keepDay` from the response with the `200` status
+GET /v1/houses/{houseId}/johns removed the required property 'johns/items/keepDay' from the response with the '200' status
+POST /v1/houses/{houseId}/johns added the new required request property `dueWeekday`
+POST /v1/houses/{houseId}/johns added the new required request property 'dueWeekday'
+POST /v1/houses/{houseId}/johns/batch added the new required request property `johns/items/dueWeekday`
+POST /v1/houses/{houseId}/johns/batch added the new required request property 'johns/items/dueWeekday'
+GET /v1/houses/{houseId}/month/{month} removed the required property `assignments/items/crew/items/helper` from the response with the `200` status
+GET /v1/houses/{houseId}/month/{month} removed the required property 'assignments/items/crew/items/helper' from the response with the '200' status
+GET /v1/houses/{houseId}/record removed the required property `crew/items/helper` from the response with the `200` status
+GET /v1/houses/{houseId}/record removed the required property 'crew/items/helper' from the response with the '200' status
+GET /v1/houses/{houseId}/today removed the required property `assignments/items/crew/items/helper` from the response with the `200` status
+GET /v1/houses/{houseId}/today removed the required property 'assignments/items/crew/items/helper' from the response with the '200' status
+GET /v1/houses/{houseId}/today removed the required property `assignments/items/reminded` from the response with the `200` status
+GET /v1/houses/{houseId}/today removed the required property 'assignments/items/reminded' from the response with the '200' status
+GET /v1/houses/{houseId}/today removed the required property `disputes/items/votes/items/uphold` from the response with the `200` status
+GET /v1/houses/{houseId}/today removed the required property 'disputes/items/votes/items/uphold' from the response with the '200' status
+GET /v1/houses/{houseId}/today removed the required property `members/items/immunityTokens` from the response with the `200` status
+GET /v1/houses/{houseId}/today removed the required property 'members/items/immunityTokens' from the response with the '200' status
+GET /v1/houses/{houseId}/today removed the required property `members/items/swapTokens` from the response with the `200` status
+GET /v1/houses/{houseId}/today removed the required property 'members/items/swapTokens' from the response with the '200' status
+PATCH /v1/johns/{johnId} added the new required request property `dueWeekday`
+PATCH /v1/johns/{johnId} added the new required request property 'dueWeekday'
+GET /v1/me/notifications removed the required property `anyOf[subschema #1]/checks` from the response with the `200` status
+GET /v1/me/notifications removed the required property 'anyOf[subschema #1]/checks' from the response with the '200' status
+GET /v1/me/notifications removed the required property `anyOf[subschema #1]/deal` from the response with the `200` status
+GET /v1/me/notifications removed the required property 'anyOf[subschema #1]/deal' from the response with the '200' status
+GET /v1/me/notifications removed the required property `anyOf[subschema #1]/flags` from the response with the `200` status
+GET /v1/me/notifications removed the required property 'anyOf[subschema #1]/flags' from the response with the '200' status
+GET /v1/me/notifications removed the required property `anyOf[subschema #1]/reminders` from the response with the `200` status
+GET /v1/me/notifications removed the required property 'anyOf[subschema #1]/reminders' from the response with the '200' status
+PATCH /v1/me/notifications added the new required request property `wantsChecks`
+PATCH /v1/me/notifications added the new required request property 'wantsChecks'
+PATCH /v1/me/notifications added the new required request property `wantsDeal`
+PATCH /v1/me/notifications added the new required request property 'wantsDeal'
+PATCH /v1/me/notifications added the new required request property `wantsFlags`
+PATCH /v1/me/notifications added the new required request property 'wantsFlags'
+PATCH /v1/me/notifications added the new required request property `wantsReminders`
+PATCH /v1/me/notifications added the new required request property 'wantsReminders'

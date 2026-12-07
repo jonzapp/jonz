@@ -63,7 +63,7 @@ beforeAll(async () => {
     values (${weekId}::uuid, ${houseId}::uuid, ${mate}::uuid, ${john.id}::uuid, 'Bins', 2, ${week.starts_at}::timestamptz + interval '2 days')
     returning id`;
   assignmentId = a.id;
-  await admin`insert into public.crew_members (house_id, job_id, assignment_id, user_id, helper, points)
+  await admin`insert into public.crew_members (house_id, job_id, assignment_id, user_id, is_helper, points)
               select house_id, job_id, id, user_id, false, points from public.assignments where id = ${assignmentId}::uuid`.catch(() => {});
   eventIds = [];
   for (let i = 0; i < 5; i++) {

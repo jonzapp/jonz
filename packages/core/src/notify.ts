@@ -38,10 +38,10 @@ export const DEFAULT_PREFS: NotificationPrefs = {
 /** A `notification_prefs` row as the app reads it, or the defaults when there's none. */
 export function prefsOf(
   row: {
-    reminders: boolean;
-    checks: boolean;
-    flags: boolean;
-    deal: boolean;
+    wants_reminders: boolean;
+    wants_checks: boolean;
+    wants_flags: boolean;
+    wants_deal: boolean;
     quiet_from: number | null;
     quiet_until: number | null;
     timezone: string | null;
@@ -49,10 +49,10 @@ export function prefsOf(
 ): NotificationPrefs {
   if (!row) return DEFAULT_PREFS;
   return {
-    reminders: row.reminders,
-    checks: row.checks,
-    flags: row.flags,
-    deal: row.deal,
+    reminders: row.wants_reminders,
+    checks: row.wants_checks,
+    flags: row.wants_flags,
+    deal: row.wants_deal,
     quietFrom: row.quiet_from,
     quietUntil: row.quiet_until,
     timezone: row.timezone,
@@ -102,10 +102,10 @@ const Hour = z.number().int().min(0).max(23);
 /** Saving your notification settings. Quiet hours are both set or both cleared. */
 export const NotificationPrefsDraft = z
   .object({
-    reminders: z.boolean(),
-    checks: z.boolean(),
-    flags: z.boolean(),
-    deal: z.boolean(),
+    wantsReminders: z.boolean(),
+    wantsChecks: z.boolean(),
+    wantsFlags: z.boolean(),
+    wantsDeal: z.boolean(),
     quietFrom: Hour.nullable(),
     quietUntil: Hour.nullable(),
     timezone: z.string().min(1).nullable(),

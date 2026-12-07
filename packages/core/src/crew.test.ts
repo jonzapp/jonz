@@ -63,9 +63,9 @@ describe("the roll call, before it's sent", () => {
 
 describe("the Table's credit", () => {
   const crew = { tickedFrom: "p1", tickedBy: "ann", total: 12, people: [
-    { userId: "ann", helper: false, points: 4 },
-    { userId: "ben", helper: false, points: 4 },
-    { userId: "dee", helper: true, points: 4 },
+    { userId: "ann", isHelper: false, points: 4 },
+    { userId: "ben", isHelper: false, points: 4 },
+    { userId: "dee", isHelper: true, points: 4 },
   ] };
   const places: CreditPlace[] = [
     { id: "p1", jobId: "j", userId: "ann", points: 4, status: "done", coveredBy: null, crew },
@@ -109,8 +109,8 @@ describe("the Table's credit", () => {
         user_id: "ann",
         job_id: "j",
         crew: [
-          { user_id: "ben", helper: false, points: "1.5" },
-          { user_id: "ann", helper: false, points: 1.5 },
+          { user_id: "ben", is_helper: false, points: "1.5" },
+          { user_id: "ann", is_helper: false, points: 1.5 },
         ],
       },
     ]);
@@ -119,8 +119,8 @@ describe("the Table's credit", () => {
       tickedBy: "ann",
       total: 3,
       people: [
-        { userId: "ann", helper: false, points: 1.5 },
-        { userId: "ben", helper: false, points: 1.5 },
+        { userId: "ann", isHelper: false, points: 1.5 },
+        { userId: "ben", isHelper: false, points: 1.5 },
       ],
     });
   });

@@ -178,7 +178,7 @@ export function DraftCard({
   const groups = draft.groups.filter((g) => changes.some((c) => c.kind !== 'remove' && c.john.group === g.name));
   const waiting = groups.filter((g) => g.memberIds.length === 0);
   const after = afterApplying(base, changes, keep);
-  const line = (j: DraftedJohn) => [scheduleLine({ ...j, dueDow: j.dueDow as IsoDow }, words, j.group), pointsLabel(j.points, words)].join(', ');
+  const line = (j: DraftedJohn) => [scheduleLine({ ...j, dueWeekday: j.dueWeekday as IsoDow }, words, j.group), pointsLabel(j.points, words)].join(', ');
   const row = (c: DraftChange) => {
     const j = c.kind === 'remove' ? c.before : c.john;
     const meta = c.kind === 'change' ? changedLine(c.before, c.john, words) : [line(j), editing ? null : j.why || null].filter(Boolean).join(', ');

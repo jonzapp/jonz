@@ -37,7 +37,7 @@ const JOHN = {
   name: "Bins",
   points: 2,
   everyWeeks: 2,
-  dueDow: 7,
+  dueWeekday: 7,
   dueTime: "21:00",
   needsPhoto: false,
   groupId: null,
@@ -91,10 +91,10 @@ describe("a John's timing in SQL matches core", () => {
       for (const zone of zones)
         for (const weekStarts of [1, 7] as IsoDow[])
           for (const weekOfMonth of [1, 2, 4, 5])
-            for (const dueDow of [1, 5, 7] as IsoDow[]) {
-              const [row] = await admin`select public.first_john_month(${at}::timestamptz, ${zone}, ${weekStarts}::smallint, ${weekOfMonth}::smallint, ${dueDow}::smallint) as m`;
-              const want = startMonths({ everyMonths: 3, weekOfMonth, dueDow }, nextStartsOn(new Date(at), zone, weekStarts), weekStarts)[0]?.month ?? null;
-              expect(row.m, `${at} ${zone} ${weekStarts} ${weekOfMonth} ${dueDow}`).toBe(want);
+            for (const dueWeekday of [1, 5, 7] as IsoDow[]) {
+              const [row] = await admin`select public.first_john_month(${at}::timestamptz, ${zone}, ${weekStarts}::smallint, ${weekOfMonth}::smallint, ${dueWeekday}::smallint) as m`;
+              const want = startMonths({ everyMonths: 3, weekOfMonth, dueWeekday }, nextStartsOn(new Date(at), zone, weekStarts), weekStarts)[0]?.month ?? null;
+              expect(row.m, `${at} ${zone} ${weekStarts} ${weekOfMonth} ${dueWeekday}`).toBe(want);
             }
   });
 });
@@ -110,10 +110,10 @@ describe("the house's writes on /v1", () => {
     expect(made.statusCode).toBe(201);
     johnId = made.json();
     const [row] = await admin`
-      select name, every_weeks, anchor_week, anchor_month, crew, pay_minor, kind,
+      select name, every_weeks, anchor_week, anchor_month, crew_count, pay_minor, kind,
              anchor_week = public.week_index_at(created_at, 'America/Regina', 1::smallint) as this_week
       from public.johns where id = ${johnId}::uuid`;
-    expect(row).toMatchObject({ name: "Bins", every_weeks: 2, anchor_month: null, crew: 1, pay_minor: 0, kind: "day", this_week: true });
+    expect(row).toMatchObject({ name: "Bins", every_weeks: 2, anchor_month: null, crew_count: 1, pay_minor: 0, kind: "day", this_week: true });
   });
 
   it("refuses a housemate, in the API and in the database", async () => {
@@ -132,16 +132,16 @@ describe("the house's writes on /v1", () => {
     const many = await call("boss", "POST", `/v1/houses/${houseId}/johns/batch`, {
       johns: [
         { ...JOHN, name: "Hoover" },
-        { ...JOHN, name: "Deep clean", everyMonths: 3, weekOfMonth: 5, dueDow: 6, when: "on_call", crew: 3, keepDay: true },
+        { ...JOHN, name: "Deep clean", everyMonths: 3, weekOfMonth: 5, dueWeekday: 6, when: "on_call", crewCount: 3, keepsDay: true },
       ],
     });
     expect(many.statusCode).toBe(201);
     const ids: string[] = many.json();
     expect(ids).toHaveLength(2);
-    const rows = await admin`select name, every_weeks, every_months, week_of_month, anchor_month is not null as has_month, crew, keep_day from public.johns where id in ${admin(ids)} order by name`;
+    const rows = await admin`select name, every_weeks, every_months, week_of_month, anchor_month is not null as has_month, crew_count, keeps_day from public.johns where id in ${admin(ids)} order by name`;
     expect(rows).toEqual([
-      { name: "Deep clean", every_weeks: 1, every_months: 3, week_of_month: 5, has_month: true, crew: 1, keep_day: false },
-      { name: "Hoover", every_weeks: 2, every_months: null, week_of_month: null, has_month: false, crew: 1, keep_day: false },
+      { name: "Deep clean", every_weeks: 1, every_months: 3, week_of_month: 5, has_month: true, crew_count: 1, keeps_day: false },
+      { name: "Hoover", every_weeks: 2, every_months: null, week_of_month: null, has_month: false, crew_count: 1, keeps_day: false },
     ]);
     const before = await admin`select count(*)::int as n from public.johns where house_id = ${houseId}::uuid`;
     const bad = await call("boss", "POST", `/v1/houses/${houseId}/johns/batch`, { johns: [{ ...JOHN, name: "Ok" }, { ...JOHN, name: "Broken", groupId: randomUUID() }] });

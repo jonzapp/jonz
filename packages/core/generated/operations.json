@@ -2624,16 +2624,16 @@
           {
             "type": "object",
             "properties": {
-              "reminders": {
+              "wantsReminders": {
                 "type": "boolean"
               },
-              "checks": {
+              "wantsChecks": {
                 "type": "boolean"
               },
-              "flags": {
+              "wantsFlags": {
                 "type": "boolean"
               },
-              "deal": {
+              "wantsDeal": {
                 "type": "boolean"
               },
               "quietFrom": {
@@ -2668,10 +2668,10 @@
               }
             },
             "required": [
-              "reminders",
-              "checks",
-              "flags",
-              "deal",
+              "wantsReminders",
+              "wantsChecks",
+              "wantsFlags",
+              "wantsDeal",
               "quietFrom",
               "quietUntil",
               "timezone"
@@ -2702,10 +2702,10 @@
         "name": "save_notifications",
         "server": false,
         "args": {
-          "reminders": "p_reminders",
-          "checks": "p_checks",
-          "flags": "p_flags",
-          "deal": "p_deal",
+          "wantsReminders": "p_wants_reminders",
+          "wantsChecks": "p_wants_checks",
+          "wantsFlags": "p_wants_flags",
+          "wantsDeal": "p_wants_deal",
           "quietFrom": "p_quiet_from",
           "quietUntil": "p_quiet_until",
           "timezone": "p_timezone"
@@ -2718,16 +2718,16 @@
       "input": {
         "type": "object",
         "properties": {
-          "reminders": {
+          "wantsReminders": {
             "type": "boolean"
           },
-          "checks": {
+          "wantsChecks": {
             "type": "boolean"
           },
-          "flags": {
+          "wantsFlags": {
             "type": "boolean"
           },
-          "deal": {
+          "wantsDeal": {
             "type": "boolean"
           },
           "quietFrom": {
@@ -2767,10 +2767,10 @@
           }
         },
         "required": [
-          "reminders",
-          "checks",
-          "flags",
-          "deal",
+          "wantsReminders",
+          "wantsChecks",
+          "wantsFlags",
+          "wantsDeal",
           "quietFrom",
           "quietUntil",
           "timezone"
@@ -3776,7 +3776,7 @@
                 }
               ]
             },
-            "ref": {
+            "targetId": {
               "anyOf": [
                 {
                   "type": "string",
@@ -3828,7 +3828,7 @@
             "doneBy",
             "subjectUserId",
             "assignmentId",
-            "ref",
+            "targetId",
             "data",
             "createdAt",
             "undoneAt",
@@ -4306,12 +4306,12 @@
                   "minimum": -9007199254740991,
                   "maximum": 9007199254740991
                 },
-                "immunityTokens": {
+                "immunityTokenCount": {
                   "type": "integer",
                   "minimum": -9007199254740991,
                   "maximum": 9007199254740991
                 },
-                "swapTokens": {
+                "swapTokenCount": {
                   "type": "integer",
                   "minimum": -9007199254740991,
                   "maximum": 9007199254740991
@@ -4377,8 +4377,8 @@
                 "userId",
                 "role",
                 "streak",
-                "immunityTokens",
-                "swapTokens",
+                "immunityTokenCount",
+                "swapTokenCount",
                 "suitsDays",
                 "bestTime",
                 "rather",
@@ -4522,7 +4522,7 @@
                     }
                   ]
                 },
-                "reminded": {
+                "reminderCount": {
                   "type": "integer",
                   "minimum": -9007199254740991,
                   "maximum": 9007199254740991
@@ -4801,7 +4801,7 @@
                         "type": "string",
                         "format": "uuid"
                       },
-                      "helper": {
+                      "isHelper": {
                         "type": "boolean"
                       },
                       "points": {
@@ -4810,7 +4810,7 @@
                     },
                     "required": [
                       "userId",
-                      "helper",
+                      "isHelper",
                       "points"
                     ]
                   }
@@ -4831,7 +4831,7 @@
                 "excused",
                 "outcome",
                 "settledAt",
-                "reminded",
+                "reminderCount",
                 "createdAt",
                 "groupName",
                 "originalDueAt",
@@ -4910,13 +4910,13 @@
                         "type": "string",
                         "format": "uuid"
                       },
-                      "uphold": {
+                      "upholds": {
                         "type": "boolean"
                       }
                     },
                     "required": [
                       "userId",
-                      "uphold"
+                      "upholds"
                     ]
                   }
                 }
@@ -5242,7 +5242,7 @@
                   "minimum": -9007199254740991,
                   "maximum": 9007199254740991
                 },
-                "dueDow": {
+                "dueWeekday": {
                   "type": "integer",
                   "minimum": -9007199254740991,
                   "maximum": 9007199254740991
@@ -5278,12 +5278,12 @@
                   "minimum": -9007199254740991,
                   "maximum": 9007199254740991
                 },
-                "crew": {
+                "crewCount": {
                   "type": "integer",
                   "minimum": -9007199254740991,
                   "maximum": 9007199254740991
                 },
-                "keepDay": {
+                "keepsDay": {
                   "type": "boolean"
                 },
                 "payMinor": {
@@ -5314,15 +5314,15 @@
                 "weekOfMonth",
                 "anchorMonth",
                 "anchorWeek",
-                "dueDow",
+                "dueWeekday",
                 "dueTime",
                 "needsPhoto",
                 "groupId",
                 "kind",
                 "respondHours",
                 "perWeek",
-                "crew",
-                "keepDay",
+                "crewCount",
+                "keepsDay",
                 "payMinor",
                 "minAge"
               ]
@@ -5844,7 +5844,7 @@
                         "type": "string",
                         "format": "uuid"
                       },
-                      "helper": {
+                      "isHelper": {
                         "type": "boolean"
                       },
                       "points": {
@@ -5853,7 +5853,7 @@
                     },
                     "required": [
                       "userId",
-                      "helper",
+                      "isHelper",
                       "points"
                     ]
                   }
@@ -6381,7 +6381,7 @@
                   "type": "string",
                   "format": "uuid"
                 },
-                "helper": {
+                "isHelper": {
                   "type": "boolean"
                 },
                 "points": {
@@ -6392,7 +6392,7 @@
                 "jobId",
                 "assignmentId",
                 "userId",
-                "helper",
+                "isHelper",
                 "points"
               ]
             }
@@ -7769,7 +7769,7 @@
         "name": "cast_vote",
         "server": false,
         "args": {
-          "uphold": "p_uphold",
+          "upholds": "p_upholds",
           "disputeId": "p_dispute"
         }
       },
@@ -7778,7 +7778,7 @@
       "input": {
         "type": "object",
         "properties": {
-          "uphold": {
+          "upholds": {
             "type": "boolean"
           },
           "disputeId": {
@@ -7787,7 +7787,7 @@
           }
         },
         "required": [
-          "uphold",
+          "upholds",
           "disputeId"
         ]
       },
@@ -7994,7 +7994,7 @@
                             }
                           ]
                         },
-                        "dueDow": {
+                        "dueWeekday": {
                           "type": "integer",
                           "minimum": 1,
                           "maximum": 7
@@ -8023,7 +8023,7 @@
                           "minimum": 1,
                           "maximum": 14
                         },
-                        "crew": {
+                        "crewCount": {
                           "default": 1,
                           "type": "integer",
                           "minimum": 0,
@@ -8045,7 +8045,7 @@
                         "kind",
                         "points",
                         "everyWeeks",
-                        "dueDow",
+                        "dueWeekday",
                         "dueTime",
                         "needsPhoto",
                         "when",
@@ -8231,7 +8231,7 @@
                             }
                           ]
                         },
-                        "dueDow": {
+                        "dueWeekday": {
                           "type": "integer",
                           "minimum": 1,
                           "maximum": 7
@@ -8260,7 +8260,7 @@
                           "minimum": 1,
                           "maximum": 14
                         },
-                        "crew": {
+                        "crewCount": {
                           "default": 1,
                           "type": "integer",
                           "minimum": 0,
@@ -8282,7 +8282,7 @@
                         "kind",
                         "points",
                         "everyWeeks",
-                        "dueDow",
+                        "dueWeekday",
                         "dueTime",
                         "needsPhoto",
                         "when",
@@ -9100,15 +9100,15 @@
           "weekOfMonth": "p_week_of_month",
           "anchorMonth": "p_anchor_month",
           "anchorWeek": "p_anchor_week",
-          "dueDow": "p_due_dow",
+          "dueWeekday": "p_due_weekday",
           "dueTime": "p_due_time",
           "needsPhoto": "p_needs_photo",
           "groupId": "p_group",
           "when": "p_when",
           "respondHours": "p_respond_hours",
           "perWeek": "p_per_week",
-          "crew": "p_crew",
-          "keepDay": "p_keep_day",
+          "crewCount": "p_crew_count",
+          "keepsDay": "p_keeps_day",
           "payMinor": "p_pay_minor",
           "minAge": "p_min_age",
           "houseId": "p_house"
@@ -9196,7 +9196,7 @@
             "minimum": -9007199254740991,
             "maximum": 9007199254740991
           },
-          "dueDow": {
+          "dueWeekday": {
             "type": "integer",
             "minimum": 1,
             "maximum": 7
@@ -9239,13 +9239,13 @@
             "minimum": 1,
             "maximum": 14
           },
-          "crew": {
+          "crewCount": {
             "default": 1,
             "type": "integer",
             "minimum": 0,
             "maximum": 6
           },
-          "keepDay": {
+          "keepsDay": {
             "default": false,
             "type": "boolean"
           },
@@ -9275,7 +9275,7 @@
           "name",
           "points",
           "everyWeeks",
-          "dueDow",
+          "dueWeekday",
           "dueTime",
           "needsPhoto",
           "groupId",
@@ -9405,7 +9405,7 @@
                   "minimum": -9007199254740991,
                   "maximum": 9007199254740991
                 },
-                "dueDow": {
+                "dueWeekday": {
                   "type": "integer",
                   "minimum": 1,
                   "maximum": 7
@@ -9448,13 +9448,13 @@
                   "minimum": 1,
                   "maximum": 14
                 },
-                "crew": {
+                "crewCount": {
                   "default": 1,
                   "type": "integer",
                   "minimum": 0,
                   "maximum": 6
                 },
-                "keepDay": {
+                "keepsDay": {
                   "default": false,
                   "type": "boolean"
                 },
@@ -9480,7 +9480,7 @@
                 "name",
                 "points",
                 "everyWeeks",
-                "dueDow",
+                "dueWeekday",
                 "dueTime",
                 "needsPhoto",
                 "groupId"
@@ -9531,15 +9531,15 @@
           "weekOfMonth": "p_week_of_month",
           "anchorMonth": "p_anchor_month",
           "anchorWeek": "p_anchor_week",
-          "dueDow": "p_due_dow",
+          "dueWeekday": "p_due_weekday",
           "dueTime": "p_due_time",
           "needsPhoto": "p_needs_photo",
           "groupId": "p_group",
           "when": "p_when",
           "respondHours": "p_respond_hours",
           "perWeek": "p_per_week",
-          "crew": "p_crew",
-          "keepDay": "p_keep_day",
+          "crewCount": "p_crew_count",
+          "keepsDay": "p_keeps_day",
           "payMinor": "p_pay_minor",
           "minAge": "p_min_age",
           "johnId": "p_john"
@@ -9627,7 +9627,7 @@
             "minimum": -9007199254740991,
             "maximum": 9007199254740991
           },
-          "dueDow": {
+          "dueWeekday": {
             "type": "integer",
             "minimum": 1,
             "maximum": 7
@@ -9670,13 +9670,13 @@
             "minimum": 1,
             "maximum": 14
           },
-          "crew": {
+          "crewCount": {
             "default": 1,
             "type": "integer",
             "minimum": 0,
             "maximum": 6
           },
-          "keepDay": {
+          "keepsDay": {
             "default": false,
             "type": "boolean"
           },
@@ -9706,7 +9706,7 @@
           "name",
           "points",
           "everyWeeks",
-          "dueDow",
+          "dueWeekday",
           "dueTime",
           "needsPhoto",
           "groupId",
@@ -12585,12 +12585,12 @@
             "byEmail": {
               "type": "boolean"
             },
-            "people": {
+            "peopleCount": {
               "type": "integer",
               "minimum": 0,
               "maximum": 9007199254740991
             },
-            "walls": {
+            "wallCount": {
               "type": "integer",
               "minimum": 0,
               "maximum": 9007199254740991
@@ -12611,8 +12611,8 @@
             "byPush",
             "byWall",
             "byEmail",
-            "people",
-            "walls",
+            "peopleCount",
+            "wallCount",
             "waiting"
           ]
         }
@@ -12746,12 +12746,12 @@
                 "byEmail": {
                   "type": "boolean"
                 },
-                "people": {
+                "peopleCount": {
                   "type": "integer",
                   "minimum": 0,
                   "maximum": 9007199254740991
                 },
-                "walls": {
+                "wallCount": {
                   "type": "integer",
                   "minimum": 0,
                   "maximum": 9007199254740991
@@ -12772,8 +12772,8 @@
                 "byPush",
                 "byWall",
                 "byEmail",
-                "people",
-                "walls",
+                "peopleCount",
+                "wallCount",
                 "waiting"
               ]
             }
@@ -16386,10 +16386,10 @@
           "id": {
             "type": "string"
           },
-          "people": {
+          "peopleCount": {
             "type": "number"
           },
-          "walls": {
+          "wallCount": {
             "type": "number"
           },
           "sent": {
@@ -16399,8 +16399,8 @@
         "required": [
           "ok",
           "id",
-          "people",
-          "walls",
+          "peopleCount",
+          "wallCount",
           "sent"
         ]
       }

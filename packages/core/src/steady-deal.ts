@@ -35,7 +35,7 @@ export interface SteadyListJohn {
   /** An on-call John's usual calls a week. */
   perWeek: number;
   crew: number;
-  keepDay: boolean;
+  keepsDay: boolean;
   repeat: Repeat;
   /** `HH:mm`. */
   dueTime: string;
@@ -257,8 +257,8 @@ function steadyJohn(j: SteadyDealArgs["johns"][number], at: Dealing): SteadyJohn
   const sharers = j.sharers.filter((id) => ids.includes(id));
   if (!sharers.length) return null;
   const onCall = j.kind === "on_call";
-  const day = onCall ? placeOfDow(weekStarts, weekStarts) : placeOfDow(j.repeat.dueDow, weekStarts);
-  const pinned = !onCall && (j.keepDay || j.crew !== 1);
+  const day = onCall ? placeOfDow(weekStarts, weekStarts) : placeOfDow(j.repeat.dueWeekday, weekStarts);
+  const pinned = !onCall && (j.keepsDay || j.crew !== 1);
   if (pinned && !at.open(day)) return "sits out";
   const home = onCall
     ? homeForWeek(args.away, sharers, week.startsOn, at.dateOf(7)).filter((id) => homeDays.get(id)!.length > 0)
@@ -273,7 +273,7 @@ function steadyJohn(j: SteadyDealArgs["johns"][number], at: Dealing): SteadyJohn
     points: onCall ? (args.onCallPoints.get(j.id) ?? j.points * j.perWeek) : j.points,
     period,
     day,
-    keepDay: !onCall && j.keepDay,
+    keepsDay: !onCall && j.keepsDay,
     crew: onCall ? 1 : j.crew,
     onCall,
     sharers,

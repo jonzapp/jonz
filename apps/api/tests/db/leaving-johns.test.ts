@@ -24,22 +24,22 @@ const DAY = 24 * HOUR;
 type Dealt = Awaited<ReturnType<typeof deal>>["assignments"];
 
 /** A house with next week dealt and each John put with who the test says, so nothing rides on the deal's own choice. */
-async function dealt(names: string[], johns: { name: string; to: string; points?: number; dueDow?: 1 | 2 | 3 | 4 | 5 | 6 | 7; groupId?: string }[], kind: "housemates" | "family" = "housemates") {
+async function dealt(names: string[], johns: { name: string; to: string; points?: number; dueWeekday?: 1 | 2 | 3 | 4 | 5 | 6 | 7; groupId?: string }[], kind: "housemates" | "family" = "housemates") {
   const house = await makeHouse(names, kind);
   const who = (name: string) => house.everyone[names.indexOf(name)];
   return { house, who, ...(await dealTo(house, who, johns)) };
 }
 
-async function dealTo(house: House, who: (name: string) => Actor, johns: { name: string; to: string; points?: number; dueDow?: 1 | 2 | 3 | 4 | 5 | 6 | 7; groupId?: string }[]) {
+async function dealTo(house: House, who: (name: string) => Actor, johns: { name: string; to: string; points?: number; dueWeekday?: 1 | 2 | 3 | 4 | 5 | 6 | 7; groupId?: string }[]) {
   const week = nextWeek(thisWeek(), ZONE, 1);
-  await addJohns(house.id, johns.map((j) => ({ name: j.name, points: j.points ?? 2, dueDow: j.dueDow ?? 5, groupId: j.groupId })), week);
+  await addJohns(house.id, johns.map((j) => ({ name: j.name, points: j.points ?? 2, dueWeekday: j.dueWeekday ?? 5, groupId: j.groupId })), week);
   const { weekId } = await deal(house.id, week, week.startsAt);
   for (const j of johns) expectOk(await db.from("assignments").update({ user_id: who(j.to).userId }).eq("week_id", weekId).eq("name", j.name));
   return { week, weekId };
 }
 
 async function johnsOf(weekId: string) {
-  const { data } = await db.from("assignments").select("name, user_id, excused, handed_from_user_id, reminded").eq("week_id", weekId).order("name");
+  const { data } = await db.from("assignments").select("name, user_id, excused, handed_from_user_id, reminder_count").eq("week_id", weekId).order("name");
   return new Map((data as Dealt).map((a) => [a.name, a]));
 }
 
@@ -58,15 +58,15 @@ describe("leaving with Johns still to do", () => {
     const { house, who, weekId } = await dealt(["Ava", "Ben", "Cal"], [
       { name: "Bath", to: "Ava", points: 3 },
       { name: "Floors", to: "Cal" },
-      { name: "Bins", to: "Ben", dueDow: 2 },
-      { name: "Hob", to: "Ben", dueDow: 4 },
+      { name: "Bins", to: "Ben", dueWeekday: 2 },
+      { name: "Hob", to: "Ben", dueWeekday: 4 },
     ]);
     const ben = who("Ben");
     expectOk(await ben.db.rpc("remove_member", { p_house: house.id, p_user: ben.userId }));
 
     const johns = await johnsOf(weekId);
     // Tuesday's bins to Cal (2 points against Ava's 3), then Thursday's hob to Ava (3 against Cal's 4 now).
-    expect(johns.get("Bins")).toMatchObject({ user_id: who("Cal").userId, handed_from_user_id: ben.userId, excused: false, reminded: 0 });
+    expect(johns.get("Bins")).toMatchObject({ user_id: who("Cal").userId, handed_from_user_id: ben.userId, excused: false, reminder_count: 0 });
     expect(johns.get("Hob")).toMatchObject({ user_id: who("Ava").userId, handed_from_user_id: ben.userId, excused: false });
     expect(johns.get("Bath")).toMatchObject({ user_id: who("Ava").userId, handed_from_user_id: null });
     expect(await movedOutPost(house.id)).toEqual([{ user_id: ben.userId, data: { who: "Ben", handed: 2, excused: 0 } }]);
@@ -93,7 +93,7 @@ describe("leaving with Johns still to do", () => {
   });
 
   it("skips one nobody is home to take, or that nobody else shares", async () => {
-    const { house, who, week, weekId } = await dealt(["Ava", "Ben"], [{ name: "Bins", to: "Ben", dueDow: 3 }, { name: "Hob", to: "Ben", dueDow: 6 }]);
+    const { house, who, week, weekId } = await dealt(["Ava", "Ben"], [{ name: "Bins", to: "Ben", dueWeekday: 3 }, { name: "Hob", to: "Ben", dueWeekday: 6 }]);
     const [ava, ben] = [who("Ava"), who("Ben")];
     // Ava is away on the Wednesday.
     const wednesday = localDate(new Date(week.startsAt.getTime() + 2.5 * DAY), ZONE);
@@ -114,7 +114,7 @@ describe("leaving with Johns still to do", () => {
     const { week, weekId } = await dealTo(house, who, [
       { name: "Upstairs bath", to: "Ben", groupId: groupId! },
       { name: "Floors", to: "Cal", points: 8 },
-      { name: "Bins", to: "Ben", dueDow: 6 },
+      { name: "Bins", to: "Ben", dueWeekday: 6 },
     ]);
     // Ava moves out on the Wednesday, before Saturday's bins.
     expectOk(await db.from("members").update({ moving_out_on: localDate(new Date(week.startsAt.getTime() + 2.5 * DAY), ZONE) }).eq("house_id", house.id).eq("user_id", who("Ava").userId));
@@ -144,7 +144,7 @@ describe("leaving with Johns still to do", () => {
     const house = await makeHouse(["Ava", "Ben", "Cal"]);
     const [ava, ben, cal] = house.everyone;
     const week = nextWeek(thisWeek(), ZONE, 1);
-    await addJohns(house.id, [{ name: "Bath", points: 3, dueDow: 5 }, { name: "Rubbish", onCall: {} }], week);
+    await addJohns(house.id, [{ name: "Bath", points: 3, dueWeekday: 5 }, { name: "Rubbish", onCall: {} }], week);
     const { weekId } = await deal(house.id, week, week.startsAt);
     expectOk(await db.from("assignments").update({ user_id: ava.userId }).eq("week_id", weekId).eq("name", "Bath"));
     const { data: rubbish } = await db.from("johns").select("id").eq("house_id", house.id).eq("name", "Rubbish").single();
@@ -180,8 +180,8 @@ describe("the clock and a moving-out date", () => {
 
   it("moves them out the day after, as if they'd left, with their Johns not yet due passed on", async () => {
     const { house, who, week, weekId } = await dealt(["Ava", "Ben", "Cal"], [
-      { name: "Bins", to: "Ben", dueDow: 2 },
-      { name: "Hob", to: "Ben", dueDow: 5 },
+      { name: "Bins", to: "Ben", dueWeekday: 2 },
+      { name: "Hob", to: "Ben", dueWeekday: 5 },
       { name: "Bath", to: "Cal", points: 5 },
     ]);
     const ben = who("Ben");

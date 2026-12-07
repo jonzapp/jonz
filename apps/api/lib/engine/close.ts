@@ -15,7 +15,7 @@ interface ClosingRow {
   covered_by: string | null;
   job_id: string | null;
   absent_at: string | null;
-  crew: { user_id: string; helper: boolean; points: number }[];
+  crew: { user_id: string; is_helper: boolean; points: number }[];
 }
 
 /**
@@ -78,7 +78,7 @@ export async function closeWeeks(db: Db, house: HouseRow, members: readonly Memb
     const rows = must(
       await db
         .from("assignments")
-        .select("id, user_id, points, outcome, covered_by, job_id, absent_at, crew:crew_members(user_id, helper, points)")
+        .select("id, user_id, points, outcome, covered_by, job_id, absent_at, crew:crew_members(user_id, is_helper, points)")
         .eq("week_id", week.id),
       "week assignments",
     );

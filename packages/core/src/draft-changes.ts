@@ -7,7 +7,7 @@ import { DraftedGroup, DraftedJohn, HouseDraft, key } from "./house-draft";
 // or taken off, each group's people, and one line saying what changed.
 
 /** The fields a change can touch, in the order a change line names them, but for its kind (sameKind). */
-const CHANGEABLE = ["name", "points", "everyWeeks", "everyMonths", "weekOfMonth", "dueDow", "dueTime", "needsPhoto", "when", "respondHours", "perWeek", "crew", "group"] as const;
+const CHANGEABLE = ["name", "points", "everyWeeks", "everyMonths", "weekOfMonth", "dueWeekday", "dueTime", "needsPhoto", "when", "respondHours", "perWeek", "crewCount", "group"] as const;
 
 /** Whether two Johns have the same kind: by name in any capitals, or both none. */
 function sameKind(a: DraftedJohn, b: DraftedJohn): boolean {
@@ -79,11 +79,11 @@ export function changedLine(before: DraftedJohn, after: DraftedJohn, words: Word
   if (before.name !== after.name) parts.push(`was “${before.name}”`);
   // How often and when, each only if it moved: "Every week → every 2 weeks", "Sat 18:00 → Sun 10:00".
   const often = (j: DraftedJohn) => (j.when === "on_call" ? "On call" : oftenWords(j, words));
-  const due = (j: DraftedJohn) => dueWords(j, j.dueTime, weekdayName(j.dueDow, words, "short"), words);
+  const due = (j: DraftedJohn) => dueWords(j, j.dueTime, weekdayName(j.dueWeekday, words, "short"), words);
   if (often(before) !== often(after)) parts.push(arrow(often(before), often(after)));
   if (before.when !== "on_call" && after.when !== "on_call" && due(before) !== due(after)) parts.push(`${due(before)} → ${due(after)}`);
   if (before.points !== after.points) parts.push(arrow(String(before.points), pointsLabel(after.points, words)));
-  if (before.crew !== after.crew) parts.push(arrow(words('john.crew.choice', { crew: before.crew }), words('john.crew.choice', { crew: after.crew })));
+  if (before.crewCount !== after.crewCount) parts.push(arrow(words('john.crew.choice', { crew: before.crewCount }), words('john.crew.choice', { crew: after.crewCount })));
   if (before.group !== after.group) parts.push(arrow(before.group ?? "Everyone’s", after.group ?? "everyone’s"));
   // A kind is a name the house gave it, so it keeps its capitals.
   if (!sameKind(before, after)) parts.push(`${kindWords(before, words)} → ${kindWords(after, words)}`);

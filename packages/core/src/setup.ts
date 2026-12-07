@@ -53,13 +53,13 @@ function cadence(john: Pick<JohnDef, "everyWeeks"> & Partial<Pick<JohnDef, "ever
 }
 
 /** When it's due: "Sun 21:00", or "first Sat 21:00" for a John that repeats in months. */
-function dueLine(john: Pick<JohnDef, "dueDow" | "dueTime"> & Partial<Pick<JohnDef, "weekOfMonth">>, words: Words): string {
-  return dueWords({ weekOfMonth: john.weekOfMonth ?? null }, john.dueTime, weekdayName(john.dueDow, words, "short"), words);
+function dueLine(john: Pick<JohnDef, "dueWeekday" | "dueTime"> & Partial<Pick<JohnDef, "weekOfMonth">>, words: Words): string {
+  return dueWords({ weekOfMonth: john.weekOfMonth ?? null }, john.dueTime, weekdayName(john.dueWeekday, words, "short"), words);
 }
 
 /** A John's meta line on the list: "Every week, Sun 21:00, photo", then the group that shares it, if one does. */
 export function scheduleLine(
-  john: Pick<JohnDef, "everyWeeks" | "dueDow" | "dueTime" | "needsPhoto"> &
+  john: Pick<JohnDef, "everyWeeks" | "dueWeekday" | "dueTime" | "needsPhoto"> &
     Partial<Pick<JohnDef, "when" | "respondHours" | "perWeek" | "everyMonths" | "weekOfMonth">>,
   words: Words, groupName?: string | null,
 ): string {
@@ -79,7 +79,7 @@ export function scheduleLine(
  * "On call, within 12 hours"). Every week is the usual, so it goes unsaid.
  */
 export function listLine(
-  john: Pick<JohnDef, "everyWeeks" | "dueDow" | "dueTime" | "needsPhoto"> &
+  john: Pick<JohnDef, "everyWeeks" | "dueWeekday" | "dueTime" | "needsPhoto"> &
     Partial<Pick<JohnDef, "when" | "respondHours" | "everyMonths" | "weekOfMonth">>,
   words: Words, groupName?: string | null,
 ): string {
@@ -105,8 +105,8 @@ export interface ListCells {
 
 /** A John's line on the John list on a laptop, split into the columns it lines up in (`listLine` is the same on one line, on a phone). */
 export function listCells(
-  john: Pick<JohnDef, "everyWeeks" | "dueDow" | "dueTime" | "needsPhoto"> &
-    Partial<Pick<JohnDef, "when" | "respondHours" | "everyMonths" | "weekOfMonth" | "crew">>,
+  john: Pick<JohnDef, "everyWeeks" | "dueWeekday" | "dueTime" | "needsPhoto"> &
+    Partial<Pick<JohnDef, "when" | "respondHours" | "everyMonths" | "weekOfMonth" | "crewCount">>,
   words: Words, groupName?: string | null,
 ): ListCells {
   const onCall = john.when === "on_call";
@@ -119,7 +119,7 @@ export function listCells(
     also: [
       john.needsPhoto ? photo.charAt(0).toUpperCase() + photo.slice(1) : null,
       groupName || null,
-      (john.crew ?? 1) === 1 ? null : words('john.crew.choice', { crew: john.crew! }),
+      (john.crewCount ?? 1) === 1 ? null : words('john.crew.choice', { crew: john.crewCount! }),
     ].filter((x): x is string => Boolean(x)),
   };
 }
@@ -130,7 +130,7 @@ export function johnFacts(john: JohnDef, about: { group?: string | null; kind?: 
     { label: words('house.setup.kindLabel'), value: about.kind || words('house.kinds.none') },
     { label: words('house.johns.sharedBy'), value: about.group || words('house.johns.everyone') },
     { label: words('house.johns.effort'), value: pointsLabel(john.points, words) },
-    ...(john.crew === 1 ? [] : [{ label: words('john.crew.doneBy'), value: words('john.crew.choice', { crew: john.crew }) }]),
+    ...(john.crewCount === 1 ? [] : [{ label: words('john.crew.doneBy'), value: words('john.crew.choice', { crew: john.crewCount }) }]),
     ...(john.when === "on_call"
       ? [
           { label: words('house.johns.whenLabel'), value: words('house.johns.onCall') },
@@ -143,12 +143,12 @@ export function johnFacts(john: JohnDef, about: { group?: string | null; kind?: 
             label: words('house.johns.due'),
             value:
               john.weekOfMonth === null
-                ? words("common.date.weekdayTime", { day: weekdayName(john.dueDow, words), time: john.dueTime })
-                : words("common.date.weekdayTime", { day: capitalise(words("house.repeat.placeDay", { place: placeWord(john.weekOfMonth, words), day: weekdayName(john.dueDow, words) })), time: john.dueTime }),
+                ? words("common.date.weekdayTime", { day: weekdayName(john.dueWeekday, words), time: john.dueTime })
+                : words("common.date.weekdayTime", { day: capitalise(words("house.repeat.placeDay", { place: placeWord(john.weekOfMonth, words), day: weekdayName(john.dueWeekday, words) })), time: john.dueTime }),
           },
         ]),
     // Only said when it does: the list's rows leave it to here.
-    ...(john.keepDay ? [{ label: words('week.steady.keepDay'), value: words('week.steady.keepDayYes') }] : []),
+    ...(john.keepsDay ? [{ label: words('week.steady.keepDay'), value: words('week.steady.keepDayYes') }] : []),
     { label: words('house.setup.photoLabel'), value: john.needsPhoto ? words('house.setup.photoNeeded') : words('house.setup.photoNot') },
   ];
 }

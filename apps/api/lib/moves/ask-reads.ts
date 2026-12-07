@@ -183,13 +183,13 @@ const readDisputes = (at: Reading): HouseReads["disputes"] => async () => {
   const { caller, houseId, nameOf, when } = at;
   const { data } = await caller.db
     .from("disputes")
-    .select("id, reason, raised_by, closes_at, assignments(name, user_id), dispute_votes(user_id, uphold)")
+    .select("id, reason, raised_by, closes_at, assignments(name, user_id), dispute_votes(user_id, upholds)")
     .eq("house_id", houseId)
     .is("resolved_at", null)
     .order("closes_at");
   const lines = (data ?? []).map((d) => {
     const a = d.assignments as { name: string; user_id: string } | null;
-    const votes = (d.dispute_votes ?? []).map((v) => `${nameOf(v.user_id)} ${v.uphold ? "upholds the question" : "backs the tick"}`);
+    const votes = (d.dispute_votes ?? []).map((v) => `${nameOf(v.user_id)} ${v.upholds ? "upholds the question" : "backs the tick"}`);
     return `${a?.name ?? "A John"} ticked by ${nameOf(a?.user_id ?? null)}, questioned by ${nameOf(d.raised_by)}: ${d.reason}. Votes close ${when(d.closes_at)}${votes.length ? `; ${votes.join(", ")}` : "; no votes yet"}, ref ${askRef(d.id)}`;
   });
   return lines.join("\n") || "No questioned ticks open.";
@@ -340,7 +340,7 @@ const readWhyJohn = (at: Reading): HouseReads["whyJohn"] => async (name, who) =>
     if (!week) continue;
     const { data: rows } = await caller.db
       .from("assignments")
-      .select("*, johns(every_weeks, every_months), crew:crew_members(user_id, helper, points)")
+      .select("*, johns(every_weeks, every_months), crew:crew_members(user_id, is_helper, points)")
       .eq("week_id", week.id)
       .order("due_at");
     const board = buildWeekBoard({

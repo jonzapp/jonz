@@ -32,8 +32,8 @@ function john(id: string, over: Partial<SteadyListJohn> = {}): SteadyListJohn {
     kind: "day",
     perWeek: 2,
     crew: 1,
-    keepDay: false,
-    repeat: { everyWeeks: 1, everyMonths: null, weekOfMonth: null, anchorMonth: null, anchorWeek: 0, dueDow: 7 },
+    keepsDay: false,
+    repeat: { everyWeeks: 1, everyMonths: null, weekOfMonth: null, anchorMonth: null, anchorWeek: 0, dueWeekday: 7 },
     dueTime: "21:00",
     sharers: ["ava", "ben"],
     ...over,
@@ -41,7 +41,7 @@ function john(id: string, over: Partial<SteadyListJohn> = {}): SteadyListJohn {
 }
 
 const due = (dow: IsoDow, over: Partial<SteadyListJohn["repeat"]> = {}) => ({
-  repeat: { everyWeeks: 1, everyMonths: null, weekOfMonth: null, anchorMonth: null, anchorWeek: 0, dueDow: dow, ...over },
+  repeat: { everyWeeks: 1, everyMonths: null, weekOfMonth: null, anchorMonth: null, anchorWeek: 0, dueWeekday: dow, ...over },
 });
 
 function args(over: Partial<SteadyDealArgs> = {}): SteadyDealArgs {
@@ -127,7 +127,7 @@ describe("onCallUsual: what on call takes a week", () => {
 
 describe("steadyDeal", () => {
   it("hands out each John on its own day, at its time in the house's zone", () => {
-    const r = steadyDeal(args({ johns: [john("bins", { keepDay: true }), john("hob", due(3))] }));
+    const r = steadyDeal(args({ johns: [john("bins", { keepsDay: true }), john("hob", due(3))] }));
     const bins = placesOf(r, "bins")[0];
     expect(bins.dow).toBe(7);
     expect(localDate(bins.dueAt!, ZONE)).toBe("2026-10-18");
@@ -147,8 +147,8 @@ describe("steadyDeal", () => {
         weekStarts: 7,
         now: new Date(week.startsAt.getTime() - 60_000),
         johns: [
-          john("sun", { keepDay: true, dueTime: "09:00", ...due(7) }),
-          john("sat", { keepDay: true, dueTime: "21:00", ...due(6) }),
+          john("sun", { keepsDay: true, dueTime: "09:00", ...due(7) }),
+          john("sat", { keepsDay: true, dueTime: "21:00", ...due(6) }),
         ],
       }),
     );
@@ -168,7 +168,7 @@ describe("steadyDeal", () => {
       args({
         now,
         budget: 0,
-        johns: [john("bins", { keepDay: true, ...due(1) }), john("hoover", due(1)), john("hob", due(5))],
+        johns: [john("bins", { keepsDay: true, ...due(1) }), john("hoover", due(1)), john("hob", due(5))],
         previous: { turns: null, waiting: { bins: 2 } },
       }),
     );
@@ -267,7 +267,7 @@ describe("steadyDeal", () => {
   });
 
   it("keeps the share of someone away, or hands it on when the house doesn't make time away up", () => {
-    const johns = [john("bins", { keepDay: true }), john("hob", { keepDay: true })];
+    const johns = [john("bins", { keepsDay: true }), john("hob", { keepsDay: true })];
     const away = [{ id: "x", userId: "ben", startsOn: WEEK.startsOn, endsOn: "2026-10-18", note: null }];
     const kept = steadyDeal(args({ johns, away }));
     expect(kept.places.every((p) => p.userId === "ava")).toBe(true);

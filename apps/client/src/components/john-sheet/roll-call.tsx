@@ -189,7 +189,7 @@ export function CrewPart({ item, context }: { item: BoardItem; context: JohnShee
             leading={avatar(c.userId)}
             title={name(c.userId)}
             // Who said they did someone else's John did it; the rest helped them (claims.md).
-            meta={c.helper && !(item.claimed && c.userId === item.coveredBy) ? words('john.crew.helped') : undefined}
+            meta={c.isHelper && !(item.claimed && c.userId === item.coveredBy) ? words('john.crew.helped') : undefined}
             trailing={shareLabel(c.points, words)}
             testID="crew-member"
           />

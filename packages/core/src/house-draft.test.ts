@@ -127,14 +127,14 @@ describe("tidyDraft", () => {
     const draft = tidyDraft(
       {
         johns: [
-          { name: "  Oven   clean ", kind: "Kitchen", points: 24, everyWeeks: 0, dueDow: 9, dueTime: "7:30", why: "nobody does it" },
+          { name: "  Oven   clean ", kind: "Kitchen", points: 24, everyWeeks: 0, dueWeekday: 9, dueTime: "7:30", why: "nobody does it" },
           { name: "Plants", kind: "Garden", points: "2.6", dueTime: "25:00" },
         ],
       },
       people,
       ME,
     );
-    expect(draft.johns[0]).toMatchObject({ name: "Oven clean", points: 20, everyWeeks: 1, everyMonths: null, weekOfMonth: null, dueDow: 7, dueTime: "07:30", why: "nobody does it" });
+    expect(draft.johns[0]).toMatchObject({ name: "Oven clean", points: 20, everyWeeks: 1, everyMonths: null, weekOfMonth: null, dueWeekday: 7, dueTime: "07:30", why: "nobody does it" });
     expect(draft.johns[1]).toMatchObject({ name: "Plants", kind: "Garden", points: 3, everyWeeks: 1, dueTime: "21:00", when: "day", group: null });
     for (const j of draft.johns) expect(DraftedJohn.safeParse(j).success).toBe(true);
   });
@@ -143,7 +143,7 @@ describe("tidyDraft", () => {
     const draft = tidyDraft(
       {
         johns: [
-          { name: "Fridge deep clean", everyMonths: 3, weekOfMonth: 1, dueDow: 6 },
+          { name: "Fridge deep clean", everyMonths: 3, weekOfMonth: 1, dueWeekday: 6 },
           { name: "Gutters", everyMonths: 12, weekOfMonth: 9, everyWeeks: 4 },
           { name: "Sheets", everyWeeks: 40, everyMonths: null },
           { name: "Bins", everyMonths: 3, onCall: true },
@@ -155,7 +155,7 @@ describe("tidyDraft", () => {
       ME,
     );
     const by = (name: string) => draft.johns.find((j) => j.name === name);
-    expect(by("Fridge deep clean")).toMatchObject({ everyWeeks: 1, everyMonths: 3, weekOfMonth: 1, dueDow: 6 });
+    expect(by("Fridge deep clean")).toMatchObject({ everyWeeks: 1, everyMonths: 3, weekOfMonth: 1, dueWeekday: 6 });
     expect(by("Gutters")).toMatchObject({ everyWeeks: 1, everyMonths: 12, weekOfMonth: 5 });
     expect(by("Sheets")).toMatchObject({ everyWeeks: 26, everyMonths: null, weekOfMonth: null });
     expect(by("Bins")).toMatchObject({ when: "on_call", everyMonths: null, weekOfMonth: null });
@@ -365,7 +365,7 @@ describe("changing a list that's already there", () => {
 
   it("says what changed in words, before → after", () => {
     const [bath] = base.johns;
-    expect(changedLine(bath, { ...bath, name: "Upstairs bathroom", everyWeeks: 2, dueDow: 6, group: null }, words)).toBe(
+    expect(changedLine(bath, { ...bath, name: "Upstairs bathroom", everyWeeks: 2, dueWeekday: 6, group: null }, words)).toBe(
       "was “Bathroom”, Every week → every 2 weeks, Sun 21:00 → Sat 21:00, Upstairs → everyone’s",
     );
     expect(changedLine(bath, { ...bath, when: "on_call" }, words)).toBe("Every week → on call");

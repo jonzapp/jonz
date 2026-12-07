@@ -48,7 +48,7 @@ export function recordBoard(
       job_id: j.job_id ?? null,
       absent_at: j.absent_at ?? null,
       // A roll call sits on the place it was ticked from.
-      crew: crew.filter((c) => c.assignment_id === j.id).map(({ user_id, helper, points }) => ({ user_id, helper, points })),
+      crew: crew.filter((c) => c.assignment_id === j.id).map(({ user_id, is_helper, points }) => ({ user_id, is_helper, points })),
     }));
   return buildWeekBoard({
     week,

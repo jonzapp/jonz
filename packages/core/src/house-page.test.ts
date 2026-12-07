@@ -11,10 +11,10 @@ import { buildStake, type LedgerRow } from "./stake";
 const words = wordsFor("en", "housemates");
 
 const MEMBERS: PageMember[] = [
-  { userId: "sam", name: "Sam Carter", role: "admin", streak: 6, immunityTokens: 1, swapTokens: 1 },
-  { userId: "priya", name: "Priya Shah", role: "member", streak: 5, immunityTokens: 0, swapTokens: 0 },
-  { userId: "tom", name: "Tom Reilly", role: "member", streak: 0, immunityTokens: 0, swapTokens: 0 },
-  { userId: "megan", name: "Megan Doyle", role: "member", streak: 0, immunityTokens: 0, swapTokens: 0 },
+  { userId: "sam", name: "Sam Carter", role: "admin", streak: 6, immunityTokenCount: 1, swapTokenCount: 1 },
+  { userId: "priya", name: "Priya Shah", role: "member", streak: 5, immunityTokenCount: 0, swapTokenCount: 0 },
+  { userId: "tom", name: "Tom Reilly", role: "member", streak: 0, immunityTokenCount: 0, swapTokenCount: 0 },
+  { userId: "megan", name: "Megan Doyle", role: "member", streak: 0, immunityTokenCount: 0, swapTokenCount: 0 },
 ];
 const IDS = MEMBERS.map((m) => m.userId);
 
@@ -253,17 +253,17 @@ describe("stakeRules", () => {
 
 describe("a housemate's page", () => {
   it("counts down to the next skip, and lists the skips held", () => {
-    expect(perkLines({ streak: 6, immunityTokens: 1, swapTokens: 1 }, words).map((l) => [l.title, l.meta[0].text])).toEqual([
+    expect(perkLines({ streak: 6, immunityTokenCount: 1, swapTokenCount: 1 }, words).map((l) => [l.title, l.meta[0].text])).toEqual([
       ["6-week streak", "Next skip in 2 weeks"],
       ["1 skip", words('people.person.immunityMeta')],
       ["Swap ready", words('people.person.swapMeta')],
     ]);
-    expect(perkLines({ streak: 4, immunityTokens: 0, swapTokens: 0 }, words).map((l) => l.meta[0].text)).toEqual([
+    expect(perkLines({ streak: 4, immunityTokenCount: 0, swapTokenCount: 0 }, words).map((l) => l.meta[0].text)).toEqual([
       "Next skip in 4 weeks",
       words('people.person.noTokensMeta'),
     ]);
-    expect(perkLines({ streak: 9, immunityTokens: 2, swapTokens: 0 }, words)[0].meta[0].text).toBe("2 skips, the most anyone can hold");
-    expect(perkLines({ streak: 0, immunityTokens: 0, swapTokens: 0 }, words).map((l) => l.title)).toEqual([
+    expect(perkLines({ streak: 9, immunityTokenCount: 2, swapTokenCount: 0 }, words)[0].meta[0].text).toBe("2 skips, the most anyone can hold");
+    expect(perkLines({ streak: 0, immunityTokenCount: 0, swapTokenCount: 0 }, words).map((l) => l.title)).toEqual([
       words('people.person.noStreak'),
       words('people.person.noTokens'),
     ]);

@@ -136,8 +136,8 @@ test("say you did a housemate's John from the board, then that they helped, and 
   await expect(sheet.getByTestId("crew-part").getByTestId("crew-member")).toHaveCount(2);
   const { data: helped } = await admin().from("assignments").select("claimed, covered_by, done_at").eq("id", benJohn.id).single();
   expect(helped).toMatchObject({ claimed: false, covered_by: null, done_at: expect.any(String) });
-  const { data: crew } = await admin().from("crew_members").select("user_id, helper").eq("assignment_id", benJohn.id);
-  expect(crew).toEqual(expect.arrayContaining([{ user_id: benId, helper: false }, { user_id: userId, helper: true }]));
+  const { data: crew } = await admin().from("crew_members").select("user_id, is_helper").eq("assignment_id", benJohn.id);
+  expect(crew).toEqual(expect.arrayContaining([{ user_id: benId, is_helper: false }, { user_id: userId, is_helper: true }]));
   await expect(history.nth(1)).toContainText(`You did Ben’s ${benJohn.name}`);
   await expect(history.nth(1)).toContainText("undone");
 });

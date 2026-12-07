@@ -154,7 +154,7 @@ function OftenChoices({ value, onChange }: Picking) {
 function FromChoices({ value, rules, now, onChange }: Picking) {
   const words = useWords();
   const from = nextStartsOn(now, rules.timezone, rules.weekStarts);
-  const months = startMonths({ everyMonths: value.everyMonths, weekOfMonth: value.weekOfMonth, dueDow: value.dueDow }, from, rules.weekStarts);
+  const months = startMonths({ everyMonths: value.everyMonths, weekOfMonth: value.weekOfMonth, dueWeekday: value.dueWeekday }, from, rules.weekStarts);
   const chosen = value.anchorMonth === null ? months[0]?.month : months.find((m) => (m.month - value.anchorMonth!) % (value.everyMonths ?? 1) === 0)?.month;
   return (
     <>
@@ -182,7 +182,7 @@ function WhichChoices({ value, rules, now, onChange }: Picking) {
     previewLandings({ ...value, weekOfMonth }, now, rules.timezone, rules.weekStarts, 3).map((d) => landingLabel(d, words));
   return (
     <>
-      <Head title={words('house.repeat.which', { day: weekdayName(value.dueDow, words) })} sub={words('house.repeat.whichSub')} />
+      <Head title={words('house.repeat.which', { day: weekdayName(value.dueWeekday, words) })} sub={words('house.repeat.whichSub')} />
       <Group>
         {[1, 2, 3, 4, LAST_OF_MONTH].map((n) => (
           <ChoiceRow
@@ -208,7 +208,7 @@ function DayChoices({ value, rules, now, onChange }: Picking) {
       <Head title={words('house.repeat.day')} />
       <View style={styles.noted}>
         <View style={styles.inset}>
-          <Segmented label={words('house.repeat.day')} options={dayChoices(words)} value={value.dueDow} onChange={(dueDow) => onChange({ dueDow })} equal testID="timing-days" />
+          <Segmented label={words('house.repeat.day')} options={dayChoices(words)} value={value.dueWeekday} onChange={(dueWeekday) => onChange({ dueWeekday })} equal testID="timing-days" />
         </View>
         {first ? <Meta style={styles.note}>{nextLine([first], words)}</Meta> : null}
       </View>

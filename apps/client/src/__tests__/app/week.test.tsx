@@ -70,7 +70,7 @@ function busyWeek(overrides: Parameters<typeof snapshot>[0] = {}) {
         raised_by: 'cal',
         reason: 'Still sticky',
         closes_at: at(5),
-        dispute_votes: [{ user_id: 'cal', uphold: true }],
+        dispute_votes: [{ user_id: 'cal', upholds: true }],
       },
     ],
     ...overrides,
@@ -327,7 +327,7 @@ describe('on a phone', () => {
     const disputed = () => ({
       ...checking(),
       disputes: [
-        { id: 'd2', assignment_id: 'a2', raised_by: 'sam', reason: 'Still dusty', closes_at: at(20), dispute_votes: [{ user_id: 'sam', uphold: true }] },
+        { id: 'd2', assignment_id: 'a2', raised_by: 'sam', reason: 'Still dusty', closes_at: at(20), dispute_votes: [{ user_id: 'sam', upholds: true }] },
       ],
     });
     /** The house read again, as a Realtime change does. */
@@ -396,7 +396,7 @@ describe('on a phone', () => {
   });
 
   it("keeps your header to your name and counts, even with a swap to use: Today and House's Standings say it", async () => {
-    const members = snapshot().members.map((m) => (m.userId === 'priya' ? { ...m, swapTokens: 1 } : m));
+    const members = snapshot().members.map((m) => (m.userId === 'priya' ? { ...m, swapTokenCount: 1 } : m));
     read.mockResolvedValue(busyWeek({ members, assignments: [...busyWeek().assignments, samsOpenJohn] }));
     await open();
     expect(screen.queryByTestId('swap-ready')).toBeNull();
@@ -404,7 +404,7 @@ describe('on a phone', () => {
   });
 
   it("doesn't tag it while there's nothing to trade, token or not: Sam's Johns are all ticked", async () => {
-    const members = snapshot().members.map((m) => (m.userId === 'priya' ? { ...m, swapTokens: 1 } : m));
+    const members = snapshot().members.map((m) => (m.userId === 'priya' ? { ...m, swapTokenCount: 1 } : m));
     read.mockResolvedValue(busyWeek({ members }));
     await open();
     expect(screen.queryByTestId('swap-ready')).toBeNull();
@@ -419,7 +419,7 @@ describe('on a phone', () => {
   it("says only a person's name and counts in their header, not their time away, and gives someone with no Johns a group too", async () => {
     read.mockResolvedValue(
       busyWeek({
-        members: [...snapshot().members, { userId: 'cal', name: 'Cal', photo: null, role: 'member', streak: 0, immunityTokens: 0, swapTokens: 0, prefs: { days: [], bestTime: null, rather: {} } }],
+        members: [...snapshot().members, { userId: 'cal', name: 'Cal', photo: null, role: 'member', streak: 0, immunityTokenCount: 0, swapTokenCount: 0, prefs: { days: [], bestTime: null, rather: {} } }],
       }),
     );
     (loadAway as jest.Mock).mockResolvedValue({
@@ -530,7 +530,7 @@ describe('the fairness footer', () => {
 
 describe('coming up', () => {
   // The fridge deep clean, first Saturday every 3 months from November 2026.
-  const fridge = { ...NEW_JOHN, id: 'fridge', name: 'Fridge deep clean', points: 8, everyMonths: 3, weekOfMonth: 1, anchorMonth: 2026 * 12 + 10, dueDow: 6 as const };
+  const fridge = { ...NEW_JOHN, id: 'fridge', name: 'Fridge deep clean', points: 8, everyMonths: 3, weekOfMonth: 1, anchorMonth: 2026 * 12 + 10, dueWeekday: 6 as const };
 
   it('lists the long Johns that land in the next four weeks, with when and how often', async () => {
     (loadJohnList as jest.Mock).mockResolvedValue({ kinds: KINDS, johns: [{ ...NEW_JOHN, id: 'j1', name: 'Bins out' }, fridge], groups: [] });
@@ -808,7 +808,7 @@ describe('on a laptop', () => {
   });
 
   it("says nothing of time away or your swap under the summary: Today and House say them", async () => {
-    const members = snapshot().members.map((m) => (m.userId === 'priya' ? { ...m, swapTokens: 1 } : m));
+    const members = snapshot().members.map((m) => (m.userId === 'priya' ? { ...m, swapTokenCount: 1 } : m));
     read.mockResolvedValue(busyWeek({ members, assignments: [...busyWeek().assignments, samsOpenJohn] }));
     (loadAway as jest.Mock).mockResolvedValue({
       today: '2026-10-21',

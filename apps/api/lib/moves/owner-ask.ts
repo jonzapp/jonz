@@ -131,7 +131,7 @@ const ownerMessages = (at: OwnerReading): OwnerReads["messages"] => async (q) =>
       .slice(0, ROWS)
       .map(
         (m) =>
-          `- ${when(m.sent_at)} to ${m.audience === "everyone" ? "everyone" : fromPeople(m.to_name)} (${m.people} people${m.waiting > 0 ? `, ${m.waiting} still going` : ""}): “${m.subject}” by ${[m.by_push && "push", m.by_wall && "Wall", m.by_email && "email"].filter(Boolean).join(", ")}`,
+          `- ${when(m.sent_at)} to ${m.audience === "everyone" ? "everyone" : fromPeople(m.to_name)} (${m.people_count} people${m.waiting > 0 ? `, ${m.waiting} still going` : ""}): “${m.subject}” by ${[m.by_push && "push", m.by_wall && "Wall", m.by_email && "email"].filter(Boolean).join(", ")}`,
       ),
     data.length > ROWS,
   );

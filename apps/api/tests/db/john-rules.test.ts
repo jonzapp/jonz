@@ -106,8 +106,8 @@ describe("disputes", () => {
       p_reason: "The bath still has a ring",
     });
     expect(error).toBeNull();
-    const { data: votes } = await house.admin.db.from("dispute_votes").select("user_id, uphold").eq("dispute_id", disputeId!);
-    expect(votes).toEqual([{ user_id: other.userId, uphold: true }]);
+    const { data: votes } = await house.admin.db.from("dispute_votes").select("user_id, upholds").eq("dispute_id", disputeId!);
+    expect(votes).toEqual([{ user_id: other.userId, upholds: true }]);
 
     const third = house.everyone.find((x) => x.userId !== owner.userId && x.userId !== other.userId)!;
     expectRule(await third.db.rpc("raise_dispute", { p_assignment: a.id, p_reason: "Me too" }), "already_disputed");
@@ -117,15 +117,15 @@ describe("disputes", () => {
   it("lets everyone but the owner vote", async () => {
     const { a, owner, other } = await ticked();
     const { data: disputeId } = await other.db.rpc("raise_dispute", { p_assignment: a.id, p_reason: "Hmm" });
-    expectDenied(await owner.db.rpc("cast_vote", { p_dispute: disputeId!, p_uphold: false }));
-    expectOk(await other.db.rpc("cast_vote", { p_dispute: disputeId!, p_uphold: false }));
+    expectDenied(await owner.db.rpc("cast_vote", { p_dispute: disputeId!, p_upholds: false }));
+    expectOk(await other.db.rpc("cast_vote", { p_dispute: disputeId!, p_upholds: false }));
   });
 
   it("is not visible to, or votable by, anyone outside the house", async () => {
     const { a, other } = await ticked();
     const { data: disputeId } = await other.db.rpc("raise_dispute", { p_assignment: a.id, p_reason: "Hmm" });
     const outsider = await signedInUser("Nosy");
-    expectDenied(await outsider.db.rpc("cast_vote", { p_dispute: disputeId!, p_uphold: true }));
+    expectDenied(await outsider.db.rpc("cast_vote", { p_dispute: disputeId!, p_upholds: true }));
     expectDenied(await outsider.db.rpc("raise_dispute", { p_assignment: a.id, p_reason: "Hmm" }));
   });
 });
@@ -137,12 +137,12 @@ describe("perks", () => {
     const me = actorFor(house, a.user_id);
     expectRule(await me.db.rpc("use_immunity", { p_assignment: a.id }), "no_immunity");
 
-    await adminClient().from("members").update({ immunity_tokens: 1 }).eq("user_id", me.userId);
+    await adminClient().from("members").update({ immunity_token_count: 1 }).eq("user_id", me.userId);
     expectOk(await me.db.rpc("use_immunity", { p_assignment: a.id }));
     const row = await reread("assignments", a.id);
     expect([row.excused, row.outcome]).toEqual([true, "excused"]);
-    const { data: m } = await adminClient().from("members").select("immunity_tokens").eq("user_id", me.userId).single();
-    expect(m!.immunity_tokens).toBe(0);
+    const { data: m } = await adminClient().from("members").select("immunity_token_count").eq("user_id", me.userId).single();
+    expect(m!.immunity_token_count).toBe(0);
     expectRule(await me.db.rpc("use_immunity", { p_assignment: a.id }), "already_settled");
   });
 
@@ -150,7 +150,7 @@ describe("perks", () => {
     const { house, assignments } = await dealtHouse();
     const a = assignments[0];
     const other = someoneElse(house, a.user_id);
-    await adminClient().from("members").update({ immunity_tokens: 1 }).eq("user_id", other.userId);
+    await adminClient().from("members").update({ immunity_token_count: 1 }).eq("user_id", other.userId);
     expectDenied(await other.db.rpc("use_immunity", { p_assignment: a.id }));
   });
 
@@ -161,7 +161,7 @@ describe("perks", () => {
     expect(mine.user_id).not.toBe(theirs.user_id);
     const me = actorFor(house, mine.user_id);
     expectRule(await me.db.rpc("use_swap", { p_mine: mine.id, p_theirs: theirs.id }), "no_swap");
-    await adminClient().from("members").update({ swap_tokens: 1 }).eq("user_id", me.userId);
+    await adminClient().from("members").update({ swap_token_count: 1 }).eq("user_id", me.userId);
     expectOk(await me.db.rpc("use_swap", { p_mine: mine.id, p_theirs: theirs.id }));
     expect((await reread("assignments", mine.id)).user_id).toBe(theirs.user_id);
     expect((await reread("assignments", theirs.id)).user_id).toBe(me.userId);
@@ -173,7 +173,7 @@ describe("perks", () => {
     expect(mine.user_id).not.toBe(theirs.user_id);
     await actorFor(house, theirs.user_id).db.rpc("mark_done", { p_assignment: theirs.id });
     const me = actorFor(house, mine.user_id);
-    await adminClient().from("members").update({ swap_tokens: 1 }).eq("user_id", me.userId);
+    await adminClient().from("members").update({ swap_token_count: 1 }).eq("user_id", me.userId);
     expectRule(await me.db.rpc("use_swap", { p_mine: mine.id, p_theirs: theirs.id }), "not_swappable");
   });
 });

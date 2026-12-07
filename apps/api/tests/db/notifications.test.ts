@@ -106,12 +106,12 @@ describe("reminders", () => {
 
   it("sends nothing to someone who turned reminders off, and doesn't try again", async () => {
     const { house, bins } = await dueHouse(20, { now });
-    await setPrefs(house, bins.user_id, { reminders: false });
+    await setPrefs(house, bins.user_id, { wants_reminders: false });
     const r = recorder();
     await tickHouse(db, house.id, now, r.notify);
     expect(r.sent).toEqual([]);
-    const { data } = await db.from("assignments").select("reminded").eq("id", bins.id).single();
-    expect(data!.reminded).toBe(1);
+    const { data } = await db.from("assignments").select("reminder_count").eq("id", bins.id).single();
+    expect(data!.reminder_count).toBe(1);
   });
 
   it("holds a reminder through quiet hours, and sends it after", async () => {
@@ -121,8 +121,8 @@ describe("reminders", () => {
     const r = recorder();
     await tickHouse(db, house.id, now, r.notify);
     expect(r.sent).toEqual([]);
-    const { data } = await db.from("assignments").select("reminded").eq("id", bins.id).single();
-    expect(data!.reminded).toBe(0);
+    const { data } = await db.from("assignments").select("reminder_count").eq("id", bins.id).single();
+    expect(data!.reminder_count).toBe(0);
 
     await tickHouse(db, house.id, new Date(now.getTime() + HOUR), r.notify);
     expect(r.sent).toHaveLength(1);
@@ -146,14 +146,14 @@ describe("notification_prefs", () => {
   it("is yours to read and write, and nobody else's", async () => {
     const house = await makeHouse(["Ava", "Ben"]);
     const [ava, ben] = house.everyone;
-    expectOk(await ava.db.from("notification_prefs").insert({ reminders: false }));
-    const { data: mine } = await ava.db.from("notification_prefs").select("user_id, reminders");
-    expect(mine).toEqual([{ user_id: ava.userId, reminders: false }]);
+    expectOk(await ava.db.from("notification_prefs").insert({ wants_reminders: false }));
+    const { data: mine } = await ava.db.from("notification_prefs").select("user_id, wants_reminders");
+    expect(mine).toEqual([{ user_id: ava.userId, wants_reminders: false }]);
 
     const { data: theirs } = await ben.db.from("notification_prefs").select("user_id");
     expect(theirs).toEqual([]);
-    expectDenied(await ben.db.from("notification_prefs").insert({ user_id: ava.userId, reminders: true }));
-    const { data: changed } = await ben.db.from("notification_prefs").update({ reminders: true }).eq("user_id", ava.userId).select();
+    expectDenied(await ben.db.from("notification_prefs").insert({ user_id: ava.userId, wants_reminders: true }));
+    const { data: changed } = await ben.db.from("notification_prefs").update({ wants_reminders: true }).eq("user_id", ava.userId).select();
     expect(changed).toEqual([]);
   });
 
@@ -171,7 +171,7 @@ describe("notification_prefs", () => {
         p_user: ben.userId,
         p_assignment: crypto.randomUUID(),
         p_dispute: null as unknown as string,
-        p_uphold: null as unknown as boolean,
+        p_upholds: null as unknown as boolean,
       }),
     );
   });

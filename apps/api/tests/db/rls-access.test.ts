@@ -106,7 +106,7 @@ describe("a housemate", () => {
         month: "2026-10",
       }),
     );
-    expectDenied(await me.db.from("members").update({ immunity_tokens: 2 }).eq("user_id", me.userId));
+    expectDenied(await me.db.from("members").update({ immunity_token_count: 2 }).eq("user_id", me.userId));
     expectDenied(await me.db.from("events").insert({ house_id: house.id, kind: "done" }));
     expectDenied(await me.db.from("weeks").delete().eq("house_id", house.id));
 
