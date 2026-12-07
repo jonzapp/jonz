@@ -199,7 +199,7 @@ describe('an admin', () => {
         name: 'Shower',
         kindId: 'bathroom',
         points: 5,
-        dueDow: 1,
+        dueWeekday: 1,
         everyWeeks: 2,
         dueTime: '18:30',
         needsPhoto: true,
@@ -258,7 +258,7 @@ describe('an admin', () => {
     expect(saveJohn).toHaveBeenCalledWith(
       'h1',
       snapshot().rules,
-      { ...NEW_JOHN, kindId: 'kitchen', name: 'Fridge deep clean', points: 8, everyWeeks: 1, everyMonths: 3, weekOfMonth: 5, dueDow: 6, anchorMonth: expect.any(Number) },
+      { ...NEW_JOHN, kindId: 'kitchen', name: 'Fridge deep clean', points: 8, everyWeeks: 1, everyMonths: 3, weekOfMonth: 5, dueWeekday: 6, anchorMonth: expect.any(Number) },
       expect.any(Date),
     );
   });
@@ -300,7 +300,7 @@ describe('an admin', () => {
     expect(saveJohn).toHaveBeenCalledWith(
       'h1',
       snapshot().rules,
-      { ...NEW_JOHN, kindId: 'kitchen', name: 'Garden tidy', points: 4, crew: 0 },
+      { ...NEW_JOHN, kindId: 'kitchen', name: 'Garden tidy', points: 4, crewCount: 0 },
       expect.any(Date),
     );
   });
@@ -315,7 +315,7 @@ describe('an admin', () => {
     await fireEvent.press(keep);
     expect(keep).toBeChecked();
     await fireEvent.press(form.getByTestId('save-john'));
-    expect(saveJohn).toHaveBeenCalledWith('h1', snapshot().rules, { ...NEW_JOHN, kindId: 'kitchen', name: 'Bins', keepDay: true }, expect.any(Date));
+    expect(saveJohn).toHaveBeenCalledWith('h1', snapshot().rules, { ...NEW_JOHN, kindId: 'kitchen', name: 'Bins', keepsDay: true }, expect.any(Date));
     // On call has no day to keep.
     await fireEvent.press(screen.getByRole('button', { name: words('house.johns.add') }));
     await fireEvent.press(within(screen.getByTestId('john-timing')).getByRole('radio', { name: words('house.johns.onCall') }));

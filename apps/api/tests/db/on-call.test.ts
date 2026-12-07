@@ -65,7 +65,7 @@ describe("raise_flag", () => {
     const { data: flagId, error } = await flagger.db.rpc("raise_flag", { p_john: bins.id });
     expectOk({ error });
     const { data: flag } = await db.from("assignments").select("*").eq("id", flagId!).single();
-    expect(flag).toMatchObject({ user_id: holder.userId, flagged_by: flagger.userId, name: "Bins", points: 1, reminded: 1 });
+    expect(flag).toMatchObject({ user_id: holder.userId, flagged_by: flagger.userId, name: "Bins", points: 1, reminder_count: 1 });
     expect(Date.parse(flag!.due_at) - Date.parse(flag!.flagged_at!)).toBe(12 * HOUR);
 
     const after = await sharesOf(weekId);
@@ -112,7 +112,7 @@ describe("raise_flag", () => {
   it("is never swapped: a flag stays with whoever was on call", async () => {
     const { house, bins, holder, assignments } = await onCallHouse(["Ava", "Ben"]);
     const { data: flagId } = await someoneElse(house, holder.userId).db.rpc("raise_flag", { p_john: bins.id });
-    await db.from("members").update({ swap_tokens: 1 }).eq("house_id", house.id).eq("user_id", holder.userId);
+    await db.from("members").update({ swap_token_count: 1 }).eq("house_id", house.id).eq("user_id", holder.userId);
     const theirs = assignments.find((a) => a.user_id !== holder.userId);
     if (theirs) {
       expectRule(await holder.db.rpc("use_swap", { p_mine: flagId!, p_theirs: theirs.id }), "not_swappable");

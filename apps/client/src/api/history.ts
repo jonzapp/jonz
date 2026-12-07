@@ -24,7 +24,7 @@ export async function loadHistory(houseId: string, limit = UNDO_READ): Promise<H
       done_by: r.doneBy,
       subject_user_id: r.subjectUserId,
       assignment_id: r.assignmentId,
-      ref: r.ref,
+      target_id: r.targetId,
       // A move's details read in their own names ("starts_on").
       data: snakeKeys(r.data),
       created_at: r.createdAt,

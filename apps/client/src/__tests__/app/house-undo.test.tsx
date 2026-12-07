@@ -43,7 +43,7 @@ const move = (overrides: Partial<ActionRow>): ActionRow => ({
   done_by: 'priya',
   subject_user_id: 'priya',
   assignment_id: null,
-  ref: null,
+  target_id: null,
   data: {},
   created_at: '2026-10-29T20:04:00Z',
   undone_at: null,
@@ -65,7 +65,7 @@ const POSTS = wallEvents(
 );
 const MOVES = historyItems([
   move({ id: 'm1', assignment_id: 'old1', data: { name: 'Bins out', late: true, event: 'e1' } }),
-  move({ id: 'm2', kind: 'away', done_by: 'sam', subject_user_id: 'sam', ref: 'w1', data: { starts_on: '2026-11-02', ends_on: '2026-11-04' }, reach: 'admin' }),
+  move({ id: 'm2', kind: 'away', done_by: 'sam', subject_user_id: 'sam', target_id: 'w1', data: { starts_on: '2026-11-02', ends_on: '2026-11-04' }, reach: 'admin' }),
   move({ id: 'm3', done_by: 'sam', subject_user_id: 'sam', assignment_id: 'old3', data: { name: 'Clean the bath', late: true, event: 'e3' }, reach: null }),
 ]);
 

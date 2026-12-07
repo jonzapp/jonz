@@ -55,14 +55,14 @@ describe("recordBoard", () => {
     const board = recordBoard(
       input([john("place", LAST, { job_id: "job", done_at: day(LAST, 1), outcome: "done" })], {
         crew: [
-          { job_id: "job", assignment_id: "place", user_id: "ana", helper: false, points: "1" },
-          { job_id: "job", assignment_id: "place", user_id: "jo", helper: true, points: 1 },
+          { job_id: "job", assignment_id: "place", user_id: "ana", is_helper: false, points: "1" },
+          { job_id: "job", assignment_id: "place", user_id: "jo", is_helper: true, points: 1 },
         ],
       }),
       LAST,
       VIEWER,
     );
-    expect(board.items[0].crew?.people.map((p) => [p.userId, p.helper, p.points])).toEqual([
+    expect(board.items[0].crew?.people.map((p) => [p.userId, p.isHelper, p.points])).toEqual([
       ["ana", false, 1],
       ["jo", true, 1],
     ]);
@@ -93,7 +93,7 @@ describe("whoseJohns", () => {
   const items = [
     item("theirs", "sam"),
     item("covered", "ana", { coveredBy: "sam" }),
-    item("helped", "jo", { crew: { tickedFrom: "helped", tickedBy: "jo", total: 2, people: [{ userId: "jo", helper: false, points: 1 }, { userId: "sam", helper: true, points: 1 }] } }),
+    item("helped", "jo", { crew: { tickedFrom: "helped", tickedBy: "jo", total: 2, people: [{ userId: "jo", isHelper: false, points: 1 }, { userId: "sam", isHelper: true, points: 1 }] } }),
     item("not", "jo"),
   ];
 

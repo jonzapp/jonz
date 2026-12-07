@@ -127,7 +127,7 @@ describe("a cover", () => {
     expectRule(await owner.db.rpc("raise_dispute", { p_assignment: a.id, p_reason: "Nope" }), "own_john");
 
     const d = await question(third, a.id);
-    expectRule(await owner.db.rpc("cast_vote", { p_dispute: d, p_uphold: true }), "own_john");
+    expectRule(await owner.db.rpc("cast_vote", { p_dispute: d, p_upholds: true }), "own_john");
     // The third housemate is the only voter: it waits for the close, and the coverer can answer with a photo.
     await tickHouse(db, house.id, rightNow());
     expect((await reread("disputes", d)).resolution).toBeNull();

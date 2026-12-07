@@ -32,11 +32,11 @@ export const SAMPLE_HOUSE: ReplyData = {
     { userId: 'maya', name: 'Maya Finck' },
   ],
   johns: [
-    john('a', { name: 'Bins out', kindId: 'bins', points: 1, dueDow: 4, dueTime: '20:00' }),
-    john('b', { name: 'Bathroom clean', kindId: 'bathroom', points: 3, dueDow: 6, dueTime: '18:00' }),
-    john('c', { name: 'Kitchen clean', kindId: 'kitchen', points: 3, dueDow: 3, dueTime: '21:00' }),
-    john('d', { name: 'Vacuum the living room', kindId: 'floors', points: 2, dueDow: 5, dueTime: '18:00' }),
-    john('e', { name: 'Fridge clear-out', kindId: 'kitchen', points: 2, dueDow: 1, everyWeeks: 2 }),
+    john('a', { name: 'Bins out', kindId: 'bins', points: 1, dueWeekday: 4, dueTime: '20:00' }),
+    john('b', { name: 'Bathroom clean', kindId: 'bathroom', points: 3, dueWeekday: 6, dueTime: '18:00' }),
+    john('c', { name: 'Kitchen clean', kindId: 'kitchen', points: 3, dueWeekday: 3, dueTime: '21:00' }),
+    john('d', { name: 'Vacuum the living room', kindId: 'floors', points: 2, dueWeekday: 5, dueTime: '18:00' }),
+    john('e', { name: 'Fridge clear-out', kindId: 'kitchen', points: 2, dueWeekday: 1, everyWeeks: 2 }),
   ],
   // The six starting kinds, their ids their names in the code.
   kinds: startingKinds(CATEGORY_LABEL),

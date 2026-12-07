@@ -159,7 +159,7 @@ function waitingForPriya() {
         raised_by: 'cal',
         reason: 'Ring round the bath',
         closes_at: new Date(NOW.getTime() + 3_600_000).toISOString(),
-        dispute_votes: [{ user_id: 'cal', uphold: true }],
+        dispute_votes: [{ user_id: 'cal', upholds: true }],
       },
     ],
   });

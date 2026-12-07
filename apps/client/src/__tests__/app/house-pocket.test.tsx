@@ -50,7 +50,7 @@ function family() {
     rules: { ...base.rules, stakeMinor: 0, lateForfeitMinor: 0, missedForfeitMinor: 0, disputeHours: 0 },
     members: [
       ...base.members,
-      { userId: 'maya', name: 'Maya', photo: null, role: 'member', streak: 0, immunityTokens: 0, swapTokens: 0, prefs: { days: [], bestTime: null, rather: {} } },
+      { userId: 'maya', name: 'Maya', photo: null, role: 'member', streak: 0, immunityTokenCount: 0, swapTokenCount: 0, prefs: { days: [], bestTime: null, rather: {} } },
     ],
   });
 }

@@ -36,7 +36,7 @@ export interface ActionRow {
   done_by: string | null;
   subject_user_id: string | null;
   assignment_id: string | null;
-  ref: string | null;
+  target_id: string | null;
   data: unknown;
   created_at: string;
   undone_at: string | null;
@@ -50,7 +50,7 @@ export interface HistoryItem {
   actor: string | null;
   subject: string | null;
   assignmentId: string | null;
-  ref: string | null;
+  targetId: string | null;
   data: Record<string, unknown>;
   at: Date;
   undoneAt: Date | null;
@@ -69,7 +69,7 @@ export function historyItems(rows: readonly ActionRow[]): HistoryItem[] {
         actor: r.done_by,
         subject: r.subject_user_id,
         assignmentId: r.assignment_id,
-        ref: r.ref,
+        targetId: r.target_id,
         data: (r.data ?? {}) as Record<string, unknown>,
         at: new Date(r.created_at),
         undoneAt: r.undone_at ? new Date(r.undone_at) : null,
@@ -109,7 +109,7 @@ export function undoForPost(post: PostOfMove, items: readonly HistoryItem[]): Hi
     case "flagged":
       return open.find((i) => i.kind === "flag" && post.assignmentId !== null && i.assignmentId === post.assignmentId) ?? null;
     case "away":
-      return open.find((i) => i.kind === "away" && post.data.away != null && i.ref === post.data.away) ?? null;
+      return open.find((i) => i.kind === "away" && post.data.away != null && i.targetId === post.data.away) ?? null;
     case "moved_out":
       return open.find((i) => i.kind === "remove" && i.subject === post.userId && Math.abs(i.at.getTime() - post.createdAt.getTime()) <= 60_000) ?? null;
     default:
@@ -123,7 +123,7 @@ export function undoForPost(post: PostOfMove, items: readonly HistoryItem[]): Hi
  * an admin's fix of its result. The John sheet offers Undo for each.
  */
 export function undoableOn(assignmentId: string, items: readonly HistoryItem[]): HistoryItem[] {
-  return undoable(items).filter((i) => i.assignmentId === assignmentId || (i.kind === "swap" && i.ref === assignmentId));
+  return undoable(items).filter((i) => i.assignmentId === assignmentId || (i.kind === "swap" && i.targetId === assignmentId));
 }
 
 /**
@@ -154,7 +154,7 @@ export function actionLine(
     case "swap":
       return words("wall.history.line.swap", { who, gave: String(data.gave ?? words("wall.feed.aJohn")), whose, john });
     case "vote":
-      return words("wall.history.line.vote", { who, uphold: Boolean(data.uphold), whose, john });
+      return words("wall.history.line.vote", { who, uphold: Boolean(data.upholds), whose, john });
     case "payment":
       return words("wall.history.line.payment", { who, amount: formatMoney(Number(data.amount ?? 0), currency, words), whom });
     case "away":

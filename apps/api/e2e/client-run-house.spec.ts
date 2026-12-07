@@ -83,13 +83,13 @@ test("run a house from nothing on the phone", async ({ browser }) => {
   await page.getByTestId("timing-done").click();
   await page.getByTestId("john-form").getByTestId("save-john").click();
   await expect(list.getByTestId("john-def").filter({ hasText: "Bins" })).toContainText(
-    listLine({ everyWeeks: 1, dueDow: 4, dueTime: "21:00", needsPhoto: false }, words),
+    listLine({ everyWeeks: 1, dueWeekday: 4, dueTime: "21:00", needsPhoto: false }, words),
   );
   const { data: houseRow } = await db.from("houses").select("id, join_code, currency").eq("name", name).single();
-  const { data: johns } = await db.from("johns").select("name, points, due_dow").eq("house_id", houseRow!.id).order("name");
+  const { data: johns } = await db.from("johns").select("name, points, due_weekday").eq("house_id", houseRow!.id).order("name");
   expect(johns).toEqual([
-    { name: "Bathroom", points: 4, due_dow: 7 },
-    { name: "Bins", points: 2, due_dow: 4 },
+    { name: "Bathroom", points: 4, due_weekday: 7 },
+    { name: "Bins", points: 2, due_weekday: 4 },
   ]);
 
   // Ben joins by the link House's invite sheet shows. Nothing is dealt yet.

@@ -526,7 +526,7 @@ describe("cantOptions", () => {
   ];
   const mine = item("mine");
   const b = board([mine, item("mine-too"), ...theirs]);
-  const me = (immunityTokens: number, swapTokens: number) => ({ userId: ME, immunityTokens, swapTokens });
+  const me = (immunityTokenCount: number, swapTokenCount: number) => ({ userId: ME, immunityTokenCount, swapTokenCount });
 
   it("offers immunity and housemates' open Johns, soonest first", () => {
     expect(cantOptions(mine, b, me(1, 1))).toEqual({ immunity: 1, swapFor: [theirs[1], theirs[0]] });
@@ -584,7 +584,7 @@ describe("cantOptions", () => {
 });
 
 describe("canSwap", () => {
-  const me = (swapTokens: number) => ({ userId: ME, swapTokens });
+  const me = (swapTokenCount: number) => ({ userId: ME, swapTokenCount });
   const mine = item("mine");
   const theirs = item("theirs", { userId: "priya" });
 
@@ -652,7 +652,7 @@ describe("todayPage", () => {
       board: board([]),
       mine: [],
       userId: ME,
-      me: { userId: ME, immunityTokens: 0, swapTokens: 0 },
+      me: { userId: ME, immunityTokenCount: 0, swapTokenCount: 0 },
       members: PEOPLE,
       rules: RULES,
       away: { today: "2026-10-14", periods: [] },
@@ -686,14 +686,14 @@ describe("todayPage", () => {
 
   it("says what you hold that could skip or swap it", () => {
     const b = board([next, theirs]);
-    const held = (immunityTokens: number, swapTokens: number) =>
-      page({ board: b, mine: [next], me: { userId: ME, immunityTokens, swapTokens } }).cant;
+    const held = (immunityTokenCount: number, swapTokenCount: number) =>
+      page({ board: b, mine: [next], me: { userId: ME, immunityTokenCount, swapTokenCount } }).cant;
     expect(held(0, 0)).toEqual({ immunity: false, swap: false });
     expect(held(1, 0)).toEqual({ immunity: true, swap: false });
     expect(held(0, 1)).toEqual({ immunity: false, swap: true });
     // A swap token with nobody's open John to take is nothing to spend.
-    expect(page({ board: board([next]), mine: [next], me: { userId: ME, immunityTokens: 0, swapTokens: 1 } }).cant.swap).toBe(false);
-    expect(page({ mine: [], me: { userId: ME, immunityTokens: 2, swapTokens: 1 } }).cant).toEqual({ immunity: false, swap: false });
+    expect(page({ board: board([next]), mine: [next], me: { userId: ME, immunityTokenCount: 0, swapTokenCount: 1 } }).cant.swap).toBe(false);
+    expect(page({ mine: [], me: { userId: ME, immunityTokenCount: 2, swapTokenCount: 1 } }).cant).toEqual({ immunity: false, swap: false });
   });
 
   it("knows what's left of your stake for the card's John's month, once the Stake is read", () => {

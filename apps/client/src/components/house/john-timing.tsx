@@ -17,7 +17,7 @@ import { useWords } from '@/hooks/use-words';
 /** The John's timing, as the editor holds it. */
 export type Timing = Pick<
   JohnDef,
-  'when' | 'everyWeeks' | 'everyMonths' | 'weekOfMonth' | 'anchorMonth' | 'anchorWeek' | 'dueDow' | 'dueTime' | 'respondHours' | 'perWeek'
+  'when' | 'everyWeeks' | 'everyMonths' | 'weekOfMonth' | 'anchorMonth' | 'anchorWeek' | 'dueWeekday' | 'dueTime' | 'respondHours' | 'perWeek'
 >;
 
 /** A word in the sentence that opens its choices. */
@@ -43,7 +43,7 @@ export function TimingSentence({
   const words = useWords();
   const onCall = value.when === 'on_call';
   const from = nextStartsOn(now, rules.timezone, rules.weekStarts);
-  const day = weekdayName(value.dueDow, words);
+  const day = weekdayName(value.dueWeekday, words);
   const parts: (string | { word: TimingWord; label: string; what: string })[] = onCall
     ? [
         words('house.repeat.onCallUpTo'),
@@ -63,7 +63,7 @@ export function TimingSentence({
                       word: 'from' as const,
                       label: monthName(
                         value.anchorMonth ??
-                          startMonths({ everyMonths: value.everyMonths, weekOfMonth: value.weekOfMonth, dueDow: value.dueDow }, from, rules.weekStarts)[0]
+                          startMonths({ everyMonths: value.everyMonths, weekOfMonth: value.weekOfMonth, dueWeekday: value.dueWeekday }, from, rules.weekStarts)[0]
                             ?.month ??
                           0,
                        words),

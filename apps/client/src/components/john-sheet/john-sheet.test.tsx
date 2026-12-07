@@ -46,7 +46,7 @@ jest.mock('@/api/history', () => ({ loadHistory: jest.fn(), undoAction: jest.fn(
 
 const HOUR = 3_600_000;
 
-const MEGAN: Housemate = { userId: 'megan', name: 'Megan', photo: null, role: 'member', streak: 0, immunityTokens: 0, swapTokens: 0, prefs: { days: [], bestTime: null, rather: {} } };
+const MEGAN: Housemate = { userId: 'megan', name: 'Megan', photo: null, role: 'member', streak: 0, immunityTokenCount: 0, swapTokenCount: 0, prefs: { days: [], bestTime: null, rather: {} } };
 
 /** Where the sheet is opened from, and what for. */
 const OPENERS: [string, JohnSheetFocus?, string?][] = [['a1'], ['a3'], ['a4'], ['a5'], ['gone'], ['a1', 'swap'], ['a1', 'cant'], ['a4', 'dispute'], ['a4', undefined, 'e1']];
@@ -247,20 +247,20 @@ describe('your open John', () => {
 
   describe("opened at If you can't (Today's skip or swap)", () => {
     it('starts on the skip, ready to confirm, when a skip is all you hold', async () => {
-      await show(house([binsOut(), samsBath()], priyaWith({ immunityTokens: 1 })));
+      await show(house([binsOut(), samsBath()], priyaWith({ immunityTokenCount: 1 })));
       const body = await openOn('Open a1 at cant');
       expect(within(within(body).getByTestId('skip-confirm')).getByText(words('john.sheet.skipSentence', { john: 'Bins out', left: 0 }))).toBeOnTheScreen();
       expect(spendImmunity).not.toHaveBeenCalled();
     });
 
     it('starts on the swap when a swap is all you hold', async () => {
-      await show(house([binsOut(), samsBath()], priyaWith({ swapTokens: 1 })));
+      await show(house([binsOut(), samsBath()], priyaWith({ swapTokenCount: 1 })));
       const body = await openOn('Open a1 at cant');
       expect(within(body).getByTestId('swap-picker')).toBeOnTheScreen();
     });
 
     it('offers both, with the tick, when you hold both', async () => {
-      await show(house([binsOut(), samsBath()], priyaWith({ immunityTokens: 1, swapTokens: 1 })));
+      await show(house([binsOut(), samsBath()], priyaWith({ immunityTokenCount: 1, swapTokenCount: 1 })));
       const body = await openOn('Open a1 at cant');
       expect(within(body).getByTestId('tick-actions')).toBeOnTheScreen();
       expect(within(body).getByTestId('skip-row')).toBeOnTheScreen();
@@ -271,7 +271,7 @@ describe('your open John', () => {
       // Jest lays nothing out: the sheet is 400 tall, its content 900, and If you can't starts at 500.
       measureAt(500);
       const scrollTo = jest.spyOn(ScrollView.prototype, 'scrollTo');
-      await show(house([binsOut(), samsBath()], priyaWith({ immunityTokens: 1, swapTokens: 1 })));
+      await show(house([binsOut(), samsBath()], priyaWith({ immunityTokenCount: 1, swapTokenCount: 1 })));
       const body = await openOn('Open a1 at cant');
       const anchor = within(body).getByTestId('sheet-anchor-cant');
       expect(anchor).toContainElement(within(body).getByTestId('if-you-cant'));
@@ -285,7 +285,7 @@ describe('your open John', () => {
     it('opens at the top when opened on the John itself', async () => {
       measureAt(500);
       const scrollTo = jest.spyOn(ScrollView.prototype, 'scrollTo');
-      await show(house([binsOut(), samsBath()], priyaWith({ immunityTokens: 1, swapTokens: 1 })));
+      await show(house([binsOut(), samsBath()], priyaWith({ immunityTokenCount: 1, swapTokenCount: 1 })));
       const body = await openOn('Open a1');
       await fireEvent(screen.getByTestId('sheet-scroll'), 'layout', { nativeEvent: { layout: { x: 0, y: 0, width: 390, height: 400 } } });
       await fireEvent(screen.getByTestId('sheet-scroll'), 'contentSizeChange', 390, 900);
@@ -297,7 +297,7 @@ describe('your open John', () => {
 
   describe('using a skip', () => {
     it('says what it means first, and can be called off', async () => {
-      await show(house([binsOut()], priyaWith({ immunityTokens: 1 })));
+      await show(house([binsOut()], priyaWith({ immunityTokenCount: 1 })));
       const body = await openOn('Open a1');
       expect(within(body).getByText(words('john.sheet.skipMeta', { skips: 1 }))).toBeOnTheScreen();
       await fireEvent.press(within(body).getByTestId('skip-row'));
@@ -308,7 +308,7 @@ describe('your open John', () => {
     });
 
     it('spends it on "Skip it"', async () => {
-      await show(house([binsOut()], priyaWith({ immunityTokens: 2 })));
+      await show(house([binsOut()], priyaWith({ immunityTokenCount: 2 })));
       const body = await openOn('Open a1');
       await fireEvent.press(within(body).getByTestId('skip-row'));
       expect(within(body).getByText(words('john.sheet.skipSentence', { john: 'Bins out', left: 1 }))).toBeOnTheScreen();
@@ -318,7 +318,7 @@ describe('your open John', () => {
 
     it('says a refusal where it was asked', async () => {
       (spendImmunity as jest.Mock).mockRejectedValue(new Error('You have no immunity left.'));
-      await show(house([binsOut()], priyaWith({ immunityTokens: 1 })));
+      await show(house([binsOut()], priyaWith({ immunityTokenCount: 1 })));
       const body = await openOn('Open a1');
       await fireEvent.press(within(body).getByTestId('skip-row'));
       await fireEvent.press(within(body).getByRole('button', { name: words('john.sheet.skipIt') }));
@@ -329,7 +329,7 @@ describe('your open John', () => {
   });
 
   describe('swapping', () => {
-    const swappable = () => house([binsOut(), samsBath()], priyaWith({ swapTokens: 1 }));
+    const swappable = () => house([binsOut(), samsBath()], priyaWith({ swapTokenCount: 1 }));
 
     it("offers the housemates' open Johns, and swaps for the one picked", async () => {
       await show(swappable());
@@ -360,7 +360,7 @@ describe('your open John', () => {
     });
 
     it("doesn't offer a housemate's John that's already overdue", async () => {
-      await show(house([binsOut(), samsBath({ due_at: at(-5) })], priyaWith({ swapTokens: 1 })));
+      await show(house([binsOut(), samsBath({ due_at: at(-5) })], priyaWith({ swapTokenCount: 1 })));
       const body = await openOn('Open a1');
       // Only Johns not yet due trade (use_swap): with only Sam's overdue one, there's no swap to offer.
       expect(within(body).queryByTestId('swap-row')).toBeNull();
@@ -460,8 +460,8 @@ describe('a John done together, and help', () => {
 
   it('says who did it once ticked, and takes the whole roll call back from any of its places', async () => {
     const crew = [
-      { user_id: 'priya', helper: false, points: 4 },
-      { user_id: 'megan', helper: true, points: '4' },
+      { user_id: 'priya', is_helper: false, points: 4 },
+      { user_id: 'megan', is_helper: true, points: '4' },
     ];
     await show(house(garden({ done_at: at(-1), crew }, { absent_at: at(-1) }), people));
     const body = await openOn('Open a5');
@@ -509,7 +509,7 @@ describe('undo, now History is gone', () => {
     done_by: 'sam',
     subject_user_id: 'sam',
     assignment_id: 'a4',
-    ref: null,
+    target_id: null,
     data: { name: 'Clean the bath' },
     created_at: at(-1),
     undone_at: null,
@@ -540,7 +540,7 @@ describe('undo, now History is gone', () => {
   it('says what each undoes when there is more than one, a swap from either side', async () => {
     (loadHistory as jest.Mock).mockResolvedValue(
       historyItems([
-        move({ id: 'm1', kind: 'swap', done_by: 'priya', subject_user_id: 'sam', assignment_id: 'a1', ref: 'a4', data: { name: 'Bins out', gave: 'Clean the bath' }, reach: 'own' }),
+        move({ id: 'm1', kind: 'swap', done_by: 'priya', subject_user_id: 'sam', assignment_id: 'a1', target_id: 'a4', data: { name: 'Bins out', gave: 'Clean the bath' }, reach: 'own' }),
         move({ id: 'm2', kind: 'immunity', done_by: 'sam', data: { name: 'Clean the bath' } }),
       ]),
     );
@@ -703,7 +703,7 @@ describe("covering a housemate's John", () => {
 });
 
 describe('a disputed John', () => {
-  const dispute = (votes: DisputeRow['dispute_votes'] = [{ user_id: 'megan', uphold: true }]): DisputeRow => ({
+  const dispute = (votes: DisputeRow['dispute_votes'] = [{ user_id: 'megan', upholds: true }]): DisputeRow => ({
     id: 'd1',
     assignment_id: 'a4',
     raised_by: 'megan',
@@ -736,8 +736,8 @@ describe('a disputed John', () => {
   it('shows the vote you cast as chosen', async () => {
     await show(
       disputed([
-        { user_id: 'megan', uphold: true },
-        { user_id: 'priya', uphold: false },
+        { user_id: 'megan', upholds: true },
+        { user_id: 'priya', upholds: false },
       ]),
     );
     const body = await openOn('Open a4');
@@ -831,14 +831,14 @@ describe('an open flag', () => {
   });
 
   it('says a skip on a flag passes it on', async () => {
-    await show(house([binsOut({ ...flag, flagged_by: 'sam' })], priyaWith({ immunityTokens: 1 })));
+    await show(house([binsOut({ ...flag, flagged_by: 'sam' })], priyaWith({ immunityTokenCount: 1 })));
     const body = within(await openOn('Open a1'));
     await fireEvent.press(body.getByTestId('skip-row'));
     expect(body.getByTestId('skip-flag-note')).toHaveTextContent(words('john.sheet.skipFlagNote'));
   });
 
   it('keeps the note off a skip on a day John', async () => {
-    await show(house([binsOut()], priyaWith({ immunityTokens: 1 })));
+    await show(house([binsOut()], priyaWith({ immunityTokenCount: 1 })));
     const body = within(await openOn('Open a1'));
     await fireEvent.press(body.getByTestId('skip-row'));
     expect(body.queryByTestId('skip-flag-note')).toBeNull();

@@ -68,7 +68,7 @@ const CARD_OPERATIONS: { [N in AskCardOperation]: (input: Input<N>, ctx: Operati
   undo_cover: (i) => undoCover(i.assignmentId),
   raise_flag: (i) => raiseFlag(i.johnId),
   raise_dispute: (i) => raiseDispute(i.assignmentId, i.reason),
-  cast_vote: (i) => castVote(i.disputeId, i.uphold),
+  cast_vote: (i) => castVote(i.disputeId, i.upholds),
   confirm_payment: (i) => confirmPayment(i.houseId, i.fromId, i.amount, i.via === 'splitwise' ? 'splitwise' : undefined),
   // Checkout is Stripe's page: the card leaves for it, as the Pass page's button does.
   pass_checkout: async (i) => leaveFor(i.offer ? await takeOffer(i.houseId, i.plan, i.offer) : await passCheckoutUrl(i.houseId, i.plan)),

@@ -126,7 +126,7 @@ describe("POST /v1/disputes/{disputeId}/votes", () => {
 
   it("decides at once when a vote makes the majority", async () => {
     const { john, third, disputeId } = await openDispute();
-    const res = await castVote(third, disputeId, { uphold: true });
+    const res = await castVote(third, disputeId, { upholds: true });
     expect(res.status).toBe(201);
     expect(await res.json()).toEqual({ ok: true });
     const state = await stateOf(john.id);
@@ -136,7 +136,7 @@ describe("POST /v1/disputes/{disputeId}/votes", () => {
 
   it("can't be cast on your own John", async () => {
     const { owner, disputeId, john } = await openDispute();
-    const res = await castVote(owner, disputeId, { uphold: false });
+    const res = await castVote(owner, disputeId, { upholds: false });
     expect(res.status).toBe(403);
     expect(await problemOf(res)).toEqual({ code: "forbidden", detail: "You can't do that in this house." });
     expect((await stateOf(john.id)).disputes[0].resolution).toBeNull();
@@ -144,16 +144,16 @@ describe("POST /v1/disputes/{disputeId}/votes", () => {
 
   it("asks for a yes or a no, and refuses a dispute that isn't one", async () => {
     const { third, disputeId } = await openDispute();
-    const vague = await castVote(third, disputeId, { uphold: "maybe" });
+    const vague = await castVote(third, disputeId, { upholds: "maybe" });
     expect(vague.status).toBe(400);
     expect((await problemOf(vague)).code).toBe("invalid_input");
 
-    const nowhere = await castVote(third, "not-a-dispute", { uphold: true });
+    const nowhere = await castVote(third, "not-a-dispute", { upholds: true });
     expect(nowhere.status).toBe(400);
   });
 
   it("refuses a caller with no token", async () => {
     const { disputeId } = await openDispute();
-    expect((await castVote(undefined, disputeId, { uphold: true })).status).toBe(401);
+    expect((await castVote(undefined, disputeId, { upholds: true })).status).toBe(401);
   });
 });

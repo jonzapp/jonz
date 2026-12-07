@@ -189,7 +189,7 @@ function Effort({ points, onChange }: { points: number; onChange: (points: numbe
 function HowItsDone({ value: v, onChange: set, children }: { value: Draft; onChange: SetDraft; children?: ReactNode }) {
   const words = useWords();
   // Done together: what its points add up to, and who shares them.
-  const line = v.when === 'day' ? crewLine(v.crew, v.points, words) : null;
+  const line = v.when === 'day' ? crewLine(v.crewCount, v.points, words) : null;
   const together = line ? `${line}. ${words('john.crew.hint')}` : null;
   return (
     <View style={styles.noted}>
@@ -201,7 +201,7 @@ function HowItsDone({ value: v, onChange: set, children }: { value: Draft; onCha
         {/* On call stays one person: whoever is on call. */}
         {v.when === 'day' ? (
           <GroupItem>
-            <Select label={words('john.crew.doneBy')} options={CREW_CHOICES.map((n) => ({ value: n, label: words('john.crew.choice', { crew: n }) }))} value={v.crew} onChange={(crew) => set({ crew })} testID="john-crew" />
+            <Select label={words('john.crew.doneBy')} options={CREW_CHOICES.map((n) => ({ value: n, label: words('john.crew.choice', { crew: n }) }))} value={v.crewCount} onChange={(crewCount) => set({ crewCount })} testID="john-crew" />
           </GroupItem>
         ) : null}
         {/* On call has no day to keep. */}
@@ -211,8 +211,8 @@ function HowItsDone({ value: v, onChange: set, children }: { value: Draft; onCha
             label={words('week.steady.keepDay')}
             meta={words('week.steady.keepDayMeta')}
             metaLines={2}
-            checked={v.keepDay}
-            onPress={() => set({ keepDay: !v.keepDay })}
+            checked={v.keepsDay}
+            onPress={() => set({ keepsDay: !v.keepsDay })}
             testID="john-keep-day"
           />
         ) : null}

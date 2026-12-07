@@ -101,8 +101,8 @@ describe("disputing a cover", () => {
     expectDenied(await owner.db.rpc("raise_dispute", { p_assignment: a.id, p_reason: "I did it at 9" }));
     const { data: dispute, error } = await third.db.rpc("raise_dispute", { p_assignment: a.id, p_reason: "Still full" });
     expect(error).toBeNull();
-    expectDenied(await coverer.db.rpc("cast_vote", { p_dispute: dispute!, p_uphold: false }));
-    expectDenied(await owner.db.rpc("cast_vote", { p_dispute: dispute!, p_uphold: true }));
+    expectDenied(await coverer.db.rpc("cast_vote", { p_dispute: dispute!, p_upholds: false }));
+    expectDenied(await owner.db.rpc("cast_vote", { p_dispute: dispute!, p_upholds: true }));
     expectRule(await coverer.db.rpc("undo_cover", { p_assignment: a.id }), "under_dispute");
 
     expectOk(await db.rpc("resolve_dispute", { p_dispute: dispute!, p_resolution: "upheld" }));

@@ -163,7 +163,7 @@ describe("a family where no parent ever answers", () => {
     const house = await makeHouse(["Sam", "Leo", "Maya"], "family");
     const leo = house.everyone[1];
     // One early in the week and one on its last day, so the three days run past the week's end.
-    await addJohns(house.id, [{ name: "Feed the fish", dueDow: 2 }, { name: "Tidy your room", dueDow: 7 }], WEEK);
+    await addJohns(house.id, [{ name: "Feed the fish", dueWeekday: 2 }, { name: "Tidy your room", dueWeekday: 7 }], WEEK);
     const weeks: Awaited<ReturnType<typeof tickedUnanswered>>[] = [];
     let week = WEEK;
     for (let n = 0; n < 6; n++) {

@@ -13,9 +13,9 @@ export async function raiseDispute(assignmentId: string, reason: string): Promis
   await callV1('raise_dispute', body.data);
 }
 
-/** Vote on a dispute: `uphold` true says it wasn't done. */
-export async function castVote(disputeId: string, uphold: boolean): Promise<void> {
-  await callV1('cast_vote', { disputeId, uphold });
+/** Vote on a dispute: `upholds` true says it wasn't done. */
+export async function castVote(disputeId: string, upholds: boolean): Promise<void> {
+  await callV1('cast_vote', { disputeId, upholds });
 }
 
 /**

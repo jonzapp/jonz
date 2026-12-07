@@ -153,7 +153,7 @@ describe("time away", () => {
     const week = weeksAgo(2);
     await addJohns(
       house.id,
-      ["Bins", "Hob", "Hoover", "Mop", "Shop", "Plants"].map((name) => ({ name, points: 2, dueDow: 7 as const, keepDay: true })),
+      ["Bins", "Hob", "Hoover", "Mop", "Shop", "Plants"].map((name) => ({ name, points: 2, dueWeekday: 7 as const, keepsDay: true })),
       week,
     );
     return { house, week, cal: house.everyone[2] };
@@ -207,7 +207,7 @@ describe("time away", () => {
     const dee = house.everyone[2];
     const down = await group(house, "Downstairs", [dee.userId]);
     const week = weeksAgo(1);
-    await addJohns(house.id, [{ name: "Downstairs bathroom", groupId: down, dueDow: 7 }, { name: "Kitchen" }], week);
+    await addJohns(house.id, [{ name: "Downstairs bathroom", groupId: down, dueWeekday: 7 }, { name: "Kitchen" }], week);
     await awayFor(house.id, dee.userId, week.startsOn, sunday(week));
     const { weekId } = await deal(house.id, week, new Date(week.startsAt.getTime() - 60_000));
     const { data } = await db.from("assignments").select("name").eq("week_id", weekId);
@@ -230,7 +230,7 @@ describe("time away", () => {
     const house = await makeHouse(["Ava", "Ben"]);
     const [ava, ben] = house.everyone;
     const week = nextWeek(thisWeek(), ZONE, 1);
-    await addJohns(house.id, [{ name: "Bathroom", dueDow: 3, dueTime: "20:00" }, { name: "Bins", dueDow: 5 }], week);
+    await addJohns(house.id, [{ name: "Bathroom", dueWeekday: 3, dueTime: "20:00" }, { name: "Bins", dueWeekday: 5 }], week);
     const { assignments } = await deal(house.id, week, rightNow());
     const bathroom = assignments.find((x) => x.name === "Bathroom")!;
     const bins = assignments.find((x) => x.name === "Bins")!;

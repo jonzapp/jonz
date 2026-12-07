@@ -33,7 +33,7 @@ async function gardenTidy(week = thisWeek(), now = rightNow()) {
 }
 
 async function crewOf(assignmentId: string) {
-  const { data } = await db.from("crew_members").select("user_id, helper, points").eq("assignment_id", assignmentId).order("user_id");
+  const { data } = await db.from("crew_members").select("user_id, is_helper, points").eq("assignment_id", assignmentId).order("user_id");
   return (data ?? []).map((c) => ({ ...c, points: Number(c.points) }));
 }
 
@@ -59,7 +59,7 @@ describe("dealing a John done together", () => {
   it("keeps on call one person", async () => {
     const house = await makeHouse();
     await expect(addJohns(house.id, [{ name: "Bins", onCall: {}, crew: 2 }], thisWeek())).rejects.toMatchObject({
-      message: expect.stringContaining("johns_crew_on_call"),
+      message: expect.stringContaining("johns_crew_count_on_call"),
     });
   });
 });
@@ -89,8 +89,8 @@ describe("the roll call", () => {
 
     // Both places' points, 8, shared by the two who did it; Cal came to help.
     const expected = [
-      { user_id: ticker.userId, helper: false, points: 4 },
-      { user_id: spare.userId, helper: true, points: 4 },
+      { user_id: ticker.userId, is_helper: false, points: 4 },
+      { user_id: spare.userId, is_helper: true, points: 4 },
     ].sort((a, b) => a.user_id.localeCompare(b.user_id));
     expect(await crewOf(first.id)).toEqual(expected);
 
@@ -117,8 +117,8 @@ describe("the roll call", () => {
     expectOk(await owner.db.rpc("roll_call", { p_assignment: bins.id, p_crew: [owner.userId, helper.userId] }));
     expect(await crewOf(bins.id)).toEqual(
       [
-        { user_id: owner.userId, helper: false, points: 1 },
-        { user_id: helper.userId, helper: true, points: 1 },
+        { user_id: owner.userId, is_helper: false, points: 1 },
+        { user_id: helper.userId, is_helper: true, points: 1 },
       ].sort((a, b) => a.user_id.localeCompare(b.user_id)),
     );
   });

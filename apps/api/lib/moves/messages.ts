@@ -108,7 +108,7 @@ export async function sendMessage(
   request: OwnerMessageRequest,
   out: MessageOutbox = messageOutbox(),
   until = Date.now() + 40_000,
-): Promise<{ refusal: Refusal } | { id: string; people: number; walls: number; sent: number }> {
+): Promise<{ refusal: Refusal } | { id: string; peopleCount: number; wallCount: number; sent: number }> {
   const test = request.audience === "test";
   const ways = test ? testWays(request) : request;
   const { data, error } = await caller.db.rpc("owner_send_message", {
@@ -122,7 +122,7 @@ export async function sendMessage(
     p_email: ways.email,
   });
   if (error || !data) return { refusal: error ?? { message: "not_found" } };
-  const sent = data as { id: string; people: number; walls: number };
+  const sent = data as { id: string; people_count: number; wall_count: number };
   const reached = await sendOutbox(out, { message: sent.id, until, test });
-  return { ...sent, sent: reached };
+  return { id: sent.id, peopleCount: sent.people_count, wallCount: sent.wall_count, sent: reached };
 }

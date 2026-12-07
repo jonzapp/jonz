@@ -75,7 +75,7 @@ describe("your account on /v1", () => {
 
   it("keeps your notification settings", async () => {
     expect((await call("me", "GET", "/v1/me/notifications")).json()).toBeNull();
-    const prefs = { reminders: true, checks: false, flags: true, deal: false, quietFrom: 22, quietUntil: 7, timezone: "Europe/London" };
+    const prefs = { wantsReminders: true, wantsChecks: false, wantsFlags: true, wantsDeal: false, quietFrom: 22, quietUntil: 7, timezone: "Europe/London" };
     expect((await call("me", "PATCH", "/v1/me/notifications", prefs)).statusCode).toBe(201);
     expect((await call("me", "GET", "/v1/me/notifications")).json()).toEqual(prefs);
     expect((await call("me", "PATCH", "/v1/me/notifications", { ...prefs, quietUntil: null })).json().title).toBe("invalid_input");

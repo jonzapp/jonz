@@ -17,7 +17,7 @@ describe("prefsOf", () => {
 
   it("reads a row", () => {
     expect(
-      prefsOf({ reminders: false, checks: true, flags: true, deal: false, quiet_from: 22, quiet_until: 7, timezone: LONDON }),
+      prefsOf({ wants_reminders: false, wants_checks: true, wants_flags: true, wants_deal: false, quiet_from: 22, quiet_until: 7, timezone: LONDON }),
     ).toEqual({ reminders: false, checks: true, flags: true, deal: false, quietFrom: 22, quietUntil: 7, timezone: LONDON });
   });
 });
@@ -75,7 +75,7 @@ describe("pushFor and reminderFor", () => {
 });
 
 describe("NotificationPrefsDraft", () => {
-  const base = { reminders: true, checks: true, flags: true, deal: true, timezone: LONDON };
+  const base = { wantsReminders: true, wantsChecks: true, wantsFlags: true, wantsDeal: true, timezone: LONDON };
 
   it("takes both quiet hours or neither", () => {
     expect(NotificationPrefsDraft.safeParse({ ...base, quietFrom: 22, quietUntil: 7 }).success).toBe(true);

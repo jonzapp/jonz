@@ -72,7 +72,7 @@ export function MessageForm({ beside = false, onSent }: { beside?: boolean; onSe
         toast.show(words('admin.messages.testToast'));
         return;
       }
-      toast.show(words('admin.messages.sentToast', { n: sent.people }));
+      toast.show(words('admin.messages.sentToast', { n: sent.peopleCount }));
       setForm((current) => ({ ...current, subject: '', body: '' }));
       setTried(false);
       onSent?.();

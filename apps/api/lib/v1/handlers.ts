@@ -215,7 +215,7 @@ const HANDLERS: Handlers = {
   },
 
   async cast_vote(ctx: HandlerContext) {
-    await none(castVote(callerOf(ctx), id(ctx, "disputeId"), ctx.input.uphold as boolean, ctx.now));
+    await none(castVote(callerOf(ctx), id(ctx, "disputeId"), ctx.input.upholds as boolean, ctx.now));
     return { ok: true };
   },
 

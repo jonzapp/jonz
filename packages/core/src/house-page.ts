@@ -26,8 +26,8 @@ export interface PageMember {
   name: string;
   role?: string;
   streak: number;
-  immunityTokens: number;
-  swapTokens: number;
+  immunityTokenCount: number;
+  swapTokenCount: number;
 }
 
 export type Named = Pick<PageMember, "userId" | "name">;

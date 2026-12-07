@@ -40,8 +40,8 @@ export const OwnerMessageResponse = z.object({
   ok: z.literal(true),
   id: z.string(),
   /** How many people it's for, and how many Walls it went on. */
-  people: z.number(),
-  walls: z.number(),
+  peopleCount: z.number(),
+  wallCount: z.number(),
   /** How many of the people were pushed or emailed before the answer; the clock sends the rest. */
   sent: z.number(),
 });

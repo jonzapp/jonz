@@ -85,7 +85,7 @@ describe("the John list", () => {
     name,
     points: 1,
     every_weeks: 1,
-    due_dow: 4,
+    due_weekday: 4,
     due_time: "20:00",
     anchor_week: weekIndex(week.startsOn),
   });

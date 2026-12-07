@@ -275,7 +275,7 @@ already due a day's grace (`graceDue`).
   preferences) or Classic (each John's order of turns), within the house's
   points budget each (`houses.deal_mode`, `deal_budget`; 0 is no limit).
   Everyone home is owed one John of their own; one a day; a John that keeps
-  its day (`johns.keep_day`) always goes out on it; a John that doesn't fit
+  its day (`johns.keeps_day`) always goes out on it; a John that doesn't fit
   waits its turn and is never skipped. Each week keeps what the next deal
   needs (`weeks.turns`, `waiting`) and the next two weeks as it would hand
   them out (`weeks.ahead`). Fair shares still split what is dealt.
@@ -319,7 +319,7 @@ already due a day's grace (`graceDue`).
   `covered`: the coverer earns its points, the assignee is treated as having
   missed it (no points, the missed forfeit, a broken streak), and that
   forfeit is paid to the coverer at month close instead of being shared.
-- **Shared Jonz** (`johns.crew`, `docs/specs/shared-jonz.md`): a John's
+- **Shared Jonz** (`johns.crew_count`, `docs/specs/shared-jonz.md`): a John's
   points are shared evenly by everyone who did it. A John done by 2 to 6
   (or everyone home) is dealt as one place each on one job
   (`assignments.job_id`) and ticked by a roll call (`roll_call`) that says
@@ -368,10 +368,10 @@ stamped once final); `away` (local first and last dates, inclusive) →
 `reactions`; `push_subscriptions` + `notification_prefs` (each person's
 kinds of push on or off, and quiet hours; no row is everything on). On-call Johns add `johns.kind`, `respond_hours` and
 `per_week`, `on_call` (who holds each one each week), and
-`assignments.flagged_at` and `flagged_by`. Shared Jonz add `johns.crew`,
+`assignments.flagged_at` and `flagged_by`. Shared Jonz add `johns.crew_count`,
 `assignments.job_id` and `absent_at`, `crew` (who did a John and each share)
 and `ledger.doers`. Steady weeks add `houses.deal_mode` and `deal_budget`,
-`johns.keep_day`, each member's `suits_days`, `best_time` and `rather`
+`johns.keeps_day`, each member's `suits_days`, `best_time` and `rather`
 (`save_prefs`), `assignments.planned_at` (`plan_john`), `weeks.turns`,
 `waiting` and `ahead`, and `swap_offers` (`offer_swap`, `answer_swap`).
 Moving on adds `members.moving_out_on` and `moved_on` (each move out, and

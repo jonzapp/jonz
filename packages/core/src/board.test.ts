@@ -49,7 +49,7 @@ describe("johnDef", () => {
         name: "Bins",
         points: 2,
         every_weeks: 2,
-        due_dow: 7,
+        due_weekday: 7,
         due_time: "21:00:00",
         needs_photo: true,
         group_id: null,
@@ -62,24 +62,24 @@ describe("johnDef", () => {
       everyMonths: null,
       weekOfMonth: null,
       anchorMonth: null,
-      dueDow: 7,
+      dueWeekday: 7,
       dueTime: "21:00",
       needsPhoto: true,
       groupId: null,
       when: "day",
       respondHours: 12,
       perWeek: 2,
-      crew: 1,
-      keepDay: false,
+      crewCount: 1,
+      keepsDay: false,
       payMinor: 0,
       minAge: null,
     });
   });
 
   it("reads a John that keeps its day, and never an on-call John", () => {
-    const row = { id: "j", name: "Bins", points: 1, every_weeks: 1, due_dow: 4, due_time: "20:00", needs_photo: false, group_id: null };
-    expect(johnDef({ ...row, keep_day: true }).keepDay).toBe(true);
-    expect(johnDef({ ...row, keep_day: true, kind: "on_call" }).keepDay).toBe(false);
+    const row = { id: "j", name: "Bins", points: 1, every_weeks: 1, due_weekday: 4, due_time: "20:00", needs_photo: false, group_id: null };
+    expect(johnDef({ ...row, keeps_day: true }).keepsDay).toBe(true);
+    expect(johnDef({ ...row, keeps_day: true, kind: "on_call" }).keepsDay).toBe(false);
   });
 
   it("reads a John that repeats in months, with the month it counts from", () => {
@@ -93,7 +93,7 @@ describe("johnDef", () => {
         week_of_month: 1,
         anchor_month: 24322,
         anchor_week: 2900,
-        due_dow: 6,
+        due_weekday: 6,
         due_time: "21:00:00",
         needs_photo: false,
         group_id: null,
@@ -107,7 +107,7 @@ describe("johnDef", () => {
       name: "Bins",
       points: 1,
       every_weeks: 1,
-      due_dow: 7,
+      due_weekday: 7,
       due_time: "21:00:00",
       needs_photo: false,
       group_id: null,
@@ -333,8 +333,8 @@ describe("buildWeekBoard", () => {
         reason: "Still filthy",
         closes_at: at(20),
         dispute_votes: [
-          { user_id: ME, uphold: true },
-          { user_id: "third", uphold: false },
+          { user_id: ME, upholds: true },
+          { user_id: "third", upholds: false },
         ],
       },
     ];
@@ -402,7 +402,7 @@ describe("todayView", () => {
           john("voted", { user_id: YOU, done_at: at(-1) }),
           john("mine", { done_at: at(-1) }),
         ],
-        [dispute("d1", "theirs", null), dispute("d2", "voted", [{ user_id: ME, uphold: false }]), dispute("d3", "mine", [])],
+        [dispute("d1", "theirs", null), dispute("d2", "voted", [{ user_id: ME, upholds: false }]), dispute("d3", "mine", [])],
       ),
       ME,
     );

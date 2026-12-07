@@ -312,21 +312,21 @@ export interface CantOptions {
 export function cantOptions(
   item: BoardItem,
   board: WeekBoard,
-  me: { userId: string; immunityTokens: number; swapTokens: number } | null,
+  me: { userId: string; immunityTokenCount: number; swapTokenCount: number } | null,
 ): CantOptions | null {
   if (!me || item.userId !== me.userId || !isOpen(item.status)) return null;
   // A flag stays with whoever was on call: only Johns due on a day trade,
   // and only ones not yet due, on both sides (use_swap, 20261129090000).
   const swapFor =
-    me.swapTokens > 0 && item.flaggedAt === null && item.status !== "overdue"
+    me.swapTokenCount > 0 && item.flaggedAt === null && item.status !== "overdue"
       ? board.items
           .filter((i) => i.userId !== me.userId && isOpen(i.status) && i.status !== "overdue" && i.flaggedAt === null)
           // Nobody ends up with two places in one Together John.
           .filter((i) => !(item.together ?? []).includes(i.userId) && !(i.together ?? []).includes(me.userId))
           .sort((a, b) => a.dueAt.getTime() - b.dueAt.getTime())
       : [];
-  if (me.immunityTokens <= 0 && swapFor.length === 0) return null;
-  return { immunity: Math.max(0, me.immunityTokens), swapFor };
+  if (me.immunityTokenCount <= 0 && swapFor.length === 0) return null;
+  return { immunity: Math.max(0, me.immunityTokenCount), swapFor };
 }
 
 /**
@@ -334,9 +334,9 @@ export function cantOptions(
  * hold one, and the swap has something to trade (cantOptions' rule: one of
  * your Johns still open, and a housemate's).
  */
-export function canSwap(board: WeekBoard, me: { userId: string; swapTokens: number } | null): boolean {
-  if (!me || me.swapTokens <= 0) return false;
-  const swapOnly = { userId: me.userId, swapTokens: me.swapTokens, immunityTokens: 0 };
+export function canSwap(board: WeekBoard, me: { userId: string; swapTokenCount: number } | null): boolean {
+  if (!me || me.swapTokenCount <= 0) return false;
+  const swapOnly = { userId: me.userId, swapTokenCount: me.swapTokenCount, immunityTokenCount: 0 };
   return board.items.some((item) => (cantOptions(item, board, swapOnly)?.swapFor.length ?? 0) > 0);
 }
 

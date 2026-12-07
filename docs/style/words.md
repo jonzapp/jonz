@@ -95,7 +95,7 @@ page. (Free and House Pass, 11 Nov)
 
 The Jonz words (glossary, 2026-10-29). Say the word in the middle column;
 the last column lists names the app used to use, which are gone. Code and
-database names keep their old words (`immunity_tokens`, `swap_tokens`, the
+database names keep their old words (`immunity_token_count`, `swap_token_count`, the
 `excused` outcome, the Wall's event kinds): only what people read changes.
 `packages/core/src/words.test.ts` fails the build if a retired word comes
 back into the shared copy.

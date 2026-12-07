@@ -14,7 +14,7 @@ import type { SteadyAheadWeek } from "./steady-deal";
 import type { DealMode } from "./domain";
 
 /** A John on the list, with its kind's name when the page has the house's kinds. */
-type WeekJohn = Pick<JohnDef, "id" | "name" | "points" | "when" | "crew"> & { kindName?: string | null };
+type WeekJohn = Pick<JohnDef, "id" | "name" | "points" | "when" | "crewCount"> & { kindName?: string | null };
 
 export interface WaitingRow {
   johnId: string;
@@ -98,7 +98,7 @@ export function turnRows(
 ): TurnRow[] {
   const rows: { k: number; row: TurnRow }[] = [];
   for (const j of list) {
-    if (j.when === "on_call" || j.crew !== 1 || outNow.has(j.id) || state.waiting[j.id]) continue;
+    if (j.when === "on_call" || j.crewCount !== 1 || outNow.has(j.id) || state.waiting[j.id]) continue;
     const turn = firstTurn(state.ahead, j.id);
     if (!turn) continue;
     const userId = turn.userIds[0];

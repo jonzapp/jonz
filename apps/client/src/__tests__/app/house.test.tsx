@@ -125,7 +125,7 @@ beforeEach(() => {
   jest.clearAllMocks();
   // The narrowest phone unless a test says otherwise.
   (useWindowDimensions as jest.Mock).mockReturnValue({ width: 360, height: 780, scale: 2, fontScale: 1 });
-  const members = snapshot().members.map((m) => (m.userId === 'sam' ? { ...m, streak: 5, swapTokens: 1 } : m));
+  const members = snapshot().members.map((m) => (m.userId === 'sam' ? { ...m, streak: 5, swapTokenCount: 1 } : m));
   (loadHouse as jest.Mock).mockResolvedValue(
     snapshot({
       members,

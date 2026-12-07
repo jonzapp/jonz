@@ -7,18 +7,18 @@ import type { Words } from "./words-for";
 export const STARTER_KINDS = ["flat_share", "couple", "family"] as const;
 export type StarterKind = (typeof STARTER_KINDS)[number];
 
-type Starter = [name: string, preset: Category | null, points: number, everyWeeks: number, dueDow: IsoDow, dueTime: string, extra?: Partial<DraftedJohn>];
+type Starter = [name: string, preset: Category | null, points: number, everyWeeks: number, dueWeekday: IsoDow, dueTime: string, extra?: Partial<DraftedJohn>];
 
 /** A starter John: a drafted John with the starting kind it goes in (the house's kind that began as it), or null for No kind. */
 type StarterJohn = Omit<DraftedJohn, "kind"> & { preset: Category | null };
 
 function starter(rows: readonly Starter[]): StarterJohn[] {
-  return rows.map(([name, preset, points, everyWeeks, dueDow, dueTime, extra]) => ({
+  return rows.map(([name, preset, points, everyWeeks, dueWeekday, dueTime, extra]) => ({
     name,
     preset,
     points,
     everyWeeks,
-    dueDow,
+    dueWeekday,
     everyMonths: null,
     weekOfMonth: null,
     dueTime,
@@ -26,7 +26,7 @@ function starter(rows: readonly Starter[]): StarterJohn[] {
     when: "day",
     respondHours: 12,
     perWeek: 2,
-    crew: 1,
+    crewCount: 1,
     group: null,
     why: "",
     ...extra,

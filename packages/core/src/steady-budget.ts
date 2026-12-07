@@ -23,8 +23,8 @@ const MOST_SLIP = 3;
 
 export type BudgetJohn = Pick<
   JohnDef,
-  "id" | "points" | "everyWeeks" | "everyMonths" | "weekOfMonth" | "dueDow" | "when" | "perWeek" | "crew" | "groupId"
-> & { keepDay?: boolean };
+  "id" | "points" | "everyWeeks" | "everyMonths" | "weekOfMonth" | "dueWeekday" | "when" | "perWeek" | "crewCount" | "groupId"
+> & { keepsDay?: boolean };
 
 /** How often each John came round in the run, in weeks between turns (Infinity: never). */
 export function comesRound(
@@ -43,11 +43,11 @@ export function comesRound(
       return {
         name: j.id,
         pts: j.when === "on_call" ? j.points * j.perWeek : j.points,
-        day: j.dueDow,
+        day: j.dueWeekday,
         sched: j.everyMonths ? { months: j.everyMonths, nth: j.weekOfMonth ?? 1 } : { every: j.everyWeeks },
         ...(j.when === "on_call" ? { onCall: true } : {}),
-        ...(j.keepDay && j.when !== "on_call" ? { fixed: true } : {}),
-        ...(j.when !== "on_call" && j.crew !== 1 ? { crew: j.crew } : {}),
+        ...(j.keepsDay && j.when !== "on_call" ? { fixed: true } : {}),
+        ...(j.when !== "on_call" && j.crewCount !== 1 ? { crew: j.crewCount } : {}),
         ...(group?.length ? { group } : {}),
       };
     }),

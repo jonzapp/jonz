@@ -66,13 +66,13 @@ The one rule: **a John's points are shared evenly by everyone who did it.**
 ## Inputs and outputs
 
 - Migration `20261102090000_shared_jonz.sql`, additive:
-  - `johns.crew` (1 to 6, or 0 for everyone home; 1 on call:
-    `johns_crew_on_call`).
+  - `johns.crew_count` (1 to 6, or 0 for everyone home; 1 on call:
+    `johns_crew_count_on_call`).
   - `assignments.job_id` (places of one job; unique per person:
     `assignments_one_place_each`) and `absent_at` (left off a roll call;
     never with a tick, a cover or an excuse: `assignments_absent_shape`).
   - `crew` (`job_id`, `user_id`, `assignment_id` of the place it was ticked
-    from, `house_id`, `helper`, `points`): who did a John and what each
+    from, `house_id`, `is_helper`, `points`): who did a John and what each
     earned. Members read their house's; only the functions write.
   - `ledger.doers`: who a left-off place's forfeit goes to at month close.
   - `roll_call(p_assignment, p_crew uuid[], p_photo_path)` answers how many

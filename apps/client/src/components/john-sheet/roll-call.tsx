@@ -179,7 +179,7 @@ export function CrewPart({ item, context }: { item: BoardItem; context: JohnShee
             key={c.userId}
             leading={avatar(c.userId)}
             title={name(c.userId)}
-            meta={c.helper ? words('john.crew.helped') : undefined}
+            meta={c.isHelper ? words('john.crew.helped') : undefined}
             trailing={shareLabel(c.points, words)}
             testID="crew-member"
           />

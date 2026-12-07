@@ -10,7 +10,7 @@ beforeEach(() => jest.clearAllMocks());
 
 it('reads what was sent a page at a time on /v1', async () => {
   call.mockResolvedValue({
-    data: [{ id: 'm1', sentAt: '2026-11-01T00:00:00Z', audience: 'house', toName: 'Elm', subject: 'Hi', body: 'Hello', byPush: true, byWall: false, byEmail: true, people: 3, walls: 0, waiting: 1 }],
+    data: [{ id: 'm1', sentAt: '2026-11-01T00:00:00Z', audience: 'house', toName: 'Elm', subject: 'Hi', body: 'Hello', byPush: true, byWall: false, byEmail: true, peopleCount: 3, wallCount: 0, waiting: 1 }],
     hasMore: true,
     startingAfter: 'next',
   });

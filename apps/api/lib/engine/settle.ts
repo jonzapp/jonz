@@ -17,7 +17,7 @@ export async function decideDisputes(db: Db, house: HouseRow, members: readonly 
   );
   if (open.length === 0) return 0;
   const votes = must(
-    await db.from("dispute_votes").select("dispute_id, user_id, uphold").in("dispute_id", open.map((d) => d.id)),
+    await db.from("dispute_votes").select("dispute_id, user_id, upholds").in("dispute_id", open.map((d) => d.id)),
     "votes",
   );
   let decided = 0;
@@ -31,8 +31,8 @@ export async function decideDisputes(db: Db, house: HouseRow, members: readonly 
     const result = verdict(
       {
         eligible,
-        uphold: mine.filter((v) => v.uphold).length,
-        reject: mine.filter((v) => !v.uphold).length,
+        uphold: mine.filter((v) => v.upholds).length,
+        reject: mine.filter((v) => !v.upholds).length,
         closesAt: new Date(d.closes_at),
       },
       now,

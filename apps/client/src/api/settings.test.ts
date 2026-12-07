@@ -61,15 +61,15 @@ describe('loadJohnList', () => {
           weekOfMonth: null,
           anchorMonth: null,
           anchorWeek: 2900,
-          dueDow: 7,
+          dueWeekday: 7,
           dueTime: '21:00:00',
           needsPhoto: false,
           groupId: 'g1',
           kind: 'day',
           respondHours: 12,
           perWeek: 2,
-          crew: 1,
-          keepDay: false,
+          crewCount: 1,
+          keepsDay: false,
           payMinor: 0,
           minAge: null,
         },
@@ -92,15 +92,15 @@ describe('loadJohnList', () => {
           weekOfMonth: null,
           anchorMonth: null,
           anchorWeek: 2900,
-          dueDow: 7,
+          dueWeekday: 7,
           dueTime: '21:00',
           needsPhoto: false,
           groupId: 'g1',
           when: 'day',
           respondHours: 12,
           perWeek: 2,
-          crew: 1,
-          keepDay: false,
+          crewCount: 1,
+          keepsDay: false,
           payMinor: 0,
           minAge: null,
         },
@@ -128,34 +128,34 @@ describe('saveJohn', () => {
       everyMonths: null,
       weekOfMonth: null,
       anchorMonth: null,
-      dueDow: 7,
+      dueWeekday: 7,
       dueTime: '18:30',
       needsPhoto: false,
       groupId: null,
       when: 'day',
       respondHours: 12,
       perWeek: 2,
-      crew: 1,
-      keepDay: false,
+      crewCount: 1,
+      keepsDay: false,
       payMinor: 0,
       minAge: null,
     });
   });
 
   it('writes an on-call John as one person on no kept day', async () => {
-    await saveJohn(H1, RULES, { ...NEW_JOHN, name: 'Bins', when: 'on_call', respondHours: 8, perWeek: 3, crew: 3, keepDay: true }, NOW);
-    expect(lastInput('add_john')).toMatchObject({ when: 'on_call', respondHours: 8, perWeek: 3, crew: 1, keepDay: false });
+    await saveJohn(H1, RULES, { ...NEW_JOHN, name: 'Bins', when: 'on_call', respondHours: 8, perWeek: 3, crewCount: 3, keepsDay: true }, NOW);
+    expect(lastInput('add_john')).toMatchObject({ when: 'on_call', respondHours: 8, perWeek: 3, crewCount: 1, keepsDay: false });
   });
 
   it('starts a John that repeats in months in the first month it lands from next week', async () => {
     // Every 3 months on the first Saturday: next week is 26 Oct, so the first is Sat 7 Nov.
-    await saveJohn(H1, RULES, { ...NEW_JOHN, name: 'Fridge', everyWeeks: 4, everyMonths: 3, weekOfMonth: 1, dueDow: 6 }, NOW);
+    await saveJohn(H1, RULES, { ...NEW_JOHN, name: 'Fridge', everyWeeks: 4, everyMonths: 3, weekOfMonth: 1, dueWeekday: 6 }, NOW);
     expect(lastInput('add_john')).toMatchObject({ everyWeeks: 1, everyMonths: 3, weekOfMonth: 1, anchorMonth: 2026 * 12 + 10 });
   });
 
   it('changes a John by its id, keeping its month and never its week', async () => {
     const id = crypto.randomUUID();
-    const fridge = { ...NEW_JOHN, id, name: 'Fridge', everyMonths: 3, weekOfMonth: 1, anchorMonth: 2026 * 12 + 11, anchorWeek: 2800, dueDow: 6 as const };
+    const fridge = { ...NEW_JOHN, id, name: 'Fridge', everyMonths: 3, weekOfMonth: 1, anchorMonth: 2026 * 12 + 11, anchorWeek: 2800, dueWeekday: 6 as const };
     await saveJohn(H1, RULES, fridge, NOW);
     expect(lastInput('change_john')).toMatchObject({ johnId: id, everyMonths: 3, weekOfMonth: 1, anchorMonth: 2026 * 12 + 11 });
     expect(lastInput('change_john')).not.toHaveProperty('anchorWeek');

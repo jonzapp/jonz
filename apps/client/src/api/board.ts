@@ -32,8 +32,8 @@ export interface Housemate {
   photo: string | null;
   role: 'admin' | 'member';
   streak: number;
-  immunityTokens: number;
-  swapTokens: number;
+  immunityTokenCount: number;
+  swapTokenCount: number;
   /** Days that suit them, their best time and the Johns they'd rather do or not (House, You, Preferences). */
   prefs: MyPrefs;
   /** The day they move out (the house's local date), once they've said. */
@@ -79,7 +79,7 @@ export interface HouseSnapshot {
 }
 
 /** A crew as core reads it. */
-const crewRows = (crew: readonly { userId: string; helper: boolean; points: number }[]) => crew.map((c) => ({ user_id: c.userId, helper: c.helper, points: c.points }));
+const crewRows = (crew: readonly { userId: string; isHelper: boolean; points: number }[]) => crew.map((c) => ({ user_id: c.userId, is_helper: c.isHelper, points: c.points }));
 
 /** One read of a house on /v1: its rules and people, and this week's Johns and disputes. */
 export async function loadHouse(houseId: string, _now: Date): Promise<HouseSnapshot> {
@@ -107,8 +107,8 @@ export async function loadHouse(houseId: string, _now: Date): Promise<HouseSnaps
       photo: m.photo,
       role: m.role as Housemate['role'],
       streak: m.streak,
-      immunityTokens: m.immunityTokens,
-      swapTokens: m.swapTokens,
+      immunityTokenCount: m.immunityTokenCount,
+      swapTokenCount: m.swapTokenCount,
       prefs: myPrefsOf({ suits_days: m.suitsDays, best_time: m.bestTime, rather: m.rather }),
       movingOutOn: m.movingOutOn,
       signsIn: m.signsIn ?? true,
@@ -128,7 +128,7 @@ export async function loadHouse(houseId: string, _now: Date): Promise<HouseSnaps
       reason: d.reason,
       closes_at: d.closesAt,
       photo_path: d.photoPath,
-      dispute_votes: d.votes.map((v) => ({ user_id: v.userId, uphold: v.uphold })),
+      dispute_votes: d.votes.map((v) => ({ user_id: v.userId, upholds: v.upholds })),
     })),
     onCall: today.onCall.map((o) => ({
       john_id: o.johnId,

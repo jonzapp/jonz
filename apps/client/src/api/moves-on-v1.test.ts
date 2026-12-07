@@ -27,7 +27,7 @@ it('reads History with each move’s details in their own names', async () => {
       doneBy: 'ava',
       subjectUserId: null,
       assignmentId: null,
-      ref: null,
+      targetId: null,
       data: { startsOn: '2026-11-01', endsOn: '2026-11-03' },
       createdAt: '2026-10-30T10:00:00Z',
       undoneAt: null,
@@ -81,7 +81,7 @@ it('reads a connected app’s request as the approval page shows it', async () =
 });
 
 it('reads and saves your notification settings', async () => {
-  call.mockResolvedValue({ reminders: true, checks: false, flags: true, deal: true, quietFrom: 22, quietUntil: 7, timezone: 'Europe/London' });
+  call.mockResolvedValue({ wantsReminders: true, wantsChecks: false, wantsFlags: true, wantsDeal: true, quietFrom: 22, quietUntil: 7, timezone: 'Europe/London' });
   await expect(loadPrefs('u1')).resolves.toMatchObject({ checks: false, quietFrom: 22, quietUntil: 7 });
   call.mockResolvedValue(null);
   await savePrefs('u1', { reminders: true, checks: true, flags: true, deal: true, quietFrom: null, quietUntil: null, timezone: null });
@@ -101,13 +101,13 @@ it('reads pocket money and the track record as core sums them', async () => {
     away: [],
     shares: [{ weekId: 'w1', userId: 'ava', share: 2 }],
     assignments: [{ id: 'a1', weekId: 'w1', userId: 'ava', name: 'Bins', points: 2, dueAt: '2026-10-20T19:00:00Z', doneAt: null, outcome: null, excused: false, coveredBy: null, changedBy: null, jobId: null, absentAt: null }],
-    crew: [{ jobId: 'j1', assignmentId: 'a1', userId: 'ava', helper: false, points: 2 }],
+    crew: [{ jobId: 'j1', assignmentId: 'a1', userId: 'ava', isHelper: false, points: 2 }],
   });
   const record = await loadRecord('h1');
   expect(record.weeks[0]).toEqual({ id: 'w1', starts_on: '2026-10-19', starts_at: '2026-10-18T23:00:00Z', ends_at: '2026-10-25T23:00:00Z', skipped_at: null });
   expect(record.shares).toEqual([{ week_id: 'w1', user_id: 'ava', share: 2 }]);
   expect(record.johns[0]).toMatchObject({ week_id: 'w1', user_id: 'ava', due_at: '2026-10-20T19:00:00Z', covered_by: null });
-  expect(record.crew?.[0]).toEqual({ job_id: 'j1', assignment_id: 'a1', user_id: 'ava', helper: false, points: 2 });
+  expect(record.crew?.[0]).toEqual({ job_id: 'j1', assignment_id: 'a1', user_id: 'ava', is_helper: false, points: 2 });
 });
 
 it('lists, keeps and updates your Ask Jonz chats', async () => {
