@@ -39,14 +39,17 @@ export function recordBoard(
       needs_photo: false,
       due_at: j.due_at,
       original_due_at: null,
-      group_name: null,
+      group_name: j.group_name ?? null,
       done_at: j.done_at,
-      photo_path: null,
+      photo_path: j.photo_path ?? null,
       outcome: j.outcome as AssignmentRow["outcome"],
       excused: j.excused,
       covered_by: j.covered_by,
       job_id: j.job_id ?? null,
       absent_at: j.absent_at ?? null,
+      // Said as this week's are: done for its holder, or done early as its next turn.
+      claimed: j.claimed,
+      done_early: j.done_early,
       // A roll call sits on the place it was ticked from.
       crew: crew.filter((c) => c.assignment_id === j.id).map(({ user_id, is_helper, points }) => ({ user_id, is_helper, points })),
     }));

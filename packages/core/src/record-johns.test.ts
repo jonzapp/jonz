@@ -68,6 +68,24 @@ describe("recordBoard", () => {
     ]);
   });
 
+  it("says what the record read of each: its photo, its group, and a claim or an early turn", () => {
+    const board = recordBoard(
+      input([
+        john("claimed", LAST, { user_id: "sam", done_at: day(LAST, 0.5), covered_by: "jo", claimed: true, photo_path: "h/claimed/p.jpg", group_name: "Upstairs" }),
+        john("early", LAST, { done_at: day(LAST, 0.5), done_early: true }),
+        john("plain", LAST, { done_at: day(LAST, 0.5) }),
+      ]),
+      LAST,
+      VIEWER,
+    );
+    const byId = new Map(board.items.map((i) => [i.id, i]));
+    expect(byId.get("claimed")).toMatchObject({ claimed: true, photoPath: "h/claimed/p.jpg", groupName: "Upstairs" });
+    expect(byId.get("early")?.doneEarly).toBe(true);
+    expect(byId.get("plain")).toMatchObject({ photoPath: null, groupName: null });
+    expect(byId.get("plain")?.claimed).toBeFalsy();
+    expect(byId.get("plain")?.doneEarly).toBeFalsy();
+  });
+
   it("has no Johns for a week with none", () => {
     expect(recordBoard(input([]), LAST, VIEWER).items).toEqual([]);
   });

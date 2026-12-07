@@ -32,6 +32,8 @@ export interface WallScene {
   statusOf?: (assignmentId: string) => LiveStatus | undefined;
   /** Who has each of this week's Johns now and when it's due, by assignment id: a flag that passed on names them. */
   heldBy?: (assignmentId: string) => { userId: string; dueAt: Date } | undefined;
+  /** An earlier week's John the reader can open, by assignment id (the Track record's): its post opens it, whatever its week. Wording still goes by the event. */
+  opens?: (assignmentId: string) => boolean;
   /** When the house last struck out a tick on each John, by assignment id (`struckAt`), for older weeks. */
   struck?: ReadonlyMap<string, Date>;
   /** The time as a clock ("14:10"), for the Wall's days; otherwise how long ago ("3h"), for House. */

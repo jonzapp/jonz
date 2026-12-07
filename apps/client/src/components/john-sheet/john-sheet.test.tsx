@@ -13,7 +13,7 @@ import { pickPhoto } from '@/api/photos';
 import { applyReset, previewReset } from '@/api/resets';
 import { loadWall, setReaction, signPhoto } from '@/api/wall';
 import { ToastProvider } from '@/components/toast';
-import { houseKey, stakeKey } from '@/hooks/keys';
+import { houseKey, recordKey, stakeKey } from '@/hooks/keys';
 import { assignment, snapshot } from '@/testing/house';
 import { measureAt, measureNowhere } from '@/testing/layout';
 import { testQueryClient } from '@/testing/query';
@@ -51,7 +51,7 @@ const HOUR = 3_600_000;
 const MEGAN: Housemate = { userId: 'megan', name: 'Megan', photo: null, role: 'member', streak: 0, immunityTokenCount: 0, swapTokenCount: 0, prefs: { days: [], bestTime: null, rather: {} } };
 
 /** Where the sheet is opened from, and what for. */
-const OPENERS: [string, JohnSheetFocus?, string?][] = [['a1'], ['a3'], ['a4'], ['a5'], ['gone'], ['a1', 'swap'], ['a1', 'cant'], ['a4', 'dispute'], ['a4', undefined, 'e1']];
+const OPENERS: [string, JohnSheetFocus?, string?][] = [['a1'], ['a3'], ['a4'], ['a5'], ['gone'], ['old'], ['a1', 'swap'], ['a1', 'cant'], ['a4', 'dispute'], ['a4', undefined, 'e1']];
 
 /** Somewhere in the house: buttons that open the sheet on a John, and put it away. */
 function Opener() {
@@ -848,6 +848,39 @@ describe("a John's History", () => {
     expect(lines).toHaveLength(1);
     expect(lines[0]).toHaveTextContent(/^You ticked Bins out/);
     expect(within(body).getByText(words('john.why.early'))).toBeOnTheScreen();
+  });
+});
+
+describe("an earlier week's John", () => {
+  // Last week, from the Track record's rows: Sam mopped the hall, with a photo.
+  const record = {
+    weeks: [{ id: 'w0', starts_on: '2026-11-02', starts_at: at(-216), ends_at: at(-48) }],
+    shares: [],
+    johns: [{ id: 'old', week_id: 'w0', user_id: 'sam', name: 'Mop the hall', points: 2, due_at: at(-120), done_at: at(-121), outcome: 'done', excused: false, covered_by: null, photo_path: 'h1/old/p.jpg' }],
+    crew: [],
+    away: [],
+  };
+
+  it('says it was dealt when its own week began, and shows its photo', async () => {
+    (loadHistory as jest.Mock).mockResolvedValue(
+      historyItems([
+        {
+          id: 'm1', kind: 'tick', done_by: 'sam', subject_user_id: 'sam', assignment_id: 'old', target_id: null,
+          data: { name: 'Mop the hall' }, created_at: at(-121), undone_at: null, undone_by: null, reach: 'own',
+        },
+      ]),
+    );
+    (signPhoto as jest.Mock).mockResolvedValue('https://signed/old');
+    const client = await show();
+    await act(async () => {
+      client.setQueryData(recordKey('h1'), record);
+    });
+    const body = await openOn('Open old');
+    expect(within(body).getByTestId('john-sheet-name')).toHaveTextContent('Mop the hall');
+    const lines = within(await within(body).findByTestId('john-history')).getAllByTestId('john-history-line');
+    expect(lines).toHaveLength(2);
+    expect(lines[1]).toHaveTextContent(/^Dealt to Sam.*Mon 2 Nov$/);
+    await waitFor(() => expect(signPhoto).toHaveBeenCalledWith('h1/old/p.jpg'));
   });
 });
 

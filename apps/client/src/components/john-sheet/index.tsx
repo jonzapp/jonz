@@ -1,4 +1,4 @@
-import { hasPass, readUndealtId, recordBoard, rulesAsStaked, undealtItem, type BoardItem, type StakeView } from '@app/core';
+import { hasPass, readUndealtId, recordBoard, rulesAsStaked, undealtItem, type BoardItem, type StakeView, type WeekBoard } from '@app/core';
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
 
 import type { RecordRows } from '@/api/record';
@@ -40,17 +40,21 @@ export function useJohnSheetIfAny(): JohnSheetApi | null {
 }
 
 /**
- * A John from an earlier week, as the Track record lists it: from the
- * record already read (the cache alone, so the sheet never reads the whole
- * record itself), built as the board builds this week's. Null when it isn't there.
+ * A John from an earlier week, as the Track record lists it, with its own
+ * week's board (when that week began, the places of a John done together):
+ * from the record already read (the cache alone, so the sheet never reads
+ * the whole record itself), built as the board builds this week's. Null
+ * when it isn't there.
  */
-function pastJohn(record: RecordRows | undefined, id: string, view: HouseView): BoardItem | null {
+function pastJohn(record: RecordRows | undefined, id: string, view: HouseView): { item: BoardItem; board: WeekBoard } | null {
   const john = record?.johns.find((j) => j.id === id);
   const week = john && record?.weeks.find((w) => w.id === john.week_id);
   if (!record || !week) return null;
   const input = { ...record, memberIds: view.snapshot.members.map((m) => m.userId), now: view.now };
   const board = recordBoard(input, week, { userId: view.me?.userId ?? '', disputeHours: view.snapshot.rules.disputeHours });
-  return board.items.find((i) => i.id === id) ?? null;
+  const item = board.items.find((i) => i.id === id);
+  // Whether photos are open is the house's now, not the week's.
+  return item ? { item, board: { ...board, photos: view.board.photos } } : null;
 }
 
 /**
@@ -93,7 +97,9 @@ export function JohnSheetProvider({ houseId, userId, children }: { houseId: stri
   const api = useMemo(() => ({ open, close }), [open, close]);
 
   const undealt = shown && view ? undealtJohn(shown.id, view, { record, list }) : null;
-  const item = shown && view ? (undealt?.item ?? view.board.items.find((i) => i.id === shown.id) ?? pastJohn(record, shown.id, view)) : null;
+  const live = shown && view && !undealt ? view.board.items.find((i) => i.id === shown.id) : undefined;
+  const past = shown && view && !undealt && !live ? pastJohn(record, shown.id, view) : null;
+  const item = shown && view ? (undealt?.item ?? live ?? past?.item ?? null) : null;
   // Asked for a John the board doesn't have (any more, after a re-deal):
   // put the sheet away, so it stays shut should that id come back. (Set
   // while rendering, as React suggests for state that follows other state.)
@@ -112,7 +118,7 @@ export function JohnSheetProvider({ houseId, userId, children }: { houseId: stri
       nameOf: (id) => members.find((m) => m.userId === id)?.name ?? words('common.shell.formerHousemate'),
       members,
       me: view.me,
-      board: view.board,
+      board: past?.board ?? view.board,
       stake,
       focus: shown.focus,
       post: shown.post,

@@ -20,6 +20,7 @@ import { useUndoable } from '@/hooks/use-undoable';
 import { UndoMove } from '@/components/undo-move';
 import { useHouse } from '@/hooks/use-house';
 import { useMembership } from '@/hooks/use-membership';
+import { useRecord } from '@/hooks/use-record';
 import { usePull } from '@/hooks/use-refresh';
 import { useReact, useWallFeed, wallPages } from '@/hooks/use-wall';
 import { Waiting } from '@/components/waiting';
@@ -32,8 +33,9 @@ import { useShownZone } from '@/hooks/use-shown-zone';
  * latest first, with a day's ticks made on time folded into one row at its
  * foot, several misses or late ticks by one person in a row folded into one,
  * photo receipts under their ticks, and older days on request. A row about
- * this week's John opens it in the John sheet; any other opens the event in
- * full, with Undo while the move it records can still be undone (History's
+ * a John opens it in the John sheet, whatever its week (an earlier week's
+ * once the Track record's rows are read, which the sheet builds it from);
+ * any other opens the event in full, with Undo while the move it records can still be undone (History's
  * job, once a list of its own). Holding a row down shows it with all four
  * reactions. Older days load as you scroll, under the foot every long list has.
  */
@@ -47,6 +49,7 @@ function WallFor({ houseId, userId }: { houseId: string; userId: string }) {
   const { query, view } = useHouse(houseId, userId);
   const words = useWords(view?.snapshot.house.kind);
   const feed = useWallFeed(houseId, userId);
+  const record = useRecord(houseId);
   const johnSheet = useJohnSheet();
   const { react, problem, problemAt, clear } = useReact(houseId, userId);
   const undoable = useUndoable(houseId);
@@ -56,7 +59,7 @@ function WallFor({ houseId, userId }: { houseId: string; userId: string }) {
   const { events, photos } = wallPages(feed.data?.pages ?? []);
   // Times and days on your own clock.
   const zone = useShownZone();
-  const scene = view ? wallScene(view, { userId, events, words, zone, clock: true }) : null;
+  const scene = view ? wallScene(view, { userId, events, words, zone, clock: true, record: record.data }) : null;
   const rows = scene ? events.map((e) => wallFeedRow(e, scene, words)) : [];
   const openRow = open ? rows.find((r) => r.id === open) : undefined;
   if (open && feed.data && scene && !openRow) setOpen(null);

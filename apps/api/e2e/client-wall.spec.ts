@@ -116,3 +116,53 @@ test("an admin undoes a housemate's tick from the John sheet its Wall post opens
   await expect.poll(async () => (await admin().from("assignments").select("done_at").eq("id", bens.id).single()).data?.done_at).toBeNull();
   await expect(wall.getByTestId("john-undo")).toHaveCount(0);
 });
+
+test("a post about last week's John still opens its John sheet", async ({ browser }) => {
+  const contexts: Record<string, BrowserContext> = { ava: await browser.newContext(), ben: await browser.newContext() };
+  const { userId, houseId, housemateIds, weekId } = await dealtHouseInClient(
+    contexts.ava,
+    "Ava Past",
+    "Flat 32",
+    [{ name: "Clean the oven", preset: "kitchen" }, { name: "Mop the hall" }],
+    [{ context: contexts.ben, name: "Ben Past" }],
+  );
+  made.push(userId, ...housemateIds);
+  const db = admin();
+  const { data: dealt } = await db.from("assignments").select("id, name, user_id").eq("house_id", houseId);
+  const bens = dealt!.find((a) => a.user_id === housemateIds[0])!;
+
+  // Ben ticks his John.
+  const benPage = await contexts.ben.newPage();
+  await benPage.goto("/today");
+  await benPage.getByTestId("today-screen").getByTestId("next-up").getByRole("button", { name: words("john.row.markDone"), exact: true }).click();
+  await expect.poll(async () => (await db.from("assignments").select("done_at").eq("id", bens.id).single()).data?.done_at).not.toBeNull();
+
+  // A week on: everything that happened moves back seven days, so opening the house deals a new week.
+  const DAY = 86_400_000;
+  const back = (iso: string) => new Date(Date.parse(iso) - 7 * DAY).toISOString();
+  const { data: wk } = await db.from("weeks").select("starts_on, starts_at, ends_at").eq("id", weekId).single();
+  await db
+    .from("weeks")
+    .update({ starts_on: back(`${wk!.starts_on}T00:00:00Z`).slice(0, 10), starts_at: back(wk!.starts_at), ends_at: back(wk!.ends_at) })
+    .eq("id", weekId);
+  const { data: rows } = await db.from("assignments").select("id, due_at, done_at").eq("week_id", weekId);
+  for (const r of rows!) await db.from("assignments").update({ due_at: back(r.due_at), done_at: r.done_at && back(r.done_at) }).eq("id", r.id);
+  const { data: posts } = await db.from("events").select("id, created_at").eq("house_id", houseId);
+  for (const p of posts!) await db.from("events").update({ created_at: back(p.created_at) }).eq("id", p.id);
+  await db.from("members").update({ joined_at: back(back(wk!.starts_at)) }).eq("house_id", houseId);
+  // (The house was caught up a moment ago: let the next page catch it up again.)
+  await db.from("houses").update({ ticked_at: null }).eq("id", houseId);
+
+  // Ava opens the Wall, which deals this week; Ben's John is now last week's, off the board.
+  const wall = await contexts.ava.newPage();
+  await wall.goto("/house/wall");
+  await expect.poll(async () => (await db.from("weeks").select("id").eq("house_id", houseId)).data?.length, { timeout: 30_000 }).toBe(2);
+  // Once the Track record is read, his post opens his John, not the post.
+  const read = wall.waitForResponse((r) => /\/v1\/houses\/[^/]+\/record$/.test(r.url()) && r.ok());
+  await wall.reload();
+  await read;
+  const post = wall.getByTestId("wall-screen").getByTestId("wall-event").filter({ hasText: words("wall.feed.ticked", { who: "Ben", john: bens.name }) });
+  await post.getByRole("button", { name: new RegExp(`^Ben ticked ${bens.name}`) }).click();
+  await expect(wall.getByTestId("john-sheet-name").filter({ visible: true })).toHaveText(bens.name);
+  await expect(wall.getByTestId("wall-sheet")).toHaveCount(0);
+});

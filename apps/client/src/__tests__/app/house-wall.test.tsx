@@ -5,6 +5,7 @@ import { useWindowDimensions } from 'react-native';
 import { loadHouse } from '@/api/board';
 import { loadHistory } from '@/api/history';
 import { catchUp } from '@/api/house';
+import { loadRecord } from '@/api/record';
 import { loadWall, setReaction } from '@/api/wall';
 import WallScreen from '@/app/(house)/house/wall';
 import { snapshot } from '@/testing/house';
@@ -16,6 +17,8 @@ const words = wordsFor('en', 'housemates');
 jest.mock('@/api/board', () => ({ loadHouse: jest.fn() }));
 jest.mock('@/api/house', () => ({ catchUp: jest.fn() }));
 jest.mock('@/api/wall', () => ({ loadWall: jest.fn(), setReaction: jest.fn() }));
+// The Track record's rows: which earlier weeks' Johns a post can open.
+jest.mock('@/api/record', () => ({ loadRecord: jest.fn() }));
 // What can still be undone, for a post's sheet (house-undo.test.tsx).
 jest.mock('@/api/history', () => ({ loadHistory: jest.fn(), undoAction: jest.fn() }));
 // A phone unless a test says otherwise.
@@ -103,6 +106,7 @@ beforeEach(() => {
   );
   (setReaction as jest.Mock).mockResolvedValue(undefined);
   (loadHistory as jest.Mock).mockResolvedValue([]);
+  (loadRecord as jest.Mock).mockResolvedValue({ weeks: [], shares: [], johns: [], crew: [], away: [] });
 });
 
 afterEach(() => jest.useRealTimers());
@@ -180,6 +184,29 @@ it("opens this week's John in the John sheet, and anything else in full", async 
   const sheet = within(screen.getByTestId('wall-sheet'));
   expect(sheet.getByRole('header', { name: 'Alex paid Sam' })).toBeOnTheScreen();
   expect(sheet.getByText(`${words('wall.feed.settled')} Today, 10:00`)).toBeOnTheScreen();
+});
+
+it("opens an earlier week's John in the John sheet too, while the house still has it", async () => {
+  // Last week's bins are on the Track record; the hob before it was re-dealt away.
+  (loadRecord as jest.Mock).mockResolvedValue({ weeks: [], shares: [], johns: [{ id: 'a7' }], crew: [], away: [] });
+  (loadWall as jest.Mock).mockResolvedValue({
+    events: wallEvents(
+      [
+        row({ id: 'e8', assignment_id: 'a7', data: { name: 'Bins out', points: 2 }, created_at: '2026-10-18T20:00:00Z' }),
+        row({ id: 'e9', assignment_id: 'a9', data: { name: 'Wipe the hob', points: 2 }, created_at: '2026-10-17T20:00:00Z' }),
+      ],
+      'priya',
+    ),
+    photos: {},
+    older: null,
+  });
+  await open();
+  await fireEvent.press(await screen.findByRole('button', { name: /^Sam ticked Bins out/ }));
+  await waitFor(() => expect(mockOpen).toHaveBeenCalledWith('a7', undefined, 'e8'));
+  expect(screen.queryByTestId('wall-sheet')).toBeNull();
+  await fireEvent.press(screen.getByRole('button', { name: /^Sam ticked Wipe the hob/ }));
+  expect(within(screen.getByTestId('wall-sheet')).getByRole('header', { name: 'Sam ticked Wipe the hob' })).toBeOnTheScreen();
+  expect(mockOpen).toHaveBeenCalledTimes(1);
 });
 
 it('puts a reaction back and says why under the row it was made on, once its sheet is put away', async () => {
