@@ -173,6 +173,29 @@ export function canCover(
 }
 
 /**
+ * Whether the viewer can say they did a housemate's John (claim_john,
+ * docs/specs/claims.md): someone else's, done by one, not a flag, still
+ * undone, and its cover not open yet (after that, it's a cover).
+ */
+export function canClaim(
+  a: {
+    userId: string;
+    doneAt: Date | null;
+    outcome: Outcome | null;
+    excused?: boolean;
+    dueAt: Date;
+    closesAt: Date;
+    absentAt?: Date | null;
+    jobId?: string | null;
+    flaggedAt?: Date | null;
+  },
+  { userId, now, graceHours }: { userId: string; now: Date; graceHours: number },
+): boolean {
+  if (a.userId === userId || a.jobId || a.flaggedAt || a.doneAt || a.outcome || a.excused || a.absentAt) return false;
+  return now < coverOpensAt(a.dueAt, graceHours, a.closesAt) && now < a.closesAt;
+}
+
+/**
  * Whether the viewer can say "I'm on it" on this John (hold_cover): their
  * own, done by one, still undone, open to covers now, and not held before.
  * Offered only once covers are open, so the hold is never spent inside the
