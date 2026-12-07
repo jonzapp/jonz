@@ -85,6 +85,8 @@
   "john.sheet.held": "You’re on it. Covers wait until {when}.",
   "john.sheet.coveredSettled": "{who} did it for {owner}, so it counts as {whose} miss.",
   "john.sheet.coveredSettledWhen": "{who} did it for {owner} {when}, so it counts as {whose} miss.",
+  "john.sheet.claimedSettled": "{who} did it for {owner} in time, so nobody is blamed.",
+  "john.sheet.claimedSettledWhen": "{who} did it for {owner} {when}, in time, so nobody is blamed.",
   "john.sheet.coveredWasDue": "Covered, was due {when}",
   "john.sheet.your": "your",
   "john.crew.doneBy": "Done by",

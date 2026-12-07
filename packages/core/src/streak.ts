@@ -22,7 +22,7 @@ export const SWAP_CAP = 1;
 /** true, false, or null for a week with nothing in it. */
 export function isCleanWeek(outcomes: readonly Outcome[]): boolean | null {
   if (outcomes.length === 0) return null;
-  return outcomes.every((o) => o === "done" || o === "excused");
+  return outcomes.every((o) => o === "done" || o === "excused" || o === "claimed");
 }
 
 /** Consecutive clean weeks, counting back from the most recent closed week. */

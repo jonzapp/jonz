@@ -139,6 +139,7 @@ const RESULT_WORDS: Record<string, string> = {
   missed: "missed",
   excused: "let off",
   covered: "covered",
+  claimed: "done by someone else",
 };
 
 /** What the reset does to the Stake: money taken off people, money added, or no change. */

@@ -184,8 +184,8 @@ describe("STATUS_MARK", () => {
     expect(statusWord("late", words)).toBe("Late");
   });
 
-  it("keeps green for done alone, a tick open to questions counting as done", () => {
-    expect(statuses.filter((s) => STATUS_MARK[s].tone === "good").sort()).toEqual(["checking", "done"]);
+  it("keeps green for done alone, a tick open to questions or a claim counting as done", () => {
+    expect(statuses.filter((s) => STATUS_MARK[s].tone === "good").sort()).toEqual(["checking", "claimed", "done"]);
   });
 
   it("gives every mark that shows an icon and a word", () => {

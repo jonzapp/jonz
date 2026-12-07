@@ -10,7 +10,8 @@ import type { Outcome } from "./domain";
  *
  * A cover is a tick by a housemate instead of the assignee (`coveredBy`).
  * It is checked like any tick and, once it stands, settles as `covered`
- * rather than done or late.
+ * rather than done or late; a claim (`claimed`, done before its cover
+ * opened) settles as `claimed`.
  *
  * A place on a Together John that its roll call left off (`absentAt`) is
  * checked with that roll call and, once it stands, settles as missed. It
@@ -37,6 +38,8 @@ export interface AssignmentFacts {
   flaggedAt?: Date | null;
   /** Who covered it, when the tick is a housemate's rather than the assignee's. */
   coveredBy?: string | null;
+  /** The cover is a claim: done before the cover opened, so its holder isn't blamed (docs/specs/claims.md). */
+  claimed?: boolean;
   /** When a roll call left its holder off (crew.ts). */
   absentAt?: Date | null;
 }
@@ -94,7 +97,7 @@ export function settleOutcome(
   if (a.doneAt) {
     if (a.disputeOpen || a.awaitsOk) return null;
     if (now < standsAt(a.doneAt, disputeHours)) return null;
-    if (a.coveredBy) return "covered";
+    if (a.coveredBy) return a.claimed ? "claimed" : "covered";
     return a.doneAt <= a.dueAt ? "done" : "late";
   }
   if (now >= closesAt(a)) return "missed";
@@ -121,7 +124,7 @@ export function liveStatus(
   const settled = settleOutcome(a, now, disputeHours);
   if (settled) return settled;
   if (a.absentAt) return a.disputeOpen ? "disputed" : "missed";
-  if (a.doneAt) return a.disputeOpen ? "disputed" : a.coveredBy ? "covered" : "checking";
+  if (a.doneAt) return a.disputeOpen ? "disputed" : a.coveredBy ? (a.claimed ? "claimed" : "covered") : "checking";
   if (now > a.dueAt) return "overdue";
   if (a.dueAt.getTime() - now.getTime() <= DAY) return "due-soon";
   return "upcoming";

@@ -50,8 +50,11 @@ export const RESPOND_HOURS = [2, 4, 8, 12, 24, 48] as const;
  * - `covered`: a housemate did it instead, once it was overdue (see
  *   outcome.ts). For the assignee it counts as missed; the coverer earns
  *   its points and the forfeit.
+ * - `claimed`: a housemate did it instead before its cover opened
+ *   (docs/specs/claims.md). Its points are theirs; the assignee isn't
+ *   blamed and keeps a clean week, as for `excused`.
  */
-export const OUTCOMES = ["done", "late", "missed", "excused", "covered"] as const;
+export const OUTCOMES = ["done", "late", "missed", "excused", "covered", "claimed"] as const;
 export type Outcome = (typeof OUTCOMES)[number];
 
 /** The four currencies a house can keep its Stake in. All have 2 decimals. */

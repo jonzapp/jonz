@@ -700,4 +700,10 @@ describe("wallFeedRow for a cover", () => {
     expect(row({ ...covered, user_id: "sam" }).title).toBe("You covered Tom’s Bins");
     expect(row({ ...covered, data: { name: "Bins", for: "sam" } }).title).toBe("Megan covered your Bins");
   });
+
+  it("says who did whose John when it was a claim (docs/specs/claims.md)", () => {
+    const claimed = { kind: "covered", user_id: "megan", data: { name: "Bins", for: "tom", claimed: true } };
+    expect(row(claimed).title).toBe("Megan did Tom’s Bins");
+    expect(row({ ...claimed, data: { name: "Bins", for: "sam", claimed: true } }).title).toBe("Megan did your Bins");
+  });
 });

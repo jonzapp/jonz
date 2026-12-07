@@ -44,6 +44,15 @@ export async function undoDone(assignmentId: string): Promise<void> {
 }
 
 /**
+ * Say you did a housemate's John before it can be covered, alone or with
+ * the helpers in `crew` (you among them, never its holder). The points are
+ * yours to share; its holder isn't blamed. Answers how many did it.
+ */
+export async function claimJohn(assignmentId: string, crew?: readonly string[], photoPath?: string): Promise<number> {
+  return callV1('claim_john', { assignmentId, ...(crew ? { crew: [...crew] } : {}), ...(photoPath ? { photoPath } : {}) });
+}
+
+/**
  * Cover a housemate's overdue John: you did it instead. It counts as their
  * miss, and its points and their missed forfeit come to you once it stands.
  */

@@ -12,6 +12,14 @@ const members = ["ava", "ben", "cal"];
 const post = (kind: string, userId: string | null, data: Record<string, unknown>) => ({ kind, userId, assignmentId: "a1", data });
 
 describe("tellOf", () => {
+  it("tells the owner of a claimed John it doesn't count against them", () => {
+    expect(tellOf(post("covered", "ben", { name: "Bins", for: "ava", claimed: true }), nameOf, members, "GBP", words)).toMatchObject({
+      to: ["ava"],
+      title: words('wall.tell.claimedTitle', { john: "Bins" }),
+      body: words('wall.tell.claimedBody', { who: "Ben" }),
+    });
+  });
+
   it("tells the owner of a covered John, and everyone on a shared one", () => {
     expect(tellOf(post("covered", "ben", { name: "Bins", for: "ava" }), nameOf, members, "GBP", words)).toMatchObject({
       to: ["ava"],

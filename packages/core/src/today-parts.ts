@@ -29,7 +29,7 @@ export function called(people: readonly Person[], userId: string | null, words: 
 }
 
 /** Settled one way or another: nothing more to do or check. A cover is, once its outcome is stamped (johnSheetMode). */
-export const SETTLED: ReadonlySet<LiveStatus> = new Set<LiveStatus>(["done", "late", "excused", "missed", "covered"]);
+export const SETTLED: ReadonlySet<LiveStatus> = new Set<LiveStatus>(["done", "late", "excused", "missed", "covered", "claimed"]);
 
 /** Whose tick it is: the housemate who covered it, whoever ticked its roll call, or else whoever it was dealt to. */
 export function tickerOf(item: Pick<BoardItem, "userId"> & Partial<Pick<BoardItem, "coveredBy" | "crew">>): string {

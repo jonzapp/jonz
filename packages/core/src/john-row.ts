@@ -72,6 +72,7 @@ function tickSays(status: LiveStatus, words: Words): string {
     case "missed":
     case "excused":
     case "covered":
+    case "claimed":
       return words(`today.nextUp.stateLabel.${status}` as const);
     default:
       return words('today.nextUp.stateLabel.open');
@@ -224,6 +225,8 @@ function statusParts(item: MetaItem, viewing: RowViewing): string[] {
       return [words('today.nextUp.excused')];
     case "covered":
       return [words('today.nextUp.coveredBy', { name: byName(item.coveredBy ?? null, viewing) })];
+    case "claimed":
+      return [words('today.nextUp.claimedBy', { name: byName(item.coveredBy ?? null, viewing) })];
     default:
       return openParts(item, viewing);
   }

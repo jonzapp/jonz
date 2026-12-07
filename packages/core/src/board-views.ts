@@ -89,6 +89,7 @@ export const TODAY_ORDER: Record<LiveStatus, number> = {
   excused: 7,
   missed: 8,
   covered: 9,
+  claimed: 6,
 };
 
 /**

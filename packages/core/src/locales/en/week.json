@@ -101,6 +101,7 @@
   "week.record.missedMeta": "A miss counts for nobody",
   "week.record.openMeta": "counts as theirs until it’s done or missed",
   "week.record.coveredIt": "{name} covered it",
+  "week.record.claimedIt": "{name} did it in time",
   "week.record.coveredFor": "for {name}",
   "week.record.doneWith": "with {names}",
   "week.record.leftOff": "left off the roll call",
