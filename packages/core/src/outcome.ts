@@ -220,3 +220,8 @@ export function holdable(
   if (a.userId !== userId || a.heldUntil || a.jobId || a.doneAt || a.outcome || a.excused || a.absentAt) return false;
   return now >= coverOpensAt(a.dueAt, graceHours, a.closesAt) && now < a.closesAt;
 }
+
+/** How a John was claimed, from its row (claims.md): done in its holder's place before its cover opened, or done early as its next turn, with nobody dealt it. */
+export function claimParts(a: { claimed?: boolean; covered_by: string | null; done_early?: boolean }): { claimed?: true; doneEarly?: true } {
+  return { ...(a.claimed === true && a.covered_by !== null ? { claimed: true } : {}), ...(a.done_early ? { doneEarly: true } : {}) };
+}

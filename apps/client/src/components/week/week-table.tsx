@@ -1,4 +1,5 @@
 import { weekSpokenRow, weekWho, type BoardItem } from '@app/core';
+import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Alert } from '@/components/alert';
@@ -26,11 +27,13 @@ export const WEEK_TABLE_MIN = tableWidth(Object.values(SIZES));
  * the tick box (yours ticks from it), the John and its meta line (the column
  * that flexes), whose it is, its points (earned, once it's finished), and
  * one cell for where it has got to or what to do about it (Undo, Vote).
- * Tapping a row opens the John sheet. Finished Johns fold away at the end.
+ * Tapping a row opens the John sheet. Finished Johns fold away at the end,
+ * with anything else that folds there after them (`foot`: the Track
+ * record's Johns nobody was dealt).
  * The column names head the group as every Table's do, only for the eye:
  * each row says all of its columns to a screen reader.
  */
-export function WeekTable({ rows, folded, context }: { rows: BoardItem[]; folded: BoardItem[]; context: JohnRowContext }) {
+export function WeekTable({ rows, folded, context, foot }: { rows: BoardItem[]; folded: BoardItem[]; context: JohnRowContext; foot?: ReactNode }) {
   const columns = useWeekColumns();
   return (
     <View testID="week-table">
@@ -44,6 +47,7 @@ export function WeekTable({ rows, folded, context }: { rows: BoardItem[]; folded
             <WeekRow key={item.id} item={item} context={context} />
           ))}
         </DoneFold>
+        {foot}
       </Group>
     </View>
   );

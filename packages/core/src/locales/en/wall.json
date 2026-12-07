@@ -44,6 +44,7 @@
   "wall.feed.disputedTick": "Disputed",
   "wall.feed.struck": "Struck out",
   "wall.feed.onTime": "On time",
+  "wall.feed.early": "Done early",
   "wall.feed.late": "Late",
   "wall.feed.missedWord": "Missed",
   "wall.feed.voted": "The house voted",

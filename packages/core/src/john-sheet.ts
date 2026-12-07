@@ -347,7 +347,8 @@ export interface JohnHistoryLine {
  * question, a vote) among the house's `moves`, said as History says it,
  * an undone one marked so; then who it was dealt to (before any swap), on
  * the day its week began (`dealtOn`; null leaves the day off, for a John
- * carried from last week).
+ * carried from last week). A John done early was dealt to nobody, so its
+ * History is its moves alone.
  */
 export function johnHistory(
   item: BoardItem,
@@ -372,7 +373,7 @@ export function johnHistory(
   // Who the deal gave it to, before any swap.
   const to = item.dealt?.to ?? item.userId;
   const dealt = { id: `dealt-${item.id}`, title: words('john.sheet.dealtTo', { owner: called(people, to, words) }), meta: dealtOn ? dateIn(dealtOn, "weekdayDayMonth", zone, words) : "" };
-  return [...lines, dealt];
+  return item.doneEarly ? lines : [...lines, dealt];
 }
 
 /**

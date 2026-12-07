@@ -137,6 +137,12 @@ export interface SteadyDealArgs {
   /** What someone away still owes of their part: 1, 0.5 or 0. */
   makeup: number;
   seed: string;
+  /**
+   * Johns done early as their next turn and not yet counted: John id → how
+   * many (claims.md, part 4). A John due or waiting this week with one isn't
+   * dealt, and that early turn is spent.
+   */
+  early?: ReadonlyMap<string, number>;
 }
 
 export interface SteadyDealPlace extends SteadyPlace {
@@ -162,6 +168,8 @@ export interface SteadyDealResult {
   groupShares: Map<string, Map<string, number>>;
   /** What deal_week keeps on the week for the next deal. */
   state: SteadyState;
+  /** Johns this deal didn't hand out because one was done early as this turn (`early`), by id. */
+  spent: string[];
   result: SteadyResult;
 }
 
@@ -329,10 +337,14 @@ export function steadyDeal(args: SteadyDealArgs): SteadyDealResult {
 
   const johns: SteadyJohn[] = [];
   const sitsOut: Record<string, number> = {};
+  const spent: string[] = [];
   for (const j of args.johns) {
     const read = steadyJohn(j, at);
     if (read === "sits out") {
       if (previousWaiting[j.id]) sitsOut[j.id] = previousWaiting[j.id];
+    } else if (read && (read.due || read.waited > 0) && (args.early?.get(j.id) ?? 0) > 0) {
+      // Done early as this turn: not handed out, and it waits no longer.
+      spent.push(j.id);
     } else if (read) johns.push(read);
   }
 
@@ -354,7 +366,18 @@ export function steadyDeal(args: SteadyDealArgs): SteadyDealResult {
   });
 
   const places = dealtPlaces(result, johns, at);
-  return { places, ...dealtShares(places, johns, at), state: { turns: result.turns, waiting: { ...sitsOut, ...result.waiting } }, result };
+  return { places, ...dealtShares(places, johns, at), state: { turns: result.turns, waiting: { ...sitsOut, ...result.waiting } }, spent, result };
+}
+
+/** The early turns left once a deal has spent some (steadyDeal's `spent`). */
+export function earlyLeft(early: ReadonlyMap<string, number> | undefined, spent: readonly string[]): Map<string, number> {
+  const left = new Map(early ?? []);
+  for (const id of spent) {
+    const n = (left.get(id) ?? 0) - 1;
+    if (n > 0) left.set(id, n);
+    else left.delete(id);
+  }
+  return left;
 }
 
 /**
@@ -395,6 +418,7 @@ export function steadyAhead(args: SteadyDealArgs, plan: SteadyDealResult, weeks:
       members: at.members.map((m) => ({ ...m, balance: balance.get(m.userId) ?? m.balance, pools: poolsOf(m) })),
       last,
       previous: dealt.state,
+      early: earlyLeft(at.early, dealt.spent),
       seed: `${args.seed}+${k}`,
     };
     dealt = steadyDeal(at);

@@ -1,4 +1,4 @@
-import { buildStake, wordsFor, type HistoryRow } from '@app/core';
+import { buildStake, NEW_JOHN, wordsFor, type HistoryRow } from '@app/core';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { Slot } from 'expo-router';
 import { fireEvent, renderRouter, screen, waitFor, within } from 'expo-router/testing-library';
@@ -7,6 +7,7 @@ import { useWindowDimensions } from 'react-native';
 import { loadHouse } from '@/api/board';
 import { catchUp } from '@/api/house';
 import { loadRecord, type RecordRows } from '@/api/record';
+import { loadJohnList } from '@/api/settings';
 import { loadStake, type StakeRead } from '@/api/stake';
 import { loadTable } from '@/api/table';
 import StakeScreen from '@/app/(house)/house/stake';
@@ -25,6 +26,8 @@ const words = wordsFor('en', 'housemates');
 jest.mock('@/api/board', () => ({ loadHouse: jest.fn() }));
 jest.mock('@/api/house', () => ({ catchUp: jest.fn() }));
 jest.mock('@/api/record', () => ({ loadRecord: jest.fn() }));
+jest.mock('@/api/settings', () => ({ loadJohnList: jest.fn() }));
+jest.mock('@/api/johns', () => ({ ...jest.requireActual('@/api/johns'), claimRoom: jest.fn(() => Promise.resolve(6)) }));
 jest.mock('@/api/stake', () => ({ loadStake: jest.fn() }));
 jest.mock('@/api/table', () => ({ loadTable: jest.fn() }));
 jest.mock('@/api/supabase', () => ({ supabase: {} }));
@@ -88,6 +91,8 @@ beforeEach(() => {
   (loadStake as jest.Mock).mockResolvedValue(stakeRead([], []));
   (catchUp as jest.Mock).mockResolvedValue(false);
   (loadRecord as jest.Mock).mockResolvedValue(rows());
+  // Every John on the list was dealt, unless a test says otherwise.
+  (loadJohnList as jest.Mock).mockResolvedValue({ johns: [], kinds: [], groups: [] });
   (loadTable as jest.Mock).mockResolvedValue({
     month: '2026-10',
     monthTable: [],
@@ -202,6 +207,29 @@ it("lists the span's Johns a week at a time, newest first, the finished ones fol
   // An earlier week's John opens its sheet too, from the record.
   await fireEvent.press(b);
   expect(await screen.findByTestId('john-sheet')).toHaveTextContent(/John b/);
+});
+
+it("folds the Johns nobody was dealt at each week's foot, each opening its sheet, and none with someone picked", async () => {
+  (loadJohnList as jest.Mock).mockResolvedValue({ johns: [{ ...NEW_JOHN, id: 'oven', name: 'Clean the oven', createdAt: at(-1000) }], kinds: [], groups: [] });
+  await show('/week/record');
+  const [now, before] = weeks();
+  expect(await within(now).findByTestId('undealt-fold')).toHaveTextContent('Not dealt this week (1)');
+  const fold = within(before).getByTestId('undealt-fold');
+  expect(fold).toHaveTextContent('Not dealt that week (1)');
+  await fireEvent.press(fold);
+  const row = within(before).getByTestId('undealt-row');
+  expect(row).toHaveTextContent('Clean the oven2 pts');
+
+  // Its sheet says what saying you did it counts as: nobody has been dealt it since, so it's done early.
+  await fireEvent.press(row);
+  const sheet = within(await screen.findByTestId('john-sheet'));
+  expect(sheet.getByTestId('john-sheet-when')).toHaveTextContent(/^Nobody was dealt it in /);
+  expect(await sheet.findByTestId('undealt-body')).toHaveTextContent(
+    'Did it that week? It counts as its next turn, so the next deal leaves it out. Its 2 pts are yours.',
+  );
+
+  await fireEvent.press((await screen.findAllByTestId('record-row'))[1]);
+  await waitFor(() => expect(screen.queryByTestId('undealt-fold')).toBeNull());
 });
 
 it('picks a person from the grid on a phone: their row marked, where their points come from under it, and only their Johns', async () => {

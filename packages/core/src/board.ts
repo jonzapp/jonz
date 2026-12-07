@@ -2,7 +2,7 @@ import { crewByJob, jobKey, tableInputs, type Crew, type CrewRow } from "./crew"
 import type { Database, Json } from "./db-types";
 import type { DealWhy } from "./deal";
 import type { Currency, HouseRules, IsoDow, JohnWhen, Outcome } from "./domain";
-import { closesAt, liveStatus, standsAt, type LiveStatus } from "./outcome";
+import { claimParts, closesAt, liveStatus, standsAt, type LiveStatus } from "./outcome";
 import { standings, type TableRow } from "./points";
 import { timesAYear } from "./repeat";
 
@@ -211,8 +211,9 @@ export type AssignmentRow = Pick<
   job_id?: string | null;
   /** When a roll call left its holder off, when read. */
   absent_at?: string | null;
-  /** Done by covered_by before its cover opened (claims.md), when read. */
+  /** Done by covered_by before its cover opened, and done early as its next turn with nobody dealt it (claims.md), when read. */
   claimed?: boolean;
+  done_early?: boolean;
   /** Who did it, on the place a roll call was ticked from (`crew(user_id, is_helper, points)`), when read. */
   crew?: CrewRow[] | null;
   /** When its holder planned to do it (Plan it), when read. */
@@ -275,8 +276,9 @@ export interface BoardItem {
   photoPath: string | null;
   /** The housemate who covered it, when it was done by someone other than `userId`. */
   coveredBy: string | null;
-  /** Done by `coveredBy` before its cover opened, so `userId` isn't blamed (claims.md). */
+  /** Done by `coveredBy` before its cover opened, so `userId` isn't blamed; and done early as its next turn, with nobody dealt it (claims.md). */
   claimed?: boolean;
+  doneEarly?: boolean;
   outcome: Outcome | null;
   status: LiveStatus;
   /** When a tick in the dispute window stands, if nothing changes; null while it waits for a parent's OK. */
@@ -373,8 +375,6 @@ interface BoardSetting {
 }
 
 /** One John on the board, from its row: its live status, its dispute and who it's done with. */
-/** Done in its holder's place before its cover opened (claims.md). */
-const claimedRow = (a: AssignmentRow) => a.claimed === true && a.covered_by !== null;
 
 function boardItem(a: AssignmentRow, at: BoardSetting): BoardItem {
   const { input, week } = at;
@@ -398,7 +398,7 @@ function boardItem(a: AssignmentRow, at: BoardSetting): BoardItem {
     closesAt: a.closes_at ? new Date(a.closes_at) : null,
     absentAt,
   };
-  const status = liveStatus({ ...facts, outcome, coveredBy: a.covered_by, claimed: claimedRow(a) }, input.now, input.disputeHours);
+  const status = liveStatus({ ...facts, outcome, coveredBy: a.covered_by, claimed: claimParts(a).claimed }, input.now, input.disputeHours);
   const checkedFrom = doneAt ?? absentAt;
   return {
     id: a.id,
@@ -415,7 +415,7 @@ function boardItem(a: AssignmentRow, at: BoardSetting): BoardItem {
     doneAt,
     photoPath: a.photo_path,
     coveredBy: a.covered_by,
-    ...(claimedRow(a) ? { claimed: true } : {}),
+    ...claimParts(a),
     outcome,
     status,
     standsAt: checkedFrom && !outcome && !facts.awaitsOk ? standsAt(checkedFrom, input.disputeHours) : null,

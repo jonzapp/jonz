@@ -92,7 +92,9 @@ function tickDetail(event: WallEvent, scene: WallScene, words: Words): { detail:
   if (status === "upcoming" || status === "due-soon" || status === "overdue" || status === "missed") return struckOut;
   if (!status && struck && event.createdAt < struck) return struckOut;
   if (event.kind === "late") return { detail: words('wall.feed.late'), mark: STATUS_MARK.late.icon };
-  return { detail: status === "checking" ? words('wall.feed.checking') : words('wall.feed.onTime'), mark: null };
+  if (status === "checking") return { detail: words('wall.feed.checking'), mark: null };
+  // Said about a week nobody was dealt it in: done before its turn came round (claims.md, part 4).
+  return { detail: event.data.early ? words('wall.feed.early') : words('wall.feed.onTime'), mark: null };
 }
 
 const OPEN: ReadonlySet<LiveStatus> = new Set(["upcoming", "due-soon", "overdue"]);

@@ -46,6 +46,9 @@ const FIRST_PARTY = ON_V1.filter((o) => o.operation.firstParty);
 interface Fixture {
   house: House;
   assignmentId: string;
+  /** The John that assignment was dealt from, and its week. */
+  johnId: string;
+  weekId: string;
   disputeId: string;
   photoPath: string;
 }
@@ -60,6 +63,7 @@ const INPUTS: Record<string, (f: Fixture) => { on: Record<string, unknown>; off?
   answer_dispute: (f) => ({ on: { disputeId: f.disputeId, photoPath: f.photoPath } }),
   cover_john: (f) => ({ on: { assignmentId: f.assignmentId, photoPath: f.photoPath }, off: { assignmentId: f.assignmentId } }),
   claim_john: (f) => ({ on: { assignmentId: f.assignmentId, photoPath: f.photoPath }, off: { assignmentId: f.assignmentId } }),
+  claim_next_turn: (f) => ({ on: { johnId: f.johnId, weekId: f.weekId, photoPath: f.photoPath }, off: { johnId: f.johnId, weekId: f.weekId } }),
   confirm_payment: (f) => ({ on: { houseId: f.house.id, fromId: f.house.members[0].userId, amount: 500 } }),
 };
 
@@ -85,13 +89,13 @@ async function fixture(): Promise<Fixture> {
   const house = await makeHouse(["Ava", "Ben"]);
   const week = weekWindow(NOW, ZONE, 1);
   await addJohns(house.id, [{ name: "Bins" }, { name: "Bath" }], week);
-  const { assignments } = await deal(house.id, week, NOW);
+  const { weekId, assignments } = await deal(house.id, week, NOW);
   const mine = assignments.find((a) => a.user_id === house.admin.userId) ?? assignments[0];
   const [dispute] = await admin<{ id: string }[]>`
     insert into public.disputes (assignment_id, house_id, raised_by, reason, tick_at, closes_at)
     values (${mine.id}::uuid, ${house.id}::uuid, ${house.members[0].userId}::uuid, 'Was it done?', ${NOW}, ${new Date(NOW.getTime() + DAY)})
     returning id`;
-  return { house, assignmentId: mine.id, disputeId: dispute.id, photoPath: `${house.id}/${randomUUID()}.jpg` };
+  return { house, assignmentId: mine.id, johnId: mine.john_id!, weekId, disputeId: dispute.id, photoPath: `${house.id}/${randomUUID()}.jpg` };
 }
 
 /** Pass or none, as of the pretend clock. */
@@ -166,7 +170,7 @@ it("covers every operation the registry gates behind the Pass, and each is serve
   gated = gated.filter((n) => !(OPERATIONS[n] as { firstParty?: true }).firstParty);
   expect(Object.keys(INPUTS).sort()).toEqual(gated);
   // Where the input that turns the feature on can be left out, there's a case without it.
-  const f = { house: { id: randomUUID(), admin: { userId: randomUUID() }, members: [{ userId: randomUUID() }] }, assignmentId: randomUUID(), disputeId: randomUUID(), photoPath: "p" } as unknown as Fixture;
+  const f = { house: { id: randomUUID(), admin: { userId: randomUUID() }, members: [{ userId: randomUUID() }] }, assignmentId: randomUUID(), johnId: randomUUID(), weekId: randomUUID(), disputeId: randomUUID(), photoPath: "p" } as unknown as Fixture;
   for (const op of GATED) {
     const when = op.operation.entitlementWhen;
     const { on, off } = INPUTS[op.name](f);

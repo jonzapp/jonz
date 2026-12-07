@@ -209,6 +209,7 @@
   "week.record.whose": "Johns de qui",
   "week.record.noneOf": "{you, select, true {Tu n’avais aucun John.} other {{name} n’avait aucun John.}}",
   "week.record.noJohns": "Aucun John à ce moment-là.",
+  "week.record.undealt": "{thisWeek, select, true {Pas distribués cette semaine} other {Pas distribués cette semaine-là}} ({n})",
   "week.record.which.week": "Quelle semaine",
   "week.record.which.month": "Quel mois",
   "week.record.openMetaYou": "compte pour toi jusqu’à ce qu’il soit fait ou oublié",

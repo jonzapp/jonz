@@ -99,6 +99,7 @@ export * from "./steady-turns";
 export * from "./steady-types";
 export * from "./steady-budget";
 export * from "./steady-deal";
+export * from "./undealt";
 export * from "./steady-matrix";
 export * from "./steady-prefs";
 export * from "./steady-run";

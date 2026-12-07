@@ -12,7 +12,7 @@ import { ChoiceRow } from '@/components/setup/choice-row';
 import { StatusMark } from '@/components/status-mark';
 import { Body, Meta } from '@/components/text';
 import { PhotoTick } from '@/components/john-sheet/photo-tick';
-import { useTick } from '@/hooks/use-tick';
+import { useTick, type NextTurnTarget } from '@/hooks/use-tick';
 
 import type { JohnSheetContext } from './body';
 import { SheetLines, SheetSection } from './parts';
@@ -28,20 +28,32 @@ import { useWords } from '@/hooks/use-words';
  * On a housemate's John (saying you did it with help, claims.md) its holder
  * starts ticked as having helped, which makes it theirs done with help;
  * untick them and it's yours (and your helpers'), and they aren't blamed.
- * Helpers then come from whoever shares it.
+ * Helpers then come from whoever shares it, as on a John nobody was dealt
+ * (`nextTurn`), which is yours alone to start with.
  */
-export function RollCall({ item, context, onCancel }: { item: BoardItem; context: JohnSheetContext; onCancel: () => void }) {
+export function RollCall({
+  item,
+  context,
+  onCancel,
+  nextTurn,
+}: {
+  item: BoardItem;
+  context: JohnSheetContext;
+  onCancel: () => void;
+  /** A John nobody was dealt (undealt.tsx): said done as its next turn, with helpers from whoever shares it. */
+  nextTurn?: { target: NextTurnTarget; sharers: readonly string[] | null };
+}) {
   const words = useWords();
   const places = jobPlaces(item, context.board.items).map(rollCallPlace);
-  const claim = item.userId !== context.userId;
+  const claim = !nextTurn && item.userId !== context.userId;
   const [holders] = useState(() => rollCallStart(places, context.userId));
   const [helpers, setHelpers] = useState<string[]>([]);
   const [off, setOff] = useState<string[]>([]);
   const [adding, setAdding] = useState(false);
   const crew = [...holders, ...helpers].filter((id) => !off.includes(id));
   const plan = rollCallPlan(places, crew);
-  const tick = useTick(context.houseId, item.id, { crew, claimFor: claim ? item.userId : undefined });
-  const sharers = claim && item.groupName ? sharersOf(item) : null;
+  const tick = useTick(context.houseId, item.id, { crew, claimFor: claim ? item.userId : undefined, nextTurn: nextTurn?.target });
+  const sharers = nextTurn ? nextTurn.sharers : claim && item.groupName ? sharersOf(item) : null;
   const others = context.members.filter(
     (m) => !holders.includes(m.userId) && !helpers.includes(m.userId) && (!sharers || sharers.includes(m.userId)),
   );

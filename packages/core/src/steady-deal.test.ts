@@ -2,11 +2,12 @@ import { tz } from "@date-fns/tz";
 import { getHours } from "date-fns";
 import { describe, expect, it } from "vitest";
 
-import { localDate, weekWindow } from "./week";
+import { localDate, weekIndex, weekWindow } from "./week";
 import { MONTH_WEEKS } from "./steady-run";
 import {
   dealtMembers,
   dowOfPlace,
+  earlyLeft,
   lastTurns,
   onCallUsual,
   periodWeeks,
@@ -285,6 +286,44 @@ describe("steadyDeal", () => {
       }),
     );
     expect(r.places.map((p) => p.johnId)).toEqual(["bins"]);
+  });
+});
+
+describe("Johns done early as their next turn (claims.md, part 4)", () => {
+  it("aren't handed out the week they're due, once for each done early", () => {
+    const johns = [john("bins"), john("oven", due(3, { everyWeeks: 2, anchorWeek: weekIndex(WEEK.startsOn) }))];
+    expect(placesOf(steadyDeal(args({ johns })), "oven")).toHaveLength(1);
+    const plan = steadyDeal(args({ johns, early: new Map([["oven", 1]]) }));
+    expect(placesOf(plan, "oven")).toEqual([]);
+    expect(plan.spent).toEqual(["oven"]);
+    expect(placesOf(plan, "bins")).toHaveLength(1);
+  });
+
+  it("wait for the week the John lands: one not due keeps its early turn", () => {
+    const johns = [john("bins"), john("oven", due(3, { everyWeeks: 2, anchorWeek: weekIndex(WEEK.startsOn) + 1 }))];
+    const plan = steadyDeal(args({ johns, early: new Map([["oven", 1]]) }));
+    expect(plan.spent).toEqual([]);
+    expect(placesOf(plan, "oven")).toEqual([]);
+  });
+
+  it("count a John left waiting as its turn: it waits no longer", () => {
+    const johns = ["a", "b", "c", "d", "e"].map((id) => john(id));
+    const first = steadyDeal(args({ budget: 2, johns }));
+    const [waiting] = Object.keys(first.state.waiting);
+    const next = steadyDeal(args({ budget: 2, johns, previous: { turns: null, waiting: first.state.waiting }, early: new Map([[waiting, 1]]) }));
+    expect(next.spent).toEqual([waiting]);
+    expect(placesOf(next, waiting)).toEqual([]);
+    expect(next.state.waiting[waiting]).toBeUndefined();
+  });
+
+  it("are left out of the weeks ahead the same way, each spent once", () => {
+    const a = args({ johns: [john("bins"), john("kitchen")], early: new Map([["bins", 2]]) });
+    const plan = steadyDeal(a);
+    expect(plan.spent).toEqual(["bins"]);
+    const ahead = steadyAhead(a, plan);
+    expect(ahead.map((w) => !!w.johns.bins)).toEqual([false, true]);
+    expect(earlyLeft(new Map([["bins", 2]]), ["bins"])).toEqual(new Map([["bins", 1]]));
+    expect(earlyLeft(new Map([["bins", 1]]), ["bins"])).toEqual(new Map());
   });
 });
 

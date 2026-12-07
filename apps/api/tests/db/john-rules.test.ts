@@ -261,13 +261,18 @@ describe("reactions", () => {
 describe("photo receipts", () => {
   const png = new Blob([new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10])], { type: "image/png" });
 
-  it("upload only into your own open John's folder, and are seen only by the house", async () => {
+  it("upload into an open John's folder in their house, not a finished one's but their own, and are seen only by the house", async () => {
     const { house, assignments } = await dealtHouse();
     const a = assignments[0];
     const me = actorFor(house, a.user_id);
     const other = someoneElse(house, a.user_id);
     const path = `${house.id}/${a.id}/proof.png`;
 
+    // Anyone in the house may say they did an open John, with its photo (claims.md), so may put one with it.
+    const theirs = await other.db.storage.from("proofs").upload(`${house.id}/${a.id}/theirs.png`, png);
+    expect(theirs.error).toBeNull();
+    // Once it's done, only its own folder's holder can.
+    await adminClient().from("assignments").update({ done_at: rightNow().toISOString() }).eq("id", a.id);
     const denied = await other.db.storage.from("proofs").upload(`${house.id}/${a.id}/fake.png`, png);
     expect(denied.error).not.toBeNull();
 
@@ -281,6 +286,6 @@ describe("photo receipts", () => {
     const hidden = await outsider.db.storage.from("proofs").download(path);
     expect(hidden.error).not.toBeNull();
 
-    await adminClient().storage.from("proofs").remove([path]);
+    await adminClient().storage.from("proofs").remove([path, `${house.id}/${a.id}/theirs.png`]);
   });
 });

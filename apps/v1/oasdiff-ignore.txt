@@ -112,3 +112,6 @@ PATCH /v1/me/notifications added the new required request property `wantsFlags`
 PATCH /v1/me/notifications added the new required request property 'wantsFlags'
 PATCH /v1/me/notifications added the new required request property `wantsReminders`
 PATCH /v1/me/notifications added the new required request property 'wantsReminders'
+# 2026-12-07, standing rule (Glyn, 2026-11-11): Ask Jonz's house moves can say you did a John nobody was dealt, as its next turn (claims, part 4).
+POST /v1/houses/{houseId}/ask added the new `claim_next_turn` enum value to the `moves/items/oneOf[subschema #3]/operation` response property for the response status `201`
+POST /v1/houses/{houseId}/ask added the new 'claim_next_turn' enum value to the 'moves/items/oneOf[subschema #3]/operation' response property for the response status '201'

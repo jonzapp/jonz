@@ -924,4 +924,9 @@ describe("a John's History", () => {
     const swapped = johnHistory({ ...bins, dealt: { to: "megan", by: "behind", weighed: [], away: [] } }, { moves: [], dealtOn: null }, view);
     expect(swapped.map((l) => l.title)).toEqual(["Dealt to Megan"]);
   });
+
+  it("says nobody dealt a John done early as its next turn: its History is its moves alone", () => {
+    const lines = johnHistory({ ...bins, doneEarly: true }, { moves: [move({ id: "tick", kind: "tick", actor: ME, at: at(-1) })], dealtOn: WEEK.startsAt }, view);
+    expect(lines.map((l) => l.id)).toEqual(["tick"]);
+  });
 });

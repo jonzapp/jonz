@@ -15,7 +15,7 @@ import {
   type GroupDef,
   type KindDef,
   type HouseRules,
-  type JohnDef,
+  type ListedJohn,
   type JohnDraftInput,
   type Words,
 } from '@app/core';
@@ -30,7 +30,7 @@ import { callV1 } from './v1';
 // profile.ts.)
 
 export interface JohnList {
-  johns: JohnDef[];
+  johns: ListedJohn[];
   /** The house's kinds of John, in their order: the list's sections and each John's lid colour. */
   kinds: KindDef[];
   /** The house's groups, by name, with who is in each: for "Shared by" and for Groups. */
@@ -41,8 +41,8 @@ export interface JohnList {
 export async function loadJohnList(houseId: string): Promise<JohnList> {
   const { johns, kinds, groups } = await callV1('john_list', { houseId });
   return {
-    johns: johns.map((j) =>
-      johnDef({
+    johns: johns.map((j): ListedJohn => ({
+      ...johnDef({
         id: j.id,
         name: j.name,
         john_kind_id: j.johnKindId,
@@ -64,7 +64,9 @@ export async function loadJohnList(houseId: string): Promise<JohnList> {
         pay_minor: j.payMinor,
         min_age: j.minAge,
       }),
-    ),
+      // When it went on the list, for the Track record's Johns nobody was dealt.
+      createdAt: j.createdAt,
+    })),
     kinds: kindsInOrder(kinds.map((k): KindDef => ({ ...k, preset: (CATEGORIES as readonly string[]).includes(k.preset ?? '') ? (k.preset as Category) : null }))),
     groups: groups.map((g): GroupDef => ({ id: g.id, name: g.name, memberIds: g.members })),
   };
