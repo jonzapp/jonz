@@ -114,6 +114,7 @@ declare
   grace smallint;
   photo text := nullif(btrim(coalesce(p_photo_path, '')), '');
   people uuid[];
+  helped boolean;
   tick timestamptz := now();
 begin
   select * into a from public.assignments where id = p_assignment for update;
@@ -137,9 +138,9 @@ begin
   if a.job_id is not null or a.flagged_by is not null or j.kind = 'on_call' then
     raise exception 'cannot_claim';
   end if;
-  if a.user_id = any (people) then
-    raise exception 'holder_in_crew';
-  end if;
+  -- Its holder among who did it: their own John, done with help, as if
+  -- they'd ticked it with Done with help. Not a claim, so no window or cap.
+  helped := a.user_id = any (people);
   if not (me = any (people)) then
     raise exception 'not_in_crew';
   end if;
@@ -151,7 +152,7 @@ begin
   end if;
   select w.ends_at into ends from public.weeks w where w.id = a.week_id;
   select cover_grace_hours into grace from public.houses where id = a.house_id;
-  if tick >= public.cover_opens_at(a, ends, grace) then
+  if not helped and tick >= public.cover_opens_at(a, ends, grace) then
     raise exception 'cover_open';
   end if;
   if tick >= public.closes_at(a, ends) then
@@ -163,8 +164,20 @@ begin
   if photo is not null and photo not like a.house_id::text || '/' || a.id::text || '/%' then
     raise exception 'photo_path' using errcode = '22023';
   end if;
-  if public.claim_room_in(a.week_id, me) <= 0 then
+  if not helped and public.claim_room_in(a.week_id, me) <= 0 then
     raise exception 'claim_cap';
+  end if;
+
+  if helped then
+    update public.assignments set done_at = tick, photo_path = photo where id = a.id;
+    insert into public.crew_members (job_id, user_id, assignment_id, house_id, helper, points, created_at)
+    select a.id, x, a.id, a.house_id, x <> a.user_id, a.points::numeric / cardinality(people), tick
+    from unnest(people) as x;
+    insert into public.events (house_id, kind, user_id, assignment_id, data)
+    values (a.house_id, case when tick > a.due_at then 'late' else 'done' end, a.user_id, a.id,
+            jsonb_build_object('name', a.name, 'points', a.points, 'photo', photo is not null,
+                               'with', to_jsonb(array_remove(people, a.user_id)), 'absent', '[]'::jsonb, 'total', a.points));
+    return cardinality(people);
   end if;
 
   update public.assignments
@@ -184,7 +197,7 @@ end;
 $$;
 
 comment on function public.claim_john(uuid, uuid[], text) is
-  'Say you did a housemate''s John, alone or with help, before its cover opens (docs/specs/claims.md).';
+  'Say you did a housemate''s John, alone or with help, before its cover opens, or helped them do it (docs/specs/claims.md).';
 revoke all on function public.claim_john(uuid, uuid[], text) from public, anon, authenticated;
 grant execute on function public.claim_john(uuid, uuid[], text) to authenticated;
 

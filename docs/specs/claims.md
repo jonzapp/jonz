@@ -2,7 +2,7 @@
 
 ## What it does
 
-Anyone who shares a John can say they did it, even when it was dealt to someone else: **I did this** (alone) or **Done with help** (they pick who helped, everyone but the holder). The points go to whoever did it. The holder isn't blamed and the John counts as excused for their streak. This works until the John can be covered (its cover grace, 3 hours after it's due by default). After that it's a cover, as today, and the holder misses it.
+Anyone who shares a John can say they did it, even when it was dealt to someone else: **I did this** (alone) or **Done with help** (they pick who helped, the holder too). The points go to whoever did it. The holder isn't blamed and the John counts as excused for their streak. This works until the John can be covered (its cover grace, 3 hours after it's due by default). After that it's a cover, as today, and the holder misses it.
 
 Nobody may claim once they're two weeks of an even share ahead of the people at home (the cap). The claimer can take a claim back as they'd take back a cover. Housemates can question it as they question any tick, and admins fix a result as today.
 
@@ -12,12 +12,13 @@ This is part 2 of the build. It changes the database and the engine only. The Jo
 
 ## Inputs and outputs
 
-- `claim_john(p_assignment, p_crew, p_photo_path)`: `p_crew` defaults to you alone. Every person in it must be in the house and share the John; you must be in it and its holder must not. Returns how many did it.
+- `claim_john(p_assignment, p_crew, p_photo_path)`: `p_crew` defaults to you alone. Every person in it must be in the house and share the John, and you must be in it. Returns how many did it.
+- With its holder in `p_crew`, it isn't a claim: it's the holder's own John done with help, written as their own Done with help writes it (a `done` or `late` tick, the crew split evenly, the holder not a helper). The window and the cap don't apply, and the holder or whoever said so can take it back, as with any tick. This is the approved "Done with help" picture, where the holder is ticked as having helped.
 - Taking a claim back is the same move as taking back a cover: `undo_cover`, or Undo on its Wall post (`undo_action`). No new function.
 - `claim_room(p_house)`: points you may still claim this week, or null when no week is on. Part 3's sheet uses it to say you're well ahead instead of offering the button.
 - `house_record` gains each John's `claimed`, `photo_path`, `john_id` and `group_name`, so the Track record can open a John's sheet with its history.
 
-Refusals, as errors the app already turns into words: `not_in_house` (not your house, or you don't share the John), `tick_it_yourself` (your own John), `cannot_claim` (done together, or on call), `holder_in_crew`, `not_in_crew`, `already_done`, `already_settled`, `cover_open` (cover it instead), `week_closed`, `claim_cap`, `photo_required`, `photo_path`.
+Refusals, as errors the app already turns into words: `not_in_house` (not your house, or you don't share the John), `tick_it_yourself` (your own John), `cannot_claim` (done together, or on call), `not_in_crew`, `already_done`, `already_settled`, `cover_open` (cover it instead), `week_closed`, `claim_cap`, `photo_required`, `photo_path`.
 
 ## The cap
 

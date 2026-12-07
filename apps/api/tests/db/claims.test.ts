@@ -96,14 +96,35 @@ describe("claim_john", () => {
     expectRule(await next.claimer.db.rpc("claim_john", { p_assignment: next.a.id }), "already_done");
   });
 
-  it("with help splits the points between who did it, never its holder", async () => {
-    const { a, holder, claimer, third } = await dealtJohn(5);
-    expectRule(await claimer.db.rpc("claim_john", { p_assignment: a.id, p_crew: [claimer.userId, holder.userId] }), "holder_in_crew");
+  it("with help splits the points between who did it", async () => {
+    const { a, claimer, third } = await dealtJohn(5);
     expectRule(await claimer.db.rpc("claim_john", { p_assignment: a.id, p_crew: [third.userId] }), "not_in_crew");
     const { data } = await claimer.db.rpc("claim_john", { p_assignment: a.id, p_crew: [claimer.userId, third.userId, claimer.userId] });
     expect(data).toBe(2);
     const expected = [claimer.userId, third.userId].sort().map((user_id) => ({ user_id, helper: true, points: 2 }));
     expect(await crewOf(a.id)).toEqual(expected);
+  });
+
+  it("with its holder among who did it, is their own John done with help: theirs, split, at any time", async () => {
+    const { house, a, holder, claimer } = await dealtJohn(-4);
+    await db.from("members").update({ start_balance: 9 }).eq("house_id", house.id).eq("user_id", claimer.userId);
+    // Past the cover's opening and the claimer's cap: neither stops help.
+    const { data } = await claimer.db.rpc("claim_john", { p_assignment: a.id, p_crew: [claimer.userId, holder.userId] });
+    expect(data).toBe(2);
+    const row = await reread("assignments", a.id);
+    expect([row.covered_by, row.claimed, row.done_at === null]).toEqual([null, false, false]);
+    const expected = [
+      { user_id: claimer.userId, helper: true, points: 2 },
+      { user_id: holder.userId, helper: false, points: 2 },
+    ].sort((x, y) => x.user_id.localeCompare(y.user_id));
+    expect(await crewOf(a.id)).toEqual(expected);
+    const { data: posts } = await house.admin.db.from("events").select("kind, user_id, data").eq("assignment_id", a.id);
+    expect(posts).toEqual([
+      { kind: "late", user_id: holder.userId, data: { name: "Bins", points: 4, photo: false, with: [claimer.userId], absent: [], total: 4 } },
+    ]);
+    // Its holder can take it back, as their own tick.
+    expectOk(await holder.db.rpc("undo_done", { p_assignment: a.id }));
+    expect(await crewOf(a.id)).toEqual([]);
   });
 
   it("needs a photo on a photo John, from that John's folder", async () => {
