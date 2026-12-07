@@ -243,9 +243,14 @@
 ## One move, one place
 
 Every John action (tick, photo, undo, immunity, swap, dispute, vote, saying
-you did a housemate's John) lives in the John sheet, opened by tapping that
-John anywhere. (Focus, #17) What has happened to a John is said there too,
-in its History, once anything has. (Claims, 2026-12-07)
+you did a housemate's John, changing who did it) lives in the John sheet,
+opened by tapping that John anywhere. (Focus, #17) What has happened to a
+John is said there too, in its History, once anything has. (Claims,
+2026-12-07) Changing who did a John is its roll call's "Who did it?" again,
+in the sheet's place, as it stands: Change who did it beside Undo on
+yours, I helped beside Dispute on a housemate's, and an admin's row under
+Fix the result, whose numbers and hazard button come before it counts.
+When it was done never changes. (Changing who did it A, 2026-12-07)
 
 ## State and focus
 

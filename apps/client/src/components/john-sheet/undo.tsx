@@ -1,7 +1,8 @@
-import { johnSheetMode, memberCan, undoableOn, type BoardItem, type HistoryItem } from '@app/core';
+import { firstNameIn, johnSheetMode, memberCan, undoableOn, type BoardItem, type HistoryItem } from '@app/core';
 
 import { UndoMove } from '@/components/undo-move';
 import { useUndoable } from '@/hooks/use-undoable';
+import { useWords } from '@/hooks/use-words';
 
 import type { JohnSheetContext } from './body';
 import { SheetLines } from './parts';
@@ -12,17 +13,20 @@ import { SheetLines } from './parts';
  * a vote, an admin's fix, or, to an admin, a housemate's tick. Moves the
  * sheet already offers its own way are left to it: your tick or cover while
  * it's being checked (Undo, with its warning) and an open flag (Remove flag).
- * More than one says what each undoes.
+ * More than one, or one beside the sheet's own Undo, says what each undoes.
  */
 export function UndoPart({ item, context }: { item: BoardItem; context: JohnSheetContext }) {
+  const words = useWords();
   const undoable = useUndoable(context.houseId);
   const moves = undoableOn(item.id, undoable.data ?? []).filter((move) => !offeredAlready(move, item, context));
   if (moves.length === 0) return null;
-  const scene = { houseId: context.houseId, me: context.userId, currency: context.rules.currency, nameOf: context.nameOf };
+  // First names, as the History lines under it.
+  const scene = { houseId: context.houseId, me: context.userId, currency: context.rules.currency, nameOf: (id: string) => firstNameIn(context.members, id, words) };
+  const spell = moves.length > 1 || johnSheetMode(item, context.userId) === 'yours-checking';
   return (
     <SheetLines testID="john-undo">
       {moves.map((move) => (
-        <UndoMove key={move.id} item={move} scene={scene} spell={moves.length > 1} />
+        <UndoMove key={move.id} item={move} scene={scene} spell={spell} />
       ))}
     </SheetLines>
   );

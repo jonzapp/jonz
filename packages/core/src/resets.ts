@@ -12,7 +12,7 @@ import type { Words } from "./words-for";
 // what each would change (admin_reset, 20270112090000_baseline.sql) and
 // this says it, the same way on the reset sheet and in Ask Jonz.
 
-export const RESET_KINDS = ["result", "person_week", "week", "redeal", "skip", "letoff"] as const;
+export const RESET_KINDS = ["result", "person_week", "week", "redeal", "skip", "letoff", "crew"] as const;
 export type ResetKind = (typeof RESET_KINDS)[number];
 
 /** What "Fix the result" can make a John. */
@@ -28,6 +28,8 @@ export const ResetRequest = z.object({
   assignment: z.uuid().optional(),
   outcome: z.enum(RESULT_CHOICES).optional(),
   month: z.string().regex(/^\d{4}-\d{2}$/).optional(),
+  /** Who did it, for changing who did a John: the first did it, the rest helped. */
+  crew: z.array(z.uuid()).min(1).max(20).optional(),
   apply: z.boolean().default(false),
 });
 export type ResetRequest = z.infer<typeof ResetRequest>;
@@ -193,8 +195,10 @@ export function resetSheet(preview: ResetPreview, w: ResetWords, words: Words): 
             : `${moved.map(([id, t]) => `${short(id)} ${signedPoints(t.points ?? 0)}`).join(", ")} ${words('house.resets.pts')}`,
     });
   }
-  lines.push(stakeLine(preview, w, words));
-  lines.push({ key: "track", label: words('house.resets.track'), value: trackLine(preview, w) });
+  // Who did a John changes its points; its money only if someone isn't blamed now, and its mark not at all.
+  const stake = stakeLine(preview, w, words);
+  if (w.kind !== "crew" || stake.value !== words('house.resets.noChange')) lines.push(stake);
+  if (w.kind !== "crew") lines.push({ key: "track", label: words('house.resets.track'), value: trackLine(preview, w) });
   const cleared: string[] = [];
   if (preview.flags > 0) cleared.push(preview.flags === 1 ? "1 flag" : `${preview.flags} flags`);
   if (preview.disputes > 0) cleared.push(preview.disputes === 1 ? "1 dispute" : `${preview.disputes} disputes`);
@@ -260,6 +264,12 @@ function resetHead(w: ResetWords, range: string, monthName: string, words: Words
         body: `${monthName}’s forfeits go. Everyone’s marks stay, and the month shows “Let off”.`,
         confirm: `Let off ${monthName}`,
       };
+    case "crew":
+      return {
+        title: `Change who did ${person}’s ${john}?`,
+        body: words('john.crew.keepsTimeAlone'),
+        confirm: words('john.crew.change'),
+      };
   }
 }
 
@@ -278,6 +288,8 @@ function trackLine(preview: ResetPreview, w: ResetWords): string {
       return "This week shows grey, “Skipped”";
     case "letoff":
       return "Marks stay; the month shows “Let off”";
+    case "crew":
+      return "Its mark stays";
   }
 }
 
@@ -321,6 +333,8 @@ export function resetWhat(data: Record<string, unknown>, subject: string, words:
     case "redeal":
     case "skip":
       return words(`wall.history.reset.${data.what}`);
+    case "crew":
+      return words("wall.history.reset.crew", { whose, john });
     case "letoff":
       return data.month ? words("wall.history.reset.letoff", { month: monthOnly(String(data.month), words) }) : words("wall.history.reset.letoffAny");
     default:

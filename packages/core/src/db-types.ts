@@ -2852,6 +2852,10 @@ export type Database = {
         Args: { p_dispute: string; p_upholds: boolean }
         Returns: undefined
       }
+      change_crew: {
+        Args: { p_assignment: string; p_crew: string[] }
+        Returns: number
+      }
       checked_place: {
         Args: { a: Database["public"]["Tables"]["assignments"]["Row"] }
         Returns: string
@@ -2958,6 +2962,14 @@ export type Database = {
       credited_to: {
         Args: { a: Database["public"]["Tables"]["assignments"]["Row"] }
         Returns: string
+      }
+      crew_of: {
+        Args: { p_assignment: string }
+        Returns: {
+          is_helper: boolean
+          points: number
+          user_id: string
+        }[]
       }
       deal_week: {
         Args: {
@@ -3493,6 +3505,16 @@ export type Database = {
       request_account_deletion: { Args: never; Returns: string }
       request_tick: { Args: never; Returns: undefined }
       require_user: { Args: never; Returns: string }
+      reset_crew: {
+        Args: {
+          p_actor: string
+          p_apply: boolean
+          p_forfeits: Json
+          p_house: string
+          p_target: Json
+        }
+        Returns: Json
+      }
       reset_house_data: {
         Args: { p_everything?: boolean; p_house: string }
         Returns: Json
@@ -3617,6 +3639,14 @@ export type Database = {
       user_can: {
         Args: { h: string; perm: string; who: string }
         Returns: boolean
+      }
+      write_crew: {
+        Args: {
+          a: Database["public"]["Tables"]["assignments"]["Row"]
+          p_doers: string[]
+          p_people: string[]
+        }
+        Returns: undefined
       }
       write_back: {
         Args: { p_body: string; p_report: string }

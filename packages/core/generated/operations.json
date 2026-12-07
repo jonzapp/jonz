@@ -7572,6 +7572,74 @@
       }
     },
     {
+      "name": "change_crew",
+      "about": "Change who did a John while it's being checked: add yourself if you helped, take yourself off, or on your own tick add or take off who helped",
+      "scope": "house",
+      "effect": "write",
+      "guard": {
+        "by": "permission",
+        "permission": "ticks:write_own"
+      },
+      "entitlement": null,
+      "entitlementWhen": null,
+      "destructive": false,
+      "method": "PATCH",
+      "path": "/v1/assignments/{assignmentId}/crew",
+      "pathKeys": [
+        "assignmentId"
+      ],
+      "rpc": {
+        "name": "change_crew",
+        "server": false,
+        "args": {
+          "assignmentId": "p_assignment",
+          "crew": "p_crew"
+        }
+      },
+      "tables": [],
+      "page": null,
+      "input": {
+        "type": "object",
+        "properties": {
+          "assignmentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "crew": {
+            "minItems": 1,
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        },
+        "required": [
+          "assignmentId",
+          "crew"
+        ]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "const": true
+          },
+          "people": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "ok",
+          "people"
+        ]
+      }
+    },
+    {
       "name": "claim_room",
       "about": "Points you may still claim this week, before you're two even shares ahead of the people at home",
       "scope": "house",
@@ -8486,7 +8554,8 @@
                             "week",
                             "redeal",
                             "skip",
-                            "letoff"
+                            "letoff",
+                            "crew"
                           ]
                         },
                         "week": {
@@ -8513,6 +8582,15 @@
                         "month": {
                           "type": "string",
                           "pattern": "^\\d{4}-\\d{2}$"
+                        },
+                        "crew": {
+                          "minItems": 1,
+                          "maxItems": 20,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "format": "uuid"
+                          }
                         }
                       },
                       "required": [
@@ -8530,7 +8608,8 @@
                             "week",
                             "redeal",
                             "skip",
-                            "letoff"
+                            "letoff",
+                            "crew"
                           ]
                         },
                         "week": {
@@ -8775,6 +8854,7 @@
                         "undo_action",
                         "claim_john",
                         "claim_next_turn",
+                        "change_crew",
                         "cover_john",
                         "hold_cover",
                         "undo_cover",
@@ -10684,6 +10764,7 @@
           "kind": "p_kind",
           "outcome": "p_outcome",
           "month": "p_month",
+          "crew": "p_crew",
           "apply": "p_apply",
           "weekId": "p_week",
           "userId": "p_user",
@@ -10707,7 +10788,8 @@
               "week",
               "redeal",
               "skip",
-              "letoff"
+              "letoff",
+              "crew"
             ]
           },
           "outcome": {
@@ -10722,6 +10804,15 @@
           "month": {
             "type": "string",
             "pattern": "^\\d{4}-\\d{2}$"
+          },
+          "crew": {
+            "minItems": 1,
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
           },
           "apply": {
             "default": false,
@@ -10759,7 +10850,8 @@
                   "week",
                   "redeal",
                   "skip",
-                  "letoff"
+                  "letoff",
+                  "crew"
                 ]
               },
               "week": {

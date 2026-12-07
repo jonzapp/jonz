@@ -115,3 +115,13 @@ PATCH /v1/me/notifications added the new required request property 'wantsReminde
 # 2026-12-07, standing rule (Glyn, 2026-11-11): Ask Jonz's house moves can say you did a John nobody was dealt, as its next turn (claims, part 4).
 POST /v1/houses/{houseId}/ask added the new `claim_next_turn` enum value to the `moves/items/oneOf[subschema #3]/operation` response property for the response status `201`
 POST /v1/houses/{houseId}/ask added the new 'claim_next_turn' enum value to the 'moves/items/oneOf[subschema #3]/operation' response property for the response status '201'
+# 2026-12-07, standing rule (Glyn, 2026-11-11): Ask Jonz's house moves can change who did a John while it's being checked (claims, last part).
+POST /v1/houses/{houseId}/ask added the new `change_crew` enum value to the `moves/items/oneOf[subschema #3]/operation` response property for the response status `201`
+POST /v1/houses/{houseId}/ask added the new 'change_crew' enum value to the 'moves/items/oneOf[subschema #3]/operation' response property for the response status '201'
+# 2026-12-07, Glyn ("Allow it"): a reset may be a new kind, as an admin changing who did a John is (claims, last part); a caller shows a kind it doesn’t know as a reset.
+POST /v1/houses/{houseId}/ask added the new `crew` enum value to the `resets/items/oneOf[subschema #1]/ask/kind` response property for the response status `201`
+POST /v1/houses/{houseId}/ask added the new 'crew' enum value to the 'resets/items/oneOf[subschema #1]/ask/kind' response property for the response status '201'
+POST /v1/houses/{houseId}/ask added the new `crew` enum value to the `resets/items/oneOf[subschema #1]/preview/kind` response property for the response status `201`
+POST /v1/houses/{houseId}/ask added the new 'crew' enum value to the 'resets/items/oneOf[subschema #1]/preview/kind' response property for the response status '201'
+POST /v1/houses/{houseId}/resets added the new `crew` enum value to the `preview/kind` response property for the response status `201`
+POST /v1/houses/{houseId}/resets added the new 'crew' enum value to the 'preview/kind' response property for the response status '201'

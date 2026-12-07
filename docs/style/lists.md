@@ -89,9 +89,11 @@
   are heard by a screen reader, as its cells are one by one. (One Table A,
   15 Nov; was a grey band on the owner's lists, names floating over Week's
   rows, and bold names on a band in replies)
-- **An admin's fixes are one row, not a row of buttons:** in a John's sheet,
-  "Admin" holds one row, Fix the result, which opens the results to choose
-  from in its place. (Admin fixes A, 10 Nov)
+- **An admin's fixes are rows, not a row of buttons:** in a John's sheet,
+  "Admin" holds Fix the result, which opens the results to choose from in
+  its place, and on a John someone did that isn't the admin's own, Change
+  who did it under it, which opens "Who did it?" for the whole house in
+  its place. (Admin fixes A, 10 Nov; changing who did it A, 7 Dec)
 - A Wall item is a `Row` with a sentence that names its John and an icon
   that says what happened (a flag for a flag), never just "flagged". (Wall
   items A, #55)

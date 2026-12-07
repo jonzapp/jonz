@@ -226,6 +226,7 @@
   "door.guide.page.covering.cover": "After that, anyone in the house can do it for its holder: that’s covering, and it counts as the holder’s miss.",
   "door.guide.page.covering.counts": "A covered John counts as the coverer’s work in fair shares, not the holder’s.",
   "door.guide.page.covering.forfeit": "The holder’s forfeit for it goes whole to whoever covered it, instead of being shared round the house.",
+  "door.guide.page.covering.helped": "Helped with a John someone else ticked? While it’s being checked, say so on its sheet with I helped, and its points are split between you. Whoever did it can add or take off who helped then too, and {kind, select, family {a parent} other {an admin}} can change who did it until the month’s money is split. When it was done never changes.",
   "door.guide.page.stake.none": "This house has no Stake: nothing costs money. {kind, select, family {A parent} other {An admin}} can set one in House rules.",
   "door.guide.page.stake.lead": "The Stake: everyone in the house stakes {stake} a month. Nobody pays it in; it’s just the most anyone can lose in a month.",
   "door.guide.page.stake.keep": "- Finish your Johns and you keep it all. A late John forfeits {late}, a missed one {missed}.",

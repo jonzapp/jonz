@@ -19,6 +19,15 @@ export async function rollCall(assignmentId: string, crew: readonly string[], ph
   return people;
 }
 
+/**
+ * Who did a John now, while it's being checked: whoever did it first, then
+ * whoever helped. Those it adds or takes off are told. Answers how many.
+ */
+export async function changeCrew(assignmentId: string, crew: readonly string[]): Promise<number> {
+  const { people } = await callV1('change_crew', { assignmentId, crew: [...crew] });
+  return people;
+}
+
 /** Plan when you'll do one of your Johns: it reminds you then instead. Null clears the plan. */
 export async function planJohn(assignmentId: string, at: Date | null): Promise<void> {
   await callV1('plan_john', { assignmentId, at: at?.toISOString() ?? null });

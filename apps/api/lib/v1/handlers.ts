@@ -1,6 +1,6 @@
 import "server-only";
 
-import { bornYearOk, houseKind, languageOf, listPages, newHouseFacts, pageMarkdown, promotionProblems, rulesOf, type PageId, type AwayDraft, type ChatRequest, type DeleteHouseRequest, type OwnerAskRequest, type OwnerMessageRequest, type PassCheckoutRequest, type PromotionRequest, type ReportFixRequest, type ReportMessageRequest, type ReportRequest, type RollCallRequest, type SwapAskRequest, wordsFor } from "@app/core";
+import { bornYearOk, houseKind, languageOf, listPages, newHouseFacts, pageMarkdown, promotionProblems, rulesOf, type PageId, type AwayDraft, type ChatRequest, type CrewChangeRequest, type DeleteHouseRequest, type OwnerAskRequest, type OwnerMessageRequest, type PassCheckoutRequest, type PromotionRequest, type ReportFixRequest, type ReportMessageRequest, type ReportRequest, type RollCallRequest, type SwapAskRequest, wordsFor } from "@app/core";
 import { fromDatabase, Problem, type HandlerContext } from "@app/server";
 import type { Handlers } from "v1";
 
@@ -23,6 +23,7 @@ import { openBilling, startCheckout, type PassAnswer } from "@/lib/moves/pass";
 import { emailPromotion, makePromotion, retryPromotion, stopPromotion } from "@/lib/moves/promotions";
 import { fixReport, replyToReport, sendReport, writeBack } from "@/lib/moves/reports";
 import { resetHouse } from "@/lib/moves/resets";
+import { changeCrew } from "@/lib/moves/crew-change";
 import { rollCall } from "@/lib/moves/roll-call";
 import { supportDraft } from "@/lib/moves/support-draft";
 import { askSwap } from "@/lib/moves/swap-ask";
@@ -199,6 +200,10 @@ const HANDLERS: Handlers = {
 
   async roll_call(ctx: HandlerContext) {
     return { ok: true, people: (await done(rollCall(callerOf(ctx), ctx.input as RollCallRequest))).people };
+  },
+
+  async change_crew(ctx: HandlerContext) {
+    return { ok: true, people: (await done(changeCrew(callerOf(ctx), ctx.input as CrewChangeRequest))).people };
   },
 
   async offer_swap(ctx: HandlerContext) {

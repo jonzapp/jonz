@@ -142,6 +142,12 @@ const CODES = [
   "kids_without_sign_in",
   "not_a_kid",
   "not_a_family",
+  "not_done",
+  "no_change",
+  "doer_stays",
+  "only_yourself",
+  "holders_stay",
+  "nobody",
 ] as const;
 
 /**

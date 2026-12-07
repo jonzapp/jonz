@@ -237,6 +237,17 @@ export const RollCallRequest = z.object({
 });
 export type RollCallRequest = z.infer<typeof RollCallRequest>;
 
+/**
+ * change_crew on /v1: who did a John now, while it's being checked
+ * (claims.md, "Changing who did it"). `crew` is everyone on it: whoever
+ * did it first, then whoever helped.
+ */
+export const CrewChangeRequest = z.object({
+  assignmentId: z.uuid(),
+  crew: z.array(z.uuid()).min(1).max(20),
+});
+export type CrewChangeRequest = z.infer<typeof CrewChangeRequest>;
+
 /** How many did it. */
 export const RollCallResponse = z.object({ ok: z.literal(true), people: z.number().int() });
 export type RollCallResponse = z.infer<typeof RollCallResponse>;

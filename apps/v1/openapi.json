@@ -8628,6 +8628,97 @@
         }
       }
     },
+    "/v1/assignments/{assignmentId}/crew": {
+      "patch": {
+        "operationId": "change_crew",
+        "summary": "Change who did a John while it's being checked: add yourself if you helped, take yourself off, or on your own tick add or take off who helped",
+        "tags": [
+          "house"
+        ],
+        "parameters": [
+          {
+            "name": "assignmentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          },
+          {
+            "$ref": "#/components/parameters/JonzClient"
+          }
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-jonz-effect": "write",
+        "x-jonz-permission": "ticks:write_own",
+        "responses": {
+          "201": {
+            "description": "Done.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "people": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "people"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "crew": {
+                    "minItems": 1,
+                    "maxItems": 20,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    }
+                  }
+                },
+                "required": [
+                  "crew"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/houses/{houseId}/claim-room": {
       "get": {
         "operationId": "claim_room",
@@ -9453,7 +9544,8 @@
                                       "week",
                                       "redeal",
                                       "skip",
-                                      "letoff"
+                                      "letoff",
+                                      "crew"
                                     ]
                                   },
                                   "week": {
@@ -9483,6 +9575,16 @@
                                   "month": {
                                     "type": "string",
                                     "pattern": "^\\d{4}-\\d{2}$"
+                                  },
+                                  "crew": {
+                                    "minItems": 1,
+                                    "maxItems": 20,
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string",
+                                      "format": "uuid",
+                                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                    }
                                   }
                                 },
                                 "required": [
@@ -9501,7 +9603,8 @@
                                       "week",
                                       "redeal",
                                       "skip",
-                                      "letoff"
+                                      "letoff",
+                                      "crew"
                                     ]
                                   },
                                   "week": {
@@ -9755,6 +9858,7 @@
                                   "undo_action",
                                   "claim_john",
                                   "claim_next_turn",
+                                  "change_crew",
                                   "cover_john",
                                   "hold_cover",
                                   "undo_cover",
@@ -11966,7 +12070,8 @@
                             "week",
                             "redeal",
                             "skip",
-                            "letoff"
+                            "letoff",
+                            "crew"
                           ]
                         },
                         "week": {
@@ -12095,7 +12200,8 @@
                       "week",
                       "redeal",
                       "skip",
-                      "letoff"
+                      "letoff",
+                      "crew"
                     ]
                   },
                   "outcome": {
@@ -12110,6 +12216,16 @@
                   "month": {
                     "type": "string",
                     "pattern": "^\\d{4}-\\d{2}$"
+                  },
+                  "crew": {
+                    "minItems": 1,
+                    "maxItems": 20,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    }
                   },
                   "apply": {
                     "default": false,

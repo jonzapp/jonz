@@ -8,7 +8,7 @@ import type { Housemate, HouseSnapshot } from '@/api/board';
 import { loadHouse } from '@/api/board';
 import { loadHistory, undoAction } from '@/api/history';
 import { castVote } from '@/api/disputes';
-import { claimJohn, claimRoom, coverJohn, holdCover, markDone, removeFlag, rollCall, spendImmunity, spendSwap, undoCover, undoDone } from '@/api/johns';
+import { changeCrew, claimJohn, claimRoom, coverJohn, holdCover, markDone, removeFlag, rollCall, spendImmunity, spendSwap, undoCover, undoDone } from '@/api/johns';
 import { pickPhoto } from '@/api/photos';
 import { applyReset, previewReset } from '@/api/resets';
 import { loadWall, setReaction, signPhoto } from '@/api/wall';
@@ -28,6 +28,7 @@ jest.mock('@/api/house', () => ({ catchUp: jest.fn(() => Promise.resolve(false))
 jest.mock('@/api/johns', () => ({
   markDone: jest.fn(),
   rollCall: jest.fn(),
+  changeCrew: jest.fn(),
   undoDone: jest.fn(),
   coverJohn: jest.fn(),
   claimJohn: jest.fn(),
@@ -114,6 +115,7 @@ beforeEach(() => {
   (undoAction as jest.Mock).mockResolvedValue(undefined);
   (markDone as jest.Mock).mockResolvedValue(undefined);
   (rollCall as jest.Mock).mockResolvedValue(2);
+  (changeCrew as jest.Mock).mockResolvedValue(2);
   (undoDone as jest.Mock).mockResolvedValue(undefined);
   (coverJohn as jest.Mock).mockResolvedValue(undefined);
   (claimJohn as jest.Mock).mockResolvedValue(1);
@@ -506,6 +508,74 @@ describe('your tick, being checked', () => {
   });
 });
 
+describe('changing who did it, afterwards (claims.md, last part)', () => {
+  const people = [...snapshot().members, MEGAN];
+
+  it('opens Who did it? again beside Undo on yours, keeps you on it, and saves who helped', async () => {
+    await show(house([binsOut({ done_at: at(-1) })], people));
+    const body = await openOn('Open a1');
+    await fireEvent.press(within(body).getByRole('button', { name: words('john.crew.change') }));
+    const list = within(body).getByTestId('crew-change');
+    expect(within(body).getByTestId('crew-change-sub')).toHaveTextContent('2 pts, split between whoever did it. When it was done stays as it is.');
+    expect(within(list).getByRole('checkbox', { name: `You, ${words('john.crew.youDidIt')}` })).toBeDisabled();
+    expect(within(body).getByRole('button', { name: words('john.crew.save') })).toBeDisabled();
+    await fireEvent.press(within(list).getByRole('button', { name: words('john.crew.addHelper') }));
+    await fireEvent.press(within(list).getByRole('button', { name: 'Megan' }));
+    expect(within(list).getByTestId('crew-change-split')).toHaveTextContent('2 pts ÷ 2, 1 pt each');
+    await fireEvent.press(within(body).getByRole('button', { name: words('john.crew.save') }));
+    await waitFor(() => expect(changeCrew).toHaveBeenCalledWith('a1', ['priya', 'megan']));
+    await waitFor(() => expect(within(body).queryByTestId('crew-change')).toBeNull());
+  });
+
+  it("says you helped with a housemate's, beside Dispute", async () => {
+    await show(house([binsOut(), samsBath({ done_at: at(-1) })], people));
+    const body = await openOn('Open a4');
+    await fireEvent.press(within(body).getByRole('button', { name: words('john.crew.iHelped') }));
+    expect(within(body).getByTestId('crew-change-sub')).toHaveTextContent('Did you help Sam? 4 pts, split between whoever did it.');
+    const list = within(body).getByTestId('crew-change');
+    expect(within(list).getByRole('checkbox', { name: `Sam, ${words('john.crew.doer')}` })).toBeDisabled();
+    expect(within(list).getByRole('checkbox', { name: `You, ${words('john.crew.helped')}` })).toBeChecked();
+    expect(within(list).queryByRole('button', { name: words('john.crew.addHelper') })).toBeNull();
+    await fireEvent.press(within(body).getByRole('button', { name: words('john.crew.iHelped') }));
+    await waitFor(() => expect(changeCrew).toHaveBeenCalledWith('a4', ['sam', 'priya']));
+  });
+
+  it("lets an admin change who did anyone's, through the reset's numbers and its hazard button", async () => {
+    (previewReset as jest.Mock).mockResolvedValue({
+      kind: 'crew',
+      week: null,
+      month: '2026-10',
+      people: { sam: { points: -2 }, megan: { points: 2 } },
+      told: ['sam', 'megan'],
+      reopened: 0,
+      past_due: 0,
+      flags: 0,
+      disputes: 0,
+      correction: false,
+      nothing: false,
+    });
+    (applyReset as jest.Mock).mockResolvedValue('action-1');
+    await show(house([binsOut(), samsBath({ done_at: at(-30), outcome: 'done' })], people));
+    const body = await openOn('Open a4');
+    await fireEvent.press(within(body).getByTestId('crew-change-admin'));
+    const list = within(body).getByTestId('crew-change');
+    expect(within(list).getAllByRole('checkbox')).toHaveLength(3);
+    expect(within(body).queryByTestId('crew-change-reset')).toBeNull();
+    await fireEvent.press(within(list).getByRole('checkbox', { name: 'Megan' }));
+    const panel = within(await within(body).findByTestId('crew-change-reset'));
+    expect(await panel.findByText('Megan +2, Sam −2 pts')).toBeOnTheScreen();
+    expect(panel.getByText('Megan and Sam get a notification')).toBeOnTheScreen();
+    await fireEvent.press(panel.getByRole('button', { name: words('john.crew.change') }));
+    await waitFor(() => expect(applyReset).toHaveBeenCalledWith({ houseId: 'h1', kind: 'crew', assignment: 'a4', crew: ['sam', 'megan'] }));
+  });
+
+  it("doesn't offer an admin their own: they change it as whoever did it", async () => {
+    await show(house([binsOut({ done_at: at(-1) })], people));
+    const body = await openOn('Open a1');
+    expect(within(body).queryByTestId('crew-change-admin')).toBeNull();
+  });
+});
+
 describe('undo, now History is gone', () => {
   const move = (overrides: Partial<ActionRow>): ActionRow => ({
     id: 'm1',
@@ -539,6 +609,16 @@ describe('undo, now History is gone', () => {
     await waitFor(() => expect(loadHistory).toHaveBeenCalled());
     expect(within(body).getByRole('button', { name: words('john.row.undo') })).toBeOnTheScreen();
     expect(within(body).queryByTestId('undo-move')).toBeNull();
+  });
+
+  it("says what a change of who did it undoes, beside your tick's own Undo", async () => {
+    (loadHistory as jest.Mock).mockResolvedValue(
+      historyItems([move({ kind: 'crew', done_by: 'priya', subject_user_id: 'priya', assignment_id: 'a1', data: { name: 'Bins out', how: 'added', added: ['sam'] }, reach: 'own' })]),
+    );
+    await show(house([binsOut({ done_at: at(-1) })]));
+    const body = await openOn('Open a1');
+    expect(await within(body).findByRole('button', { name: 'Undo: You added Sam to Bins out' })).toHaveTextContent('Undo: You added Sam to Bins out');
+    expect(within(body).getByRole('button', { name: words('john.row.undo') })).toBeOnTheScreen();
   });
 
   it('says what each undoes when there is more than one, a swap from either side', async () => {

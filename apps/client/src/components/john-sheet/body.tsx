@@ -6,6 +6,7 @@ import {
   sheetWhen,
   STATUS_MARK,
   type BoardItem,
+  type CrewEdit,
   type HouseRules,
   type StakeView,
   type WeekBoard,
@@ -21,6 +22,7 @@ import { INSET, MARK_GAP, SPACE, useTheme } from '@/theme';
 
 import { ChangeResult } from './change-result';
 import { TheirsChecking, YoursChecking } from './checking';
+import { CrewChange } from './crew-change';
 import { TheirsOpen, YoursOpen } from './open';
 import { FlagPart } from './flag';
 import { HistoryPart } from './history';
@@ -93,19 +95,23 @@ export function JohnSheetBody({ item, context }: { item: BoardItem; context: Joh
   // "Who did it?" takes over the content until it's sent or cancelled; once sent, the John is being checked.
   const [rollCalling, setRollCalling] = useState(false);
   const calling = rollCalling && (mode === 'yours-open' || mode === 'theirs-open');
+  // So does "Who did it?" again, on a John already ticked (crew-change.tsx).
+  const [changing, setChanging] = useState<CrewEdit | null>(null);
   return (
     <View testID="john-sheet-body">
       <JohnSheetHeader item={item} context={context} />
       {calling ? (
         <RollCall item={item} context={context} onCancel={() => setRollCalling(false)} />
+      ) : changing ? (
+        <CrewChange item={item} context={context} edit={changing} onClose={() => setChanging(null)} />
       ) : (
         <>
-          <ModeContent item={item} context={context} onRollCall={() => setRollCalling(true)} />
+          <ModeContent item={item} context={context} onRollCall={() => setRollCalling(true)} onChangeCrew={setChanging} />
           <UndoPart item={item} context={context} />
           <FlagPart item={item} context={context} />
           <CrewPart item={item} context={context} />
           <HistoryPart item={item} context={context} />
-          <ChangeResult item={item} context={context} />
+          <ChangeResult item={item} context={context} onChangeCrew={() => setChanging('admin')} />
           <PostReactions context={context} />
         </>
       )}
@@ -114,7 +120,17 @@ export function JohnSheetBody({ item, context }: { item: BoardItem; context: Joh
   );
 }
 
-function ModeContent({ item, context, onRollCall }: { item: BoardItem; context: JohnSheetContext; onRollCall: () => void }) {
+function ModeContent({
+  item,
+  context,
+  onRollCall,
+  onChangeCrew,
+}: {
+  item: BoardItem;
+  context: JohnSheetContext;
+  onRollCall: () => void;
+  onChangeCrew: (edit: CrewEdit) => void;
+}) {
   switch (johnSheetMode(item, context.userId)) {
     case 'yours-open':
       return <YoursOpen item={item} context={context} onRollCall={onRollCall} />;
@@ -125,14 +141,14 @@ function ModeContent({ item, context, onRollCall }: { item: BoardItem; context: 
       return (
         <>
           <Settled item={item} context={context} />
-          <YoursChecking item={item} context={context} />
+          <YoursChecking item={item} context={context} onChangeCrew={onChangeCrew} />
         </>
       );
     case 'theirs-checking':
       return (
         <>
           <Settled item={item} context={context} />
-          <TheirsChecking item={item} context={context} />
+          <TheirsChecking item={item} context={context} onChangeCrew={onChangeCrew} />
         </>
       );
     case 'yours-disputed':

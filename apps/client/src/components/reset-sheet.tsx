@@ -156,18 +156,22 @@ export function ResetSheet({
 /**
  * The same, inside a sheet that's already up (the John sheet's "Change
  * result"): a sheet changes its own content rather than opening another.
+ * `plain` leaves off the question and its sentence, under a form that
+ * already says what it changes ("Who did it?").
  */
 export function ResetPanel({
   ask,
   userId,
   words: names,
   onClose,
+  plain = false,
   testID = 'reset-panel',
 }: {
   ask: ResetAsk;
   userId: string;
   words: ResetSheetWords;
   onClose: () => void;
+  plain?: boolean;
   testID?: string;
 }) {
   const words = useWords();
@@ -175,8 +179,8 @@ export function ResetPanel({
   const { sheet, preview, move } = reset;
   return (
     <View style={styles.panel} testID={testID}>
-      <RowTitle>{sheet?.title ?? resetTitle(reset.full!, words)}</RowTitle>
-      {sheet ? <Body>{sheet.body}</Body> : preview.data?.nothing ? <Body>{words('house.resets.nothing')}</Body> : null}
+      {plain ? null : <RowTitle>{sheet?.title ?? resetTitle(reset.full!, words)}</RowTitle>}
+      {plain ? null : sheet ? <Body>{sheet.body}</Body> : preview.data?.nothing ? <Body>{words('house.resets.nothing')}</Body> : null}
       {sheet ? <ResetLines sheet={sheet} /> : <Preview reset={reset} />}
       {move.problem ? <Alert message={move.problem} /> : null}
       <ButtonRow stacked>

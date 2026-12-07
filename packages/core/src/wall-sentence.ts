@@ -1,11 +1,12 @@
 import { dateIn, dateRange, firstName, monthNameOf, STATUS_MARK, type StatusIcon } from "./format";
 import type { Currency } from "./domain";
 import { monthWord } from "./house-page";
-import { undoneWhat } from "./history";
+import { crewChangeLine, idsIn, undoneWhat } from "./history";
 import { formatMoney } from "./money";
 import { OK_WAIT_HOURS, type LiveStatus } from "./outcome";
 import { pocketMoney } from "./pocket";
 import { resetWhat } from "./resets";
+import { nameList } from "./word-keys";
 import { wordsFor, type Words } from "./words-for";
 import type { WallEvent } from "./wall";
 import { localDate } from "./week";
@@ -285,6 +286,17 @@ const reset: Teller = ({ event, words, say, who, johnName, text, name }) => {
   };
 };
 
+/** Someone changed who did a John afterwards (change_crew): what changed, then who did it now. */
+const crew: Teller = ({ event, words, who, johnName, text, name }) => {
+  const doer = text("for") || null;
+  const names = (key: "added" | "removed" | "crew") => nameList(words, idsIn(event.data[key]).map((id) => name(id).object));
+  return {
+    title: crewChangeLine(event.data, { who: who.subject, whose: name(doer).possessive, john: johnName, names }, words),
+    detail: words("wall.feed.crewNow", { names: names("crew") }),
+    owner: doer,
+  };
+};
+
 /** A parent's answer to a kid's tick, in a family. */
 const parentAnswer: Teller = ({ event, words, who, johnName, text, name }) => {
   const owner = text("against") || null;
@@ -418,6 +430,7 @@ const TELL: Record<string, Teller> = {
   flagged,
   undone,
   reset,
+  crew,
   okayed: parentAnswer,
   not_yet: parentAnswer,
   pocket_paid: pocketPaid,

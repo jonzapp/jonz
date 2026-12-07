@@ -72,6 +72,20 @@ describe("the reset sheet", () => {
     expect(sheet.lines.find((l) => l.key === "track")!.value).toMatch(/^Shows open again\. 2 past due/);
   });
 
+  it("says who did a John changes only its points, and its money only when someone isn't blamed now", () => {
+    const sheet = resetSheet(
+      preview({ kind: "crew", people: { sam: { points: -2 }, ada: { points: 2 } }, told: ["sam", "ada"] }),
+      said({ kind: "crew", person: "Sam Lee", john: "Bins" }),
+      english,
+    );
+    expect(sheet.title).toBe("Change who did Sam’s Bins?");
+    expect(sheet.body).toBe("When it was done stays as it is.");
+    expect(sheet.lines).toEqual([{ key: "balances", label: "Balances", value: "Ada +2, Sam −2 pts" }]);
+    expect(sheet.confirm).toBe("Change who did it");
+    const covered = resetSheet(preview({ kind: "crew", people: { sam: { points: -4, forfeit: -300 }, ada: { points: 4 } }, told: ["sam", "ada"] }), said({ kind: "crew", person: "Sam Lee", john: "Bins" }), english);
+    expect(covered.lines.map((l) => l.key)).toEqual(["balances", "stake"]);
+  });
+
   it("asks before its numbers are in", () => {
     expect(resetTitle(said({ kind: "skip" }), english)).toBe("Skip this week?");
     expect(resetTitle(said({ kind: "letoff", month: "2026-09" }), english)).toBe("Let everyone off September?");
@@ -82,7 +96,8 @@ describe("a reset in History and on the Wall", () => {
   it("says who did what", () => {
     expect(resetWhat({ what: "person_week" }, "Sam", english)).toBe("reset Sam’s week");
     expect(resetWhat({ what: "result", name: "Bins", outcome: "missed" }, "You", english)).toBe("marked your Bins missed");
-    expect(actionLine("reset", { what: "skip" }, "Glyn", "Someone", "GBP", english)).toBe("Glyn skipped the week");
+    expect(resetWhat({ what: "crew", name: "Bins" }, "Sam", english)).toBe("changed who did Sam’s Bins");
+    expect(actionLine({ kind: "reset", data: { what: "skip" }, actor: "Glyn", subject: null }, { nameOf: (id) => id ?? "Someone", currency: "GBP", words: english })).toBe("Glyn skipped the week");
   });
 });
 

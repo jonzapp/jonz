@@ -1,4 +1,4 @@
-import { memberCan, RESULT_CHOICES, type BoardItem, type ResultChoice } from '@app/core';
+import { adminCrewEdits, crewNow, memberCan, RESULT_CHOICES, type BoardItem, type ResultChoice } from '@app/core';
 import { RotateCcwIcon } from 'lucide-react-native';
 import { useState } from 'react';
 import { View } from 'react-native';
@@ -11,6 +11,7 @@ import { Row, RowIcon } from '@/components/row';
 import { Section } from '@/components/section';
 
 import type { JohnSheetContext } from './body';
+import { CrewChangeRow } from './crew-change';
 import { SheetLines, SheetSection } from './parts';
 import { useWords } from '@/hooks/use-words';
 
@@ -19,9 +20,11 @@ import { useWords } from '@/hooks/use-words';
  * state, but not while a dispute decides it. The row opens the results it
  * could have instead (done, late, missed or let off) as rows in its place.
  * Picking one turns the sheet into the reset's numbers and its hazard button
- * (the reset sheet, in place), so nothing changes on one tap.
+ * (the reset sheet, in place), so nothing changes on one tap. Under it, on
+ * a John someone did that isn't the admin's own, "Change who did it", which
+ * opens "Who did it?" for the whole house (`onChangeCrew`, crew-change.tsx).
  */
-export function ChangeResult({ item, context }: { item: BoardItem; context: JohnSheetContext }) {
+export function ChangeResult({ item, context, onChangeCrew }: { item: BoardItem; context: JohnSheetContext; onChangeCrew: () => void }) {
   const words = useWords();
   const [picking, setPicking] = useState(false);
   const [choice, setChoice] = useState<ResultChoice | null>(null);
@@ -63,6 +66,7 @@ export function ChangeResult({ item, context }: { item: BoardItem; context: John
               onPress={() => setPicking(true)}
               testID="fix-result"
             />
+            {adminCrewEdits(item) && item.userId !== context.userId && !crewNow(item).includes(context.userId) ? <CrewChangeRow onPress={onChangeCrew} /> : null}
           </Section>
         )}
       </View>
