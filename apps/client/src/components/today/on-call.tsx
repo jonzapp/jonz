@@ -5,6 +5,7 @@ import type { Housemate } from '@/api/board';
 import { raiseFlag } from '@/api/flags';
 import { markDone } from '@/api/johns';
 import { Alert } from '@/components/alert';
+import { GroupItem } from '@/components/group';
 import { useJohnSheet } from '@/components/john-sheet';
 import { Row } from '@/components/row';
 import { Section } from '@/components/section';
@@ -41,36 +42,55 @@ export function OnCall({
   now: Date;
 }) {
   const words = useWords();
-  const move = useMove(houseId);
   const offer = useUndoOffer(houseId);
   const zone = useShownZone();
   if (items.length === 0) return null;
   const nameOf = (id: string) => firstName(members.find((m) => m.userId === id)?.name ?? 'Someone');
-  const scene: Scene = { userId, zone, now, nameOf, move, offer };
+  const scene: Scene = { houseId, userId, zone, now, nameOf, offer };
 
   return (
     <Section label={words('today.onCall.section')} testID="on-call">
       {items.map((item) => (
         <OnCallRow key={item.johnId} item={item} scene={scene} />
       ))}
-      {move.problem ? <Alert message={move.problem} /> : null}
     </Section>
   );
 }
 
-/** What every on-call row is drawn from: who is looking, when, and the section's one move. */
+/** What every on-call row is drawn from: whose house, who is looking, when, and the toast's Undo. */
 interface Scene {
+  houseId: string;
   userId: string;
   /** The zone times are said in: the reader's own clock, or the house's. */
   zone: string;
   now: Date;
   nameOf: (id: string) => string;
-  move: ReturnType<typeof useMove>;
   offer: ReturnType<typeof useUndoOffer>;
 }
 
-/** One on-call John: flagged, just done by whoever is on call, or waiting to be asked for. */
+type Move = ReturnType<typeof useMove>;
+
+/**
+ * One on-call John with a move of its own, so a tap waits on its row alone
+ * (states.md, "Waiting": one row's tap never greys another), and a refusal
+ * shows under the row it was made on.
+ */
 function OnCallRow({ item, scene }: { item: OnCallItem; scene: Scene }) {
+  const move = useMove(scene.houseId);
+  return (
+    <>
+      <OnCallLine item={item} scene={scene} move={move} />
+      {move.problem ? (
+        <GroupItem>
+          <Alert message={move.problem} />
+        </GroupItem>
+      ) : null}
+    </>
+  );
+}
+
+/** An on-call John's row: flagged, just done by whoever is on call, or waiting to be asked for. */
+function OnCallLine({ item, scene, move }: { item: OnCallItem; scene: Scene; move: Move }) {
   const words = useWords();
   const sheet = useJohnSheet();
   const { userId, zone, now, nameOf } = scene;
@@ -102,13 +122,13 @@ function OnCallRow({ item, scene }: { item: OnCallItem; scene: Scene }) {
       />
     );
   }
-  return <WaitingRow item={item} scene={scene} />;
+  return <WaitingRow item={item} scene={scene} move={move} />;
 }
 
 /** An on-call John nobody has flagged: "Needs doing", or "Done it" for whoever is on call. */
-function WaitingRow({ item, scene }: { item: OnCallItem; scene: Scene }) {
+function WaitingRow({ item, scene, move }: { item: OnCallItem; scene: Scene; move: Move }) {
   const words = useWords();
-  const { move, offer, nameOf } = scene;
+  const { offer, nameOf } = scene;
   const mine = item.holderId === scene.userId;
   const meta = `${mine ? words('today.onCall.youreOnCall') : words('today.onCall.holder', { name: nameOf(item.holderId) })}, ${words('today.onCall.times', { n: item.times })}`;
   // The flag's id, once raised: what the toast's Undo takes back.

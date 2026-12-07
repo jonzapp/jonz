@@ -42,6 +42,11 @@ progress indicators (a linear line for a list refreshing in place).
   row go pale until it's done. It can't be tapped twice. (`Button busy`,
   `busyLabel`; lint: `jonz/busy-not-disabled`.) The tick box spins the same
   way.
+- **A tap in a list waits on its own row.** Each row has a move of its own
+  (`useMove` in the row, not the list), so only the row tapped goes busy;
+  the rows beside it stay as they were and can still be tapped, and a
+  refusal shows under the row it came from. (On call, 7 Dec: ticking
+  Kitchen tidy greyed Garbage out too; Glyn: "it needs to be separate")
 - **A long list finding a new search** shows it heard you from the first
   key: the search box's magnifying glass becomes a spinner and the count
   says "Searching…" (never the last search's number, which would pass for
