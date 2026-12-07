@@ -444,10 +444,10 @@ at `<house>/<assignment>/<file>`.
   Directory `apps/api`) and Supabase's GitHub integration applies migrations.
   `main` is production; CI only proves, and must be green to merge.
 - Vercel builds only `main` and `staging` (`git.deploymentEnabled` in each
-  project's `vercel.json`): a push to a PR's branch builds nothing. When
-  Glyn asks to see a PR live, give it the label `preview`: the Preview
-  workflow puts it on `preview/pr-<number>`, which `jonz-web` alone builds
-  (on staging's data). DEPLOYMENT.md, "Staging".
+  project's `vercel.json`), as Supabase does: a push to a PR's branch builds
+  nothing, and there are no PR previews. When Glyn asks to see a PR live,
+  put it on staging (the Staging workflow, "Put a PR on staging").
+  DEPLOYMENT.md, "Staging".
 - From the Phase 13 cutover, a second project, `jonz-web` (Root Directory
   `apps/client`, configured by `apps/client/vercel.json`), serves
   jonz.app with the Expo web build and passes `/api/*` on to `jonz-api`,

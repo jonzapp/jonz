@@ -4,17 +4,17 @@ import { describe, expect, it } from "vitest";
 
 // Which pushes Vercel builds. Every build costs CPU minutes (7 Dec 2026: about
 // $34 a month, most of it PR previews nobody opened), so both projects build
-// only production and staging, and the web build a PR only when asked
-// (the label `preview`, .github/workflows/preview.yml). JSON takes no
-// comments, so the why lives here; DEPLOYMENT.md, "Staging", says how to use it.
+// only production (`main`) and staging (`staging`), as Supabase does: a PR
+// is tried by putting it on staging (the Staging workflow), never on a
+// preview of its own. JSON takes no comments, so the why lives here;
+// DEPLOYMENT.md, "Staging", says how to use it.
 
 type Rules = Record<string, boolean>;
 
-const read = (path: string) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
-const rulesOf = (path: string): Rules => JSON.parse(read(path)).git.deploymentEnabled;
+const rulesOf = (path: string): Rules =>
+  JSON.parse(readFileSync(new URL(`../../${path}`, import.meta.url), "utf8")).git.deploymentEnabled;
 
-const web = rulesOf("apps/client/vercel.json");
-const api = rulesOf("apps/api/vercel.json");
+const projects = { "jonz-web": rulesOf("apps/client/vercel.json"), "jonz-api": rulesOf("apps/api/vercel.json") };
 
 // Vercel's reading of git.deploymentEnabled: a branch no rule matches
 // deploys; one that matches deploys if any rule it matches is true. Patterns
@@ -29,32 +29,25 @@ const builds = (rules: Rules, branch: string) => {
   return matched.length === 0 || matched.some(([, on]) => on);
 };
 
-describe("what Vercel builds", () => {
-  it("builds production and staging, on both projects", () => {
-    for (const branch of ["main", "staging"]) {
-      expect(builds(web, branch)).toBe(true);
-      expect(builds(api, branch)).toBe(true);
-    }
+describe.each(Object.entries(projects))("what Vercel builds for %s", (_name, rules) => {
+  it("builds production and staging", () => {
+    expect(builds(rules, "main")).toBe(true);
+    expect(builds(rules, "staging")).toBe(true);
   });
 
-  it("builds nothing for a PR's own branch, or any other", () => {
-    for (const branch of ["claude/project-thread-xehtxw", "glyn/try-this", "dependabot/npm_and_yarn/next-16.4.0", "hotfix"]) {
-      expect(builds(web, branch)).toBe(false);
-      expect(builds(api, branch)).toBe(false);
-    }
-  });
+  it.each(["claude/project-thread-xehtxw", "glyn/try-this", "dependabot/npm_and_yarn/next-16.4.0", "hotfix", "main-2"])(
+    "builds nothing for %s, a PR's branch or any other",
+    (branch) => {
+      expect(builds(rules, branch)).toBe(false);
+    },
+  );
+});
 
-  it("builds the web app of a PR given the label, and never the API's, since every preview calls staging's", () => {
-    const workflow = read(".github/workflows/preview.yml");
-    expect(workflow).toContain('branch="preview/pr-$PR"');
-    expect(builds(web, "preview/pr-12")).toBe(true);
-    expect(builds(api, "preview/pr-12")).toBe(false);
-  });
-
-  it("reads the patterns as Vercel does", () => {
+describe("reading the patterns as Vercel does", () => {
+  it("lets ** cross a slash and * not", () => {
     expect(glob("**").test("claude/project-thread-xehtxw")).toBe(true);
-    expect(glob("preview/**").test("preview/pr-12")).toBe(true);
-    expect(glob("preview/**").test("previewer")).toBe(false);
+    expect(glob("claude/*").test("claude/project-thread-xehtxw")).toBe(true);
+    expect(glob("*").test("claude/project-thread-xehtxw")).toBe(false);
     expect(glob("main").test("main-2")).toBe(false);
   });
 });
