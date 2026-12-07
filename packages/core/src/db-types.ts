@@ -285,6 +285,7 @@ export type Database = {
           awaits_ok: boolean
           changed_at: string | null
           changed_by: string | null
+          claimed: boolean
           closes_at: string | null
           cover_hold_ends_at: string | null
           cover_told_at: string | null
@@ -324,6 +325,7 @@ export type Database = {
           awaits_ok?: boolean
           changed_at?: string | null
           changed_by?: string | null
+          claimed?: boolean
           closes_at?: string | null
           cover_hold_ends_at?: string | null
           cover_told_at?: string | null
@@ -363,6 +365,7 @@ export type Database = {
           awaits_ok?: boolean
           changed_at?: string | null
           changed_by?: string | null
+          claimed?: boolean
           closes_at?: string | null
           cover_hold_ends_at?: string | null
           cover_told_at?: string | null
@@ -2873,9 +2876,18 @@ export type Database = {
         }
         Returns: { room: number; turn: string }[]
       }
+      claim_john: {
+        Args: { p_assignment: string; p_crew?: string[]; p_photo_path?: string }
+        Returns: number
+      }
       claim_owner_ask: {
         Args: { p_limit: number; p_question: string }
         Returns: string
+      }
+      claim_room: { Args: { p_house: string }; Returns: number }
+      claim_room_in: {
+        Args: { p_user: string; p_week: string }
+        Returns: number
       }
       claim_support_draft: {
         Args: { p_limit: number; p_message: number | null; p_report: string }

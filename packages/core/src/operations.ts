@@ -217,6 +217,8 @@ export const OPERATIONS = {
   undo_latest: op({ about: "Undo your latest move of a kind", scope: "house", effect: "write", guard: perm("history:write_own"), rpc: { name: "undo_latest" } }),
 
   // --- A house: anyone in it ------------------------------------------------------------------
+  claim_john: op({ about: "Say you did someone else's John, alone or with help, before it can be covered", scope: "house", effect: "write", guard: perm("ticks:write_own"), rpc: { name: "claim_john" }, entitlement: "photos", entitlementWhen: "photoPath" }),
+  claim_room: op({ about: "Points you may still claim this week, before you're two even shares ahead of the people at home", scope: "house", effect: "read", guard: perm("weeks:read"), rpc: { name: "claim_room" } }),
   cover_john: op({ about: "Do someone else's overdue John", scope: "house", effect: "write", guard: perm("swaps:write_own"), rpc: { name: "cover_john" }, entitlement: "photos", entitlementWhen: "photoPath" }),
   hold_cover: op({ about: "Say you're on someone else's overdue John", scope: "house", effect: "write", guard: perm("swaps:write_own"), rpc: { name: "hold_cover" } }),
   undo_cover: op({ about: "Take back a cover", scope: "house", effect: "write", guard: perm("swaps:write_own"), rpc: { name: "undo_cover" } }),

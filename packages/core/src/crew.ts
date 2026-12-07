@@ -106,7 +106,8 @@ export function tableInputs(places: readonly CreditPlace[]): { rows: TableInput[
     points: p.points,
     status: p.status,
     coveredBy: p.coveredBy,
-    shared: !!p.crew && (!!p.absentAt || p.crew.people.some((c) => c.userId === p.userId)),
+    // A claim with help counts through its crew too: its claimer is on it (docs/specs/claims.md).
+    shared: !!p.crew && (!!p.absentAt || p.crew.people.some((c) => c.userId === (p.coveredBy ?? p.userId))),
   }));
   const jobs: SharedJob[] = [];
   const seen = new Set<string>();

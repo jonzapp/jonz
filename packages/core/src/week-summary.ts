@@ -30,6 +30,7 @@ export function weekPart(status: LiveStatus): WeekPart {
     case "late":
     case "excused":
     case "covered":
+    case "claimed":
       return "done";
     case "disputed":
       return "disputed";
@@ -47,7 +48,7 @@ export function weekPart(status: LiveStatus): WeekPart {
  * stays out, where its Undo and Dispute are, until the question closes.
  */
 export function weekFinished(status: LiveStatus): boolean {
-  return status === "done" || status === "late" || status === "excused" || status === "covered";
+  return status === "done" || status === "late" || status === "excused" || status === "covered" || status === "claimed";
 }
 
 export interface WeekSummary {
@@ -101,6 +102,7 @@ const ROW_ORDER: Record<LiveStatus, number> = {
   late: 5,
   excused: 5,
   covered: 5,
+  claimed: 5,
 };
 
 /** What needs doing first, then the sooner due. */

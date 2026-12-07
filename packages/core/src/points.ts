@@ -13,6 +13,7 @@ export function pointsEarned(status: LiveStatus, points: number): number {
     case "done":
     case "checking":
     case "disputed":
+    case "claimed":
       return points;
     case "late":
       return Math.ceil(points / 2);
@@ -63,7 +64,9 @@ export interface SharedJob {
  * fewer missed, then fewer late, come first.
  *
  * A cover counts for the coverer, full points, from the moment it's made
- * (like a tick being checked); once it stands, the assignee has a miss.
+ * (like a tick being checked); once it stands, the assignee has a miss. A
+ * claim counts the same for whoever did it, and never as the assignee's
+ * miss; with help, its points go to its crew (a SharedJob).
  *
  * A John ticked by roll call (`jobs`) earns what one John of all its places'
  * points would, split evenly by everyone on it. A helper's share is points
@@ -78,10 +81,10 @@ export function standings(
     memberIds.map((id) => [id, { userId: id, points: 0, done: 0, late: 0, missed: 0, covered: 0, helped: 0, rank: 0 }]),
   );
   for (const r of rows) {
-    if (r.coveredBy && (r.status === "covered" || r.status === "disputed")) {
+    if (r.coveredBy && (r.status === "covered" || r.status === "claimed" || r.status === "disputed")) {
       const coverer = by.get(r.coveredBy);
       if (coverer) {
-        coverer.points += r.points;
+        if (!r.shared) coverer.points += r.points;
         coverer.covered += 1;
       }
       if (r.status === "covered") {

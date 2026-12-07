@@ -44,6 +44,9 @@ GET /v1/pages added the new `settings` enum value to the `items/id` response pro
 GET /v1/pages added the new 'settings' enum value to the 'items/id' response property for the response status '200'
 GET /v1/pages/{pageId} added the new `settings` enum value to the `id` response property for the response status `200`
 GET /v1/pages/{pageId} added the new 'settings' enum value to the 'id' response property for the response status '200'
+# 2026-12-07, standing rule (Glyn, 2026-11-11): Ask Jonz's house moves can say you did someone else's John (claims, PR #323).
+POST /v1/houses/{houseId}/ask added the new `claim_john` enum value to the `moves/items/oneOf[subschema #3]/operation` response property for the response status `201`
+POST /v1/houses/{houseId}/ask added the new 'claim_john' enum value to the 'moves/items/oneOf[subschema #3]/operation' response property for the response status '201'
 # 2026-12-07, Glyn: the older database names that broke the naming rules are renamed ("rename all if they genuinely are not following rules and it's safe"), and /v1 says what the database says: dueWeekday, crewCount, keepsDay, isHelper, upholds, targetId, reminderCount, immunityTokenCount, swapTokenCount, wantsReminders/Checks/Flags/Deal, peopleCount, wallCount. Only Jonz itself, Claude and ChatGPT call /v1, and the assistants read the operations afresh.
 GET /v1/admin/messages removed the required property `data/items/people` from the response with the `200` status
 GET /v1/admin/messages removed the required property 'data/items/people' from the response with the '200' status

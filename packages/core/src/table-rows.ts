@@ -80,6 +80,7 @@ export const TABLE_ROWS = {
     handedByAwayPeriodId: id.nullable(),
     coverToldAt: at.nullable(),
     coverHoldEndsAt: at.nullable(),
+    claimed: bool,
   }),
   away_periods: z.object({
     id,

@@ -60,6 +60,8 @@ export interface RecordJohn {
   outcome: string | null;
   excused: boolean;
   covered_by: string | null;
+  /** covered_by did it before its cover opened (a claim): it doesn't count against its holder. */
+  claimed?: boolean;
   /** A John done together's job, when read (crew.ts). */
   job_id?: string | null;
   /** When its roll call left its holder off, when read. */
@@ -89,10 +91,14 @@ export interface RecordInput {
   zone: string;
 }
 
-/** How one John went for whoever held it: a cover by someone else is the holder's miss. */
+/**
+ * How one John went for whoever held it: a cover by someone else is the
+ * holder's miss; a claim by someone else doesn't count for them either way.
+ */
 export type HeldMark = "clean" | "late" | "missed" | "letOff" | "skipped" | "open";
 
-export function heldMark(j: Pick<RecordJohn, "outcome" | "excused" | "covered_by" | "done_at" | "absent_at" | "changed_by"> & Partial<Pick<RecordJohn, "due_at">>): HeldMark {
+export function heldMark(j: Pick<RecordJohn, "outcome" | "excused" | "covered_by" | "done_at" | "absent_at" | "changed_by"> & Partial<Pick<RecordJohn, "due_at" | "claimed">>): HeldMark {
+  if (j.outcome === "claimed" || (j.claimed && j.covered_by)) return "letOff";
   if (j.outcome === "missed" || j.outcome === "covered" || j.covered_by || j.absent_at) return "missed";
   if (j.outcome === "late") return "late";
   if (j.outcome === "excused" || j.excused) return j.changed_by ? "letOff" : "skipped";
@@ -384,9 +390,15 @@ function addHeld(tally: Tally, j: RecordJohn) {
     addJohn(tally, j, { key: "missed", note });
   } else if (m === "clean") addJohn(tally, j, { key: "onTime", note: doneWith(tally, j) });
   else if (m === "late") addJohn(tally, j, { key: "late", note: doneWith(tally, j) });
-  else if (m === "letOff") addJohn(tally, j, { key: "letOff", note: words('week.record.letOffBy', { name: nameOf(j.changed_by!) }) });
+  else if (m === "letOff") addJohn(tally, j, { key: "letOff", note: letOffWhy(tally, j) });
   else if (m === "skipped") addJohn(tally, j, { key: "skipped", note: skippedWhy(tally, j) });
   else addJohn(tally, j, { key: "open", note: doneWith(tally, j) });
+}
+
+/** Why a John they held doesn't count: someone else did it in time (a claim), or an admin let them off. */
+function letOffWhy({ nameOf, words }: Tally, j: RecordJohn): string | null {
+  if (j.covered_by) return words('week.record.claimedIt', { name: nameOf(j.covered_by) });
+  return j.changed_by ? words('week.record.letOffBy', { name: nameOf(j.changed_by) }) : null;
 }
 
 /** Why a John counts for nothing: away with nobody home to take it, or a skip used. */

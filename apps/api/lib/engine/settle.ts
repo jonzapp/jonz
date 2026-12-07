@@ -124,7 +124,7 @@ export async function settleDue(db: Db, house: HouseRow, now: Date) {
   const open = must(
     await db
       .from("assignments")
-      .select("id, john_id, job_id, due_at, done_at, absent_at, excused, flagged_at, closes_at, covered_by, awaits_ok, weeks(ends_at)")
+      .select("id, john_id, job_id, due_at, done_at, absent_at, excused, flagged_at, closes_at, covered_by, claimed, awaits_ok, weeks(ends_at)")
       .eq("house_id", house.id)
       .is("outcome", null),
     "open assignments",
@@ -152,6 +152,7 @@ export async function settleDue(db: Db, house: HouseRow, now: Date) {
         flaggedAt: a.flagged_at ? new Date(a.flagged_at) : null,
         closesAt: a.closes_at ? new Date(a.closes_at) : null,
         coveredBy: a.covered_by,
+        claimed: a.claimed,
         absentAt: a.absent_at ? new Date(a.absent_at) : null,
       },
       now,

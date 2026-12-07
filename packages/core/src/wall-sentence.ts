@@ -154,10 +154,19 @@ const ticked: Teller = (t) => ({
   repeat: `tick:${t.event.userId}`,
 });
 
-/** The John was someone else's: theirs is the miss, the coverer's the tick. */
+/** The John was someone else's: theirs is the miss, the coverer's the tick. A claim, done in time, blames nobody. */
 const covered: Teller = ({ event, scene, words, who, johnName, text, name }) => {
   const whose = name(text("for") || null);
   const { detail, mark } = tickDetail(event, scene, words);
+  if (event.data.claimed) {
+    return {
+      title: words('wall.feed.claimed', { who: who.subject, you: who.you, whose: whose.possessive, john: johnName }),
+      bold: [who.subject, johnName, whose.subject],
+      detail,
+      mark,
+      repeat: `claimed:${event.userId}`,
+    };
+  }
   return {
     title: words('wall.feed.covered', { who: who.subject, you: who.you, whose: whose.possessive, john: johnName }),
     bold: [who.subject, johnName, whose.subject],

@@ -169,6 +169,8 @@ export const STATUS_MARK: Record<LiveStatus, StatusMark> = {
   excused: { tone: "quiet", icon: "shield" },
   // Done, but not by the person it was dealt to: for them it counts as missed.
   covered: { tone: "hazard", icon: "x" },
+  // Done by someone else before it could be covered: nobody is blamed (docs/specs/claims.md).
+  claimed: { tone: "good", icon: "check" },
 };
 
 /** "Sun 25 Oct": a day in the house's zone, as a title bar shows today's date. */

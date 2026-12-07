@@ -773,6 +773,102 @@ begin
 end;
 $function$;
 
+CREATE OR REPLACE FUNCTION public.claim_john(p_assignment uuid, p_crew uuid[] DEFAULT NULL::uuid[], p_photo_path text DEFAULT NULL::text)
+ RETURNS integer
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+declare
+  me uuid := public.require_user();
+  a public.assignments;
+  j public.johns;
+  ends timestamptz;
+  grace smallint;
+  photo text := nullif(btrim(coalesce(p_photo_path, '')), '');
+  people uuid[];
+  helped boolean;
+  tick timestamptz := now();
+begin
+  select * into a from public.assignments where id = p_assignment for update;
+  if a.id is null or not public.can(a.house_id, 'ticks:write_own') then
+    raise exception 'not_in_house' using errcode = '42501';
+  end if;
+  if a.user_id = me then
+    raise exception 'tick_it_yourself';
+  end if;
+  select * into j from public.johns where id = a.john_id;
+  select coalesce(array_agg(distinct x), '{}') into people from unnest(coalesce(p_crew, array[me])) as x where x is not null;
+  -- Everyone on it shares the John: the house's, or its group's.
+  if exists (
+    select 1 from unnest(people || me) as x
+    where not exists (select 1 from public.members m where m.house_id = a.house_id and m.user_id = x)
+       or (j.group_id is not null
+           and not exists (select 1 from public.group_members g where g.group_id = j.group_id and g.user_id = x))
+  ) then
+    raise exception 'not_in_house' using errcode = '42501';
+  end if;
+  if a.job_id is not null or a.flagged_by is not null or j.kind = 'on_call' then
+    raise exception 'cannot_claim';
+  end if;
+  -- Its holder among who did it: their own John, done with help, as if
+  -- they'd ticked it with Done with help. Not a claim, so no window or cap.
+  helped := a.user_id = any (people);
+  if not (me = any (people)) then
+    raise exception 'not_in_crew';
+  end if;
+  if a.outcome is not null then
+    raise exception 'already_settled';
+  end if;
+  if a.done_at is not null or a.excused or a.absent_at is not null then
+    raise exception 'already_done';
+  end if;
+  select w.ends_at into ends from public.weeks w where w.id = a.week_id;
+  select cover_grace_hours into grace from public.houses where id = a.house_id;
+  if not helped and tick >= public.cover_opens_at(a, ends, grace) then
+    raise exception 'cover_open';
+  end if;
+  if tick >= public.closes_at(a, ends) then
+    raise exception 'week_closed';
+  end if;
+  if a.needs_photo and photo is null and public.house_has_pass(a.house_id) then
+    raise exception 'photo_required';
+  end if;
+  if photo is not null and photo not like a.house_id::text || '/' || a.id::text || '/%' then
+    raise exception 'photo_path' using errcode = '22023';
+  end if;
+  if not helped and public.claim_room_in(a.week_id, me) <= 0 then
+    raise exception 'claim_cap';
+  end if;
+
+  if helped then
+    update public.assignments set done_at = tick, photo_path = photo where id = a.id;
+    insert into public.crew_members (job_id, user_id, assignment_id, house_id, is_helper, points, created_at)
+    select a.id, x, a.id, a.house_id, x <> a.user_id, a.points::numeric / cardinality(people), tick
+    from unnest(people) as x;
+    insert into public.events (house_id, kind, user_id, assignment_id, data)
+    values (a.house_id, case when tick > a.due_at then 'late' else 'done' end, a.user_id, a.id,
+            jsonb_build_object('name', a.name, 'points', a.points, 'photo', photo is not null,
+                               'with', to_jsonb(array_remove(people, a.user_id)), 'absent', '[]'::jsonb, 'total', a.points));
+    return cardinality(people);
+  end if;
+
+  update public.assignments
+  set done_at = tick, photo_path = photo, covered_by = me, claimed = true
+  where id = a.id;
+  if cardinality(people) > 1 then
+    insert into public.crew_members (job_id, user_id, assignment_id, house_id, is_helper, points, created_at)
+    select a.id, x, a.id, a.house_id, true, a.points::numeric / cardinality(people), tick
+    from unnest(people) as x;
+  end if;
+  insert into public.events (house_id, kind, user_id, assignment_id, data)
+  values (a.house_id, 'covered', me, a.id,
+          jsonb_build_object('name', a.name, 'points', a.points, 'photo', photo is not null, 'for', a.user_id, 'claimed', true)
+          || case when cardinality(people) > 1 then jsonb_build_object('with', to_jsonb(array_remove(people, me))) else '{}' end);
+  return cardinality(people);
+end;
+$function$;
+
 CREATE OR REPLACE FUNCTION public.close_week(p_week uuid, p_members jsonb)
  RETURNS boolean
  LANGUAGE plpgsql
@@ -937,7 +1033,8 @@ AS $function$
       select jsonb_agg(jsonb_build_object(
         'id', a.id, 'week_id', a.week_id, 'user_id', a.user_id, 'name', a.name, 'points', a.points, 'due_at', a.due_at,
         'done_at', a.done_at, 'outcome', a.outcome, 'excused', a.excused, 'covered_by', a.covered_by,
-        'changed_by', a.changed_by, 'job_id', a.job_id, 'absent_at', a.absent_at
+        'changed_by', a.changed_by, 'job_id', a.job_id, 'absent_at', a.absent_at,
+        'claimed', a.claimed, 'photo_path', a.photo_path, 'john_id', a.john_id, 'group_name', a.group_name
       ) order by a.id)
       from public.assignments a where a.house_id = p_house
     ), '[]'::jsonb),
@@ -2245,7 +2342,7 @@ begin
   end if;
 
   update public.assignments t
-  set user_id = r.user_id, done_at = r.done_at, photo_path = r.photo_path, covered_by = r.covered_by,
+  set user_id = r.user_id, done_at = r.done_at, photo_path = r.photo_path, covered_by = r.covered_by, claimed = r.claimed,
       outcome = r.outcome, settled_at = r.settled_at, excused = r.excused, due_at = r.due_at,
       changed_by = r.changed_by, changed_at = r.changed_at
   from jsonb_populate_recordset(null::public.assignments, snap -> 'assignments') r

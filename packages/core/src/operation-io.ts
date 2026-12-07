@@ -646,6 +646,8 @@ export const OPERATION_IO = {
   undo_latest: io(z.object({ kind: text, aboutId: id.optional() }), id.nullable(), "POST /v1/me/actions/undo-latest"),
 
   // A house: anyone in it
+  claim_john: io(z.object({ assignmentId: id, crew: z.array(id).min(1).max(20).optional(), photoPath: text.optional() }), count, "POST /v1/assignments/{assignmentId}/claim"),
+  claim_room: io(z.object({ houseId: id }), z.number().nullable(), "GET /v1/houses/{houseId}/claim-room"),
   cover_john: io(z.object({ assignmentId: id, photoPath: text.optional() }), nothing, "POST /v1/assignments/{assignmentId}/cover"),
   hold_cover: io(z.object({ assignmentId: id }), at, "POST /v1/assignments/{assignmentId}/cover/hold"),
   undo_cover: io(z.object({ assignmentId: id }), nothing, "DELETE /v1/assignments/{assignmentId}/cover"),
