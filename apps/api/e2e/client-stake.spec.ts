@@ -33,14 +33,32 @@ test("a closed month's debt is settled once the person paid marks it received", 
   const ben = housemateIds[0];
   made.push(ava, ben);
 
-  // Last month Ben forfeited £4 and it went to Ava; the month is closed.
+  // Last month Ben missed a John with a £4 fee, and the month is split: the
+  // ledger works out from those facts that it went to Ava, who lived here then too.
   const month = lastMonth();
   const db = admin();
-  const { error } = await db.from("ledger_entries").insert([
-    { house_id: houseId, user_id: ben, kind: "forfeit", amount_minor: -400, month },
-    { house_id: houseId, user_id: ava, kind: "share", amount_minor: 400, month },
-  ]);
+  const missedAt = new Date(`${month}-15T12:00:00Z`);
+  const joined = new Date(missedAt.getTime() - 7 * 86_400_000).toISOString();
+  expect((await db.from("members").update({ joined_at: joined }).eq("house_id", houseId)).error).toBeNull();
+  const rules = {
+    house_id: houseId,
+    starts_at: new Date(missedAt.getTime() - 1000).toISOString(),
+    timezone: "Europe/London",
+    stake_minor: 2000,
+    late_forfeit_minor: 400,
+    missed_forfeit_minor: 400,
+    pass_plan: "founding" as const,
+    pass_ends_at: null,
+  };
+  expect((await db.from("house_rule_changes").insert(rules)).error).toBeNull();
+  const { data: past, error } = await db
+    .from("weeks")
+    .insert({ house_id: houseId, starts_on: `${month}-15`, starts_at: missedAt.toISOString(), ends_at: new Date(missedAt.getTime() + 86_400_000).toISOString() })
+    .select("id")
+    .single();
   expect(error).toBeNull();
+  const missed = { house_id: houseId, week_id: past!.id, user_id: ben, name: "Bins out", points: 2, due_at: missedAt.toISOString(), outcome: "missed" as const, settled_at: missedAt.toISOString() };
+  expect((await db.from("assignments").insert(missed)).error).toBeNull();
   expect((await db.from("month_closes").insert({ house_id: houseId, month })).error).toBeNull();
 
   // Money by month went into the Track record: the old links land on its Month.

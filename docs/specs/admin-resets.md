@@ -61,7 +61,11 @@ Letting off a month that's already split hands back each person's net for
 that month, its corrections included, in that month the same way; a change
 to a month let off after it was split leaves its money as the let-off left
 it. Corrections made before 8 December 2026 went into the month then open,
-and count with that month.
+and count with that month. Since the one ledger's part 2
+(`docs/specs/one-ledger.md`), every screen reads the month worked out again
+from what happened instead: the corrections are still written until part 3,
+and come to the same totals, so the month's sheet shows each person's share
+of the month as it now stands and no Correction lines.
 
 ## Undo
 

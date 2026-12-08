@@ -335,8 +335,6 @@
   "house.page.makeup.100": "in full",
   "house.page.makeup.50": "by half",
   "house.page.makeup.0": "not at all",
-  "house.stake.correction": "Correction",
-  "house.stake.correctionOf": "Correction: {john}",
   "house.stake.paid": "{from} paid {to}",
   "house.stake.yourself": "you",
   "house.stake.received": "Marked received {day}",

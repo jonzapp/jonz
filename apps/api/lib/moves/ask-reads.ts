@@ -12,6 +12,7 @@ import {
   jobPlaces,
   johnWhy,
   monthOf,
+  shiftMonth,
   DOW_LABEL,
   firstName,
   formatMoney,
@@ -21,6 +22,7 @@ import {
   type HouseRules,
   type PageId,
   type LedgerRow,
+  type StakeView,
 } from "@app/core";
 
 import type { Caller } from "./disputes";
@@ -42,6 +44,8 @@ export interface HouseReads {
   rules(): Promise<string>;
   /** The Stake: this month's forfeits so far and what they'd come to, and what's owed from closed months. */
   stake(): Promise<string>;
+  /** Where one person's points and money come from in a month: their lines of the house's ledger, and their totals. */
+  ledger(who: string | null, month: string | null): Promise<string>;
   /** Why the deal gave a John (this week or last, by name) to whom it did, and how it added up. */
   whyJohn(name: string, who: string | null): Promise<string>;
   /** How part of the app works, with this house's numbers (core how-it-works.ts). */
@@ -54,8 +58,11 @@ export interface HouseReads {
   swaps(): Promise<string>;
 }
 
-/** PostgREST's most rows a read (max_rows); the ledger is read in pages of it. */
-const LEDGER_PAGE = 1000;
+/** The Stake's money lines as house_stake gives them: the ledger's, in the rows the Stake has always read. */
+interface StakeRows {
+  ledger: (LedgerRow & { john: { name: string; outcome: string | null; due_at: string } | null })[];
+  closed_months: string[];
+}
 
 type House = { name: string; kind: string; awayMakeup: number };
 
@@ -276,37 +283,34 @@ const readRules = (at: Reading): HouseReads["rules"] => async () => {
 };
 
 const readStake = (at: Reading): HouseReads["stake"] => async () => {
-  const { caller, houseId, ctx, zone, nameOf, when } = at;
+  const { caller, houseId, ctx, zone } = at;
   const r = ctx.rules;
   if (r.stakeMinor <= 0) return "This house has no Stake: nothing costs money.";
   const money = (minor: number) => formatMoney(minor, r.currency, wordsFor("en", houseKind(ctx.house.kind)));
   const month = monthOf(ctx.now, zone);
-  // The whole ledger, a page at a time below the last id read, as the Stake page reads it: every balance is a sum of all of it.
-  type Entry = LedgerRow & { assignments: { name: string; outcome: string | null; due_at: string } | null };
-  const rows: Entry[] = [];
-  for (let below: number | null = null; ; ) {
-    const query = caller.db
-      .from("ledger_entries")
-      .select("id, user_id, kind, amount_minor, month, counterparty_user_id, doers, created_at, assignments(name, outcome, due_at)")
-      .eq("house_id", houseId);
-    const { data } = await (below === null ? query : query.lt("id", below)).order("id", { ascending: false }).limit(LEDGER_PAGE);
-    const got = (data ?? []) as Entry[];
-    rows.push(...got);
-    if (got.length < LEDGER_PAGE) break;
-    below = got[got.length - 1].id;
-  }
-  const closes = await caller.db.from("month_closes").select("month").eq("house_id", houseId);
+  // The ledger's money lines, as the Stake page reads them (house_stake): every balance is a sum of all of them.
+  const { data } = await caller.db.rpc("house_stake", { p_house: houseId });
+  const stake = data as unknown as StakeRows | null;
+  const rows = stake?.ledger ?? [];
   const view = buildStake({
     ledger: rows,
-    closedMonths: (closes.data ?? []).map((c) => c.month),
+    closedMonths: stake?.closed_months ?? [],
     memberIds: ctx.people.map((p) => p.userId),
     stakeMinor: r.stakeMinor,
     month,
   });
+  return stakeLines(at, { rows, view, month, money });
+};
+
+/** The Stake in plain lines: this month's forfeits, what they'd come to, what's owed and how to settle it. */
+function stakeLines(at: Reading, s: { rows: StakeRows["ledger"]; view: StakeView; month: string; money: (minor: number) => string }): string {
+  const { nameOf, when, ctx } = at;
+  const { rows, view, month, money } = s;
+  const r = ctx.rules;
   const forfeits = rows
     .filter((row) => row.month === month && row.kind === "forfeit")
     .map((row) => {
-      const john = row.assignments;
+      const john = row.john;
       const to = row.counterparty_user_id ? `, goes to ${nameOf(row.counterparty_user_id)} who covered it` : "";
       return `- ${nameOf(row.user_id)}: ${money(-row.amount_minor)} for ${john?.name ?? "a John"} (${john?.outcome ?? "forfeit"}, due ${john ? when(john.due_at) : "?"})${to}`;
     });
@@ -326,6 +330,71 @@ const readStake = (at: Reading): HouseReads["stake"] => async () => {
     "Owed from closed months, after payments:",
     ...(owed.length ? owed : ["- Nothing: everyone is settled."]),
     ...(pay.length ? ["Fewest payments to settle:", ...pay] : []),
+  ].join("\n");
+}
+
+/** A line of the house's ledger as house_ledger gives it. */
+interface LedgerLine {
+  kind: string;
+  at: string;
+  weekOn: string | null;
+  month: string | null;
+  john: { name: string } | null;
+  people: { userId: string; points: number; money: number }[];
+}
+
+/** One person's totals as house_ledger gives them. */
+interface LedgerPerson {
+  userId: string;
+  points: { start: number | null; share: number; done: number; standing: number | null };
+  money: { months: Record<string, number>; stillOwed: number };
+}
+
+const LEDGER_SAYS: Record<string, string> = {
+  dealt: "their share of the Johns dealt that week",
+  share_let_off: "the part of that share let off with Johns let off or skipped",
+  month_let_off: "the month let off by an admin before its split: its fees back",
+  cap_back: "over the Stake at the split: back",
+  split: "their share of the others' forfeits at the split",
+  payment: "a payment (+ for the payer, as it clears what they owed; − for whoever was paid)",
+};
+
+const readLedger = (at: Reading): HouseReads["ledger"] => async (who, month) => {
+  const { caller, houseId, ctx, zone, nameOf, when } = at;
+  const userId =
+    who === null || who === "me" ? caller.userId : (ctx.people.find((p) => firstName(p.name).toLowerCase() === who.toLowerCase())?.userId ?? null);
+  if (!userId) return `Nobody called “${who}” lives here.`;
+  const span = month ?? monthOf(ctx.now, zone);
+  const thisMonth = span === monthOf(ctx.now, zone);
+  const { data } = await caller.db.rpc("house_ledger", {
+    p_house: houseId,
+    p_from: `${span}-01`,
+    // Totals as at the month's end, or as they stand now for this month.
+    p_to: thisMonth ? undefined : `${shiftMonth(span, 1)}-01`,
+    p_user: userId,
+  });
+  const ledger = data as unknown as { lines: LedgerLine[]; people: LedgerPerson[] } | null;
+  const money = (minor: number) => (minor < 0 ? "−" : "+") + formatMoney(Math.abs(minor), ctx.rules.currency, wordsFor("en", houseKind(ctx.house.kind)));
+  const pts = (n: number) => `${n < 0 ? "−" : "+"}${Math.round(Math.abs(n) * 10) / 10} pts`;
+  const lines = (ledger?.lines ?? []).flatMap((l) => {
+    const mine = l.people.find((p) => p.userId === userId);
+    if (!mine || (mine.points === 0 && mine.money === 0)) return [];
+    const what = l.john ? `${l.john.name} (${l.kind.replace("_", " ")})` : (LEDGER_SAYS[l.kind] ?? l.kind);
+    const head = l.weekOn && !l.john ? `week from ${l.weekOn}` : when(l.at);
+    const amounts = [mine.points !== 0 ? pts(mine.points) : "", mine.money !== 0 ? money(mine.money) : ""].filter(Boolean).join(", ");
+    return [`- ${head}: ${what}: ${amounts}`];
+  });
+  const totals = ledger?.people.find((p) => p.userId === userId);
+  const p = totals?.points;
+  return [
+    `${nameOf(userId)}'s lines of the house's ledger in ${span}, oldest first (points count in the week they belong to; money in the month a John was due):`,
+    ...(lines.length ? lines : ["- Nothing moved their points or money."]),
+    ...(p
+      ? [
+          `Points ${thisMonth ? "now" : `at the end of ${span}`}, since they joined: started at ${Math.round(p.start ?? 0)}, share ${Math.round(p.share)}, done ${Math.round(p.done)}, standing ${p.standing === null ? "none (they've left)" : Math.round(p.standing)} against the people at home (below zero is behind).`,
+          `Money still owed from split months after payments: ${money(totals.money.stillOwed)} (minus owes, plus is owed).`,
+        ]
+      : []),
   ].join("\n");
 };
 
@@ -402,6 +471,7 @@ export function houseReads(caller: Caller, houseId: string, ctx: ReadsContext): 
     balances: readBalances(at),
     rules: readRules(at),
     stake: readStake(at),
+    ledger: readLedger(at),
     whyJohn: readWhyJohn(at),
     page: readPage(at),
   };

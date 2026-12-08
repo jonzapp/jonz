@@ -63,7 +63,7 @@ export function MonthMoneySection({ view, money, stake }: { view: HouseView; mon
 /**
  * The month's sheet: each person once, the most lost first, what they lost
  * and got and where that leaves them (up in good green, down in hazard);
- * then the month's payments and corrections; then, for an admin, Let
+ * then the month's payments; then, for an admin, Let
  * everyone off one of the last two months with forfeits, through the reset
  * sheet once this one has gone (a sheet never opens a second).
  */

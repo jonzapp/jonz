@@ -83,6 +83,13 @@ function rows(): RecordRows {
       john('c', 'w1', 'sam', { outcome: 'late' }),
     ],
     away: [],
+    // The ledger's points lines for them: each week's share, and the work on each John (Priya's cover of b is hers).
+    points: [
+      ...['w0', 'w1'].flatMap((w) => ['priya', 'sam'].map((u) => ({ week_id: w, assignment_id: null, user_id: u, points: -2 }))),
+      { week_id: 'w0', assignment_id: 'a', user_id: 'priya', points: 2 },
+      { week_id: 'w0', assignment_id: 'b', user_id: 'priya', points: 2 },
+      { week_id: 'w1', assignment_id: 'c', user_id: 'sam', points: 2 },
+    ],
   };
 }
 
@@ -375,7 +382,12 @@ function withOctober(): RecordRows {
   const john = (id: string, userId: string, outcome: string) => ({
     id, week_id: 'wo', user_id: userId, name: `John ${id}`, points: 2, due_at: at(-24 * 29), done_at: null, outcome, excused: false, covered_by: null,
   });
-  return { ...base, weeks: [...base.weeks, oct], johns: [...base.johns, john('o1', 'priya', 'done'), john('o2', 'sam', 'missed')] };
+  return {
+    ...base,
+    weeks: [...base.weeks, oct],
+    johns: [...base.johns, john('o1', 'priya', 'done'), john('o2', 'sam', 'missed')],
+    points: [...(base.points ?? []), { week_id: 'wo', assignment_id: 'o1', user_id: 'priya', points: 2 }],
+  };
 }
 
 /** Picks one from the Select beside the grid's heading. */

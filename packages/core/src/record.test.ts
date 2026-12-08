@@ -10,8 +10,10 @@ import {
   trackRecord,
   type RecordInput,
   type RecordJohn,
+  type RecordPoints,
   type RecordWeek,
 } from "./record";
+import { creditedTo, excusedJohn, keptOfWeek } from "./deal";
 import { recentRecord } from "./recent-record";
 import { recordCounts } from "./word-keys";
 import { wordsFor } from "./words-for";
@@ -56,8 +58,31 @@ function john(w: RecordWeek, userId: string, extra: Partial<RecordJohn> = {}): R
   };
 }
 
+/**
+ * The ledger's points lines for a made-up house, as the database works them
+ * out (house_ledger_points) and the deal's own rules say: in weeks not
+ * skipped, each share less the part let off, and each John to whoever did it.
+ */
+function ledgerPoints(i: Omit<RecordInput, "points">): RecordPoints[] {
+  const counted = i.weeks.filter((w) => !w.skipped_at).map((w) => w.id);
+  return counted.flatMap((weekId) => {
+    const shares = i.shares.filter((s) => s.week_id === weekId);
+    const johns = i.johns.filter((j) => j.week_id === weekId);
+    const excused = johns.filter((j) => excusedJohn({ outcome: j.outcome, coveredBy: j.covered_by, excused: j.excused }));
+    const kept = keptOfWeek(
+      shares.reduce((t, s) => t + Number(s.share), 0),
+      excused.reduce((t, j) => t + j.points, 0),
+    );
+    const work = johns.flatMap((j) => {
+      const who = creditedTo({ userId: j.user_id, points: j.points, outcome: j.outcome, coveredBy: j.covered_by, excused: j.excused });
+      return who ? [{ week_id: weekId, assignment_id: j.id, user_id: who, points: j.points }] : [];
+    });
+    return [...shares.map((s) => ({ week_id: weekId, assignment_id: null, user_id: s.user_id, points: -Number(s.share) * kept })), ...work];
+  });
+}
+
 function input(johns: RecordJohn[], extra: Partial<RecordInput> = {}): RecordInput {
-  return {
+  const made = {
     weeks: [W1, W2, W3, NEXT],
     shares: [W1, W2, W3].flatMap((w) => [
       { week_id: w.id, user_id: "ana", share: 2 },
@@ -70,6 +95,7 @@ function input(johns: RecordJohn[], extra: Partial<RecordInput> = {}): RecordInp
     zone: ZONE,
     ...extra,
   };
+  return { points: ledgerPoints(made), ...made };
 }
 
 const NAMES: Record<string, string> = { ana: "Ana", sam: "Sam" };
@@ -273,6 +299,40 @@ describe("recordBreakdown", () => {
     );
     expect(b.lines.find((l) => l.key === "letOff")!.johns.map((j) => j.note)).toEqual([words('week.record.letOffBy', { name: "Ana" })]);
     expect(b.lines.find((l) => l.key === "skipped")!.johns.map((j) => j.note)).toEqual([words('week.record.skippedAway'), words('week.record.skippedSkip')]);
+  });
+
+  it("adds up the ledger's lines as they are, never working them out again", () => {
+    const done = john(W3, "sam", { points: 3 });
+    const helped = john(W3, "ana", { points: 2 });
+    const b = recordBreakdown(
+      input([done, helped], {
+        crew: [{ job_id: helped.id, assignment_id: helped.id, user_id: "sam", is_helper: true, points: 1 }],
+        points: [
+          { week_id: W3.id, assignment_id: null, user_id: "sam", points: "-1.5" },
+          { week_id: W3.id, assignment_id: done.id, user_id: "sam", points: 2.5 },
+          { week_id: W3.id, assignment_id: helped.id, user_id: "sam", points: 1 },
+          { week_id: W3.id, assignment_id: helped.id, user_id: "ana", points: 1 },
+        ],
+      }),
+      "week",
+      "sam",
+      nameOf,
+      words,
+    );
+    expect(b.lines.map((l) => [l.key, l.points])).toEqual([
+      ["share", -1.5],
+      ["onTime", 2.5],
+      ["helped", 1],
+    ]);
+    expect(b.total).toBe(2);
+  });
+
+  it("counts nothing but the Johns, with no ledger lines read", () => {
+    const b = recordBreakdown({ ...input([john(W3, "sam")]), points: undefined }, "week", "sam", nameOf, words);
+    expect(b.lines.map((l) => [l.key, l.points, l.johns.length])).toEqual([
+      ["share", 0, 0],
+      ["onTime", 0, 1],
+    ]);
   });
 
   it("is just the share, with nothing handed", () => {

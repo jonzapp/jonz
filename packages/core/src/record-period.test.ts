@@ -38,10 +38,16 @@ function john(w: RecordWeek, userId: string, outcome: string): RecordJohn {
 
 function input(extra: Partial<RecordInput> = {}): RecordInput {
   const weeks = [OLD, SEP, LAST, THIS, NEXT];
+  const johns = [john(OLD, "ana", "missed"), john(SEP, "ana", "late"), john(LAST, "ana", "done"), john(THIS, "ana", "done")];
   return {
     weeks,
     shares: weeks.flatMap((w) => [{ week_id: w.id, user_id: "ana", share: 2 }]),
-    johns: [john(OLD, "ana", "missed"), john(SEP, "ana", "late"), john(LAST, "ana", "done"), john(THIS, "ana", "done")],
+    johns,
+    // The ledger's points lines: each week's share, and the work of each John done (the miss earns nothing).
+    points: [
+      ...weeks.map((w) => ({ week_id: w.id, assignment_id: null, user_id: "ana", points: -2 })),
+      ...johns.filter((j) => j.outcome !== "missed").map((j) => ({ week_id: j.week_id, assignment_id: j.id, user_id: "ana", points: j.points })),
+    ],
     away: [],
     memberIds: ["ana"],
     now,
