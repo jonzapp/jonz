@@ -4,6 +4,7 @@ import { adminClient } from "@/tests/support/clients";
 import { expectDenied, expectOk, expectRule } from "@/tests/support/expect";
 import { actorFor, addJohns, deal, makeHouse, thisWeek, weeksAgo } from "@/tests/support/factories";
 import { rightNow } from "@/tests/support/clock";
+import { weekSharesOf } from "@/tests/support/ledger";
 
 /**
  * Times an on-call John was done that nobody marked (Glyn, 8 Dec 2026: "add
@@ -28,10 +29,7 @@ async function onCallHouse(week = thisWeek()) {
   return { house, bins, bathroom, holder: actorFor(house, holderId), ...dealt };
 }
 
-async function sharesOf(weekId: string) {
-  const { data } = await db.from("week_shares").select("user_id, share").eq("week_id", weekId);
-  return new Map(data!.map((r) => [r.user_id, Number(r.share)]));
-}
+const sharesOf = weekSharesOf;
 
 async function flagsOf(weekId: string) {
   const { data } = await db.from("assignments").select("*").eq("week_id", weekId).not("flagged_at", "is", null).order("id");

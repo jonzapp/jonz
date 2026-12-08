@@ -11,6 +11,7 @@ import { problemOf, v1 } from "@/tests/support/v1";
 import { fromNow, rightNow } from "@/tests/support/clock";
 import { dealWeek, loadBalances } from "@/lib/engine/deal-week";
 import { loadHouse, pushIn, type PushMessage, type SaidPush } from "@/lib/engine/shared";
+import { weekGroupSharesOf, weekSharesOf } from "@/tests/support/ledger";
 
 /**
  * Steady weeks (docs/specs/steady-weeks.md) through the engine and the
@@ -220,8 +221,7 @@ describe("fresh starts", () => {
     const { data: dealt } = await db.from("assignments").select("user_id").eq("week_id", weekId!);
     expect(dealt!.some((a) => a.user_id === dee.userId)).toBe(false);
     expect(dealt).toHaveLength(2);
-    const { data: shares } = await db.from("week_shares").select("user_id").eq("week_id", weekId!);
-    expect(shares!.map((s) => s.user_id)).not.toContain(dee.userId);
+    expect([...(await weekSharesOf(weekId!)).keys()]).not.toContain(dee.userId);
 
     const after = nextWeek(week, ZONE, 1);
     const { balances } = await loadBalances(db, house.id, after.startsOn, [dee.userId]);
@@ -588,8 +588,8 @@ describe("pools: a group's Johns are balanced within the group", () => {
 
     const one = await deal(house.id, week, week.startsAt);
     const bath = one.assignments.find((a) => a.name === "Bathroom")!;
-    const { data: shares } = await db.from("week_group_shares").select("group_id, user_id, share").eq("week_id", one.weekId);
-    expect(shares!.map((s) => [s.user_id, Number(s.share)]).sort()).toEqual([[ava.userId, 1.5], [ben.userId, 1.5]].sort());
+    const shares = await weekGroupSharesOf(one.weekId);
+    expect(shares.map((s) => [s.user_id, s.share]).sort()).toEqual([[ava.userId, 1.5], [ben.userId, 1.5]].sort());
     expect(shares!.every((s) => s.group_id === floor!.id)).toBe(true);
 
     // Everything done as dealt.
@@ -605,20 +605,16 @@ describe("pools: a group's Johns are balanced within the group", () => {
     const { data: seen } = await house.members[0].db.rpc("house_group_balances", { p_house: house.id, p_before: week.startsOn });
     expect(seen!.map((b) => [b.user_id, Number(b.credited) - Number(b.owed)]).sort()).toEqual([[doer, 1.5], [other, -1.5]].sort());
     const stranger = await signedInUser("Stranger");
-    const outside = await stranger.db.rpc("house_group_balances", { p_house: house.id, p_before: week.startsOn });
-    expectOk(outside);
-    expect(outside.data).toEqual([]);
-    const rows = await stranger.db.from("week_group_shares").select("user_id").eq("week_id", one.weekId);
-    expectOk(rows);
-    expect(rows.data).toEqual([]);
-    expectDenied(await house.members[0].db.from("week_group_shares").insert({ week_id: one.weekId, house_id: house.id, group_id: floor!.id, user_id: house.members[0].userId, share: 9 }));
+    expectDenied(await stranger.db.rpc("house_group_balances", { p_house: house.id, p_before: week.startsOn }));
+    // Who shares each John is the server's to write, and to read.
+    expectDenied(await house.members[0].db.from("john_sharers").select("user_id").eq("house_id", house.id));
+    expectDenied(await house.members[0].db.from("john_sharers").insert({ assignment_id: bath.id, house_id: house.id, user_id: house.members[0].userId, share: 9 }));
 
     const two = await deal(house.id, week, week.startsAt);
     expect(two.assignments.find((a) => a.name === "Bathroom")!.user_id).toBe(other);
 
     // A re-deal of the week keeps one set of group shares.
     await dealWeek(db, (await loadHouse(db, house.id)).house, (await loadHouse(db, house.id)).members, week, week.startsAt, true);
-    const { count } = await db.from("week_group_shares").select("*", { count: "exact", head: true }).eq("week_id", two.weekId);
-    expect(count).toBe(2);
+    expect(await weekGroupSharesOf(two.weekId)).toHaveLength(2);
   });
 });

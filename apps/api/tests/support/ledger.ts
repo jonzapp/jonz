@@ -49,3 +49,25 @@ export async function missedFee(houseId: string, userId: string, fee: number, mo
     expect((await db.from("month_closes").upsert({ house_id: houseId, month }, { onConflict: "house_id,month" })).error).toBeNull();
   }
 }
+
+/**
+ * Each person's share of a week as the ledger sums it (house_week_shares):
+ * what a week dealt before part 3 kept, plus their share of each John since
+ * (john_sharers). Nobody with no share has a row.
+ */
+export async function weekSharesOf(weekId: string): Promise<Map<string, number>> {
+  const db = adminClient();
+  const { data: week } = await db.from("weeks").select("house_id").eq("id", weekId).single();
+  const { data, error } = await db.rpc("house_week_shares", { p_house: week!.house_id, p_week: weekId });
+  expect(error).toBeNull();
+  return new Map((data ?? []).map((r) => [r.user_id, Number(r.share)]));
+}
+
+/** The part of each person's share of a week that was a group's Johns (house_week_group_shares). */
+export async function weekGroupSharesOf(weekId: string): Promise<{ group_id: string; user_id: string; share: number }[]> {
+  const db = adminClient();
+  const { data: week } = await db.from("weeks").select("house_id").eq("id", weekId).single();
+  const { data, error } = await db.rpc("house_week_group_shares", { p_house: week!.house_id });
+  expect(error).toBeNull();
+  return (data ?? []).filter((r) => r.week_id === weekId).map((r) => ({ group_id: r.group_id, user_id: r.user_id, share: Number(r.share) }));
+}

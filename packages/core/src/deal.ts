@@ -101,26 +101,36 @@ export function canDeal(john: Pick<DealJohn, "sharers" | "home">): boolean {
 }
 
 /**
- * Each housemate's share of a week. `makeup` is how much of their part an
- * away sharer still owes: 1 in full, 0.5 half, 0 none.
+ * Who shares one John's points, and how much each: its points split equally
+ * among its sharers who live here, an away sharer owing `makeup` of their part
+ * (1 in full, 0.5 half, 0 none) and the sharers home splitting the rest.
+ * Everyone who shares it is there, an away sharer at 0 included; nobody, if
+ * nobody who shares it is home (it isn't dealt). Kept with the John when it's
+ * dealt (john_sharers), so a week's share is the sum of its Johns'.
  */
+export function johnShares(
+  john: Pick<DealJohn, "points" | "sharers" | "home">,
+  memberIds: readonly string[],
+  makeup: number,
+): Map<string, number> {
+  const sharers = john.sharers.filter((id) => memberIds.includes(id));
+  const home = john.home.filter((id) => sharers.includes(id));
+  if (home.length === 0) return new Map();
+  const owedAway = (john.points / sharers.length) * makeup;
+  const away = sharers.filter((id) => !home.includes(id));
+  const homePart = (john.points - owedAway * away.length) / home.length;
+  return new Map(sharers.map((id) => [id, home.includes(id) ? homePart : owedAway]));
+}
+
+/** Each housemate's share of a week: the sum of their share of each John (johnShares). */
 export function weekShares(
   johns: readonly DealJohn[],
   memberIds: readonly string[],
   makeup: number,
 ): Map<string, number> {
   const share = new Map(memberIds.map((id) => [id, 0]));
-  for (const john of johns) {
-    const sharers = john.sharers.filter((id) => share.has(id));
-    const home = john.home.filter((id) => sharers.includes(id));
-    if (home.length === 0) continue;
-    const part = john.points / sharers.length;
-    const away = sharers.filter((id) => !home.includes(id));
-    const owedAway = part * makeup;
-    for (const id of away) share.set(id, share.get(id)! + owedAway);
-    const homePart = (john.points - owedAway * away.length) / home.length;
-    for (const id of home) share.set(id, share.get(id)! + homePart);
-  }
+  for (const john of johns)
+    for (const [id, part] of johnShares(john, memberIds, makeup)) share.set(id, share.get(id)! + part);
   return share;
 }
 

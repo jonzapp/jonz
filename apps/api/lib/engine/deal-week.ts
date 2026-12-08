@@ -1,4 +1,4 @@
-import { addDaysTo, AHEAD_WEEKS, dealtMembers, lastTurns, localDate, movingOutAway, ON_CALL_WEEKS, onCallUsual, recentBalances, rulesOf, houseKind, steadyAhead, steadyDeal, stillHere, USUAL_WEEKS, weekStateOf, weekTurn, weekWindow, oldEnough, type AwayPeriod, type IsoDow, type Json, type SteadyDealArgs, type SteadyLastTurn, type WeekWindow, type Words } from "@app/core";
+import { addDaysTo, AHEAD_WEEKS, dealtMembers, lastTurns, localDate, movingOutAway, ON_CALL_WEEKS, onCallUsual, recentBalances, rulesOf, houseKind, steadyAhead, steadyDeal, stillHere, weekStateOf, weekTurn, weekWindow, oldEnough, type AwayPeriod, type IsoDow, type Json, type SteadyDealArgs, type SteadyLastTurn, type WeekWindow, type Words } from "@app/core";
 
 import { readEarly } from "./early";
 import { must, type Db, type HouseRow, type MemberRow, type Notify, type PushLine } from "./shared";
@@ -11,33 +11,17 @@ import { must, type Db, type HouseRow, type MemberRow, type Notify, type PushLin
  * Each housemate's balance going into a week: where they started plus
  * everything they did minus everything they owed, over every week before
  * it, set against the people at home (@app/core deal.ts), as the database
- * gives it (house_balances), and their usual share from the
- * last few weeks. Reads through whatever client it is given, so a screen can
- * show the same number the deal used.
+ * gives it (house_balances). Reads through whatever client it is given, so a
+ * screen can show the same number the deal used.
  */
 export async function loadBalances(
   db: Db,
   houseId: string,
   beforeStartsOn: string,
   memberIds: readonly string[],
-): Promise<{ balances: Map<string, number>; usualShare: Map<string, number> }> {
-  const [totals, pastWeeks] = await Promise.all([
-    db.rpc("house_balances", { p_house: houseId, p_before: beforeStartsOn }),
-    db
-      .from("weeks")
-      .select("id")
-      .eq("house_id", houseId)
-      .lt("starts_on", beforeStartsOn)
-      // A skipped week counts for nothing, as house_balances counts it.
-      .is("skipped_at", null)
-      .order("starts_on", { ascending: false })
-      .limit(USUAL_WEEKS),
-  ]).then(([a, b]) => [must(a, "balances"), must(b, "past weeks")] as const);
-  const ids = pastWeeks.map((w) => w.id);
-  const recentShares = ids.length
-    ? must(await db.from("week_shares").select("user_id, share").in("week_id", ids), "shares")
-    : [];
-  return recentBalances({ totals, recentShares }, memberIds);
+): Promise<{ balances: Map<string, number> }> {
+  const totals = must(await db.rpc("house_balances", { p_house: houseId, p_before: beforeStartsOn }), "balances");
+  return { balances: recentBalances({ totals, recentShares: [] }, memberIds).balances };
 }
 
 /**
@@ -302,6 +286,9 @@ function dealtRows(plan: Plan, johns: Pick<DealFacts, "list" | "sharersOf">, byU
         group_name: johns.sharersOf(j).groupName,
         dealt: p.why as unknown as Json,
         job_id: p.together ? jobs.get(j.id)! : null,
+        // Who shares its points and how much each, kept with it (john_sharers).
+        sharers: [...p.sharers].map(([id, share]) => ({ user_id: id, share })),
+        group_id: p.pool || null,
       },
     ];
   });
@@ -325,7 +312,13 @@ interface DealToSave extends ReturnType<typeof dealtRows> {
   spent: string[];
 }
 
-/** Saves the deal (deal_week), then the part of the shares that was each group's Johns, for the next deal's pools (house_group_balances). */
+/**
+ * Saves the deal (deal_week): each John with who shares its points
+ * (john_sharers), which the database sums for each week's share and each
+ * group's pool. A database from before that keeps the week's shares as sent
+ * (week_shares), and the part that was each group's Johns is then saved
+ * here, for the next deal's pools (house_group_balances).
+ */
 async function saveDeal(db: Db, house: HouseRow, { week, replace, memberIds, plan, ahead, spent, assignments, onCallDealt }: DealToSave) {
   const weekId = must(
     await db.rpc("deal_week", {
@@ -342,6 +335,9 @@ async function saveDeal(db: Db, house: HouseRow, { week, replace, memberIds, pla
     "deal_week",
   );
   if (!weekId) return null;
+  const kept = await db.from("week_shares").select("user_id", { count: "exact", head: true }).eq("week_id", weekId);
+  if (kept.error) throw new Error(`week shares: ${kept.error.message}`);
+  if (!kept.count) return weekId;
   must(await db.from("week_group_shares").delete().eq("week_id", weekId), "clear group shares");
   const rows = [...plan.groupShares].flatMap(([groupId, shares]) =>
     [...shares]
