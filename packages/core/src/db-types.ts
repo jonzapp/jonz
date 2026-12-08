@@ -982,6 +982,53 @@ export type Database = {
           },
         ]
       }
+      house_rule_changes: {
+        Row: {
+          created_at: string
+          house_id: string
+          id: string
+          late_forfeit_minor: number
+          missed_forfeit_minor: number
+          pass_ends_at: string | null
+          pass_plan: string
+          stake_minor: number
+          starts_at: string
+          timezone: string
+        }
+        Insert: {
+          created_at?: string
+          house_id: string
+          id?: string
+          late_forfeit_minor: number
+          missed_forfeit_minor: number
+          pass_ends_at?: string | null
+          pass_plan: string
+          stake_minor: number
+          starts_at: string
+          timezone: string
+        }
+        Update: {
+          created_at?: string
+          house_id?: string
+          id?: string
+          late_forfeit_minor?: number
+          missed_forfeit_minor?: number
+          pass_ends_at?: string | null
+          pass_plan?: string
+          stake_minor?: number
+          starts_at?: string
+          timezone?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "house_rule_changes_house_id_fkey"
+            columns: ["house_id"]
+            isOneToOne: false
+            referencedRelation: "houses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       houses: {
         Row: {
           away_makeup: number
@@ -1858,6 +1905,51 @@ export type Database = {
           },
         ]
       }
+      past_members: {
+        Row: {
+          created_at: string
+          house_id: string
+          id: string
+          joined_at: string
+          left_at: string
+          start_balance: number | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          house_id: string
+          id?: string
+          joined_at: string
+          left_at: string
+          start_balance?: number | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          house_id?: string
+          id?: string
+          joined_at?: string
+          left_at?: string
+          start_balance?: number | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "past_members_house_id_fkey"
+            columns: ["house_id"]
+            isOneToOne: false
+            referencedRelation: "houses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "past_members_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       permissions: {
         Row: {
           about: string
@@ -2711,6 +2803,96 @@ export type Database = {
       api_approval: { Args: { p_id: string }; Returns: Json }
       api_pre_request: { Args: never; Returns: undefined }
       apply_next_kind: { Args: { p_house: string; p_now: string }; Returns: boolean }
+      house_ledger: {
+        Args: { p_from?: string; p_house: string; p_to?: string; p_user?: string }
+        Returns: Json
+      }
+      house_ledger_fees: {
+        Args: { p_house: string }
+        Returns: {
+          assignment_id: string
+          due_at: string
+          fee: number
+          let_off: boolean
+          month: string
+          to_user_ids: string[] | null
+          user_id: string
+        }[]
+      }
+      house_ledger_months: {
+        Args: { p_house: string }
+        Returns: {
+          cap_back: number
+          charged: number
+          closed_at: string | null
+          month: string
+          share: number
+          user_id: string
+        }[]
+      }
+      house_ledger_people: {
+        Args: { p_before: string; p_house: string }
+        Returns: {
+          done: number
+          lives_here: boolean
+          months: Json
+          share: number
+          standing: number | null
+          start_balance: number | null
+          still_owed: number
+          user_id: string
+        }[]
+      }
+      house_ledger_rows: {
+        Args: { p_house: string }
+        Returns: {
+          assignment_id: string | null
+          at: string
+          john_id: string | null
+          john_name: string | null
+          kind: string
+          line_id: string
+          money_minor: number
+          month: string | null
+          points: number
+          user_id: string
+          week_on: string | null
+        }[]
+      }
+      house_rule_at: {
+        Args: { p_at: string; p_house: string }
+        Returns: {
+          created_at: string
+          house_id: string
+          id: string
+          late_forfeit_minor: number
+          missed_forfeit_minor: number
+          pass_ends_at: string | null
+          pass_plan: string
+          stake_minor: number
+          starts_at: string
+          timezone: string
+        }
+      }
+      ledger_check: {
+        Args: { p_before: string; p_house: string }
+        Returns: {
+          ledger: number | null
+          month: string | null
+          today: number | null
+          user_id: string
+          what: string
+        }[]
+      }
+      ledger_month: {
+        Args: { p_forfeits: Json; p_members: string[]; p_month: string; p_stake: number }
+        Returns: {
+          cap_back: number
+          charged: number
+          share: number
+          user_id: string
+        }[]
+      }
       set_house_kind: {
         Args: { p_house: string; p_kind: string }
         Returns: string

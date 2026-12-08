@@ -7,6 +7,7 @@ import { expectDenied, expectOk, expectRule } from "@/tests/support/expect";
 import { actorFor, addJohns, deal, makeHouse, reread, thisWeek, weeksAgo, ZONE } from "@/tests/support/factories";
 import { problemOf, v1 } from "@/tests/support/v1";
 import { fromNow, rightNow } from "@/tests/support/clock";
+import { expectLedgerAgrees } from "@/tests/support/ledger";
 
 /**
  * Shared Jonz (20270112090000_baseline.sql): a John done together is
@@ -249,6 +250,7 @@ describe("what the clock does with a roll call", () => {
     const { data: rows } = await db.from("ledger_entries").select("user_id, amount_minor").eq("house_id", house.id).eq("month", month);
     const net = (who: Actor) => rows!.filter((r) => r.user_id === who.userId).reduce((s, r) => s + r.amount_minor, 0);
     expect([net(other), net(ticker), net(spare)]).toEqual([-300, 150, 150]);
+    await expectLedgerAgrees(house.id);
   });
 });
 

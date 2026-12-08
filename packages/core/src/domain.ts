@@ -110,6 +110,29 @@ export function houseKind(kind: string | null | undefined): HouseKind {
 export const SETTLE_IN = ["jonz", "splitwise"] as const;
 export type SettleIn = (typeof SETTLE_IN)[number];
 
+/**
+ * What a line of the house's ledger is (house_ledger, docs/specs/one-ledger.md):
+ * a week's share dealt and the part of it let off; a John, by how it went
+ * (its work to whoever did it, its fee to its holder); a month let off before
+ * its split; what came back over the cap and each share at the split; a payment.
+ */
+export const LEDGER_LINE_KINDS = [
+  "dealt",
+  "share_let_off",
+  "open",
+  "done",
+  "late",
+  "missed",
+  "covered",
+  "claimed",
+  "let_off",
+  "month_let_off",
+  "cap_back",
+  "split",
+  "payment",
+] as const;
+export type LedgerLineKind = (typeof LEDGER_LINE_KINDS)[number];
+
 export interface HouseRules {
   timezone: string;
   currency: Currency;
