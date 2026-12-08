@@ -28,8 +28,8 @@ export const WEEK_TABLE_MIN = tableWidth(Object.values(SIZES));
  * that flexes), whose it is, its points (earned, once it's finished), and
  * one cell for where it has got to or what to do about it (Undo, Vote).
  * Tapping a row opens the John sheet. Finished Johns fold away at the end,
- * with anything else that folds there after them (`foot`: the Track
- * record's Johns nobody was dealt).
+ * with anything else that comes after them (`foot`: the Track record's
+ * on-call rows and its Johns nobody was dealt).
  * The column names head the group as every Table's do, only for the eye:
  * each row says all of its columns to a screen reader.
  */

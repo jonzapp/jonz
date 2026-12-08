@@ -97,3 +97,41 @@ test("whoever raised a flag can take it down; whoever has it can't", async ({ br
   await expect.poll(() => flagsOf(houseId)).toEqual([]);
   await samContext.close();
 });
+
+test("the Track record gives On call one row a week, whose sheet adds the times nobody marked", async ({ context, page }) => {
+  const { userId, houseId } = await dealtHouseInClient(context, "Ida OnCall", "Flat 16", [
+    { name: "Clean the bath", preset: "bathroom" },
+    { name: "Dishwasher empty", preset: "kitchen", onCall: true },
+  ]);
+  made.push(userId);
+
+  // Done it once on Today.
+  await page.goto("/today");
+  await onCall(page).getByTestId("on-call-done").click();
+  await expect(onCall(page).getByTestId("on-call-done-it")).toBeVisible();
+
+  // One row on the Track record for it, not a row for each time.
+  await page.goto("/week/record?span=week");
+  const week = page.getByTestId("record-screen").getByTestId("record-week");
+  const row = week.getByTestId("on-call-row");
+  await expect(row).toContainText("Dishwasher empty");
+  await expect(row).toContainText("You’re on call, 1 done");
+
+  // Its sheet lists each time, and adds two more.
+  await row.click();
+  const sheet = page.getByTestId("john-sheet-body").filter({ visible: true });
+  await expect(sheet.getByTestId("on-call-turns")).toContainText("Each time it was needed (1)");
+  await sheet.getByRole("button", { name: "More: How many" }).click();
+  await sheet.getByRole("button", { name: "Add 2 times" }).click();
+  await expect(sheet.getByTestId("on-call-turn")).toHaveCount(3);
+  await expect(sheet.getByTestId("on-call-turn").filter({ hasText: words("week.record.onCall.added") })).toHaveCount(2);
+  await expect.poll(async () => (await flagsOf(houseId)).filter((f) => f.done_at !== null).length).toBe(3);
+
+  // A time opens its own sheet, whose Undo takes it back, flag and all.
+  await sheet.getByTestId("on-call-turn").filter({ hasText: words("week.record.onCall.added") }).first().click();
+  await page.getByTestId("john-sheet-body").filter({ visible: true }).getByRole("button", { name: words("john.row.undo"), exact: true }).click();
+  await expect.poll(async () => (await flagsOf(houseId)).length).toBe(2);
+  // The time gone, its sheet puts itself away.
+  await expect(page.getByTestId("john-sheet-body").filter({ visible: true })).toHaveCount(0);
+  await expect(row).toContainText("You’re on call, 2 done");
+});

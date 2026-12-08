@@ -1,19 +1,18 @@
 import { dayChoices, LAST_OF_MONTH, landingLabel, MAX_EVERY_MONTHS, MAX_EVERY_WEEKS, monthName, nextLine, REPEAT_CLOCK, REPEAT_QUICK, nextStartsOn, placeWord, previewLandings, RESPOND_HOURS, startMonths, weekdayName, type HouseRules } from '@app/core';
-import { MinusIcon, PlusIcon } from 'lucide-react-native';
 import { useState, type ComponentProps, type ComponentType } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { Button } from '@/components/button';
 import { ButtonRow } from '@/components/button-row';
-import { IconButton } from '@/components/icon-button';
 import { Field } from '@/components/field';
 import { HouseTimeNote } from '@/components/house-time-note';
 import { Group, GroupItem } from '@/components/group';
 import type { Timing, TimingWord } from '@/components/house/john-timing';
 import { Segmented } from '@/components/segmented';
+import { Stepper } from '@/components/stepper';
 import { ChoiceRow } from '@/components/setup/choice-row';
 import { Body, Lead, Meta } from '@/components/text';
-import { FONT, INSET, LABEL_GAP, SECTION_GAP, SPACE, TABULAR, useTheme } from '@/theme';
+import { INSET, LABEL_GAP, SECTION_GAP, SPACE } from '@/theme';
 import { useWords } from '@/hooks/use-words';
 
 // The choices behind each word of a John's timing sentence (john-timing.tsx).
@@ -48,22 +47,6 @@ function QuickChoices<T extends string | number>({ perRow = 2, ...choices }: Omi
   return (
     <View style={styles.inset}>
       <Segmented {...choices} perRow={perRow} />
-    </View>
-  );
-}
-
-/** − n + for a count, with its value spoken. */
-function Stepper({ label, value, min, max, onChange }: { label: string; value: number; min: number; max: number; onChange: (n: number) => void }) {
-  const words = useWords();
-  const { type } = useTheme();
-  const step = (by: number) => onChange(Math.min(max, Math.max(min, value + by)));
-  return (
-    <View style={styles.stepper} accessibilityRole="adjustable" accessibilityLabel={label} accessibilityValue={{ now: value, min, max }}>
-      <IconButton outline icon={MinusIcon} label={`${words('house.repeat.fewer')}: ${label}`} disabled={value <= min} onPress={() => step(-1)} />
-      <Text style={[type.lead, styles.count]} testID="stepper-value">
-        {value}
-      </Text>
-      <IconButton outline icon={PlusIcon} label={`${words('house.repeat.more')}: ${label}`} disabled={value >= max} onPress={() => step(1)} />
     </View>
   );
 }
@@ -298,6 +281,4 @@ const styles = StyleSheet.create({
   noted: { gap: LABEL_GAP },
   note: { paddingHorizontal: INSET },
   period: { gap: SPACE.md, paddingVertical: SPACE.md },
-  stepper: { flexDirection: 'row', alignItems: 'center', gap: SPACE.lg, paddingVertical: SPACE.sm },
-  count: { minWidth: 32, textAlign: 'center', ...TABULAR, fontFamily: FONT.extrabold },
 });

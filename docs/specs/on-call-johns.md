@@ -48,9 +48,30 @@ separate feature.
 - If whoever is on call is away today, the flag goes to the fairest sharer
   who is home.
 - **Week** shows who is on call for what in each housemate's group.
+- **The Track record** gives each on-call John one row a week (Glyn, 8
+  December 2026, option A), in place of a row for each flag: whoever was on
+  call and how its times went ("You’re on call, 2 done", "Sam was on call,
+  1 missed"), with the hazard edge once one was missed. The row opens its
+  sheet, which lists each time it was needed (each opening its own John
+  sheet, where Undo and Dispute are) and, for whoever was on call or an
+  admin, **Did it more times?**: How many (1 to 14) and **Add**.
+- **Adding times** (`add_on_call_times`) is for the times it was done and
+  nobody marked. Each is a flag, raised by whoever was on call and done the
+  moment it was raised: now, or the last second of an earlier week. Each
+  adds its points to every sharer's share as any flag does, counts as done
+  on time, and posts flagged and done on the Wall. Its own Undo works as a
+  Done it's does (the flag goes with its tick), within its window. How
+  often it was really flagged, which the deal weighs it by, counts them.
 
 ## Inputs and outputs
 
+- `POST /v1/johns/{johnId}/on-call-times` (`add_on_call_times`) with
+  `{weekId, count}` answers the new times' ids. Whoever was on call that
+  week adds their own (`flags:write_own`), an admin anyone's
+  (`history:write`); refusals `not_dealt` (no such started week, or whoever
+  was on call has left), `not_yours`, `not_on_call` and `bad_count`. The
+  Track record's read (`house_record`) says who was on call each week
+  (`on_call`) and when each flag was raised (`flagged_at`).
 - `raise_flag on /v1` with `RaiseFlag {johnId}` answers `FlagResponse {ok,
   assignmentId}`. A bad body is 400 "Say which John needs doing."; refusals
   are 409 in words.
