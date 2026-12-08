@@ -24,7 +24,7 @@ picking who looks after the house: "Make Sam admin and leave" is one step
 | Re-deal this week | Week ••• | As reset, then the week is dealt again from the list as it is now. Allowed after ticks now. Only this week. |
 | Skip this week | Week ••• | The week counts for nothing: no shares, no credit, no forfeits. Whatever wasn't done is let off. Streaks neither grow nor break. The Track record shows it grey. |
 | Let everyone off a month | Stake history | The month's forfeits go. Marks stay; the month is labelled "Let off". |
-| Change who did a John | John sheet › Admin › Change who did it | Who did it, from the whole house, until its month's money is split (refused after, `month_shared`). Points split between them; without its holder, a claim before its cover opened, a cover after (the holder's miss and forfeit). When it was done stays. Not on the admin's own (docs/specs/claims.md, "Changing who did it"). |
+| Change who did a John | John sheet › Admin › Change who did it | Who did it, from the whole house, any month, its money split or not (see Money). Points split between them; without its holder, a claim before its cover opened, a cover after (the holder's miss and forfeit). When it was done stays. Not on the admin's own (docs/specs/claims.md, "Changing who did it"). |
 
 To take the whole house back to before its first deal, see
 `docs/specs/house-reset.md` (Reset history and Reset everything, in House
@@ -44,21 +44,32 @@ so.
 
 ## Money
 
-Shared-out money is never rewritten. When a forfeit goes (or comes) in a
-month whose Stake is already shared out, it becomes a **correction** in the
-month that's open: a `correction` ledger row giving the person the money back
-(or charging it), and the rest of the house paying (or getting) it between
-them, so the month still sums to zero. Letting off a month that's already
-shared out hands back each person's net for that month the same way.
-Corrections count in "this month so far", and are settled when the month
-closes.
+An admin changes any John in history, its month's money split or not
+(Glyn, 8 December 2026: "if money has already been paid it will auto adjust
+like it would in Splitwise based on what's been settled up";
+`20270202090000_closed_months.sql`). Split money is never rewritten: when a
+John's forfeit goes, comes or changes hands in a month whose Stake is already
+split, the difference becomes a **correction** in that same month
+(`correct_forfeit`). What its holder pays for it as it stands (its forfeit
+and every correction since, `forfeit_of`) goes back to whoever got it, and
+what they pay now goes to whoever gets it now: the whole house, split between
+everyone else (`add_correction`), or its coverer, or everyone who did a
+Together John without them (`correct_money`), so the month still sums to
+zero. A closed month counts towards what everyone owes, so the difference is
+owed at once and Settle up shows it; payments already made stay as they were.
+Letting off a month that's already split hands back each person's net for
+that month, its corrections included, in that month the same way; a change
+to a month let off after it was split leaves its money as the let-off left
+it. Corrections made before 8 December 2026 went into the month then open,
+and count with that month.
 
 ## Undo
 
 Each reset is one History row (`house_actions.kind = 'reset'`) holding every
 row it changed, as it was. Undo puts them back, for an admin, until the month
-it touched (and the month its corrections went in) is shared out, and only
-while nobody has ticked or flagged any of it since. A re-deal's undo brings
+it touched is split, and only while nobody has ticked or flagged any of it
+since. A change to a month already split can't be undone (its sheet says so):
+change it again instead. A re-deal's undo brings
 the old deal back.
 
 ## Telling people

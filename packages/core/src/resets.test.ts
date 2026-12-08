@@ -54,14 +54,15 @@ describe("the reset sheet", () => {
     expect(sheet.confirm).toBe("Reset this week");
   });
 
-  it("names one John's change, and a correction for a month already shared out", () => {
+  it("names one John's change, and a correction to a month already split", () => {
     const sheet = resetSheet(
       preview({ kind: "result", people: { sam: { points: 5, forfeit: 300 } }, told: ["sam"], correction: true }),
       said({ kind: "result", person: "Sam Lee", john: "Bathroom", outcome: "done", was: "missed" }),
      words);
     expect(sheet.title).toBe("Mark Bathroom done?");
     expect(sheet.body).toBe("Sam’s Bathroom changes from missed to done.");
-    expect(sheet.lines.find((l) => l.key === "stake")!.value).toBe("£3 of forfeits removed, as a correction this month");
+    expect(sheet.lines.find((l) => l.key === "stake")!.value).toBe("£3 of forfeits removed, as a correction to October");
+    expect(sheet.undo).toBe("October’s forfeits are already split, so what anyone owes changes now, and payments already made stay as they are. This can’t be undone, but you can change it again.");
     expect(sheet.told).toBe("Sam gets a notification");
     expect(sheet.confirm).toBe("Mark it done");
   });

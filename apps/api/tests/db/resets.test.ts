@@ -120,20 +120,54 @@ describe("changing one result", () => {
     expect(none).toEqual([]);
   });
 
-  it("puts a change in a shared-out month in as a correction", async () => {
+  it("puts a change in a shared-out month into that month, and a second change counts from the first", async () => {
     const { house, a } = await dealtHouse();
     await reset(house.admin, { houseId: house.id, kind: "result", assignmentId: a.id, outcome: "missed", apply: true });
     const month = monthOf(new Date(a.due_at), ZONE);
     await db.from("month_closes").insert({ house_id: house.id, month });
+    const missed = -(await holderPays(a.id, a.user_id));
+    expect(missed).toBeGreaterThan(0);
 
     const preview = await reset(house.admin, { houseId: house.id, kind: "result", assignmentId: a.id, outcome: "done" });
     expect(preview.body.preview!.correction).toBe(true);
+    expect(preview.body.preview!.people[a.user_id].forfeit).toBe(missed);
     await reset(house.admin, { houseId: house.id, kind: "result", assignmentId: a.id, outcome: "done", apply: true });
-    const { data: lines } = await db.from("ledger_entries").select("user_id, amount_minor").eq("assignment_id", a.id).eq("kind", "correction");
+    const { data: lines } = await db.from("ledger_entries").select("user_id, amount_minor, month").eq("assignment_id", a.id).eq("kind", "correction");
     expect(lines!.reduce((n, l) => n + l.amount_minor, 0)).toBe(0);
-    expect(lines!.find((l) => l.user_id === a.user_id)!.amount_minor).toBeGreaterThan(0);
+    // In the month it was split in, so what anyone owes moves at once.
+    expect(lines!.every((l) => l.month === month)).toBe(true);
+    expect(await holderPays(a.id, a.user_id)).toBe(0);
+
+    // Missed again: its forfeit back on, once, not twice.
+    const twice = await reset(house.admin, { houseId: house.id, kind: "result", assignmentId: a.id, outcome: "missed" });
+    expect(twice.body.preview!.people[a.user_id].forfeit).toBe(-missed);
+    await reset(house.admin, { houseId: house.id, kind: "result", assignmentId: a.id, outcome: "missed", apply: true });
+    expect(await holderPays(a.id, a.user_id)).toBe(-missed);
+  });
+
+  it("leaves a month let off after it was split as the let-off left it", async () => {
+    const { house, a } = await dealtHouse();
+    await reset(house.admin, { houseId: house.id, kind: "result", assignmentId: a.id, outcome: "missed", apply: true });
+    const month = monthOf(new Date(a.due_at), ZONE);
+    await db.from("month_closes").insert({ house_id: house.id, month });
+    expect((await reset(house.admin, { houseId: house.id, kind: "letoff", month, apply: true })).status).toBe(201);
+    const { data: handedBack } = await db.from("ledger_entries").select("month").eq("house_id", house.id).eq("kind", "correction");
+    expect(handedBack!.length).toBeGreaterThan(0);
+    expect(handedBack!.every((l) => l.month === month)).toBe(true);
+
+    const preview = await reset(house.admin, { houseId: house.id, kind: "result", assignmentId: a.id, outcome: "done" });
+    expect(preview.body.preview!.correction).toBe(false);
+    await reset(house.admin, { houseId: house.id, kind: "result", assignmentId: a.id, outcome: "done", apply: true });
+    const { data: lines } = await db.from("ledger_entries").select("id").eq("assignment_id", a.id).eq("kind", "correction");
+    expect(lines).toEqual([]);
   });
 });
+
+/** What a John's holder pays for it as it stands: its forfeit and every change since (forfeit_of). */
+async function holderPays(assignmentId: string, userId: string) {
+  const { data } = await db.from("ledger_entries").select("amount_minor").eq("assignment_id", assignmentId).eq("user_id", userId).in("kind", ["forfeit", "correction"]);
+  return (data ?? []).reduce((n, r) => n + r.amount_minor, 0);
+}
 
 describe("skipping a week", () => {
   it("lets everything off, takes the week out of the balances, and Undo brings it back", async () => {

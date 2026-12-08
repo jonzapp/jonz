@@ -176,7 +176,7 @@ function moneyLine(row: HistoryRow, input: MoneyInput, words: Words): MoneyLine 
     };
   }
   const whose = [called(members, row.user_id, me, words), day].join(COMMA);
-  // A reset after the month was shared out: the difference, put right this month.
+  // An admin's change after a month was split: the difference, in that month (or, before 8 Dec 2026, the one then open).
   const title =
     row.kind === "correction" ? (row.john?.name ? words('house.stake.correctionOf', { john: row.john.name }) : words('house.stake.correction')) : row.kind;
   return { id: row.id, title, meta: whose, amount: signed, losing: row.amount_minor < 0 };
@@ -261,12 +261,30 @@ export function monthMoney(input: MoneyInput, month: string, words: Words): Mont
     .sort(([, a], [, b]) => a.lost + a.got - (b.lost + b.got))
     .map((entry) => monthPerson(entry, input, words));
   const yours = (r: HistoryRow) => r.user_id === me || r.counterparty_user_id === me;
-  const others = rows
-    .filter((r) => !["forfeit", "cap_refund", "share"].includes(r.kind))
+  const others = [...rows.filter((r) => r.kind === "payment"), ...correctionsEach(rows)]
     .filter((r) => r.kind !== "payment" || (yours(r) ? r.user_id === me : r.amount_minor > 0))
     .sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at) || b.id - a.id)
     .map((r) => moneyLine(r, input, words));
   return { month, label: monthLabel(month, words), people, others };
+}
+
+/**
+ * A month's corrections, one a person for each John (Glyn, 8 Dec 2026:
+ * changing a John after its month is split goes into that month): what
+ * every change to it came to for them, as of the latest, and none where
+ * it came to nothing. A let-off's hand-back, which names no John, is one
+ * a person too.
+ */
+function correctionsEach(rows: readonly HistoryRow[]): HistoryRow[] {
+  const each = new Map<string, HistoryRow>();
+  for (const r of rows) {
+    if (r.kind !== "correction") continue;
+    const key = [r.john?.name ?? "", r.john?.due_at ?? "", r.user_id].join("|");
+    const seen = each.get(key);
+    const later = !seen || Date.parse(r.created_at) > Date.parse(seen.created_at) || (r.created_at === seen.created_at && r.id > seen.id);
+    each.set(key, { ...(later ? r : seen), amount_minor: (seen?.amount_minor ?? 0) + r.amount_minor });
+  }
+  return [...each.values()].filter((r) => r.amount_minor !== 0);
 }
 
 /** Who lost what in a month, in a line: "Lost: Sam −£11, You −£5", or that nothing was late or missed. */
