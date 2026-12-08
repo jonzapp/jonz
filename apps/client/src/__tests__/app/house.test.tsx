@@ -7,7 +7,7 @@ import { Linking, Platform, Share, Text, useWindowDimensions } from 'react-nativ
 import { loadHouse } from '@/api/board';
 import { catchUp } from '@/api/house';
 import { loadJohnList, resetJoinCode } from '@/api/settings';
-import { confirmPayment, loadStake, type StakeRead } from '@/api/stake';
+import { confirmPayment, loadStake, markPaid, type StakeRead } from '@/api/stake';
 import * as Clipboard from 'expo-clipboard';
 import { loadRecord, type RecordRows } from '@/api/record';
 import HouseScreen from '@/app/(house)/house';
@@ -21,7 +21,7 @@ const words = wordsFor('en', 'housemates');
 jest.mock('@/api/board', () => ({ loadHouse: jest.fn() }));
 jest.mock('@/api/house', () => ({ catchUp: jest.fn() }));
 jest.mock('@/api/kids', () => ({ addKid: jest.fn() }));
-jest.mock('@/api/stake', () => ({ loadStake: jest.fn(), confirmPayment: jest.fn() }));
+jest.mock('@/api/stake', () => ({ loadStake: jest.fn(), confirmPayment: jest.fn(), markPaid: jest.fn() }));
 jest.mock('@/api/record', () => ({ loadRecord: jest.fn() }));
 jest.mock('@/api/settings', () => ({ resetJoinCode: jest.fn(), loadJohnList: jest.fn() }));
 jest.mock('@/api/supabase', () => ({ supabase: {} }));
@@ -147,6 +147,7 @@ beforeEach(() => {
     groups: [],
   });
   (confirmPayment as jest.Mock).mockResolvedValue(undefined);
+  (markPaid as jest.Mock).mockResolvedValue(undefined);
 });
 
 // Undoes the web's Platform.OS and Share's stand-in.
@@ -247,7 +248,7 @@ describe('your month and settling up', () => {
     expect(within(transfer).queryByRole('button')).toBeNull();
   });
 
-  it('offers no button for what someone who has left owes, and makes the next one amber', async () => {
+  it('marks what someone who has left owes received, as anyone\'s, the first one amber', async () => {
     (loadStake as jest.Mock).mockResolvedValue(
       stakeRead(
         [
@@ -259,15 +260,27 @@ describe('your month and settling up', () => {
       ),
     );
     await open();
-    const transfers = screen.getAllByTestId('transfer');
-    const gone = transfers.find((t) => within(t).queryByText(words('house.page.gone')))!;
-    expect(gone).toHaveTextContent(new RegExp(words('house.page.owesYou', { name: words('common.shell.formerHousemate'), amount: '£2' })));
-    expect(within(gone).queryByRole('button')).toBeNull();
-    // The one amber button is Sam's, the only one the database would take.
-    expect(screen.getAllByRole('button', { name: /^Mark/ })).toHaveLength(1);
-    expect(screen.getByRole('button', { name: words('house.page.markReceivedFrom', { name: 'Sam', amount: '£4' }) })).toHaveStyle({
-      backgroundColor: BIN_NIGHT.light.hivis,
-    });
+    const gone = screen
+      .getAllByTestId('transfer')
+      .find((t) => within(t).queryByText(new RegExp(words('house.page.owesYou', { name: words('common.shell.formerHousemate'), amount: '£2' }))))!;
+    expect(gone).toHaveTextContent(new RegExp(words('house.page.paidHowYouLike')));
+    expect(screen.getAllByRole('button', { name: /^Mark/ })).toHaveLength(2);
+    expect(screen.getAllByRole('button', { name: /^Mark/ })[0]).toHaveStyle({ backgroundColor: BIN_NIGHT.light.hivis });
+    await fireEvent.press(within(gone).getByRole('button', { name: words('house.page.markReceivedFrom', { name: words('common.shell.formerHousemate'), amount: '£2' }) }));
+    expect(confirmPayment).toHaveBeenCalledWith('h1', 'ben', 200);
+  });
+
+  it('marks what you owe someone who has left paid yourself, as Splitwise lets either side', async () => {
+    (loadStake as jest.Mock).mockResolvedValue(
+      stakeRead([entry(2, 'priya', 'forfeit', -200, '2026-09'), entry(1, 'ben', 'share', 200, '2026-09')], ['2026-09']),
+    );
+    await open();
+    const transfer = screen.getByTestId('transfer');
+    expect(transfer).toHaveTextContent(new RegExp(words('house.page.goneMarkPaid')));
+    await fireEvent.press(
+      within(transfer).getByRole('button', { name: words('house.page.markPaidTo', { name: words('house.page.formerHousemate'), amount: '£2' }) }),
+    );
+    expect(markPaid).toHaveBeenCalledWith('h1', { from: 'priya', to: 'ben', amount: 200 });
   });
 
   it("says when it can't read the Stake, and tries again", async () => {

@@ -64,6 +64,8 @@ describe("actionLine", () => {
     expect(say("vote", { name: "Bins", upholds: true }, "You", "Ben")).toBe("You voted to strike Ben’s Bins");
     expect(say("vote", { name: "Bins", upholds: false }, "Cal", "You")).toBe("Cal voted to keep your Bins");
     expect(say("payment", { amount: 401 }, "You", "Ben")).toBe("You got £4.01 from Ben");
+    // Paid to someone who moved out, said by whoever paid.
+    expect(say("payment", { amount: 401, sent: true }, "You", "Ben")).toBe("You paid Ben £4.01");
     expect(say("away", { starts_on: "2026-11-02", ends_on: "2026-11-04" }, "Cal")).toMatch(/^Cal booked time away, /);
     expect(say("role", { from: "member", to: "admin" }, "You", "Cal")).toBe("You made Cal an admin");
     expect(say("role", { from: "admin", to: "member" }, "Cal", "You")).toBe("Cal made you a housemate");

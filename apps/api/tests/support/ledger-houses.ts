@@ -81,18 +81,21 @@ export async function undo(house: House, action: string) {
 }
 
 /**
- * Everyone pays what Settle up says, each payment said by whoever it's to.
- * Only between people living here, as Settle up can mark it: what someone
- * who moved out owes, or is owed, stays. Gives every payment Settle up asks.
+ * Everyone pays what Settle up says, each payment marked as Settle up has
+ * it: by whoever it's to, or, when they've moved out, by whoever paid them.
+ * Between two people who've both moved out, nobody here can. Gives every
+ * payment Settle up asks.
  */
 export async function settleAll(house: House) {
   const owed = await stillOwedOf(house.id);
   const transfers = settleUp(owed);
   const { data: here } = await adminClient().from("members").select("user_id").eq("house_id", house.id);
   const living = new Set(here!.map((m) => m.user_id));
-  for (const t of transfers.filter((t) => living.has(t.from) && living.has(t.to))) {
-    const payee = house.everyone.find((a) => a.userId === t.to)!;
-    expectOk(await payee.db.rpc("confirm_payment", { p_house: house.id, p_from: t.from, p_amount: t.amount }));
+  const actor = (userId: string) => house.everyone.find((a) => a.userId === userId)!;
+  for (const t of transfers) {
+    const payment = { p_house: house.id, p_from: t.from, p_amount: t.amount };
+    if (living.has(t.to)) expectOk(await actor(t.to).db.rpc("confirm_payment", payment));
+    else if (living.has(t.from)) expectOk(await actor(t.from).db.rpc("confirm_payment", { ...payment, p_to: t.to }));
   }
   return transfers;
 }

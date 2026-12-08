@@ -2,7 +2,7 @@ import { settleRows, type SettleRow } from '@app/core';
 import { CheckIcon, ExternalLinkIcon } from 'lucide-react-native';
 import { Linking, StyleSheet, View } from 'react-native';
 
-import { confirmPayment, type StakeRead } from '@/api/stake';
+import { confirmPayment, markPaid, type StakeRead } from '@/api/stake';
 import { MoveProblem } from '@/components/house-page/move-problem';
 import { Avatar } from '@/components/avatar';
 import { Button } from '@/components/button';
@@ -57,7 +57,7 @@ export function SettleUpSection({
   return (
     <Section label={words('house.page.settleUp')} testID="settle-up">
       {rows.map((row) => (
-        <SettleUp key={row.key} houseId={houseId} row={row} />
+        <SettleUp key={row.key} houseId={houseId} userId={userId} row={row} />
       ))}
       {toSplitwise ? (
         <GroupItem>
@@ -79,9 +79,10 @@ export function SettleUpSection({
  * One settle-up, from your side: the row, and for what's owed to you the
  * button that says it arrived, or in a Splitwise house its description
  * and amount, each in a CopyLine, then the button that says it's been
- * added there.
+ * added there. What you owe someone who moved out has the button that says
+ * you paid them.
  */
-function SettleUp({ houseId, row }: { houseId: string; row: SettleRow }) {
+function SettleUp({ houseId, userId, row }: { houseId: string; userId: string; row: SettleRow }) {
   const words = useWords();
   const move = useMove(houseId);
   const offer = useUndoOffer(houseId);
@@ -121,12 +122,15 @@ function SettleUp({ houseId, row }: { houseId: string; row: SettleRow }) {
               onPress={() =>
                 void move
                   .run(() =>
-                    splitwise
-                      ? confirmPayment(houseId, row.userId, row.amount, 'splitwise')
-                      : confirmPayment(houseId, row.userId, row.amount),
+                    !row.owedToYou
+                      ? markPaid(houseId, { from: userId, to: row.userId, amount: row.amount })
+                      : splitwise
+                        ? confirmPayment(houseId, row.userId, row.amount, 'splitwise')
+                        : confirmPayment(houseId, row.userId, row.amount),
                   )
                   .then((done) => {
-                    if (done) offer(splitwise ? words('wall.history.inSplitwise') : words('wall.history.paid'), 'payment', row.userId);
+                    const said = !row.owedToYou ? 'wall.history.sent' : splitwise ? 'wall.history.inSplitwise' : 'wall.history.paid';
+                    if (done) offer(words(said), 'payment', row.userId);
                   })
               }
             />

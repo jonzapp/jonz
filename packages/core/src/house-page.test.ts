@@ -172,19 +172,27 @@ describe("settleRows", () => {
     expect(settleRows({ transfers: theirs, me: "megan", members: MEMBERS, currency: "GBP", ledger, closedMonths: [] }, words)).toEqual([]);
   });
 
-  it("names someone who has left as someone who left, with no button the database would refuse", () => {
+  it("settles up with someone who moved out as Splitwise does: you mark it, whichever way it's owed", () => {
     const transfers = [
       { from: "ben", to: "sam", amount: 50 },
       { from: "tom", to: "sam", amount: 300 },
     ];
     const rows = settleRows({ transfers, me: "sam", members: MEMBERS, currency: "GBP", ledger: [], closedMonths: [] }, words);
-    expect(rows.map((r) => [r.title, r.meta, r.action, r.primary])).toEqual([
-      [`${words('common.shell.formerHousemate')} owes you £0.50`, words('house.page.gone'), null, false],
-      // The amber button goes to the first one that can be marked.
-      ["Tom owes you £3", words('house.page.paidHowYouLike'), "Mark £3 received", true],
+    expect(rows.map((r) => [r.title, r.meta, r.action, r.spoken, r.primary])).toEqual([
+      [`${words('common.shell.formerHousemate')} owes you £0.50`, words('house.page.paidHowYouLike'), "Mark £0.50 received", `Mark ${words('common.shell.formerHousemate')}’s £0.50 received`, true],
+      ["Tom owes you £3", words('house.page.paidHowYouLike'), "Mark £3 received", "Mark Tom’s £3 received", false],
     ]);
+    // Owed to someone who moved out, who can't mark it here: you mark it paid.
     const owing = settleRows({ transfers: [{ from: "sam", to: "ben", amount: 50 }], me: "sam", members: MEMBERS, currency: "GBP", ledger: [], closedMonths: [] }, words);
-    expect(owing.map((r) => [r.title, r.meta])).toEqual([["You owe someone who left £0.50", words('house.page.gone')]]);
+    expect(owing.map((r) => [r.title, r.meta, r.action, r.spoken, r.owedToYou, r.primary])).toEqual([
+      ["You owe someone who left £0.50", "They’ve moved out, so you mark it paid", "Mark £0.50 paid", "Mark your £0.50 to someone who left paid", false, true],
+    ]);
+    // The page's one amber button is the first thing to mark, owed to you first.
+    const both = settleRows({ transfers: [{ from: "sam", to: "ben", amount: 50 }, { from: "tom", to: "sam", amount: 300 }], me: "sam", members: MEMBERS, currency: "GBP", ledger: [], closedMonths: [] }, words);
+    expect(both.map((r) => [r.action, r.primary])).toEqual([["Mark £3 received", true], ["Mark £0.50 paid", false]]);
+    // Owed to someone still here, they mark it, as ever.
+    const here = settleRows({ transfers: [{ from: "sam", to: "tom", amount: 50 }], me: "sam", members: MEMBERS, currency: "GBP", ledger: [], closedMonths: [] }, words);
+    expect(here.map((r) => [r.meta, r.action])).toEqual([["Waiting for Tom to confirm", null]]);
   });
 
   it("in a Splitwise house, gives what's owed to you its line to copy there and Added to Splitwise", () => {
@@ -200,10 +208,10 @@ describe("settleRows", () => {
       ["Priya adds it to Splitwise", null],
       ["Sam adds it to Splitwise", null],
     ]);
-    // Whole amounts copy without pence, and someone who has left still can't be marked.
+    // Whole amounts copy without pence; someone who moved out pays you directly, not in the house's Splitwise.
     const left = settleRows({ transfers: [{ from: "ben", to: "sam", amount: 50 }, { from: "tom", to: "sam", amount: 300 }], me: "sam", members: MEMBERS, currency: "GBP", ledger: [], closedMonths: [], settleIn: "splitwise" }, words);
     expect(left.map((r) => [r.meta, r.action, r.splitwise?.amount ?? null, r.splitwise?.description ?? null])).toEqual([
-      [words('house.page.gone'), null, null, null],
+      [words('house.page.paidHowYouLike'), "Mark £0.50 received", null, null],
       ["Add it in Splitwise: paid by you, Tom owes all of it", "Added to Splitwise", "3", "Jonz Stake"],
     ]);
   });
@@ -320,11 +328,11 @@ describe("a housemate's page", () => {
       ["You owe Sam £4.01 for September", "Waiting for Sam to confirm"],
     ]);
     expect(owingLines({ ...input, personId: "megan", me: "sam" }, words)).toEqual([]);
-    // With someone who has left, nobody can mark it: said as House's settle-up says it, whichever way it's owed.
+    // With someone who moved out, you mark it either way: said as House's settle-up says it.
     const left = owingLines({ ...input, transfers: [{ from: "sam", to: "ben", amount: 100 }], personId: "sam", me: "sam" }, words);
-    expect(left.map((l) => [l.title, l.meta[0].text])).toEqual([["You owe someone who left £1", words('house.page.gone')]]);
+    expect(left.map((l) => [l.title, l.meta[0].text])).toEqual([["You owe someone who left £1", words('house.page.goneMarkPaid')]]);
     const theirs = owingLines({ ...input, transfers: [{ from: "ben", to: "sam", amount: 100 }], personId: "sam", me: "sam" }, words);
-    expect(theirs.map((l) => [l.title, l.meta[0].text])).toEqual([["Someone who left owes you £1", words('house.page.gone')]]);
+    expect(theirs.map((l) => [l.title, l.meta[0].text])).toEqual([["Someone who left owes you £1", words('house.page.paidHowYouLike')]]);
     const house = settleRows({ ...input, transfers: [{ from: "sam", to: "ben", amount: 100 }, { from: "ben", to: "sam", amount: 100 }], me: "sam" }, words);
     expect(house.map((r) => r.meta)).toEqual([...theirs, ...left].map((l) => l.meta[0].text));
   });

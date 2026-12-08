@@ -8497,7 +8497,7 @@
     },
     {
       "name": "confirm_payment",
-      "about": "Mark money paid between housemates",
+      "about": "Mark money paid: to you by anyone who lives or lived here, or by you to someone who moved out (toId)",
       "scope": "house",
       "effect": "write",
       "guard": {
@@ -8519,7 +8519,8 @@
           "houseId": "p_house",
           "fromId": "p_from",
           "amount": "p_amount",
-          "via": "p_via"
+          "via": "p_via",
+          "toId": "p_to"
         }
       },
       "tables": [],
@@ -8542,6 +8543,10 @@
           },
           "via": {
             "type": "string"
+          },
+          "toId": {
+            "type": "string",
+            "format": "uuid"
           }
         },
         "required": [

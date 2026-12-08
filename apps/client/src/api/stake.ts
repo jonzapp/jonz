@@ -51,3 +51,11 @@ export async function loadStake(
 export async function confirmPayment(houseId: string, fromUserId: string, amountMinor: number, via?: 'splitwise'): Promise<void> {
   await callV1('confirm_payment', { houseId, fromId: fromUserId, amount: amountMinor, via });
 }
+
+/**
+ * Say you paid someone who moved out, who can't say it here themselves, as
+ * Splitwise lets either side (confirm_payment checks they've moved out).
+ */
+export async function markPaid(houseId: string, payment: { from: string; to: string; amount: number }): Promise<void> {
+  await callV1('confirm_payment', { houseId, fromId: payment.from, toId: payment.to, amount: payment.amount });
+}

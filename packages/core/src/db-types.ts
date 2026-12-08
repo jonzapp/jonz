@@ -3251,6 +3251,7 @@ export type Database = {
           p_amount: number
           p_from: string
           p_house: string
+          p_to?: string
           p_via?: string
         }
         Returns: undefined

@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 
+import { settleUp } from "@app/core";
+
 import { adminClient, signedInUser } from "@/tests/support/clients";
-import { expectOk } from "@/tests/support/expect";
+import { expectOk, expectRule } from "@/tests/support/expect";
 import { addJohns, makeHouse } from "@/tests/support/factories";
 import { feeRowOf, stillOwedOf } from "@/tests/support/ledger";
 import { dealt, play, rulesFrom, settleAll, split, weekOf } from "@/tests/support/ledger-houses";
@@ -135,21 +137,48 @@ describe("people coming and going", () => {
     expect(people!.find((p) => p.user_id === cal.userId)).toMatchObject({ lives_here: false, standing: null, still_owed: -300 });
   });
 
-  it("settles everyone still here; what someone who moved out owes stays owed, and can't be marked paid", async () => {
+  it("settles up with someone who moved out owing: whoever they paid marks it received", async () => {
     const { house, ava, cal } = await fourInSeptember();
     expectOk(await ava.db.rpc("remove_member", { p_house: house.id, p_user: cal.userId }));
     await split(house.id, "2026-09");
     const transfers = await settleAll(house);
     expect(transfers.some((t) => t.from === cal.userId)).toBe(true);
-    // Settle up says "They've left, so it can't be marked here": the database agrees.
-    const theirs = transfers.find((t) => t.from === cal.userId)!;
-    const payee = house.everyone.find((p) => p.userId === theirs.to)!;
-    const { error } = await payee.db.rpc("confirm_payment", { p_house: house.id, p_from: cal.userId, p_amount: theirs.amount });
-    expect(error?.message).toBe("bad_payment");
-    // Left owed: only Cal's £3, to whoever Settle up says.
-    const fromCal = transfers.filter((t) => t.from === cal.userId).map((t): [string, number] => [t.to, t.amount]);
-    expect(moneyOf(await stillOwedOf(house.id))).toEqual(moneyOf(new Map([[cal.userId, -300], ...fromCal])));
+    expect(moneyOf(await stillOwedOf(house.id))).toEqual([]);
     await expectMoneyFromFacts(house.id);
+  });
+
+  it("settles up with someone who moved out owed: whoever paid them marks it paid, as in Splitwise", async () => {
+    const { house, ava, ben, dee } = await fourInSeptember();
+    await split(house.id, "2026-09");
+    expectOk(await ava.db.rpc("remove_member", { p_house: house.id, p_user: dee.userId }));
+    const toDee = settleUp(await stillOwedOf(house.id)).find((t) => t.to === dee.userId)!;
+    const payer = house.everyone.find((p) => p.userId === toDee.from)!;
+    // Not more than they're owed, and not for two other people.
+    expectRule(await payer.db.rpc("confirm_payment", { p_house: house.id, p_from: payer.userId, p_to: dee.userId, p_amount: toDee.amount + 1 }), "more_than_owed");
+    const other = [ava, ben].find((p) => p.userId !== payer.userId)!;
+    const { error: forOthers } = await other.db.rpc("confirm_payment", { p_house: house.id, p_from: payer.userId, p_to: dee.userId, p_amount: toDee.amount });
+    expect(forOthers?.message).toBe("bad_payment");
+    expectOk(await payer.db.rpc("confirm_payment", { p_house: house.id, p_from: payer.userId, p_to: dee.userId, p_amount: toDee.amount }));
+    expect((await stillOwedOf(house.id)).get(dee.userId) ?? 0).toBe(200 - toDee.amount);
+    // Undone from the toast, as any payment.
+    expectOk(await payer.db.rpc("undo_latest", { p_kind: "payment", p_about: dee.userId }));
+    expect((await stillOwedOf(house.id)).get(dee.userId)).toBe(200);
+    await settleAll(house);
+    expect(moneyOf(await stillOwedOf(house.id))).toEqual([]);
+    await expectMoneyFromFacts(house.id);
+  });
+
+  it("still takes a payment between housemates only from whoever was paid, and none with a stranger", async () => {
+    const { house, ava, ben, cal } = await fourInSeptember();
+    await split(house.id, "2026-09");
+    // Ben owes Ava: Ben can't say he paid someone still here; they say it.
+    const { error: own } = await ben.db.rpc("confirm_payment", { p_house: house.id, p_from: ben.userId, p_to: ava.userId, p_amount: 100 });
+    expect(own?.message).toBe("bad_payment");
+    const stranger = await signedInUser("Zed");
+    const { error: from } = await ava.db.rpc("confirm_payment", { p_house: house.id, p_from: stranger.userId, p_amount: 100 });
+    expect(from?.message).toBe("bad_payment");
+    const { error: to } = await cal.db.rpc("confirm_payment", { p_house: house.id, p_from: cal.userId, p_to: stranger.userId, p_amount: 100 });
+    expect(to?.message).toBe("bad_payment");
   });
 
   it("keeps someone who moved out after the split in it, and in what's owed", async () => {

@@ -696,7 +696,7 @@ export const OPERATION_IO = {
   raise_flag: io(RaiseFlag, FlagResponse, "POST /v1/johns/{johnId}/flags"),
   raise_dispute: io(RaiseDispute, MoveResponse, "POST /v1/assignments/{assignmentId}/disputes"),
   cast_vote: io(CastVote.extend({ disputeId: id }), MoveResponse, "POST /v1/disputes/{disputeId}/votes"),
-  confirm_payment: io(z.object({ houseId: id, fromId: id, amount: z.int().min(1), via: text.optional() }), nothing, "POST /v1/houses/{houseId}/payments"),
+  confirm_payment: io(z.object({ houseId: id, fromId: id, amount: z.int().min(1), via: text.optional(), toId: id.optional() }), nothing, "POST /v1/houses/{houseId}/payments"),
   ask_house: io(ChatRequest, ChatResponse, "POST /v1/houses/{houseId}/ask", { asIs: true }),
   pass_checkout: io(PassCheckoutRequest, PassRedirect, "POST /v1/houses/{houseId}/pass/checkout"),
   pass_billing: io(PassManageRequest, PassRedirect, "POST /v1/houses/{houseId}/pass/billing"),
