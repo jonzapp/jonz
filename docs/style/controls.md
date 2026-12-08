@@ -71,7 +71,10 @@
   the right, under the words at full width when the row is too narrow. The
   button only opens the move's own sheet, which says what goes and what
   stays; resetting, deleting or leaving a house also asks for the house's
-  name typed, and deleting your account for DELETE.
+  name typed, and deleting your account for DELETE. A move that can't be
+  made yet says why in its sheet, with only Cancel under it: leaving while
+  you still owe money from forfeits already split says what you owe and to
+  settle up on House first. (Settle up before leaving, 8 Dec)
 - Your own moves end Settings in one section, Leave, for everyone: Moving
   out first, a plain row as it can change, then Leave the house and Delete
   my account edged in hazard under it, with no second heading (`DangerZone`
