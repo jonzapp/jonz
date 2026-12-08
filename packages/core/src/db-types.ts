@@ -1178,6 +1178,62 @@ export type Database = {
           },
         ]
       }
+      john_sharers: {
+        Row: {
+          assignment_id: string
+          created_at: string
+          group_id: string | null
+          house_id: string
+          share: number
+          user_id: string
+        }
+        Insert: {
+          assignment_id: string
+          created_at?: string
+          group_id?: string | null
+          house_id: string
+          share: number
+          user_id: string
+        }
+        Update: {
+          assignment_id?: string
+          created_at?: string
+          group_id?: string | null
+          house_id?: string
+          share?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "john_sharers_assignment_id_house_id_fkey"
+            columns: ["assignment_id", "house_id"]
+            isOneToOne: false
+            referencedRelation: "assignments"
+            referencedColumns: ["id", "house_id"]
+          },
+          {
+            foreignKeyName: "john_sharers_group_id_house_id_fkey"
+            columns: ["group_id", "house_id"]
+            isOneToOne: false
+            referencedRelation: "groups"
+            referencedColumns: ["id", "house_id"]
+          },
+          {
+            foreignKeyName: "john_sharers_house_id_fkey"
+            columns: ["house_id"]
+            isOneToOne: false
+            referencedRelation: "houses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "john_sharers_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       johns: {
         Row: {
           anchor_month: number | null
@@ -3267,6 +3323,14 @@ export type Database = {
       house_has_paid_pass: { Args: { p_house: string }; Returns: boolean }
       house_record: { Args: { p_house: string }; Returns: Json }
       house_stake: { Args: { p_house: string }; Returns: Json }
+      house_week_group_shares: {
+        Args: { p_house: string }
+        Returns: { group_id: string; share: number; user_id: string; week_id: string }[]
+      }
+      house_week_shares: {
+        Args: { p_house: string; p_week?: string }
+        Returns: { share: number; user_id: string; week_id: string }[]
+      }
       is_owner: { Args: never; Returns: boolean }
       join_house: { Args: { p_code: string }; Returns: string }
       level_newcomers: { Args: { p_before: string; p_house: string; p_users: string[] }; Returns: number }

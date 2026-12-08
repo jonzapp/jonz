@@ -413,6 +413,17 @@ describe("pools: a group's Johns are balanced within the group", () => {
     expect(r.shares.get("ava")).toBeCloseTo(3.5, 6);
   });
 
+  it("keeps who shares each John with it, in its pool, adding up to its points", () => {
+    const r = steadyDeal(house({ ava: { "": 0, g1: 0 }, ben: { "": 0, g1: 0 }, cal: { "": 0 } }));
+    const [bath] = placesOf(r, "bath");
+    expect(Object.fromEntries(bath.sharers)).toEqual({ ava: 1.5, ben: 1.5 });
+    expect(bath.pool).toBe("g1");
+    for (const p of r.places) {
+      expect([...p.sharers.values()].reduce((t, v) => t + v, 0)).toBeCloseTo(p.points, 9);
+      if (p.johnId !== "bath") expect(p.pool).toBe("");
+    }
+  });
+
   it("carries each pool forward in the weeks ahead", () => {
     const a = house({ ava: { "": 0, g1: 0 }, ben: { "": 0, g1: 0 }, cal: { "": 0 } });
     const r = steadyDeal(a);

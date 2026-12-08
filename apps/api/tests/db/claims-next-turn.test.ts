@@ -4,6 +4,7 @@ import { adminClient } from "@/tests/support/clients";
 import { expectDenied, expectOk, expectRule } from "@/tests/support/expect";
 import { actorFor, addJohns, deal, makeHouse, reread, someoneElse, thisWeek, weeksAgo } from "@/tests/support/factories";
 import { fromNow, rightNow } from "@/tests/support/clock";
+import { weekSharesOf } from "@/tests/support/ledger";
 
 /**
  * Claims, part 4 (docs/specs/claims.md): saying you did a John nobody was
@@ -116,10 +117,7 @@ describe("claim_next_turn with no turn dealt since: done early", () => {
     return { house, weekId, oven, thisWeekId: now.weekId };
   }
 
-  async function shares(weekId: string) {
-    const { data } = await db.from("week_shares").select("user_id, share").eq("week_id", weekId);
-    return new Map((data ?? []).map((r) => [r.user_id, Number(r.share)]));
-  }
+  const shares = weekSharesOf;
 
   it("is this week's John, yours and done, with its share owed by everyone who shares it", async () => {
     const { house, weekId, oven, thisWeekId } = await early();

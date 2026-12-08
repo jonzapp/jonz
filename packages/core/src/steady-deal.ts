@@ -14,7 +14,7 @@
  */
 import type { AwayPeriod } from "./away";
 import { awayOn, homeForWeek } from "./away";
-import { weekShares } from "./deal";
+import { johnShares } from "./deal";
 import type { IsoDow } from "./domain";
 import { readDealt } from "./board";
 import type { MissedTurn, Repeat } from "./repeat";
@@ -152,6 +152,14 @@ export interface SteadyDealPlace extends SteadyPlace {
   dow: number;
   /** One job id per John done together, so its places stay together (crew.ts); null otherwise. */
   together: boolean;
+  /**
+   * Who shares its points and how much each (deal.ts johnShares), kept with
+   * it when it's dealt (john_sharers). None for on call: each flag adds its
+   * own as it's raised.
+   */
+  sharers: Map<string, number>;
+  /** The group whose pool its points count in; "" for the whole house's. */
+  pool: string;
 }
 
 /** What a dealt week keeps for the next deal: Classic's orders of turns (null in Smart) and the Johns waiting, John id → weeks waited. */
@@ -304,29 +312,29 @@ function dealtPlaces(result: ReturnType<typeof steadyWeek>, johns: readonly Stea
   const listOf = new Map(args.johns.map((j) => [j.id, j]));
   return result.places.map((p) => {
     const j = johnOf.get(p.johnId)!;
-    if (j.onCall) return { ...p, dueAt: null, dow: 0, together: false };
+    if (j.onCall) return { ...p, dueAt: null, dow: 0, together: false, sharers: new Map(), pool: "" };
     const dow = dowOfPlace(p.day, weekStarts);
     let due = dueAt(week, zone, weekStarts, dow, listOf.get(p.johnId)!.dueTime.slice(0, 5));
     if (at.midWeek) due = graceDue(due, now, week.endsAt);
     // Off its own day because that day had gone when the week was dealt, not because anyone's away.
     if (p.why.moved === "away" && !at.open(j.day) && !awayOn(args.away, p.userId, at.dateOf(j.day))) p.why.moved = "gone";
-    return { ...p, dueAt: due, dow, together: j.crew !== 1 };
+    const sharers = johnShares({ points: p.points, sharers: j.sharers, home: j.home }, at.ids, args.makeup);
+    return { ...p, dueAt: due, dow, together: j.crew !== 1, sharers, pool: j.pool ?? "" };
   });
 }
 
-/** Everyone's share of the week's Johns due on a day: the whole house's, and each group's. */
-function dealtShares(places: readonly SteadyDealPlace[], johns: readonly SteadyJohn[], { args, ids }: Dealing) {
-  const johnOf = new Map(johns.map((j) => [j.johnId, j]));
-  const items = places
-    .filter((p) => p.dueAt)
-    .map((p) => {
-      const j = johnOf.get(p.johnId)!;
-      return { johnId: p.johnId, points: p.points, lastUserId: null, sharers: j.sharers, home: j.home, pool: j.pool ?? "" };
-    });
-  const shares = weekShares(items, ids, args.makeup);
+/** Everyone's share of the week's Johns due on a day, the sum of each John's (its `sharers`): the whole house's, and each group's. */
+function dealtShares(places: readonly SteadyDealPlace[], { ids }: Dealing) {
+  const shares = new Map(ids.map((id) => [id, 0]));
   const groupShares = new Map<string, Map<string, number>>();
-  for (const g of new Set(items.map((x) => x.pool).filter(Boolean)))
-    groupShares.set(g, weekShares(items.filter((x) => x.pool === g), ids, args.makeup));
+  for (const p of places) {
+    const group = p.pool ? (groupShares.get(p.pool) ?? new Map(ids.map((id) => [id, 0]))) : null;
+    if (group) groupShares.set(p.pool, group);
+    for (const [id, part] of p.sharers) {
+      shares.set(id, shares.get(id)! + part);
+      group?.set(id, group.get(id)! + part);
+    }
+  }
   return { shares, groupShares };
 }
 
@@ -366,7 +374,7 @@ export function steadyDeal(args: SteadyDealArgs): SteadyDealResult {
   });
 
   const places = dealtPlaces(result, johns, at);
-  return { places, ...dealtShares(places, johns, at), state: { turns: result.turns, waiting: { ...sitsOut, ...result.waiting } }, spent, result };
+  return { places, ...dealtShares(places, at), state: { turns: result.turns, waiting: { ...sitsOut, ...result.waiting } }, spent, result };
 }
 
 /** The early turns left once a deal has spent some (steadyDeal's `spent`). */

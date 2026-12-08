@@ -5,6 +5,7 @@ import { adminClient, type Actor } from "@/tests/support/clients";
 import { expectOk, expectRule } from "@/tests/support/expect";
 import { actorFor, addJohns, deal, makeHouse, reread, someoneElse, thisWeek, ZONE } from "@/tests/support/factories";
 import { rightNow } from "@/tests/support/clock";
+import { weekSharesOf } from "@/tests/support/ledger";
 
 /**
  * Undo and History (20270112090000_baseline.sql): each move is recorded
@@ -166,10 +167,7 @@ describe("undoing a flag", () => {
     const house = await makeHouse();
     const [bins] = await addJohns(house.id, [{ name: "Bins", points: 3, onCall: {} }, { name: "Hoover" }], thisWeek());
     const { weekId } = await deal(house.id, thisWeek(), rightNow());
-    const shares = async () => {
-      const { data } = await db.from("week_shares").select("user_id, share").eq("week_id", weekId);
-      return new Map(data!.map((r) => [r.user_id, Number(r.share)]));
-    };
+    const shares = () => weekSharesOf(weekId);
     const before = await shares();
     const flagger = house.members[0];
     const { data: flagId } = await flagger.db.rpc("raise_flag", { p_john: bins.id });

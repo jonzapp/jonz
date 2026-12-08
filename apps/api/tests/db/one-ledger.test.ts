@@ -5,7 +5,7 @@ import { tickHouse } from "@/lib/engine/tick";
 import { adminClient, signedInUser } from "@/tests/support/clients";
 import { expectOk } from "@/tests/support/expect";
 import { addJohns, deal, makeHouse, weeksAgo, ZONE, type House } from "@/tests/support/factories";
-import { expectLedgerAgrees } from "@/tests/support/ledger";
+import { expectLedgerAgrees, weekSharesOf } from "@/tests/support/ledger";
 import { v1 } from "@/tests/support/v1";
 
 /**
@@ -15,7 +15,8 @@ import { v1 } from "@/tests/support/v1";
  * person, as made-up houses go through the engine and the changes people
  * make. Part 2 (20270205090000_ledger_readers.sql): every read of points
  * and money (balances, the Stake, payments, the Track record) is the
- * ledger's.
+ * ledger's. Part 3a (20270206090000_john_sharers.sql): each John keeps who
+ * shares its points, and a week's share is their sum.
  */
 
 const DAY = 86_400_000;
@@ -268,6 +269,50 @@ describe("every reader on the ledger", () => {
       const lines = record.points.filter((p) => p.user_id === b.user_id).reduce((t, p) => t + Number(p.points), 0);
       expect(lines).toBeCloseTo(Number(b.credited) - Number(b.owed), 2);
     }
+  });
+});
+
+describe("who shares each John's points (part 3a)", () => {
+  it("is kept with each John as it's dealt, and a week's share is their sum", async () => {
+    const house = await makeHouse(["Ava", "Ben", "Cal"]);
+    const week = weeksAgo(2);
+    await addJohns(house.id, [{ name: "Bins", points: 2 }, { name: "Hob", points: 3 }, { name: "Mop", points: 1 }], week);
+    const { weekId, assignments } = await deal(house.id, week, week.startsAt);
+    expect(assignments).toHaveLength(3);
+    const { data: rows } = await db.from("john_sharers").select("assignment_id, user_id, share").eq("house_id", house.id);
+    for (const a of assignments) {
+      const theirs = rows!.filter((r) => r.assignment_id === a.id);
+      expect(theirs.map((r) => r.user_id).sort()).toEqual(house.everyone.map((p) => p.userId).sort());
+      expect(theirs.reduce((t, r) => t + Number(r.share), 0)).toBeCloseTo(a.points, 9);
+    }
+    // Nothing is kept whole any more: the week's share is worked out.
+    const { count } = await db.from("week_shares").select("*", { count: "exact", head: true }).eq("week_id", weekId);
+    expect(count).toBe(0);
+    expect([...(await weekSharesOf(weekId)).entries()].sort()).toEqual(house.everyone.map((p) => [p.userId, 2]).sort());
+  });
+
+  it("keeps a week's shares whole from an engine from before part 3, as it always did", async () => {
+    const house = await makeHouse(["Ava", "Ben"]);
+    const [ava, ben] = house.everyone;
+    const week = weeksAgo(3);
+    const [bins] = await addJohns(house.id, [{ name: "Bins", points: 3 }], week);
+    const { data: weekId, error } = await db.rpc("deal_week", {
+      p_house: house.id,
+      p_starts_on: week.startsOn,
+      p_starts_at: week.startsAt.toISOString(),
+      p_ends_at: week.endsAt.toISOString(),
+      p_assignments: [{ john_id: bins.id, user_id: ava.userId, name: "Bins", points: 3, due_at: week.endsAt.toISOString() }],
+      p_shares: [
+        { user_id: ava.userId, share: 1.5 },
+        { user_id: ben.userId, share: 1.5 },
+      ],
+    });
+    expect(error).toBeNull();
+    const { data: kept } = await db.from("week_shares").select("user_id, share").eq("week_id", weekId!);
+    expect(kept!.map((r) => [r.user_id, Number(r.share)]).sort()).toEqual([[ava.userId, 1.5], [ben.userId, 1.5]].sort());
+    const { count } = await db.from("john_sharers").select("*", { count: "exact", head: true }).eq("house_id", house.id);
+    expect(count).toBe(0);
+    expect([...(await weekSharesOf(weekId!)).entries()].sort()).toEqual([[ava.userId, 1.5], [ben.userId, 1.5]].sort());
   });
 });
 

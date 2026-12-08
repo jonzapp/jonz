@@ -7,6 +7,7 @@ import { expectDenied, expectOk, expectRule } from "@/tests/support/expect";
 import { addJohns, deal, makeHouse, reread, thisWeek, weeksAgo, ZONE } from "@/tests/support/factories";
 import { rightNow } from "@/tests/support/clock";
 import { loadBalances } from "@/lib/engine/deal-week";
+import { weekSharesOf } from "@/tests/support/ledger";
 
 /**
  * Groups and time away: who may shape them, and what the deal does with
@@ -27,10 +28,7 @@ async function group(house: Awaited<ReturnType<typeof makeHouse>>, name: string,
   return data!;
 }
 
-async function sharesOf(weekId: string) {
-  const { data } = await db.from("week_shares").select("user_id, share").eq("week_id", weekId);
-  return new Map(data!.map((s) => [s.user_id, Number(s.share)]));
-}
+const sharesOf = weekSharesOf;
 
 function pointsBy(assignments: { user_id: string; points: number }[]) {
   const out = new Map<string, number>();

@@ -6,6 +6,7 @@ import { expectDenied, expectOk, expectRule } from "@/tests/support/expect";
 import { actorFor, addJohns, deal, makeHouse, someoneElse, thisWeek } from "@/tests/support/factories";
 import { problemOf, v1 } from "@/tests/support/v1";
 import { fromNow, rightNow } from "@/tests/support/clock";
+import { weekSharesOf } from "@/tests/support/ledger";
 
 /**
  * On-call Johns: the deal puts someone on call, any housemate flags it, and
@@ -40,10 +41,7 @@ async function onCallHouse(names = ["Ava", "Ben", "Cal"], respondHours = 12) {
   return { house, bins, holder, ...dealt };
 }
 
-async function sharesOf(weekId: string) {
-  const { data } = await db.from("week_shares").select("user_id, share").eq("week_id", weekId);
-  return new Map(data!.map((r) => [r.user_id, Number(r.share)]));
-}
+const sharesOf = weekSharesOf;
 
 describe("the deal", () => {
   it("puts one housemate on call, deals no assignment for it, and stores no share for it yet", async () => {

@@ -10,6 +10,7 @@ import {
   recentBalances,
   fairShares,
   fairSharesExplained,
+  johnShares,
   weekShares,
   type DealAssignment,
   type DealJohn,
@@ -96,6 +97,26 @@ describe("weekShares", () => {
     const empty = john("downstairs", 6, { sharers: ["d"], home: [] });
     expect(canDeal(empty)).toBe(false);
     expect(weekShares([empty], EVERYONE, 1).get("d")).toBe(0);
+  });
+});
+
+describe("johnShares", () => {
+  it("names everyone who shares a John, an away sharer not made up at 0, adding up to its points", () => {
+    const shares = johnShares(john("kitchen", 6, { home: ["a", "b", "c"] }), EVERYONE, 0);
+    expect(Object.fromEntries(shares)).toEqual({ a: 2, b: 2, c: 2, d: 0 });
+  });
+
+  it("is nobody's for a John nobody who shares it is home for", () => {
+    expect(johnShares(john("downstairs", 6, { sharers: ["d"], home: [] }), EVERYONE, 1).size).toBe(0);
+  });
+
+  it("adds up, John by John, to each week's share", () => {
+    const johns = [john("kitchen", 5, { home: ["a"] }), john("bins", 3, { sharers: ["b", "c"], home: ["b", "c"] }), john("shop", 2)];
+    for (const makeup of [0, 0.5, 1]) {
+      const summed = new Map(EVERYONE.map((id) => [id, 0]));
+      for (const j of johns) for (const [id, part] of johnShares(j, EVERYONE, makeup)) summed.set(id, summed.get(id)! + part);
+      expect(summed).toEqual(weekShares(johns, EVERYONE, makeup));
+    }
   });
 });
 

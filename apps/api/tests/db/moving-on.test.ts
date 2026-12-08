@@ -7,6 +7,7 @@ import { addJohns, deal, makeHouse, thisWeek, ZONE } from "@/tests/support/facto
 import { fromNow, rightNow } from "@/tests/support/clock";
 import { remindMovers } from "@/lib/engine/remind";
 import { pushIn, type PushMessage, type SaidPush } from "@/lib/engine/shared";
+import { weekSharesOf } from "@/tests/support/ledger";
 
 /**
  * Bring Jonz to your next house (docs/specs/moving-on.md): the moving-out
@@ -221,8 +222,7 @@ describe("the deal and moving out", () => {
     const bens = assignments.filter((a) => a.user_id === ben.userId);
     for (const a of bens) expect(localDate(new Date(a.due_at), ZONE) < wednesday).toBe(true);
     expect(assignments.some((a) => a.user_id === cal.userId)).toBe(false);
-    const { data: shares } = await db.from("week_shares").select("user_id").eq("week_id", weekId);
-    expect(shares!.map((s) => s.user_id).sort()).toEqual([house.admin.userId, ben.userId].sort());
+    expect([...(await weekSharesOf(weekId)).keys()].sort()).toEqual([house.admin.userId, ben.userId].sort());
   });
 });
 

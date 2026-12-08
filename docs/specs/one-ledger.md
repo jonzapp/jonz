@@ -27,10 +27,14 @@ time:
    sheet, Stake, Settle up, Ask Jonz and the MCP's own words. Screens look
    the same.
 3. **Only facts are written**: settling, closing a month, admin changes,
-   undo, flags and early turns write facts and nothing worked out.
-   `john_sharers` (who shares each John's points) comes here, written by the
-   deal, flags and early turns, so a week's share becomes a sum of its
-   Johns.
+   undo, flags and early turns write facts and nothing worked out. It comes
+   as three smaller PRs, one migration each:
+   - 3a, points (`20270206090000_john_sharers.sql`): `john_sharers` (who
+     shares each John's points), written by the deal, flags and early
+     turns, so a week's share becomes a sum of its Johns.
+   - 3b, money: settling, closing a month, admin changes and undo stop
+     writing forfeit, cap refund, share and correction rows.
+   - 3c, pocket money worked out from the kids' done Johns.
 4. **Old rows dropped**, a month later, with a copy kept: week shares, the
    forfeit, cap refund, share and correction rows, pocket earnings.
 
@@ -55,7 +59,7 @@ time:
 ### How the ledger works things out
 
 - **Points**, as `house_balances` adds them up, in weeks that weren't
-  skipped: each week's share as the deal wrote it (`week_shares`), less the
+  skipped: each week's share, the sum of its Johns' sharers (part 3a), less the
   part let off with its Johns; each John's points to whoever did it (its
   holder, coverer or claimer, or its crew), open ones included, missed and
   let-off ones not. Standing is where you started plus the work less your
@@ -139,6 +143,36 @@ Correction line for each person. Everyone's total is the same either way.
 The pictures (one house shot with the old readers and the new) are in the
 PR.
 
+### Who shares each John's points (part 3a)
+
+`john_sharers` keeps, for each John dealt, flagged or done early, who shares
+its points and how much each (and `group_id`, the group's pool it counts in,
+none for the whole house's or a flag, as flags always counted). It is written
+once: the deal sends each John's sharers (core `johnShares`, the part of
+`weekShares` that is one John), a flag (`open_flag`, `add_on_call_times`) and
+an early turn (`claim_next_turn`) write their own. Server only.
+
+A week's share is the sum: `house_week_shares(house)` (and
+`house_week_group_shares(house)` for the groups' pools), server only, give
+what a week dealt before part 3 kept (`week_shares`, `week_group_shares`)
+plus each person's share of each John since, to the penny as the deal always
+kept a week's. The ledger's points lines, `house_group_balances` (now a
+checked `security definer`, as `house_balances`), the Table's recent shares,
+the Track record's shares and the room left to claim all read the sums.
+
+So taking a flag or an early turn back (undo, removing a flag, an admin's
+change to a week) takes its share with it, and nothing patches a share any
+more. Undoing an admin's change puts each John's sharers back with it.
+
+Moving over: every flag and early turn already made moved out of its week's
+share into its own rows (its points over its sharers, to the penny, as it
+was added; only what was there moves), so nobody's points change. On the
+live house (8 December 2026) that is 30 flags, all there to move. A week
+dealt before keeps its stored shares for its dealt Johns. While Vercel and
+Supabase catch up with each other, an engine from before sends the week's
+shares whole and `deal_week` keeps them as it did; a database from before
+gets them too, and the engine then saves the groups' part as before.
+
 ### The side-by-side check
 
 `ledger_check(house, day)` (server only) lists where the ledger and today's
@@ -177,8 +211,8 @@ carried-over lines. The differences it can find:
   only in months split while they lived here.
 - A week dealt before part 3 keeps its stored share as its dealt line; it
   can't be split back into its Johns exactly.
-- Group pools (`house_group_balances`) and pocket money are worked out as
-  today until part 3.
+- Group pools (`house_group_balances`) read the sums from part 3a; pocket
+  money is worked out as today until part 3c.
 
 ## Platforms
 
@@ -191,5 +225,8 @@ what the app's screens read from, not how they look (above).
       the made-up houses; the live check run read only after merging.
 - [x] Part 2: every reader on the ledger, screens unchanged; pictures in
       the PR.
-- [ ] Part 3: only facts written; `john_sharers`.
+- [ ] Part 3: only facts written.
+  - [x] 3a: `john_sharers`; week shares no longer written or patched.
+  - [ ] 3b: money rows no longer written.
+  - [ ] 3c: pocket money worked out.
 - [ ] Part 4: old rows dropped, a copy kept.
