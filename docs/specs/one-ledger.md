@@ -278,9 +278,25 @@ changes and their Undo, checking after every step.
 They found one bug, fixed in `20270209090000_let_off_by_sharers.sql`: a John
 let off took its points off everyone's share of its week alike, so letting
 off a group's John took part of the others' share and left the group's pool
-owing. And one thing the app does on purpose, kept: what someone who moved
-out owes stays on Settle up and can't be marked paid, as only people living
-here can be (`confirm_payment`, "They've left, so it can't be marked here").
+owing. And one gap: what someone who moved out owed, or was owed, stayed on
+Settle up for good, since only a payment between two people living here
+could be marked. Glyn: "Do what Splitwise does" (below).
+
+### Settling up with someone who moved out
+
+As in Splitwise, a balance with someone stays theirs until it's settled,
+and it can be marked from this side (`20270210090000_pay_with_leavers.sql`):
+
+- Whoever they paid marks it received, as with anyone (`confirm_payment`
+  takes a payment from anyone in `past_members` too). They pay directly,
+  never through the house's Splitwise.
+- What you owe someone who moved out, who can't mark it here, you mark
+  paid yourself: Settle up's "Mark £2 paid" (`confirm_payment` with
+  `p_to`, only to someone who moved out and hasn't moved back). Its move
+  keeps `sent` and who it was with, so History says "You paid Ben £2" and
+  Undo works as for any payment.
+- Between two people living here only the one paid marks it, as before.
+  Never more than either is owed.
 
 ## Edge cases
 

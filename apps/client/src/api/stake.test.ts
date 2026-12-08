@@ -1,6 +1,6 @@
 import type { HouseRules } from '@app/core';
 
-import { confirmPayment, loadStake } from './stake';
+import { confirmPayment, loadStake, markPaid } from './stake';
 import { callV1 } from './v1';
 
 jest.mock('./v1', () => ({ callV1: jest.fn() }));
@@ -71,5 +71,14 @@ describe('confirmPayment', () => {
 
     call.mockRejectedValue(new Error('That’s more than is owed.'));
     await expect(confirmPayment('h1', 'ava', 9999)).rejects.toThrow('That’s more than is owed.');
+  });
+});
+
+describe('markPaid', () => {
+  it('records your payment to someone who moved out through confirm_payment, naming who it went to', async () => {
+    const call = callV1 as jest.Mock;
+    call.mockResolvedValue(null);
+    await markPaid('h1', { from: 'me', to: 'ben', amount: 200 });
+    expect(call).toHaveBeenCalledWith('confirm_payment', { houseId: 'h1', fromId: 'me', toId: 'ben', amount: 200 });
   });
 });

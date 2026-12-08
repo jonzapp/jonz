@@ -164,7 +164,8 @@ export function actionLine(
     case "vote":
       return words("wall.history.line.vote", { who, uphold: Boolean(data.upholds), whose, john });
     case "payment":
-      return words("wall.history.line.payment", { who, amount: formatMoney(Number(data.amount ?? 0), currency, words), whom });
+      // Said by whoever was paid, or, to someone who moved out, by whoever paid (sent).
+      return words("wall.history.line.payment", { who, amount: formatMoney(Number(data.amount ?? 0), currency, words), whom, sent: Boolean(data.sent) });
     case "away":
       return words("wall.history.line.away", { who, range: dateRange(String(data.starts_on), String(data.ends_on), words) });
     case "role":

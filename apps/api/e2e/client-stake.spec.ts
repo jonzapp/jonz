@@ -1,5 +1,5 @@
 import { formatMoney, monthLabel, monthOf, wordsFor } from "@app/core";
-import { expect, test } from "@playwright/test";
+import { expect, test, type Browser } from "@playwright/test";
 
 import { admin, CLIENT_URL, cleanUp, dealtHouseInClient } from "./auth";
 import { rightNow } from "../tests/support/clock";
@@ -20,21 +20,11 @@ function lastMonth(): string {
   return m === 1 ? `${y - 1}-12` : `${y}-${String(m - 1).padStart(2, "0")}`;
 }
 
-test("a closed month's debt is settled once the person paid marks it received", async ({ browser }) => {
-  const avaContext = await browser.newContext();
-  const benContext = await browser.newContext();
-  const { userId: ava, houseId, housemateIds } = await dealtHouseInClient(
-    avaContext,
-    "Ava Stake",
-    "Flat 50",
-    [{ name: "Bins out", preset: "bins" }],
-    [{ context: benContext, name: "Ben Stake" }],
-  );
-  const ben = housemateIds[0];
-  made.push(ava, ben);
-
-  // Last month Ben missed a John with a £4 fee, and the month is split: the
-  // ledger works out from those facts that it went to Ava, who lived here then too.
+/**
+ * Last month `who` missed a John with a £4 fee, everyone having lived here
+ * a week before it, and the month is split. Gives the month.
+ */
+async function missedLastMonth(houseId: string, who: string): Promise<string> {
   const month = lastMonth();
   const db = admin();
   const missedAt = new Date(`${month}-15T12:00:00Z`);
@@ -59,9 +49,39 @@ test("a closed month's debt is settled once the person paid marks it received", 
     .select("id")
     .single();
   expect(error).toBeNull();
-  const missed = { house_id: houseId, week_id: past!.id, user_id: ben, name: "Bins out", points: 2, due_at: missedAt.toISOString(), outcome: "missed" as const, settled_at: missedAt.toISOString() };
+  const missed = { house_id: houseId, week_id: past!.id, user_id: who, name: "Bins out", points: 2, due_at: missedAt.toISOString(), outcome: "missed" as const, settled_at: missedAt.toISOString() };
   expect((await db.from("assignments").insert(missed)).error).toBeNull();
   expect((await db.from("month_closes").insert({ house_id: houseId, month })).error).toBeNull();
+  return month;
+}
+
+/** Ava and Ben in a dealt house, each in their own browser. */
+async function avaAndBen(browser: Browser, house: string) {
+  const avaContext = await browser.newContext();
+  const benContext = await browser.newContext();
+  const { userId: ava, houseId, housemateIds } = await dealtHouseInClient(
+    avaContext,
+    "Ava Stake",
+    house,
+    [{ name: "Bins out", preset: "bins" }],
+    [{ context: benContext, name: "Ben Stake" }],
+  );
+  const ben = housemateIds[0];
+  made.push(ava, ben);
+  return { avaContext, benContext, ava, ben, houseId };
+}
+
+/** Someone moves out: leaving keeps them in past_members, as moving out does. */
+async function movesOut(houseId: string, userId: string) {
+  expect((await admin().from("members").delete().eq("house_id", houseId).eq("user_id", userId)).error).toBeNull();
+}
+
+test("a closed month's debt is settled once the person paid marks it received", async ({ browser }) => {
+  const { avaContext, benContext, ben, houseId } = await avaAndBen(browser, "Flat 50");
+
+  // Last month Ben missed a John with a £4 fee, and the month is split: the
+  // ledger works out from those facts that it went to Ava, who lived here then too.
+  const month = await missedLastMonth(houseId, ben);
 
   // Money by month went into the Track record: the old links land on its Month.
   const four = formatMoney(400, "GBP", words);
@@ -109,4 +129,34 @@ test("a closed month's debt is settled once the person paid marks it received", 
 
   // Square again: settling up goes.
   await expect(avaHouse.getByTestId("settle-up")).toHaveCount(0);
+});
+
+test("money with someone who moved out is marked by whoever is still here, as Splitwise does", async ({ browser }) => {
+  const four = formatMoney(400, "GBP", words);
+  const someone = words("common.shell.formerHousemate");
+
+  // Ben missed last month's John, owing Ava £4, and moved out: Ava marks it received.
+  const first = await avaAndBen(browser, "Flat 51");
+  await missedLastMonth(first.houseId, first.ben);
+  await movesOut(first.houseId, first.ben);
+  const avaPage = await first.avaContext.newPage();
+  await avaPage.goto("/house");
+  const due = avaPage.getByTestId("house-screen").getByTestId("settle-up").getByTestId("transfer");
+  await expect(due).toContainText(words("house.page.owesYou", { name: someone, amount: four }));
+  await expect(due).toContainText(words("house.page.paidHowYouLike"));
+  await due.getByRole("button", { name: words("house.page.markReceivedFrom", { name: someone, amount: four }) }).click();
+  await expect(due).toHaveCount(0);
+
+  // Ava missed one, owing Ben £4, and he moved out: she marks it paid herself.
+  const second = await avaAndBen(browser, "Flat 52");
+  await missedLastMonth(second.houseId, second.ava);
+  await movesOut(second.houseId, second.ben);
+  const owing = await second.avaContext.newPage();
+  await owing.goto("/house");
+  const mine = owing.getByTestId("house-screen").getByTestId("settle-up").getByTestId("transfer");
+  const them = words("house.page.formerHousemate");
+  await expect(mine).toContainText(words("house.page.youOwe", { name: them, amount: four }));
+  await expect(mine).toContainText(words("house.page.goneMarkPaid"));
+  await mine.getByRole("button", { name: words("house.page.markPaidTo", { name: them, amount: four }) }).click();
+  await expect(mine).toHaveCount(0);
 });

@@ -337,7 +337,8 @@ already due a day's grace (`graceDue`).
   shared equally among everyone else (a covered John's goes to whoever
   covered it). Money is integer minor units in an
   append-only ledger, from each person's side; balances are sums, a month
-  always sums to zero, and only the payee can confirm a payment. The app
+  always sums to zero, and only the payee can confirm a payment (paying
+  someone who has moved out, who can't, the payer marks it). The app
   never moves money. A house can settle up in Splitwise instead
   (`houses.settle_in`, `docs/specs/splitwise-settle-up.md`): the payee
   copies the amount across and marks it added, which is a payment with

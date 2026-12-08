@@ -42,7 +42,7 @@ import {
   saveKind,
   updateHouse,
 } from './settings';
-import { confirmPayment } from './stake';
+import { confirmPayment, markPaid } from './stake';
 import { setReaction } from './wall';
 
 // Each house write Ask Jonz can put on its card (core ask-operations.ts),
@@ -76,7 +76,10 @@ const CARD_OPERATIONS: { [N in AskCardOperation]: (input: Input<N>, ctx: Operati
   add_on_call_times: (i) => addOnCallTimes(i.johnId, i.weekId, i.count),
   raise_dispute: (i) => raiseDispute(i.assignmentId, i.reason),
   cast_vote: (i) => castVote(i.disputeId, i.upholds),
-  confirm_payment: (i) => confirmPayment(i.houseId, i.fromId, i.amount, i.via === 'splitwise' ? 'splitwise' : undefined),
+  confirm_payment: (i) =>
+    i.toId
+      ? markPaid(i.houseId, { from: i.fromId, to: i.toId, amount: i.amount })
+      : confirmPayment(i.houseId, i.fromId, i.amount, i.via === 'splitwise' ? 'splitwise' : undefined),
   // Checkout is Stripe's page: the card leaves for it, as the Pass page's button does.
   pass_checkout: async (i) => leaveFor(i.offer ? await takeOffer(i.houseId, i.plan, i.offer) : await passCheckoutUrl(i.houseId, i.plan)),
   react: (i, ctx) => setReaction(i.eventId, ctx.userId, i.kind, true),

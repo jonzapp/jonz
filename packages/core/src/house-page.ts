@@ -152,7 +152,10 @@ export interface SettleRow {
   title: string;
   /** What happens next: "Waiting for Priya to confirm". */
   meta: string;
-  /** "Mark £1.34 received", only on what a housemate owes you. */
+  /**
+   * "Mark £1.34 received" on what anyone owes you; "Mark £1.34 paid" on what
+   * you owe someone who moved out, who can't mark it here. Nothing otherwise.
+   */
   action: string | null;
   /** The same, to a screen reader, naming who paid: "Mark Tom’s £1.34 received". */
   spoken: string | null;
@@ -169,14 +172,14 @@ export interface SettleRow {
 /**
  * What's left to do about a debt from closed months, as its meta line says
  * it wherever it shows (House's settle-up, a housemate's page): owed to you,
- * it's paid however you like; yours, it waits for them to confirm. With
- * someone who has left, neither can happen here: the database only takes a
- * payment between housemates.
+ * it's paid however you like, whoever owes it; yours, it waits for them to
+ * confirm, or, owed to someone who moved out, you mark it paid yourself, as
+ * Splitwise lets either side.
  */
 export function settleMeta(t: Transfer, me: string, members: readonly Named[], words: Words): string {
-  const other = t.to === me ? t.from : t.to;
-  if (!members.some((m) => m.userId === other)) return words('house.page.gone');
-  return t.to === me ? words('house.page.paidHowYouLike') : words('house.page.waitingFor', { name: firstNameMid(members, t.to, words) });
+  if (t.to === me) return words('house.page.paidHowYouLike');
+  if (!members.some((m) => m.userId === t.to)) return words('house.page.goneMarkPaid');
+  return words('house.page.waitingFor', { name: firstNameMid(members, t.to, words) });
 }
 
 /** What the settle-up rows are built from. */
@@ -194,7 +197,11 @@ interface SettleInput {
 /** The months someone's money is owed for, in words ("" when none). */
 const owedFor = (input: SettleInput, userId: string, words: Words) => monthsInWords(owedMonths(input.ledger, input.closedMonths, userId), words);
 
-/** Money someone owes me: what to press once it's come, or how to add it to Splitwise. */
+/**
+ * Money someone owes me: what to press once it's come, or how to add it to
+ * Splitwise. Someone who moved out pays you directly, not in the house's
+ * Splitwise.
+ */
 function owedRow(t: Transfer, input: SettleInput, words: Words): SettleRow {
   const { me, members } = input;
   const amount = formatMoney(t.amount, input.currency, words);
@@ -212,8 +219,8 @@ function owedRow(t: Transfer, input: SettleInput, words: Words): SettleRow {
     amount: t.amount,
     title: months ? words('house.page.owesYouFor', { ...said, months }) : words('house.page.owesYou', said),
     meta: inSplitwise ? words('house.page.splitwiseHow', { name: who }) : settleMeta(t, me, members, words),
-    action: here ? (inSplitwise ? words('house.page.addedToSplitwise') : words('house.page.markReceived', { amount })) : null,
-    spoken: here ? words(inSplitwise ? 'house.page.addedToSplitwiseFrom' : 'house.page.markReceivedFrom', said) : null,
+    action: inSplitwise ? words('house.page.addedToSplitwise') : words('house.page.markReceived', { amount }),
+    spoken: words(inSplitwise ? 'house.page.addedToSplitwiseFrom' : 'house.page.markReceivedFrom', said),
     primary: false,
     splitwise: inSplitwise
       ? {
@@ -226,13 +233,17 @@ function owedRow(t: Transfer, input: SettleInput, words: Words): SettleRow {
   };
 }
 
-/** Money I owe someone: nothing to press, they mark it once it's come. */
+/**
+ * Money I owe someone: nothing to press, they mark it once it's come; owed
+ * to someone who moved out, who can't, I mark it paid myself.
+ */
 function owingRow(t: Transfer, input: SettleInput, words: Words): SettleRow {
   const { me, members } = input;
   const name = firstNameMid(members, t.to, words);
   const months = owedFor(input, me, words);
   const amount = formatMoney(t.amount, input.currency, words);
-  const inSplitwise = input.settleIn === "splitwise" && members.some((m) => m.userId === t.to);
+  const here = members.some((m) => m.userId === t.to);
+  const inSplitwise = input.settleIn === "splitwise" && here;
   return {
     key: `${t.from}-${t.to}`,
     userId: t.to,
@@ -241,8 +252,8 @@ function owingRow(t: Transfer, input: SettleInput, words: Words): SettleRow {
     amount: t.amount,
     title: months ? words('house.page.youOweFor', { name, amount, months }) : words('house.page.youOwe', { name, amount }),
     meta: inSplitwise ? words('house.page.splitwiseWaiting', { name }) : settleMeta(t, me, members, words),
-    action: null,
-    spoken: null,
+    action: here ? null : words('house.page.markPaid', { amount }),
+    spoken: here ? null : words('house.page.markPaidTo', { name, amount }),
     primary: false,
     splitwise: null,
   };
@@ -250,17 +261,18 @@ function owingRow(t: Transfer, input: SettleInput, words: Words): SettleRow {
 
 /**
  * Each settle-up between you and a housemate, from your side: what's owed to
- * you first (each with its button, the first one amber), then what you owe.
- * Nothing when you're square. Someone who has left gets no button: the
- * database only takes a payment from a housemate.
+ * you first (each with its button, the first one amber), then what you owe
+ * (with a button only when it's owed to someone who moved out). Nothing when
+ * you're square.
  */
 export function settleRows(input: SettleInput, words: Words): SettleRow[] {
   const { transfers, me } = input;
   const owed = transfers.filter((t) => t.to === me && t.from !== me).map((t) => owedRow(t, input, words));
-  const first = owed.find((row) => row.action);
-  if (first) first.primary = true;
   const owing = transfers.filter((t) => t.from === me && t.to !== me).map((t) => owingRow(t, input, words));
-  return [...owed, ...owing];
+  const rows = [...owed, ...owing];
+  const first = rows.find((row) => row.action);
+  if (first) first.primary = true;
+  return rows;
 }
 
 // The Table -------------------------------------------------------------------
