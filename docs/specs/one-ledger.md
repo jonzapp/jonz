@@ -66,7 +66,10 @@ time:
 
 - **Points**, as `house_balances` adds them up, in weeks that weren't
   skipped: each week's share, the sum of its Johns' sharers (part 3a), less the
-  part let off with its Johns; each John's points to whoever did it (its
+  part let off with its Johns (each John let off gives its own sharers back
+  their share of it, in the house's pool and its group's; a John dealt before
+  part 3a, with no sharers kept, takes its part off everyone's share of its
+  week alike, as it always did); each John's points to whoever did it (its
   holder, coverer or claimer, or its crew), open ones included, missed and
   let-off ones not. Standing is where you started plus the work less your
   share, against the average of the people home in the week that starts on
@@ -253,6 +256,31 @@ split gave it to. Run read only on the live house on 8 December 2026, after
 #333 merged, it found no differences at all, so no carried-over lines were
 needed. With no rows written from part 3b it went; the db tests now check the
 Stake's rows against core's own working (`settleMonth`) from the facts.
+
+### The ledger's tests
+
+`apps/api/tests/db/ledger-*.test.ts` hold the ledger to what happened, over
+time: an admin's changes to a month already split (again and again, back to
+where it started, the odd penny by the month's turn, a covered John, money
+already paid and paid back), a month let off after its split, skipped weeks
+(one across two months too), Undo of every kind of change; the fees and the
+Stake by the rules then, the House Pass lapsing, the time zone moving a John
+into another month; people moving in and out before and after a split; group
+pools, on-call flags and their extra times, early turns; pocket money by the
+cap and the parent at the time. Each checks the Stake against an
+independent model worked out from the facts alone
+(`tests/support/ledger-model.ts`: who shared each month, each fee by the
+rules then, then core's `settleMonth`), and each week's shares against its
+Johns' sharers, person by person. `ledger-random.test.ts` plays made-up
+houses at random, from fixed seeds, through all of that, with admins'
+changes and their Undo, checking after every step.
+
+They found one bug, fixed in `20270209090000_let_off_by_sharers.sql`: a John
+let off took its points off everyone's share of its week alike, so letting
+off a group's John took part of the others' share and left the group's pool
+owing. And one thing the app does on purpose, kept: what someone who moved
+out owes stays on Settle up and can't be marked paid, as only people living
+here can be (`confirm_payment`, "They've left, so it can't be marked here").
 
 ## Edge cases
 
