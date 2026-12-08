@@ -2971,6 +2971,7 @@ export type Database = {
           user_id: string
         }[]
       }
+      deal_why: { Args: { p_assignment: string }; Returns: Json }
       deal_week: {
         Args: {
           p_assignments: Json

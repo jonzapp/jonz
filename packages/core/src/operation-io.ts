@@ -655,6 +655,7 @@ export const OPERATION_IO = {
   claim_next_turn: io(z.object({ johnId: id, weekId: id, crew: z.array(id).min(1).max(20).optional(), photoPath: text.optional() }), id, "POST /v1/johns/{johnId}/next-turn"),
   change_crew: io(CrewChangeRequest, RollCallResponse, "PATCH /v1/assignments/{assignmentId}/crew"),
   claim_room: io(z.object({ houseId: id }), z.number().nullable(), "GET /v1/houses/{houseId}/claim-room"),
+  deal_why: io(z.object({ assignmentId: id }), json.nullable(), "GET /v1/assignments/{assignmentId}/why"),
   cover_john: io(z.object({ assignmentId: id, photoPath: text.optional() }), nothing, "POST /v1/assignments/{assignmentId}/cover"),
   hold_cover: io(z.object({ assignmentId: id }), at, "POST /v1/assignments/{assignmentId}/cover/hold"),
   undo_cover: io(z.object({ assignmentId: id }), nothing, "DELETE /v1/assignments/{assignmentId}/cover"),

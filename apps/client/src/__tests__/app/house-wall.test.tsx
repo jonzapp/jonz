@@ -18,7 +18,7 @@ jest.mock('@/api/board', () => ({ loadHouse: jest.fn() }));
 jest.mock('@/api/house', () => ({ catchUp: jest.fn() }));
 jest.mock('@/api/wall', () => ({ loadWall: jest.fn(), setReaction: jest.fn() }));
 // The Track record's rows: which earlier weeks' Johns a post can open.
-jest.mock('@/api/record', () => ({ loadRecord: jest.fn() }));
+jest.mock('@/api/record', () => ({ loadRecord: jest.fn(), loadDealWhy: jest.fn(() => Promise.resolve(null)) }));
 // What can still be undone, for a post's sheet (house-undo.test.tsx).
 jest.mock('@/api/history', () => ({ loadHistory: jest.fn(), undoAction: jest.fn() }));
 // A phone unless a test says otherwise.

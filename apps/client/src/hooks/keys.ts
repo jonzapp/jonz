@@ -24,6 +24,9 @@ export const listKey = (houseId: string) => [...houseKey(houseId), 'list'] as co
 export const awayKey = (houseId: string) => [...houseKey(houseId), 'away'] as const;
 export const recordKey = (houseId: string) => [...houseKey(houseId), 'record'] as const;
 
+/** Why the deal gave one earlier week's John to whom it did, under the house. */
+export const dealWhyKey = (houseId: string, assignmentId: string) => [...houseKey(houseId), 'deal-why', assignmentId] as const;
+
 /** How far you may still go ahead by doing other people's Johns this week, under the house: any move reads it again. */
 export const claimRoomKey = (houseId: string) => [...houseKey(houseId), 'claim-room'] as const;
 
