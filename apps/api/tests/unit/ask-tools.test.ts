@@ -21,7 +21,7 @@ import { shouldWrapUp } from "@/lib/ai/agent";
 /** Ask Jonz's tools: every read for everyone, a write only for a move the person may make. */
 const asked: unknown[][] = [];
 const reads = {
-  ...Object.fromEntries(["week", "people", "timeAway", "history", "balances", "rules", "stake", "wall", "disputes", "swaps"].map((k) => [k, async () => k])),
+  ...Object.fromEntries(["week", "people", "timeAway", "history", "balances", "rules", "stake", "ledger", "wall", "disputes", "swaps"].map((k) => [k, async () => k])),
   whyJohn: async (...args: unknown[]) => (asked.push(["whyJohn", ...args]), "Dealt to you: furthest behind."),
   page: (page: string) => (asked.push(["page", page]), `How ${page} works.`),
 } as unknown as JonzTools["reads"];
@@ -38,7 +38,7 @@ const tools = (may: Partial<JonzTools["may"]>, operations: readonly AskCardOpera
   operations,
   may: { add: false, change: false, remove: false, groups: false, resets: false, away: false, ...may },
 });
-const READS = ["balances", "disputes", "history", "house_rules", "list_johns", "people", "read_page", "stake", "swaps", "time_away", "wall", "week", "why_john"];
+const READS = ["balances", "disputes", "history", "house_rules", "ledger", "list_johns", "people", "read_page", "stake", "swaps", "time_away", "wall", "week", "why_john"];
 
 describe("jonzToolSet", () => {
   it("gives someone who can only look every read and no writes", () => {

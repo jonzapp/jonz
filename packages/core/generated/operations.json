@@ -6488,6 +6488,42 @@
                 "name"
               ]
             }
+          },
+          "points": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "weekId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "assignmentId": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "userId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "points": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "weekId",
+                "assignmentId",
+                "userId",
+                "points"
+              ]
+            }
           }
         },
         "required": [

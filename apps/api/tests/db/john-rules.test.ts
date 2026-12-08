@@ -13,6 +13,7 @@ import {
   weeksAgo,
 } from "@/tests/support/factories";
 import { rightNow } from "@/tests/support/clock";
+import { missedFee } from "@/tests/support/ledger";
 
 /**
  * The housemate functions, attacked. Each one checks who is calling and what
@@ -182,32 +183,24 @@ describe("confirm_payment", () => {
   it("lets only the person owed say they were paid, and never more than owed", async () => {
     const house = await makeHouse(["Ava", "Ben"]);
     const [ava, ben] = house.everyone;
-    await adminClient().from("month_closes").insert({ house_id: house.id, month: "2026-09" });
-    await adminClient().from("ledger_entries").insert([
-      { house_id: house.id, user_id: ben.userId, kind: "share", amount_minor: -300, month: "2026-09" },
-      { house_id: house.id, user_id: ava.userId, kind: "share", amount_minor: 300, month: "2026-09" },
-    ]);
+    // Ben missed a John at £3 in a month that's split: he owes Ava £3, as the ledger works it out.
+    await missedFee(house.id, ben.userId, 300, "2026-09", true);
     expectRule(await ben.db.rpc("confirm_payment", { p_house: house.id, p_from: ava.userId, p_amount: 300 }), "more_than_owed");
     expectRule(await ava.db.rpc("confirm_payment", { p_house: house.id, p_from: ben.userId, p_amount: 301 }), "more_than_owed");
     expectOk(await ava.db.rpc("confirm_payment", { p_house: house.id, p_from: ben.userId, p_amount: 300 }));
-    const { data } = await adminClient().from("ledger_entries").select("user_id, amount_minor").eq("house_id", house.id);
-    const sum = (id: string) => data!.filter((r) => r.user_id === id).reduce((s, r) => s + r.amount_minor, 0);
-    expect([sum(ava.userId), sum(ben.userId)]).toEqual([0, 0]);
+    const { data } = await adminClient().rpc("house_ledger_money", { p_house: house.id });
+    expect(data!.map((m) => m.still_owed)).toEqual([0, 0]);
   });
 
   it("counts what the app offers: closed months and payments, not this month's forfeits, which aren't shared out yet", async () => {
     const house = await makeHouse(["Ava", "Ben"]);
     const [ava, ben] = house.everyone;
-    await adminClient().from("month_closes").insert({ house_id: house.id, month: "2026-09" });
-    await adminClient().from("ledger_entries").insert([
-      { house_id: house.id, user_id: ben.userId, kind: "share", amount_minor: -401, month: "2026-09" },
-      { house_id: house.id, user_id: ava.userId, kind: "share", amount_minor: 401, month: "2026-09" },
-      // Ava was late this month, still open: her whole ledger says 301.
-      { house_id: house.id, user_id: ava.userId, kind: "forfeit", amount_minor: -100, month: "2099-01" },
-    ]);
+    await missedFee(house.id, ben.userId, 401, "2026-09", true);
+    // Ava missed one this month, still open: it isn't shared out yet, so it's owed by nobody.
+    await missedFee(house.id, ava.userId, 100, "2099-01", false);
     expectOk(await ava.db.rpc("confirm_payment", { p_house: house.id, p_from: ben.userId, p_amount: 401 }));
-    // And an open month's entries never make a debt of their own.
-    await adminClient().from("ledger_entries").insert({ house_id: house.id, user_id: ben.userId, kind: "forfeit", amount_minor: -300, month: "2099-01" });
+    // And an open month's forfeits never make a debt of their own.
+    await missedFee(house.id, ben.userId, 300, "2099-01", false);
     expectRule(await ava.db.rpc("confirm_payment", { p_house: house.id, p_from: ben.userId, p_amount: 1 }), "more_than_owed");
   });
 
@@ -221,11 +214,7 @@ describe("confirm_payment", () => {
     expectOk(await ava.db.from("houses").update({ settle_in: "splitwise" }).eq("id", house.id));
     expect((await adminClient().from("houses").select("settle_in").eq("id", house.id).single()).data!.settle_in).toBe("splitwise");
     expect((await adminClient().from("houses").update({ settle_in: "venmo" }).eq("id", house.id)).error).not.toBeNull();
-    await adminClient().from("month_closes").insert({ house_id: house.id, month: "2026-09" });
-    await adminClient().from("ledger_entries").insert([
-      { house_id: house.id, user_id: ben.userId, kind: "share", amount_minor: -250, month: "2026-09" },
-      { house_id: house.id, user_id: ava.userId, kind: "share", amount_minor: 250, month: "2026-09" },
-    ]);
+    await missedFee(house.id, ben.userId, 250, "2026-09", true);
     expectRule(await ava.db.rpc("confirm_payment", { p_house: house.id, p_from: ben.userId, p_amount: 250, p_via: "cash" }), "bad_payment");
     // Only the person owed, as with money received.
     expectRule(await ben.db.rpc("confirm_payment", { p_house: house.id, p_from: ava.userId, p_amount: 250, p_via: "splitwise" }), "more_than_owed");

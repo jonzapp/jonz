@@ -603,6 +603,9 @@ export const OPERATION_IO = {
       crew: z.array(T.crew_members.pick({ jobId: true, assignmentId: true, userId: true, isHelper: true, points: true })),
       // Who was on call for each on-call John each week (8 Dec 2026): left out by an answer from before it.
       onCall: z.array(T.on_call_picks.pick({ weekId: true, johnId: true, userId: true }).extend({ name: text })).optional(),
+      // The ledger's points lines (one ledger, part 2): a week's share less the part let off (no John), or a John's work,
+      // for each person it moved. Left out by an answer from before them.
+      points: z.array(z.object({ weekId: id, assignmentId: id.nullable(), userId: id, points: z.number() })).optional(),
     }),
     "GET /v1/houses/{houseId}/record",
   ),

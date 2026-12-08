@@ -18,13 +18,14 @@ right everywhere, a month already split included.
 It comes in four pull requests, each merged on green, one migration at a
 time:
 
-1. **The ledger beside today's sums** (this one,
-   `20270204090000_one_ledger.sql`). The facts the ledger needs and nothing
+1. **The ledger beside today's sums** (`20270204090000_one_ledger.sql`,
+   #333). The facts the ledger needs and nothing
    kept until now, the ledger itself, its read on /v1, and a side-by-side
    check against today's sums. Nobody sees a change.
-2. **Every reader moves over**: the deal, House, the Track record and its
-   Where it comes from, the month sheet, Stake, Settle up, Ask Jonz and the
-   MCP's own words. Screens look the same.
+2. **Every reader moves over** (`20270205090000_ledger_readers.sql`): the
+   deal, House, the Track record and its Where it comes from, the month
+   sheet, Stake, Settle up, Ask Jonz and the MCP's own words. Screens look
+   the same.
 3. **Only facts are written**: settling, closing a month, admin changes,
    undo, flags and early turns write facts and nothing worked out.
    `john_sharers` (who shares each John's points) comes here, written by the
@@ -106,8 +107,37 @@ A line's kind (`LEDGER_LINE_KINDS` in `packages/core/src/domain.ts`):
 to `to`; totals are as at `to` (tomorrow when left out, so this week counts as
 it stands), from the beginning. Money is in pence or cents.
 
-Connected assistants get the read now, as they get every house read; Ask
-Jonz reads it in part 2, when its balances and Stake reads move over.
+Connected assistants get the read as they get every house read. Ask Jonz
+reads it as `ledger(who, month)`: one person's lines for a month and their
+totals, so it can say where any point or penny came from.
+
+### Every reader on the ledger (part 2)
+
+The reads keep the shapes they had, so the app, the phone app and connected
+assistants carry on as they were; inside, each one comes from the ledger:
+
+- `house_ledger_points(house)` (server only) is the one place points lines
+  are worked out: each week's share (`dealt`, `share_let_off`) and each
+  John's work, per person. `house_ledger_standings(house, day)` adds them up
+  into the standings the deal has always gone by, and `house_balances` (what
+  the deal, House and the month's Table read) is now those standings.
+- `house_ledger_money(house)` (server only) is each person's money: every
+  month's net and what they still owe or are owed (split months and
+  payments). `confirm_payment` checks the amount against it.
+- `house_stake` gives the same rows as before (forfeits, cap refunds, shares,
+  payments, newest first), built from the ledger's lines; ids are numbered
+  by time.
+- `house_record` also carries each week's and each John's points lines, and
+  the Track record's Where it comes from adds those up instead of working
+  points out again in the app.
+- `ledger_check` now compares money only, since balances are the ledger.
+
+One thing looks different, on purpose: after an admin changes a John in a
+month already split, the month's sheet shows the month worked out again
+from what happened, where it used to keep its first split and add a
+Correction line for each person. Everyone's total is the same either way.
+The pictures (one house shot with the old readers and the new) are in the
+PR.
 
 ### The side-by-side check
 
@@ -126,8 +156,9 @@ suite builds (692 tests, 8 December 2026), the only differences were the
 penny below and houses whose tests write rows the engine never would (a
 month closed without its split, an outcome set without settling, money
 rows inserted by hand). Where they disagree, the ledger is the one that's
-right, and part 2 turns each difference into a carried-over line so
-nobody's money moves on the day:
+right. Run read only on the live house on 8 December 2026, after #333
+merged, the check found no differences at all, so part 2 needed no
+carried-over lines. The differences it can find:
 
 - **An admin's change to a split month** (since 8 December 2026) writes the
   difference as corrections, the odd penny to whoever comes first; the
@@ -147,16 +178,18 @@ nobody's money moves on the day:
 - A week dealt before part 3 keeps its stored share as its dealt line; it
   can't be split back into its Johns exactly.
 - Group pools (`house_group_balances`) and pocket money are worked out as
-  today until parts 2 and 3.
+  today until part 3.
 
 ## Platforms
 
-Database and /v1 only; nothing on screen changes in part 1.
+Database and /v1 only; nothing on screen changes in part 1. Part 2 changes
+what the app's screens read from, not how they look (above).
 
 ## Done when
 
 - [x] Part 1: facts, ledger, read and check, agreeing with today's sums on
       the made-up houses; the live check run read only after merging.
-- [ ] Part 2: every reader on the ledger, screens unchanged.
+- [x] Part 2: every reader on the ledger, screens unchanged; pictures in
+      the PR.
 - [ ] Part 3: only facts written; `john_sharers`.
 - [ ] Part 4: old rows dropped, a copy kept.

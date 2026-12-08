@@ -1,4 +1,4 @@
-import { monthOf, settleMonth, settleUp, type MonthForfeit, type TablesUpdate } from "@app/core";
+import { buildStake, monthOf, settleMonth, settleUp, type LedgerRow, type MonthForfeit, type TablesUpdate } from "@app/core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { tickHouse } from "@/lib/engine/tick";
@@ -9,11 +9,13 @@ import { expectLedgerAgrees } from "@/tests/support/ledger";
 import { v1 } from "@/tests/support/v1";
 
 /**
- * One ledger, part 1 (docs/specs/one-ledger.md, migration
+ * One ledger (docs/specs/one-ledger.md). Part 1 (migration
  * 20270204090000_one_ledger.sql): the ledger worked out from what happened
- * agrees with today's sums (house_balances for points, the stored money
- * rows for money), month by month and person by person, as made-up houses
- * go through the engine and the changes people make.
+ * agrees with the money rows still stored, month by month and person by
+ * person, as made-up houses go through the engine and the changes people
+ * make. Part 2 (20270205090000_ledger_readers.sql): every read of points
+ * and money (balances, the Stake, payments, the Track record) is the
+ * ledger's.
  */
 
 const DAY = 86_400_000;
@@ -186,6 +188,85 @@ describe("the ledger beside today's sums", () => {
       const found = await differences(house.id, day);
       expect(found.every((d) => d.what === "money" && d.month === month && Math.abs(Number(d.ledger) - Number(d.today)) <= 1)).toBe(true);
       expect(found.reduce((t, d) => t + Number(d.ledger) - Number(d.today), 0)).toBe(0);
+    }
+  });
+});
+
+/** The Stake's rows as house_stake gives them to someone in the house. */
+async function stakeRows(house: House): Promise<{ ledger: LedgerRow[]; closed_months: string[] }> {
+  const { data, error } = await house.admin.db.rpc("house_stake", { p_house: house.id });
+  expect(error).toBeNull();
+  return data as unknown as { ledger: LedgerRow[]; closed_months: string[] };
+}
+
+/** What each person still owes (minus) or is owed, as the ledger works it out. */
+async function stillOwed(houseId: string): Promise<Map<string, number>> {
+  const { data } = await db.rpc("house_ledger_money", { p_house: houseId });
+  return new Map(data!.map((m) => [m.user_id, Number(m.still_owed)]));
+}
+
+describe("every reader on the ledger", () => {
+  it("gives the Stake the rows it always had, worked out from the ledger", async () => {
+    const { house } = await playedHouse();
+    const { ledger } = await stakeRows(house);
+    const { data: stored } = await db.from("ledger_entries").select("user_id, kind, amount_minor, month, counterparty_user_id").eq("house_id", house.id);
+    const tally = (rows: readonly { user_id: string; kind: string; amount_minor: number; month: string; counterparty_user_id: string | null }[]) =>
+      rows.map((r) => [r.kind, r.user_id, r.month, r.counterparty_user_id ?? "", r.amount_minor].join("|")).sort();
+    expect(tally(ledger)).toEqual(tally(stored!));
+    // Newest first, each with an id of its own.
+    expect(new Set(ledger.map((r) => r.id)).size).toBe(ledger.length);
+    expect(ledger.map((r) => r.id)).toEqual([...ledger.map((r) => r.id)].sort((a, b) => b - a));
+  });
+
+  it("moves what's owed when an admin changes a split month, payments staying, as Splitwise would", async () => {
+    const { house, ids } = await playedHouse();
+    const [first] = settleUp(await stillOwed(house.id));
+    const payee = house.everyone.find((a) => a.userId === first.to)!;
+    expectOk(await payee.db.rpc("confirm_payment", { p_house: house.id, p_from: first.from, p_amount: first.amount }));
+    const before = await stillOwed(house.id);
+
+    // Ben's on-time Hob marked missed, after the month was split and paid towards.
+    const response = await v1(house.admin, `POST /v1/houses/${house.id}/resets`, { kind: "result", assignmentId: ids[1], outcome: "missed", apply: true });
+    expect(response.status, await response.clone().text()).toBe(201);
+    const after = await stillOwed(house.id);
+    const ben = house.everyone[1].userId;
+    expect(after.get(ben)!).toBeLessThan(before.get(ben)!);
+    expect([...after.values()].reduce((t, v) => t + v, 0)).toBe(0);
+
+    // The Stake's own sums, as both apps make them, say the same.
+    const stake = await stakeRows(house);
+    const view = buildStake({ ledger: stake.ledger, closedMonths: stake.closed_months, memberIds: house.everyone.map((a) => a.userId), stakeMinor: 0, month: "2099-01" });
+    for (const [userId, owed] of after) expect(view.outstanding.get(userId) ?? 0, userId).toBe(owed);
+    // And nobody records more than the ledger says is owed.
+    const [next] = settleUp(after);
+    const owedTo = house.everyone.find((a) => a.userId === next.to)!;
+    expect((await owedTo.db.rpc("confirm_payment", { p_house: house.id, p_from: next.from, p_amount: next.amount + 1 })).error?.message).toBe("more_than_owed");
+    expectOk(await owedTo.db.rpc("confirm_payment", { p_house: house.id, p_from: next.from, p_amount: next.amount }));
+  });
+
+  it("gives the deal and the house the ledger's standings, and nobody outside the house anything", async () => {
+    const { house, days } = await playedHouse();
+    for (const day of days) {
+      const { data: standings } = await db.rpc("house_ledger_standings", { p_house: house.id, p_before: day });
+      const { data: server } = await db.rpc("house_balances", { p_house: house.id, p_before: day });
+      const { data: member } = await house.everyone[1].db.rpc("house_balances", { p_house: house.id, p_before: day });
+      const as = (rows: readonly { user_id: string; standing: number | null }[]) => rows.map((r) => [r.user_id, r.standing]).sort();
+      expect(as(server!)).toEqual(as(standings!));
+      expect(as(member!)).toEqual(as(standings!));
+    }
+    const outsider = await signedInUser("Zed");
+    expect((await outsider.db.rpc("house_balances", { p_house: house.id, p_before: days[0] })).error?.message).toBe("not_in_house");
+  });
+
+  it("hands the Track record each person's points lines, adding up to what they did less their share", async () => {
+    const { house } = await playedHouse();
+    const { data, error } = await house.everyone[2].db.rpc("house_record", { p_house: house.id });
+    expect(error).toBeNull();
+    const record = data as unknown as { points: { user_id: string; points: number }[] };
+    const { data: balances } = await db.rpc("house_balances", { p_house: house.id, p_before: "2099-01-01" });
+    for (const b of balances!) {
+      const lines = record.points.filter((p) => p.user_id === b.user_id).reduce((t, p) => t + Number(p.points), 0);
+      expect(lines).toBeCloseTo(Number(b.credited) - Number(b.owed), 2);
     }
   });
 });

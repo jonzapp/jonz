@@ -137,10 +137,10 @@ export interface HistoryRow extends LedgerRow {
   john: { name: string; outcome: string | null; due_at?: string | null } | null;
 }
 
-/** A line of a month's money besides what each person lost and got: a payment or a correction. */
+/** A line of a month's money besides what each person lost and got: a payment. */
 export interface MoneyLine {
   id: number;
-  /** A payment says who paid whom; a correction names its John. */
+  /** Who paid whom. */
   title: string;
   meta: string;
   /**
@@ -157,29 +157,22 @@ export interface MoneyLine {
 
 type MoneyInput = { ledger: readonly HistoryRow[]; me: string; members: readonly Named[]; currency: Currency; zone: string };
 
-function moneyLine(row: HistoryRow, input: MoneyInput, words: Words): MoneyLine {
+/** A payment, said once: who paid whom, and when it arrived. */
+function paymentLine(row: HistoryRow, input: MoneyInput, words: Words): MoneyLine {
   const { me, members, currency } = input;
   const day = dayLabel(new Date(row.created_at), input.zone, words);
-  const signed = formatSigned(row.amount_minor, currency, words);
-  if (row.kind === "payment") {
-    // Each payment is two rows: + on the payer's side, − on the payee's.
-    const payer = row.amount_minor > 0 ? row.user_id : row.counterparty_user_id;
-    const payee = row.amount_minor > 0 ? row.counterparty_user_id : row.user_id;
-    const to = payee === me ? words('house.stake.yourself') : firstNameMid(members, payee, words);
-    return {
-      id: row.id,
-      title: words('house.stake.paid', { from: called(members, payer, me, words), to }),
-      meta: words('house.stake.received', { day }),
-      // Your own row of a payment you're in. Unsigned: the ledger books it the other way round from the cash.
-      amount: row.user_id === me ? formatMoney(Math.abs(row.amount_minor), currency, words) : null,
-      losing: false,
-    };
-  }
-  const whose = [called(members, row.user_id, me, words), day].join(COMMA);
-  // An admin's change after a month was split: the difference, in that month (or, before 8 Dec 2026, the one then open).
-  const title =
-    row.kind === "correction" ? (row.john?.name ? words('house.stake.correctionOf', { john: row.john.name }) : words('house.stake.correction')) : row.kind;
-  return { id: row.id, title, meta: whose, amount: signed, losing: row.amount_minor < 0 };
+  // Each payment is two rows: + on the payer's side, − on the payee's.
+  const payer = row.amount_minor > 0 ? row.user_id : row.counterparty_user_id;
+  const payee = row.amount_minor > 0 ? row.counterparty_user_id : row.user_id;
+  const to = payee === me ? words('house.stake.yourself') : firstNameMid(members, payee, words);
+  return {
+    id: row.id,
+    title: words('house.stake.paid', { from: called(members, payer, me, words), to }),
+    meta: words('house.stake.received', { day }),
+    // Your own row of a payment you're in. Unsigned: the ledger books it the other way round from the cash.
+    amount: row.user_id === me ? formatMoney(Math.abs(row.amount_minor), currency, words) : null,
+    losing: false,
+  };
 }
 
 /** Someone in a month's money, once: what they lost and what they got, and where that leaves them. */
@@ -199,13 +192,13 @@ export interface MonthPerson {
   lost: string | null;
 }
 
-/** A closed month's money: everyone who lost or got something, most lost first, and its payments and corrections. */
+/** A closed month's money: everyone who lost or got something, most lost first, and its payments. */
 export interface MonthMoney {
   month: string;
   /** "November 2026". */
   label: string;
   people: MonthPerson[];
-  /** Payments and corrections, newest first: a payment once, from your side if you're in it, otherwise the payer's. */
+  /** Payments, newest first: each once, from your side if you're in it, otherwise the payer's. */
   others: MoneyLine[];
 }
 
@@ -252,7 +245,9 @@ function monthPerson([userId, t]: [string, Tally], input: MoneyInput, words: Wor
  * One month of the whole house's ledger, as Track record's month sheet
  * shows it once the month has closed (Glyn, 7 Dec 2026): each person once,
  * with what they lost to late and missed Johns and what they got of the
- * others', the most lost first; then the month's payments and corrections.
+ * others', the most lost first; then the month's payments. The month is
+ * worked out again on every read (one ledger, part 2), so an admin's change
+ * after it was split shows in its numbers, not as a line of its own.
  */
 export function monthMoney(input: MoneyInput, month: string, words: Words): MonthMoney {
   const { me } = input;
@@ -261,30 +256,11 @@ export function monthMoney(input: MoneyInput, month: string, words: Words): Mont
     .sort(([, a], [, b]) => a.lost + a.got - (b.lost + b.got))
     .map((entry) => monthPerson(entry, input, words));
   const yours = (r: HistoryRow) => r.user_id === me || r.counterparty_user_id === me;
-  const others = [...rows.filter((r) => r.kind === "payment"), ...correctionsEach(rows)]
-    .filter((r) => r.kind !== "payment" || (yours(r) ? r.user_id === me : r.amount_minor > 0))
+  const others = rows
+    .filter((r) => r.kind === "payment" && (yours(r) ? r.user_id === me : r.amount_minor > 0))
     .sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at) || b.id - a.id)
-    .map((r) => moneyLine(r, input, words));
+    .map((r) => paymentLine(r, input, words));
   return { month, label: monthLabel(month, words), people, others };
-}
-
-/**
- * A month's corrections, one a person for each John (Glyn, 8 Dec 2026:
- * changing a John after its month is split goes into that month): what
- * every change to it came to for them, as of the latest, and none where
- * it came to nothing. A let-off's hand-back, which names no John, is one
- * a person too.
- */
-function correctionsEach(rows: readonly HistoryRow[]): HistoryRow[] {
-  const each = new Map<string, HistoryRow>();
-  for (const r of rows) {
-    if (r.kind !== "correction") continue;
-    const key = [r.john?.name ?? "", r.john?.due_at ?? "", r.user_id].join("|");
-    const seen = each.get(key);
-    const later = !seen || Date.parse(r.created_at) > Date.parse(seen.created_at) || (r.created_at === seen.created_at && r.id > seen.id);
-    each.set(key, { ...(later ? r : seen), amount_minor: (seen?.amount_minor ?? 0) + r.amount_minor });
-  }
-  return [...each.values()].filter((r) => r.amount_minor !== 0);
 }
 
 /** Who lost what in a month, in a line: "Lost: Sam −£11, You −£5", or that nothing was late or missed. */

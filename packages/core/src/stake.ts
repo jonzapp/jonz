@@ -25,7 +25,9 @@ import type { HouseRules, Outcome } from "./domain";
  *   correction  an admin's change to a John after its month was split:
  *               the difference, in that month, so it's owed at once
  *               (before 8 Dec 2026, in the month that was open), summing
- *               to zero
+ *               to zero. Stored only: the Stake's read (house_stake) now
+ *               works every month out again from the ledger, so it never
+ *               gives one (one ledger, part 2)
  */
 
 export type LedgerKind = "forfeit" | "cap_refund" | "share" | "payment" | "correction";
@@ -296,18 +298,13 @@ export function buildStake(input: {
   const live = settleMonth(memberIds, stakeMinor, thisMonthForfeits, month);
   const raw = new Map<string, number>();
   for (const f of thisMonthForfeits) raw.set(f.userId, (raw.get(f.userId) ?? 0) + f.amount);
-  // Corrections written in this month (a change to a split month made before 8 Dec 2026 landed in the open one), as they stand.
-  const corrections = new Map<string, number>();
-  for (const r of ledger) {
-    if (r.month === month && r.kind === "correction") corrections.set(r.user_id, (corrections.get(r.user_id) ?? 0) + r.amount_minor);
-  }
 
   const projection = memberIds.map((id) => ({
     userId: id,
     forfeitedRaw: raw.get(id) ?? 0,
     forfeited: live.forfeited[id] ?? 0,
     received: live.received[id] ?? 0,
-    net: (live.received[id] ?? 0) - (live.forfeited[id] ?? 0) + (corrections.get(id) ?? 0),
+    net: (live.received[id] ?? 0) - (live.forfeited[id] ?? 0),
   }));
 
   const closed = new Set(input.closedMonths);

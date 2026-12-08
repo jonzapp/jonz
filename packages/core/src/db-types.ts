@@ -2819,6 +2819,14 @@ export type Database = {
           user_id: string
         }[]
       }
+      house_ledger_money: {
+        Args: { p_house: string }
+        Returns: {
+          months: Json
+          still_owed: number
+          user_id: string
+        }[]
+      }
       house_ledger_months: {
         Args: { p_house: string }
         Returns: {
@@ -2843,6 +2851,17 @@ export type Database = {
           user_id: string
         }[]
       }
+      house_ledger_points: {
+        Args: { p_house: string }
+        Returns: {
+          assignment_id: string | null
+          line_id: string
+          points: number
+          user_id: string
+          week_id: string
+          week_on: string
+        }[]
+      }
       house_ledger_rows: {
         Args: { p_house: string }
         Returns: {
@@ -2857,6 +2876,17 @@ export type Database = {
           points: number
           user_id: string
           week_on: string | null
+        }[]
+      }
+      house_ledger_standings: {
+        Args: { p_before: string; p_house: string }
+        Returns: {
+          done: number
+          lives_here: boolean
+          share: number
+          standing: number | null
+          start_balance: number | null
+          user_id: string
         }[]
       }
       house_rule_at: {
@@ -3235,6 +3265,8 @@ export type Database = {
       identity_photo: { Args: { data: Json }; Returns: string }
       is_member: { Args: { h: string }; Returns: boolean }
       house_has_paid_pass: { Args: { p_house: string }; Returns: boolean }
+      house_record: { Args: { p_house: string }; Returns: Json }
+      house_stake: { Args: { p_house: string }; Returns: Json }
       is_owner: { Args: never; Returns: boolean }
       join_house: { Args: { p_code: string }; Returns: string }
       level_newcomers: { Args: { p_before: string; p_house: string; p_users: string[] }; Returns: number }

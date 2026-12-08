@@ -4,8 +4,8 @@ import { snakeKeys } from './base';
 import { callV1 } from './v1';
 
 // The track record's rows: every week the house has had, each one's shares,
-// every John handed out in them, and everyone's time away, read in one go on
-// /v1 (house_record) and summed by core.
+// every John handed out in them, everyone's time away, and the ledger's
+// points lines, read in one go on /v1 (house_record) and added up by core.
 
 export type RecordRows = Omit<RecordInput, 'memberIds' | 'now' | 'zone'>;
 
@@ -21,6 +21,10 @@ export async function loadRecord(houseId: string): Promise<RecordRows> {
     away: record.away,
     // Left out by an API from before it: on-call turns then stay rows of their own.
     ...(record.onCall ? { onCall: record.onCall.map((p) => ({ week_id: p.weekId, john_id: p.johnId, user_id: p.userId, name: p.name })) } : {}),
+    // The ledger's points lines, for Where it comes from to add up. Left out by an API from before them.
+    ...(record.points
+      ? { points: record.points.map((p) => ({ week_id: p.weekId, assignment_id: p.assignmentId, user_id: p.userId, points: p.points })) }
+      : {}),
   };
 }
 

@@ -7,18 +7,18 @@
  * for someone, a good thing worth seeing; then all on time. A week with
  * nothing handed to someone is away if they were, blank if not.
  *
- * The breakdown adds up one person's span the way the deal does
- * (deal.ts carryOver, creditedTo): their share comes off, then each John
+ * The breakdown adds up one person's lines of the house's ledger over the
+ * span (house_record's points, from house_ledger_points: one ledger, part
+ * 2), never working them out again: their share comes off, then each John
  * counts for whoever did it. A miss counts for nobody, a cover for the
  * coverer, an open John for its holder. A skip counts for nobody, and the
- * share comes off smaller by its part (deal.ts keptOfWeek). A John ticked by roll call
- * (crew.ts) counts for everyone on it, their share each, helpers included
- * (a "Helped" line); a holder it left off has a miss.
+ * share comes off smaller by its part. A John ticked by roll call (crew.ts)
+ * counts for everyone on it, their share each, helpers included (a "Helped"
+ * line); a holder it left off has a miss.
  */
 
 import { awayDays, type AwayPeriod } from "./away";
 import { andNames } from "./crew";
-import { creditedTo, excusedJohn, keptOfWeek } from "./deal";
 import { dayLabel } from "./format";
 import { noWeeksLine, recordMonth, spanRange, startedWeeks } from "./record-range";
 import { IMMUNITY_CAP, IMMUNITY_EVERY } from "./streak";
@@ -87,6 +87,14 @@ export interface RecordOnCall {
   name: string;
 }
 
+/** A line of the ledger's points for one person: a week's share (assignment_id null) or a John's work. */
+export interface RecordPoints {
+  week_id: string;
+  assignment_id: string | null;
+  user_id: string;
+  points: number | string;
+}
+
 /** Who did a John by roll call: `crew` rows, when read. */
 export interface RecordCrew {
   job_id: string;
@@ -104,6 +112,12 @@ export interface RecordInput {
   crew?: readonly RecordCrew[];
   /** Who was on call for each on-call John each week (record-on-call.ts); absent when not read. */
   onCall?: readonly RecordOnCall[];
+  /**
+   * The ledger's points lines for each person they moved: a week's share,
+   * less the part let off (no John), or a John's work. Absent when read
+   * from an API from before it (8 Dec 2026), when they all count as 0.
+   */
+  points?: readonly RecordPoints[];
   away: readonly AwayPeriod[];
   memberIds: readonly string[];
   now: Date;
@@ -343,30 +357,33 @@ export interface Breakdown {
 
 const BREAKDOWN_ORDER: readonly BreakdownKey[] = ["share", "onTime", "late", "letOff", "skipped", "open", "missed", "covered", "helped"];
 
-/** The share of the span's Johns that was one person's to do, and the weeks skipped in it. */
-function spanShare(input: RecordInput, weeks: ReturnType<typeof spanWeeks>, userId: string): { share: number; skipped: Set<string> } {
+/** What one person's share of the span's weeks came to (below zero), as the ledger's share lines say. */
+function spanShare(input: RecordInput, weeks: ReturnType<typeof spanWeeks>, userId: string): number {
   const ids = new Set(weeks.map((w) => w.id));
-  // A skipped week counts for nothing, as the deal counts it: no share, no credit.
-  const skipped = new Set(weeks.filter((w) => w.skipped_at).map((w) => w.id));
-  // A skipped or excused John comes out of its week: each share of it shrinks by its part.
-  const keptIn = (weekId: string) =>
-    keptOfWeek(
-      input.shares.filter((s) => s.week_id === weekId).reduce((sum, s) => sum + Number(s.share), 0),
-      input.johns
-        .filter((j) => j.week_id === weekId && excusedJohn({ outcome: j.outcome, coveredBy: j.covered_by, excused: j.excused }))
-        .reduce((sum, j) => sum + j.points, 0),
-    );
-  const share = input.shares
-    .filter((s) => ids.has(s.week_id) && !skipped.has(s.week_id) && s.user_id === userId)
-    .reduce((sum, s) => sum + Number(s.share) * keptIn(s.week_id), 0);
-  return { share, skipped };
+  return (input.points ?? [])
+    .filter((p) => p.assignment_id === null && p.user_id === userId && ids.has(p.week_id))
+    .reduce((sum, p) => sum + Number(p.points), 0);
+}
+
+/** What each person's work came to on each job (a John, or the places of one done together), as the ledger's lines say. */
+function workByJob(input: RecordInput): Map<string, number> {
+  const jobOf = new Map(input.johns.map((j) => [j.id, j.job_id ?? j.id]));
+  const out = new Map<string, number>();
+  for (const p of input.points ?? []) {
+    const job = p.assignment_id === null ? undefined : jobOf.get(p.assignment_id);
+    if (job === undefined) continue;
+    const key = `${job}|${p.user_id}`;
+    out.set(key, (out.get(key) ?? 0) + Number(p.points));
+  }
+  return out;
 }
 
 /** One person's breakdown as it's added up. */
 interface Tally {
   input: RecordInput;
   userId: string;
-  skipped: Set<string>;
+  /** The ledger's work by job and person (workByJob). */
+  work: Map<string, number>;
   lines: Map<BreakdownKey, BreakdownLine>;
   nameOf: (userId: string) => string;
   words: Words;
@@ -381,22 +398,16 @@ function doneWith(tally: Tally, j: RecordJohn): string | null {
   return others.length ? tally.words('week.record.doneWith', { names: andNames(others, tally.words) }) : null;
 }
 
-/** Adds a John to one of the breakdown's lines, with what it says beside it (and the credit, when it isn't the John's own). */
-function addJohn(tally: Tally, j: RecordJohn, to: { key: BreakdownKey; note: string | null; credit?: number }) {
+/** Adds a John to one of the breakdown's lines, with what it says beside it. */
+function addJohn(tally: Tally, j: RecordJohn, to: { key: BreakdownKey; note: string | null }) {
   const { userId, input } = tally;
   const line = tally.lines.get(to.key)!;
-  // What it adds is what the deal credits them with: nothing for a miss
-  // or in a skipped week, their share of a John ticked by roll call they
-  // were on.
-  const mine = crewOf(tally, j).find((c) => c.user_id === userId);
-  const earned =
-    to.credit ??
-    (mine
-      ? Number(mine.points)
-      : !j.absent_at && creditedTo({ userId: j.user_id, points: j.points, outcome: j.outcome, coveredBy: j.covered_by, excused: j.excused }) === userId
-        ? j.points
-        : 0);
-  if (!tally.skipped.has(j.week_id)) line.points += earned;
+  // What it adds is what the ledger says their work on it came to: nothing
+  // for a miss or in a skipped week, their share of a John ticked by roll
+  // call they were on.
+  const earned = tally.work.get(`${j.job_id ?? j.id}|${userId}`) ?? 0;
+  const mine = crewOf(tally, j).some((c) => c.user_id === userId);
+  line.points += earned;
   line.johns.push({ id: j.id, name: j.name, day: dayLabel(new Date(j.due_at), input.zone, tally.words), points: mine ? round(earned) : j.points, note: to.note });
 }
 
@@ -447,11 +458,9 @@ export function recordBreakdown(
   const weeks = spanWeeks(input.weeks, span, input.now, input.zone);
   const ids = new Set(weeks.map((w) => w.id));
   const johns = input.johns.filter((j) => ids.has(j.week_id)).sort((a, b) => a.due_at.localeCompare(b.due_at));
-  const { share, skipped } = spanShare(input, weeks, userId);
-
   const lines = new Map<BreakdownKey, BreakdownLine>(BREAKDOWN_ORDER.map((key) => [key, { key, points: 0, johns: [] }]));
-  lines.get("share")!.points = -round(share);
-  const tally: Tally = { input, userId, skipped, lines, nameOf, words };
+  lines.get("share")!.points = round(spanShare(input, weeks, userId));
+  const tally: Tally = { input, userId, work: workByJob(input), lines, nameOf, words };
 
   for (const j of johns) {
     if (j.user_id === userId) addHeld(tally, j);
@@ -461,7 +470,7 @@ export function recordBreakdown(
   for (const c of input.crew ?? []) {
     if (!c.is_helper || c.user_id !== userId) continue;
     const j = johns.find((x) => x.id === c.assignment_id);
-    if (j) addJohn(tally, j, { key: "helped", note: doneWith(tally, j), credit: Number(c.points) });
+    if (j) addJohn(tally, j, { key: "helped", note: doneWith(tally, j) });
   }
 
   const kept = BREAKDOWN_ORDER.map((key) => lines.get(key)!).filter((l) => l.key === "share" || l.johns.length > 0);
