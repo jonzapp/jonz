@@ -1,9 +1,6 @@
 import "server-only";
 
 import {
-  forfeitFor,
-  passOf,
-  hasPass,
   houseKind,
   resetWhat,
   type Words,
@@ -58,7 +55,8 @@ async function tellReset(
  *
  * admin_reset is the server's, so who is asking is checked here through the
  * caller's own session, and it checks again. What a late or missed John
- * costs comes from the house's rules and House Pass, as the clock's does.
+ * costs is worked out there from the house's rules and House Pass when it
+ * was due, as the ledger does (rule_fee).
  * A re-deal clears the week, then deals it again here (lib/engine/deal-week.ts),
  * and only this week can be dealt. The app (reset_house on /v1) and Ask Jonz
  * (lib/moves/ask-resets.ts) share it.
@@ -82,8 +80,6 @@ export async function resetHouse(
   const admin = createAdminClient();
   const { house, members } = await loadHouse(admin, request.houseId);
   const rules = rulesOf(house);
-  const staked = hasPass(passOf(house), now);
-  const forfeits = { late: staked ? forfeitFor("late", rules) : 0, missed: staked ? forfeitFor("missed", rules) : 0 };
 
   if (request.kind === "redeal") {
     const { data: week } = await admin.from("weeks").select("starts_on").eq("id", request.week ?? "").maybeSingle();
@@ -98,7 +94,6 @@ export async function resetHouse(
     p_house: request.houseId,
     p_kind: request.kind,
     p_target: target,
-    p_forfeits: forfeits,
     p_apply: request.apply,
   });
   if (error) return { refusal: error };

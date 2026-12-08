@@ -1,4 +1,4 @@
-import { crewByJob, earnsImmunity, isCleanWeek, monthOf, monthSharers, monthWindow, passOf, hasPass, rulesOf, settleMonth, standings, tableInputs, weekWinners, type Outcome } from "@app/core";
+import { crewByJob, earnsImmunity, isCleanWeek, monthOf, monthWindow, passOf, hasPass, rulesOf, standings, tableInputs, weekWinners, type Outcome } from "@app/core";
 
 import { must, type Db, type HouseRow, type MemberRow } from "./shared";
 
@@ -97,26 +97,20 @@ export async function closeWeeks(db: Db, house: HouseRow, members: readonly Memb
 
 // --- Closing months: the Stake ----------------------------------------------------------
 
-export async function closeMonths(db: Db, house: HouseRow, members: readonly MemberRow[], now: Date) {
+export async function closeMonths(db: Db, house: HouseRow, now: Date) {
   const rules = rulesOf(house);
   const current = monthOf(now, rules.timezone);
-  const forfeitRows = must(
-    await db
-      .from("ledger_entries")
-      .select("user_id, amount_minor, month, counterparty_user_id, doers, kind")
-      .eq("house_id", house.id)
-      // A month with only an admin's corrections in it closes too, so they count.
-      .in("kind", ["forfeit", "correction"])
-      .lt("month", current),
-    "forfeits",
-  );
-  if (forfeitRows.length === 0) return [];
+  // Every month something cost money in, from the ledger (house_ledger_fees):
+  // a month let off has nothing to split, and stays open.
+  const fees = must(await db.rpc("house_ledger_fees", { p_house: house.id }), "fees");
+  const charged = new Set(fees.filter((f) => !f.let_off && f.month < current).map((f) => f.month));
+  if (charged.size === 0) return [];
   const done = new Set(
     must(await db.from("month_closes").select("month").eq("house_id", house.id), "month closes").map(
       (m) => m.month,
     ),
   );
-  const months = [...new Set(forfeitRows.map((r) => r.month))].filter((m) => !done.has(m)).sort();
+  const months = [...charged].filter((m) => !done.has(m)).sort();
 
   const closed: string[] = [];
   for (const month of months) {
@@ -131,22 +125,9 @@ export async function closeMonths(db: Db, house: HouseRow, members: readonly Mem
     if (error) throw new Error(`unsettled: ${error.message}`);
     if ((count ?? 0) > 0) break;
 
-    const settlement = settleMonth(
-      monthSharers(members.map((m) => ({ userId: m.user_id, joinedAt: new Date(m.joined_at) })), window.endsAt),
-      rules.stakeMinor,
-      forfeitRows
-        .filter((r) => r.month === month && r.kind === "forfeit")
-        .map((r) => ({ userId: r.user_id, amount: -r.amount_minor, to: r.counterparty_user_id ?? r.doers })),
-      month,
-    );
-    const applied = must(
-      await db.rpc("close_month", {
-        p_house: house.id,
-        p_month: month,
-        p_entries: settlement.entries.map((e) => ({ user_id: e.userId, kind: e.kind, amount: e.amount })),
-      }),
-      "close_month",
-    );
+    // Only its date is written: the ledger splits its money from the facts
+    // (house_ledger_months), with everyone in the house as it closed.
+    const applied = must(await db.rpc("close_month", { p_house: house.id, p_month: month, p_entries: [] }), "close_month");
     if (applied) closed.push(month);
   }
   return closed;

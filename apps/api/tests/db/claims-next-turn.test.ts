@@ -5,6 +5,7 @@ import { expectDenied, expectOk, expectRule } from "@/tests/support/expect";
 import { actorFor, addJohns, deal, makeHouse, reread, someoneElse, thisWeek, weeksAgo } from "@/tests/support/factories";
 import { fromNow, rightNow } from "@/tests/support/clock";
 import { weekSharesOf } from "@/tests/support/ledger";
+import { feeOf } from "@/tests/support/ledger";
 
 /**
  * Claims, part 4 (docs/specs/claims.md): saying you did a John nobody was
@@ -60,22 +61,21 @@ describe("claim_next_turn on a housemate's next turn", () => {
     expect((await reread("assignments", turn.id)).covered_by).toBeNull();
   });
 
-  it("claims a missed one while its month is open: its forfeit and its missed post go", async () => {
+  it("claims a missed one while its month is open: its fee and its missed post go", async () => {
     const { house, weekId, oven } = await undealtOven();
     const last = weeksAgo(1);
     const { assignments } = await deal(house.id, last, last.startsAt);
     const turn = assignments.find((a) => a.john_id === oven.id)!;
     await ovenThisWeek(house.id, oven.id);
-    const month = turn.due_at.slice(0, 7);
     expectOk(await db.from("assignments").update({ outcome: "missed", settled_at: rightNow().toISOString() }).eq("id", turn.id));
-    expectOk(await db.from("ledger_entries").insert({ house_id: house.id, user_id: turn.user_id, kind: "forfeit", amount_minor: -300, month, assignment_id: turn.id }));
+    expect(await feeOf(turn.id)).toBe(300);
     expectOk(await db.from("events").insert({ house_id: house.id, kind: "missed", user_id: turn.user_id, assignment_id: turn.id, data: { name: "Oven" } }));
 
     const me = someoneElse(house, turn.user_id);
     expectOk(await me.db.rpc("claim_next_turn", { p_john: oven.id, p_week: weekId }));
     const row = await reread("assignments", turn.id);
     expect([row.outcome, row.settled_at, row.covered_by, row.claimed]).toEqual([null, null, me.userId, true]);
-    expect((await db.from("ledger_entries").select("id").eq("assignment_id", turn.id)).data).toEqual([]);
+    expect(await feeOf(turn.id)).toBe(0);
     const { data: posts } = await db.from("events").select("kind").eq("assignment_id", turn.id);
     expect(posts!.map((p) => p.kind)).toEqual(["covered"]);
   });
@@ -88,7 +88,6 @@ describe("claim_next_turn on a housemate's next turn", () => {
     await ovenThisWeek(house.id, oven.id);
     const month = turn.due_at.slice(0, 7);
     expectOk(await db.from("assignments").update({ outcome: "missed", settled_at: rightNow().toISOString() }).eq("id", turn.id));
-    expectOk(await db.from("ledger_entries").insert({ house_id: house.id, user_id: turn.user_id, kind: "forfeit", amount_minor: -300, month, assignment_id: turn.id }));
     expectOk(await db.from("month_closes").insert({ house_id: house.id, month }));
     expectRule(await someoneElse(house, turn.user_id).db.rpc("claim_next_turn", { p_john: oven.id, p_week: weekId }), "month_shared");
   });

@@ -1,4 +1,4 @@
-import { firstName, forfeitFor, monthOf, okStandsAt, passOf, hasPass, rulesOf, houseKind, settleOutcome, verdict, votersOn, type Outcome } from "@app/core";
+import { firstName, okStandsAt, rulesOf, houseKind, settleOutcome, verdict, votersOn, type Outcome } from "@app/core";
 
 import { must, type Db, type HouseRow, type MemberRow, type Notify } from "./shared";
 
@@ -119,8 +119,6 @@ export async function okUnanswered(db: Db, house: HouseRow, now: Date): Promise<
 
 export async function settleDue(db: Db, house: HouseRow, now: Date) {
   const rules = rulesOf(house);
-  // The Stake is a House Pass extra: without it, a late or missed John costs nothing.
-  const staked = hasPass(passOf(house), now);
   const open = must(
     await db
       .from("assignments")
@@ -139,7 +137,9 @@ export async function settleDue(db: Db, house: HouseRow, now: Date) {
   // A job has one check: a dispute on any of its places holds them all.
   const disputedJobs = new Set(open.filter((a) => a.job_id && disputed.has(a.id)).map((a) => a.job_id!));
 
-  const items: { id: string; outcome: Outcome; forfeit: number; month: string }[] = [];
+  // Only the result is written: what it costs is worked out from it by the
+  // rules when it was due (rule_fee in the database), House Pass included.
+  const items: { id: string; outcome: Outcome }[] = [];
   for (const a of open) {
     const outcome = settleOutcome(
       {
@@ -159,12 +159,7 @@ export async function settleDue(db: Db, house: HouseRow, now: Date) {
       rules.disputeHours,
     );
     if (!outcome) continue;
-    items.push({
-      id: a.id,
-      outcome,
-      forfeit: staked ? forfeitFor(outcome, rules) : 0,
-      month: monthOf(new Date(a.due_at), rules.timezone),
-    });
+    items.push({ id: a.id, outcome });
   }
   if (items.length === 0) return 0;
   const settled = must(await db.rpc("settle_assignments", { p_items: items }), "settle");

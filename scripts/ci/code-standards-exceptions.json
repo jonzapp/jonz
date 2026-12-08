@@ -3,7 +3,7 @@
     "scripts/provision/lib.mjs": 515
   },
   "functions": {
-    "packages/core/src/steady-run.ts#steadyRun": 262,
+    "packages/core/src/steady-run.ts#steadyRun": 238,
     "packages/core/src/steady.ts#steadyWeek": 360
   },
   "nesting": {
@@ -27,7 +27,6 @@
     "apps/api/lib/db/rest.ts#txClient": 4,
     "apps/api/lib/db/scope.ts#inOperation": 4,
     "apps/api/lib/email.ts#sendEmail": 4,
-    "apps/api/lib/engine/close.ts#closeMonths": 4,
     "apps/api/lib/engine/close.ts#closeWeeks": 4,
     "apps/api/lib/engine/deal-week.ts#dealWeek": 6,
     "apps/api/lib/engine/deal-week.ts#ensureCurrentWeek": 5,

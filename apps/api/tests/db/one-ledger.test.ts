@@ -5,7 +5,7 @@ import { tickHouse } from "@/lib/engine/tick";
 import { adminClient, signedInUser } from "@/tests/support/clients";
 import { expectOk } from "@/tests/support/expect";
 import { addJohns, deal, makeHouse, weeksAgo, ZONE, type House } from "@/tests/support/factories";
-import { expectLedgerAgrees, weekSharesOf } from "@/tests/support/ledger";
+import { weekSharesOf } from "@/tests/support/ledger";
 import { v1 } from "@/tests/support/v1";
 
 /**
@@ -16,7 +16,9 @@ import { v1 } from "@/tests/support/v1";
  * make. Part 2 (20270205090000_ledger_readers.sql): every read of points
  * and money (balances, the Stake, payments, the Track record) is the
  * ledger's. Part 3a (20270206090000_john_sharers.sql): each John keeps who
- * shares its points, and a week's share is their sum.
+ * shares its points, and a week's share is their sum. Part 3b
+ * (20270207090000_money_facts.sql): no money is written but payments; each
+ * John's fee is worked out from its result by the rules when it was due.
  */
 
 const DAY = 86_400_000;
@@ -78,13 +80,6 @@ describe("a month's split", () => {
   });
 });
 
-/** Where the ledger and today's sums disagree, as at a day: empty when they agree. */
-async function differences(houseId: string, before: string) {
-  const { data, error } = await db.rpc("ledger_check", { p_house: houseId, p_before: before });
-  expect(error).toBeNull();
-  return data!;
-}
-
 /**
  * A house of four with a week of six Johns (the last of September 2026,
  * so the month holds only this week): two done on time, one late, one
@@ -124,50 +119,89 @@ async function playedHouse(): Promise<{ house: House; month: string; days: strin
   const month = monthOf(new Date(bins.due_at), ZONE);
   const { data: closes } = await db.from("month_closes").select("month").eq("house_id", house.id);
   expect(closes!.map((c) => c.month)).toContain(month);
-  const { data: rows } = await db.from("ledger_entries").select("kind").eq("house_id", house.id).eq("month", month);
   // Late, missed and covered each cost something, and the month was split.
-  expect(rows!.filter((r) => r.kind === "forfeit")).toHaveLength(3);
-  expect(rows!.some((r) => r.kind === "share")).toBe(true);
+  const { data: fees } = await db.rpc("house_ledger_fees", { p_house: house.id });
+  expect(fees!.filter((f) => f.month === month)).toHaveLength(3);
+  const { data: split } = await db.rpc("house_ledger_months", { p_house: house.id });
+  expect(split!.some((m) => m.month === month && m.closed_at !== null && Number(m.share) > 0)).toBe(true);
 
   const days = [week.startsOn, "2026-10-05", "2099-01-01"];
   return { house, month, days, ids: assignments.map((a) => a.id) };
 }
 
-describe("the ledger beside today's sums", () => {
-  it("agrees on everyone's points and every month's money once the clock has played a month", async () => {
-    const { house, days } = await playedHouse();
-    await expectLedgerAgrees(house.id, days);
+/** A Stake row, as a string to compare: kind, whose, month, who it's to, amount. */
+function tally(rows: readonly { user_id: string; kind: string; amount_minor: number; month: string; counterparty_user_id: string | null }[]) {
+  return rows.map((r) => [r.kind, r.user_id, r.month, r.counterparty_user_id ?? "", r.amount_minor].join("|")).sort();
+}
+
+/**
+ * The Stake's rows as the engine wrote them until part 3b, worked out by
+ * core from the facts as they stand: each late, missed or covered John's
+ * forfeit at the house's fees, and each closed month split
+ * (settleMonth) between `sharers`.
+ */
+async function coreRows(houseId: string, sharers: readonly string[]) {
+  const { data: house } = await db.from("houses").select("stake_minor, late_forfeit_minor, missed_forfeit_minor").eq("id", houseId).single();
+  const { data: johns } = await db
+    .from("assignments")
+    .select("user_id, outcome, covered_by, due_at")
+    .eq("house_id", houseId)
+    .in("outcome", ["late", "missed", "covered"]);
+  const { data: closes } = await db.from("month_closes").select("month").eq("house_id", houseId);
+  const rows = johns!.map((j) => ({
+    kind: "forfeit",
+    user_id: j.user_id,
+    month: monthOf(new Date(j.due_at), ZONE),
+    counterparty_user_id: j.outcome === "covered" ? j.covered_by : null,
+    amount_minor: -(j.outcome === "late" ? house!.late_forfeit_minor : house!.missed_forfeit_minor),
+  }));
+  for (const { month } of closes!) {
+    const forfeits: MonthForfeit[] = rows.filter((r) => r.month === month).map((r) => ({ userId: r.user_id, amount: -r.amount_minor, to: r.counterparty_user_id }));
+    for (const e of settleMonth(sharers, house!.stake_minor, forfeits, month).entries) {
+      rows.push({ kind: e.kind, user_id: e.userId, month, counterparty_user_id: null, amount_minor: e.amount });
+    }
+  }
+  return rows;
+}
+
+describe("money from facts alone (part 3b)", () => {
+  it("writes no money as the clock settles a month and splits it, and the Stake reads as core works it out", async () => {
+    const { house } = await playedHouse();
+    const { count } = await db.from("ledger_entries").select("*", { count: "exact", head: true }).eq("house_id", house.id);
+    expect(count).toBe(0);
+    const { ledger } = await stakeRows(house);
+    expect(tally(ledger)).toEqual(tally(await coreRows(house.id, house.everyone.map((p) => p.userId))));
   });
 
-  it("keeps someone who has left in the month they shared, and out of the rest", async () => {
-    const { house, days } = await playedHouse();
+  it("keeps someone who has left in the month they shared", async () => {
+    const { house } = await playedHouse();
     const [ava, , , dee] = house.everyone;
+    const before = await coreRows(house.id, house.everyone.map((p) => p.userId));
     expectOk(await ava.db.rpc("remove_member", { p_house: house.id, p_user: dee.userId }));
     const { data: kept } = await db.from("past_members").select("user_id, joined_at").eq("house_id", house.id);
     expect(kept).toEqual([{ user_id: dee.userId, joined_at: expect.any(String) }]);
-    await expectLedgerAgrees(house.id, days);
+    expect(tally((await stakeRows(house)).ledger)).toEqual(tally(before));
   });
 
   it("works a past month out with its own fees after the fees change", async () => {
-    const { house, days } = await playedHouse();
+    const { house } = await playedHouse();
+    const before = await coreRows(house.id, house.everyone.map((p) => p.userId));
     expectOk(await db.from("houses").update({ late_forfeit_minor: 999, missed_forfeit_minor: 1999, stake_minor: 100 }).eq("id", house.id));
     const { data: rules } = await db.from("house_rule_changes").select("late_forfeit_minor").eq("house_id", house.id).order("starts_at");
     expect(rules!.at(-1)!.late_forfeit_minor).toBe(999);
-    await expectLedgerAgrees(house.id, days);
+    expect(tally((await stakeRows(house)).ledger)).toEqual(tally(before));
   });
 
   it("counts payments on both sides", async () => {
-    const { house, days } = await playedHouse();
-    const { data: closed } = await db.from("month_closes").select("month").eq("house_id", house.id);
-    const { data: rows } = await db.from("ledger_entries").select("user_id, amount_minor").eq("house_id", house.id).in("month", closed!.map((c) => c.month));
-    const owed = new Map<string, number>();
-    for (const r of rows!) owed.set(r.user_id, (owed.get(r.user_id) ?? 0) + r.amount_minor);
+    const { house } = await playedHouse();
     // The first payment Settle up asks for, said by whoever it's to.
-    const [first] = settleUp(owed);
+    const [first] = settleUp(await stillOwed(house.id));
     const amount = first.amount;
     const payee = house.everyone.find((a) => a.userId === first.to)!;
     expectOk(await payee.db.rpc("confirm_payment", { p_house: house.id, p_from: first.from, p_amount: amount }));
-    await expectLedgerAgrees(house.id, days);
+    const after = await stillOwed(house.id);
+    expect(after.get(first.from)).toBe(0);
+    expect([...after.values()].reduce((t, v) => t + v, 0)).toBe(0);
 
     const { data: lines } = await db.rpc("house_ledger_rows", { p_house: house.id });
     const paid = lines!.filter((l) => l.kind === "payment");
@@ -176,20 +210,27 @@ describe("the ledger beside today's sums", () => {
     expect(paid.map((l) => Number(l.money_minor)).sort((a, b) => a - b)).toEqual([-amount, amount]);
   });
 
-  it("lists only the odd pennies where an admin's change after a split was put right by hand", async () => {
-    const { house, month, days, ids } = await playedHouse();
-    // Cal's late Mop marked done, and Ben's on-time Hob marked missed (an admin never changes their own).
-    for (const [assignmentId, outcome] of [[ids[2], "done"], [ids[1], "missed"]] as const) {
-      const response = await v1(house.admin, `POST /v1/houses/${house.id}/resets`, { kind: "result", assignmentId, outcome, apply: true });
-      expect(response.status, await response.clone().text()).toBe(201);
-    }
-    // Today's corrections split a change between the others with the odd penny to whoever comes first;
-    // the ledger splits the month again as the month's close would, so the penny can land on someone else.
-    for (const day of days) {
-      const found = await differences(house.id, day);
-      expect(found.every((d) => d.what === "money" && d.month === month && Math.abs(Number(d.ledger) - Number(d.today)) <= 1)).toBe(true);
-      expect(found.reduce((t, d) => t + Number(d.ledger) - Number(d.today), 0)).toBe(0);
-    }
+  it("ignores the forfeits and month entries an engine from before part 3b still sends", async () => {
+    const house = await makeHouse(["Ava", "Ben"]);
+    const [ava, ben] = house.everyone;
+    const week = weeksAgo(9, new Date("2026-11-08T12:00:00Z"));
+    await addJohns(house.id, [{ name: "Bins", points: 2 }], week);
+    const { assignments } = await deal(house.id, week, week.startsAt);
+    const month = monthOf(new Date(assignments[0].due_at), ZONE);
+    expectOk(await db.from("assignments").update({ user_id: ava.userId }).eq("id", assignments[0].id));
+    expectOk(await db.rpc("settle_assignments", { p_items: [{ id: assignments[0].id, outcome: "missed", forfeit: 777, month }] }));
+    expectOk(
+      await db.rpc("close_month", {
+        p_house: house.id,
+        p_month: month,
+        p_entries: [{ user_id: ben.userId, kind: "share", amount: 777 }],
+      }),
+    );
+    const { count } = await db.from("ledger_entries").select("*", { count: "exact", head: true }).eq("house_id", house.id);
+    expect(count).toBe(0);
+    // The fee is the house's, and Ben gets it.
+    const owed = await stillOwed(house.id);
+    expect([owed.get(ava.userId), owed.get(ben.userId)]).toEqual([-300, 300]);
   });
 });
 
@@ -207,14 +248,10 @@ async function stillOwed(houseId: string): Promise<Map<string, number>> {
 }
 
 describe("every reader on the ledger", () => {
-  it("gives the Stake the rows it always had, worked out from the ledger", async () => {
+  it("gives the Stake its rows newest first, each with an id of its own", async () => {
     const { house } = await playedHouse();
     const { ledger } = await stakeRows(house);
-    const { data: stored } = await db.from("ledger_entries").select("user_id, kind, amount_minor, month, counterparty_user_id").eq("house_id", house.id);
-    const tally = (rows: readonly { user_id: string; kind: string; amount_minor: number; month: string; counterparty_user_id: string | null }[]) =>
-      rows.map((r) => [r.kind, r.user_id, r.month, r.counterparty_user_id ?? "", r.amount_minor].join("|")).sort();
-    expect(tally(ledger)).toEqual(tally(stored!));
-    // Newest first, each with an id of its own.
+    expect(ledger.length).toBeGreaterThan(0);
     expect(new Set(ledger.map((r) => r.id)).size).toBe(ledger.length);
     expect(ledger.map((r) => r.id)).toEqual([...ledger.map((r) => r.id)].sort((a, b) => b - a));
   });

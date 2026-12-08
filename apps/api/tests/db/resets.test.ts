@@ -8,7 +8,7 @@ import { expectOk } from "@/tests/support/expect";
 import { actorFor, addJohns, deal, makeHouse, reread, thisWeek, ZONE } from "@/tests/support/factories";
 import { v1 } from "@/tests/support/v1";
 import { rightNow } from "@/tests/support/clock";
-import { expectLedgerAgrees } from "@/tests/support/ledger";
+import { feeOf, stillOwedOf } from "@/tests/support/ledger";
 
 /**
  * Resets (20270112090000_baseline.sql, lib/moves/resets.ts), called as
@@ -108,67 +108,63 @@ describe("resetting the week", () => {
 });
 
 describe("changing one result", () => {
-  it("marks a John missed with its forfeit, then done again, and leaves an amber mark", async () => {
+  it("marks a John missed with its fee, then done again, and leaves an amber mark", async () => {
     const { house, a } = await dealtHouse();
     await reset(house.admin, { houseId: house.id, kind: "result", assignmentId: a.id, outcome: "missed", apply: true });
     expect(await reread("assignments", a.id)).toMatchObject({ outcome: "missed", changed_by: house.admin.userId });
-    const { data: forfeit } = await db.from("ledger_entries").select("amount_minor").eq("assignment_id", a.id).eq("kind", "forfeit");
-    expect(forfeit).toHaveLength(1);
+    expect(await feeOf(a.id)).toBe(300);
 
     await reset(house.admin, { houseId: house.id, kind: "result", assignmentId: a.id, outcome: "done", apply: true });
     expect((await reread("assignments", a.id)).outcome).toBe("done");
-    const { data: none } = await db.from("ledger_entries").select("id").eq("assignment_id", a.id).eq("kind", "forfeit");
-    expect(none).toEqual([]);
+    expect(await feeOf(a.id)).toBe(0);
+    // Only the facts changed: no money was written.
+    const { count } = await db.from("ledger_entries").select("*", { count: "exact", head: true }).eq("house_id", house.id);
+    expect(count).toBe(0);
   });
 
-  it("puts a change in a shared-out month into that month, and a second change counts from the first", async () => {
+  it("moves a split month's money at once, and a second change counts from the first", async () => {
     const { house, a } = await dealtHouse();
     await reset(house.admin, { houseId: house.id, kind: "result", assignmentId: a.id, outcome: "missed", apply: true });
     const month = monthOf(new Date(a.due_at), ZONE);
     await db.from("month_closes").insert({ house_id: house.id, month });
-    const missed = -(await holderPays(a.id, a.user_id));
+    const missed = await feeOf(a.id);
     expect(missed).toBeGreaterThan(0);
+    const split = await stillOwedOf(house.id);
+    expect(split.get(a.user_id)).toBeLessThan(0);
 
     const preview = await reset(house.admin, { houseId: house.id, kind: "result", assignmentId: a.id, outcome: "done" });
     expect(preview.body.preview!.correction).toBe(true);
     expect(preview.body.preview!.people[a.user_id].forfeit).toBe(missed);
     await reset(house.admin, { houseId: house.id, kind: "result", assignmentId: a.id, outcome: "done", apply: true });
-    const { data: lines } = await db.from("ledger_entries").select("user_id, amount_minor, month").eq("assignment_id", a.id).eq("kind", "correction");
-    expect(lines!.reduce((n, l) => n + l.amount_minor, 0)).toBe(0);
     // In the month it was split in, so what anyone owes moves at once.
-    expect(lines!.every((l) => l.month === month)).toBe(true);
-    expect(await holderPays(a.id, a.user_id)).toBe(0);
+    expect(await feeOf(a.id)).toBe(0);
+    expect([...(await stillOwedOf(house.id)).values()].every((v) => v === 0)).toBe(true);
 
-    // Missed again: its forfeit back on, once, not twice.
+    // Missed again: its fee back on, once, not twice.
     const twice = await reset(house.admin, { houseId: house.id, kind: "result", assignmentId: a.id, outcome: "missed" });
     expect(twice.body.preview!.people[a.user_id].forfeit).toBe(-missed);
     await reset(house.admin, { houseId: house.id, kind: "result", assignmentId: a.id, outcome: "missed", apply: true });
-    expect(await holderPays(a.id, a.user_id)).toBe(-missed);
+    expect(await feeOf(a.id)).toBe(missed);
+    expect(await stillOwedOf(house.id)).toEqual(split);
   });
 
-  it("leaves a month let off after it was split as the let-off left it", async () => {
+  it("charges nothing in a month let off after it was split, whatever changes in it", async () => {
     const { house, a } = await dealtHouse();
     await reset(house.admin, { houseId: house.id, kind: "result", assignmentId: a.id, outcome: "missed", apply: true });
     const month = monthOf(new Date(a.due_at), ZONE);
     await db.from("month_closes").insert({ house_id: house.id, month });
     expect((await reset(house.admin, { houseId: house.id, kind: "letoff", month, apply: true })).status).toBe(201);
-    const { data: handedBack } = await db.from("ledger_entries").select("month").eq("house_id", house.id).eq("kind", "correction");
-    expect(handedBack!.length).toBeGreaterThan(0);
-    expect(handedBack!.every((l) => l.month === month)).toBe(true);
+    // Its money is handed back in that month.
+    expect(await feeOf(a.id)).toBe(0);
+    expect([...(await stillOwedOf(house.id)).values()].every((v) => v === 0)).toBe(true);
 
     const preview = await reset(house.admin, { houseId: house.id, kind: "result", assignmentId: a.id, outcome: "done" });
     expect(preview.body.preview!.correction).toBe(false);
-    await reset(house.admin, { houseId: house.id, kind: "result", assignmentId: a.id, outcome: "done", apply: true });
-    const { data: lines } = await db.from("ledger_entries").select("id").eq("assignment_id", a.id).eq("kind", "correction");
-    expect(lines).toEqual([]);
+    expect(preview.body.preview!.people[a.user_id]?.forfeit ?? 0).toBe(0);
+    await reset(house.admin, { houseId: house.id, kind: "result", assignmentId: a.id, outcome: "late", apply: true });
+    expect(await feeOf(a.id)).toBe(0);
   });
 });
-
-/** What a John's holder pays for it as it stands: its forfeit and every change since (forfeit_of). */
-async function holderPays(assignmentId: string, userId: string) {
-  const { data } = await db.from("ledger_entries").select("amount_minor").eq("assignment_id", assignmentId).eq("user_id", userId).in("kind", ["forfeit", "correction"]);
-  return (data ?? []).reduce((n, r) => n + r.amount_minor, 0);
-}
 
 describe("skipping a week", () => {
   it("lets everything off, takes the week out of the balances, and Undo brings it back", async () => {
@@ -180,26 +176,45 @@ describe("skipping a week", () => {
     // Nothing given and nothing done: everyone reads level.
     expect(balances!.length).toBeGreaterThan(0);
     for (const b of balances!) expect(b).toMatchObject({ owed: 0, credited: 0, standing: 0 });
-    await expectLedgerAgrees(house.id);
 
     await undoLatestReset(house.admin, house.id);
     expect((await reread("weeks", weekId)).skipped_at).toBeNull();
     expect(await reread("assignments", a.id)).toMatchObject({ outcome: null, excused: false });
   });
+
+  it("costs nothing for a John already missed when its week is skipped, and Undo charges it again", async () => {
+    const { house, weekId, a } = await dealtHouse();
+    await reset(house.admin, { houseId: house.id, kind: "result", assignmentId: a.id, outcome: "missed", apply: true });
+    expect(await feeOf(a.id)).toBe(300);
+    const preview = await reset(house.admin, { houseId: house.id, kind: "skip", weekId });
+    expect(preview.body.preview!.people[a.user_id].forfeit).toBe(300);
+    await reset(house.admin, { houseId: house.id, kind: "skip", weekId, apply: true });
+    // It keeps its mark, but a skipped week costs nothing.
+    expect((await reread("assignments", a.id)).outcome).toBe("missed");
+    expect(await feeOf(a.id)).toBe(0);
+
+    await undoLatestReset(house.admin, house.id);
+    expect(await feeOf(a.id)).toBe(300);
+  });
 });
 
 describe("letting a month off", () => {
-  it("takes its forfeits away and marks it", async () => {
+  it("takes its fees away and marks it, and Undo charges them again", async () => {
     const { house, a } = await dealtHouse();
     await reset(house.admin, { houseId: house.id, kind: "result", assignmentId: a.id, outcome: "missed", apply: true });
     const month = monthOf(new Date(a.due_at), ZONE);
+    const preview = await reset(house.admin, { houseId: house.id, kind: "letoff", month });
+    expect(preview.body.preview!.people).toEqual({ [a.user_id]: expect.objectContaining({ forfeit: 300 }) });
     const applied = await reset(house.admin, { houseId: house.id, kind: "letoff", month, apply: true });
     expect(applied.status).toBe(201);
-    const { data: left } = await db.from("ledger_entries").select("id").eq("house_id", house.id).eq("kind", "forfeit");
-    expect(left).toEqual([]);
+    expect(await feeOf(a.id)).toBe(0);
     const { data: mark } = await db.from("month_let_offs").select("month").eq("house_id", house.id);
     expect(mark).toEqual([{ month }]);
-    await expectLedgerAgrees(house.id);
+
+    await undoLatestReset(house.admin, house.id);
+    expect(await feeOf(a.id)).toBe(300);
+    const { data: gone } = await db.from("month_let_offs").select("month").eq("house_id", house.id);
+    expect(gone).toEqual([]);
   });
 });
 

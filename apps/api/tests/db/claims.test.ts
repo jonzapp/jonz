@@ -5,6 +5,7 @@ import { adminClient } from "@/tests/support/clients";
 import { expectDenied, expectOk, expectRule } from "@/tests/support/expect";
 import { actorFor, addJohns, deal, makeHouse, reread, someoneElse, thisWeek, weeksAgo } from "@/tests/support/factories";
 import { fromNow, rightNow } from "@/tests/support/clock";
+import { feeOf } from "@/tests/support/ledger";
 
 /**
  * Claims (docs/specs/claims.md): saying you did a housemate's John, alone or
@@ -228,8 +229,7 @@ describe("what the clock does with a claim", () => {
   it("settles it as claimed: no forfeit, its points the claimer's, its holder's week still clean", async () => {
     const { house, a, claimer } = await claimedLastWeeks("alone");
     expect((await reread("assignments", a.id)).outcome).toBe("claimed");
-    const { data: forfeits } = await db.from("ledger_entries").select("id").eq("assignment_id", a.id);
-    expect(forfeits).toEqual([]);
+    expect(await feeOf(a.id)).toBe(0);
     const work = await credited(house.id);
     expect([work.get(claimer.userId), work.get(a.user_id) ?? 0]).toEqual([4, 0]);
     const { data: holder } = await db.from("members").select("streak").eq("house_id", house.id).eq("user_id", a.user_id).single();

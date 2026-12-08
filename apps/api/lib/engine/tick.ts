@@ -50,7 +50,7 @@ export async function tickHouse(
   summary.settled = await settleDue(db, house, now);
   if (notify && house.kind === "family") await askParents(db, house, members, now, notify);
   summary.weeksClosed = await closeWeeks(db, house, members, now);
-  summary.monthsClosed = await closeMonths(db, house, members, now);
+  summary.monthsClosed = await closeMonths(db, house, now);
   // A switch to a family that waited for this month to be settled (Rules' Who lives here).
   if (house.next_kind) summary.kindChanged = must(await db.rpc("apply_next_kind", { p_house: house.id, p_now: now.toISOString() }), "next kind");
   if (notify) summary.reminders = await sendReminders(db, house, now, notify);
