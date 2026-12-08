@@ -1,18 +1,40 @@
+import type { LedgerRow } from "@app/core";
 import { expect } from "vitest";
 
 import { adminClient } from "./clients";
+import type { House } from "./factories";
 
 /**
- * The side-by-side check (ledger_check, docs/specs/one-ledger.md): the
- * ledger's money, worked out from what happened, agrees with the money rows
- * still stored for a house (every month's), as at each day given.
+ * What a John's holder pays for it as the ledger works it out
+ * (house_ledger_fees): its fee by the rules when it was due, or nothing if
+ * it costs nothing or its month was let off.
  */
-export async function expectLedgerAgrees(houseId: string, days: readonly string[] = ["2099-01-01"]) {
-  for (const day of days) {
-    const { data, error } = await adminClient().rpc("ledger_check", { p_house: houseId, p_before: day });
-    expect(error).toBeNull();
-    expect(data, `the ledger as at ${day}`).toEqual([]);
-  }
+export async function feeOf(assignmentId: string): Promise<number> {
+  const fee = await feeRowOf(assignmentId);
+  return fee && !fee.let_off ? fee.fee : 0;
+}
+
+/** A John's fee as the ledger has it (house_ledger_fees): whose, how much, who it goes to; null if it costs nothing. */
+export async function feeRowOf(assignmentId: string) {
+  const db = adminClient();
+  const { data: john } = await db.from("assignments").select("house_id").eq("id", assignmentId).single();
+  const { data, error } = await db.rpc("house_ledger_fees", { p_house: john!.house_id });
+  expect(error).toBeNull();
+  return (data ?? []).find((f) => f.assignment_id === assignmentId) ?? null;
+}
+
+/** What each person still owes (minus) or is owed, as the ledger works it out (house_ledger_money). */
+export async function stillOwedOf(houseId: string): Promise<Map<string, number>> {
+  const { data, error } = await adminClient().rpc("house_ledger_money", { p_house: houseId });
+  expect(error).toBeNull();
+  return new Map((data ?? []).map((m) => [m.user_id, Number(m.still_owed)]));
+}
+
+/** The Stake's money rows as the ledger works them out (house_stake), read by the house's admin. */
+export async function stakeRowsOf(house: House): Promise<LedgerRow[]> {
+  const { data, error } = await house.admin.db.rpc("house_stake", { p_house: house.id });
+  expect(error).toBeNull();
+  return (data as unknown as { ledger: LedgerRow[] }).ledger;
 }
 
 let missed = 0;

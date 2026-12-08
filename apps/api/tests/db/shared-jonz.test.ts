@@ -7,7 +7,7 @@ import { expectDenied, expectOk, expectRule } from "@/tests/support/expect";
 import { actorFor, addJohns, deal, makeHouse, reread, thisWeek, weeksAgo, ZONE } from "@/tests/support/factories";
 import { problemOf, v1 } from "@/tests/support/v1";
 import { fromNow, rightNow } from "@/tests/support/clock";
-import { expectLedgerAgrees } from "@/tests/support/ledger";
+import { feeRowOf, stakeRowsOf } from "@/tests/support/ledger";
 
 /**
  * Shared Jonz (20270112090000_baseline.sql): a John done together is
@@ -236,10 +236,7 @@ describe("what the clock does with a roll call", () => {
     await tickHouse(db, house.id, new Date(week.endsAt.getTime() + 2 * DAY));
     expect((await reread("assignments", first.id)).outcome).toBe("done");
     expect((await reread("assignments", second.id)).outcome).toBe("missed");
-    const { data: forfeits } = await db.from("ledger_entries").select("user_id, amount_minor, doers").eq("assignment_id", second.id);
-    expect(forfeits).toEqual([
-      { user_id: other.userId, amount_minor: -300, doers: [ticker.userId, spare.userId].sort() },
-    ]);
+    expect(await feeRowOf(second.id)).toMatchObject({ user_id: other.userId, fee: 300, to_user_ids: [ticker.userId, spare.userId].sort() });
 
     // The work done: 4 each for the two who did it, none for whoever wasn't there.
     const { data: balances } = await house.admin.db.rpc("house_balances", { p_house: house.id, p_before: thisWeek().startsOn });
@@ -247,10 +244,9 @@ describe("what the clock does with a roll call", () => {
     expect([credited(ticker), credited(spare), credited(other)]).toEqual([4, 4, 0]);
 
     await tickHouse(db, house.id, new Date(week.endsAt.getTime() + 40 * DAY));
-    const { data: rows } = await db.from("ledger_entries").select("user_id, amount_minor").eq("house_id", house.id).eq("month", month);
-    const net = (who: Actor) => rows!.filter((r) => r.user_id === who.userId).reduce((s, r) => s + r.amount_minor, 0);
+    const rows = (await stakeRowsOf(house)).filter((r) => r.month === month);
+    const net = (who: Actor) => rows.filter((r) => r.user_id === who.userId).reduce((s, r) => s + r.amount_minor, 0);
     expect([net(other), net(ticker), net(spare)]).toEqual([-300, 150, 150]);
-    await expectLedgerAgrees(house.id);
   });
 });
 

@@ -5,7 +5,7 @@ import { adminClient, type Actor } from "@/tests/support/clients";
 import { expectOk, expectRule } from "@/tests/support/expect";
 import { actorFor, addJohns, deal, makeHouse, reread, someoneElse, thisWeek, ZONE } from "@/tests/support/factories";
 import { rightNow } from "@/tests/support/clock";
-import { weekSharesOf } from "@/tests/support/ledger";
+import { feeOf, weekSharesOf } from "@/tests/support/ledger";
 
 /**
  * Undo and History (20270112090000_baseline.sql): each move is recorded
@@ -124,12 +124,12 @@ describe("an admin undoing someone else's", () => {
     expect(post).toMatchObject({ user_id: owner.userId, data: { by: house.admin.userId, what: "tick", name: a.name } });
   });
 
-  it("reaches a settled tick and its forfeit, until the month is shared out", async () => {
+  it("reaches a settled tick and its fee, until the month is shared out", async () => {
     const { house, a, owner } = await dealtHouse();
     expectOk(await owner.db.rpc("mark_done", { p_assignment: a.id }));
     const month = monthOf(new Date(a.due_at), ZONE);
     await db.from("assignments").update({ outcome: "late", settled_at: rightNow().toISOString() }).eq("id", a.id);
-    await db.from("ledger_entries").insert({ house_id: house.id, user_id: owner.userId, kind: "forfeit", amount_minor: -100, month, assignment_id: a.id });
+    expect(await feeOf(a.id)).toBe(100);
     expect((await history(owner, house.id))[0].reach).toBeNull();
     expect((await history(house.admin, house.id))[0].reach).toBe("admin");
 
@@ -142,8 +142,7 @@ describe("an admin undoing someone else's", () => {
     const [row] = await history(house.admin, house.id);
     expectOk(await house.admin.db.rpc("undo_action", { p_action: row.id }));
     expect(await reread("assignments", a.id)).toMatchObject({ outcome: null, settled_at: null, done_at: null });
-    const { data: forfeits } = await db.from("ledger_entries").select("id").eq("assignment_id", a.id);
-    expect(forfeits).toEqual([]);
+    expect(await feeOf(a.id)).toBe(0);
   });
 
   it("puts a role and a removed housemate back", async () => {

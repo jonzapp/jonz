@@ -7,7 +7,8 @@ import { tickHouse } from "@/lib/engine/tick";
 import { adminClient, signedInUser } from "@/tests/support/clients";
 import { rightNow } from "@/tests/support/clock";
 import { expectOk, expectRule } from "@/tests/support/expect";
-import { actorFor, addJohns, deal, makeHouse, reread, someoneElse, thisWeek, weeksAgo, ZONE } from "@/tests/support/factories";
+import { actorFor, addJohns, deal, makeHouse, reread, someoneElse, thisWeek, weeksAgo, ZONE, type House } from "@/tests/support/factories";
+import { stakeRowsOf } from "@/tests/support/ledger";
 
 /**
  * Five small rules put right (the game logic review of 29 November 2026;
@@ -26,10 +27,8 @@ const DAY = 24 * HOUR;
 const sql = postgres(process.env.DB_URL ?? "postgresql://postgres:postgres@127.0.0.1:54342/postgres", { max: 1, onnotice: () => {} });
 afterAll(() => sql.end());
 
-const ledgerOf = async (houseId: string, month: string) => {
-  const { data } = await db.from("ledger_entries").select("user_id, kind, amount_minor").eq("house_id", houseId).eq("month", month);
-  return data!;
-};
+/** A month's money rows, as the ledger works them out from what happened. */
+const ledgerOf = async (house: House, month: string) => (await stakeRowsOf(house)).filter((r) => r.month === month);
 
 describe("a month's forfeits (finding 9)", () => {
   it("go to the people who lived there on its last day, never to someone who moved in since", async () => {
@@ -50,7 +49,7 @@ describe("a month's forfeits (finding 9)", () => {
 
     const later = new Date(week.endsAt.getTime() + 40 * DAY);
     await tickHouse(db, house.id, later);
-    const rows = await ledgerOf(house.id, month);
+    const rows = await ledgerOf(house, month);
     expect(rows.reduce((s, r) => s + r.amount_minor, 0)).toBe(0);
     // Ava's miss is shared between Ben and Cal, who were there. Dee gets nothing of it.
     const shares = rows.filter((r) => r.kind === "share");

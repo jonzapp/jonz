@@ -4,9 +4,9 @@ import { describe, expect, it } from "vitest";
 import { tickHouse } from "@/lib/engine/tick";
 import { adminClient } from "@/tests/support/clients";
 import { expectOk } from "@/tests/support/expect";
-import { actorFor, addJohns, deal, makeHouse, someoneElse, thisWeek, weeksAgo, ZONE } from "@/tests/support/factories";
+import { actorFor, addJohns, deal, makeHouse, someoneElse, thisWeek, weeksAgo, ZONE, type House } from "@/tests/support/factories";
 import { fromNow, rightNow } from "@/tests/support/clock";
-import { expectLedgerAgrees } from "@/tests/support/ledger";
+import { stakeRowsOf } from "@/tests/support/ledger";
 
 /**
  * The clock, driven by hand. The engine takes `now` as an argument, so a
@@ -18,10 +18,8 @@ import { expectLedgerAgrees } from "@/tests/support/ledger";
 const DAY = 86_400_000;
 const db = adminClient();
 
-async function ledgerOf(houseId: string) {
-  const { data } = await db.from("ledger_entries").select("user_id, kind, amount_minor, month").eq("house_id", houseId);
-  return data!;
-}
+/** The house's money rows, as the ledger works them out from what happened. */
+const ledgerOf = (house: House) => stakeRowsOf(house);
 
 describe("dealing", () => {
   it("deals nothing until the first deal, then deals the current week once", async () => {
@@ -123,7 +121,7 @@ describe("settling a week", () => {
 
     const { data } = await db.from("assignments").select("outcome").in("id", assignments.map((a) => a.id));
     expect(data!.map((a) => a.outcome)).toEqual(["missed", "missed"]);
-    const forfeits = (await ledgerOf(house.id)).filter((r) => r.kind === "forfeit");
+    const forfeits = (await ledgerOf(house)).filter((r) => r.kind === "forfeit");
     expect(forfeits).toHaveLength(2);
     expect(forfeits.every((r) => r.amount_minor === -300)).toBe(true);
   });
@@ -138,7 +136,7 @@ describe("settling a week", () => {
     const { data } = await db.from("assignments").select("id, outcome").in("id", [first.id, second.id]);
     const by = Object.fromEntries(data!.map((a) => [a.id, a.outcome]));
     expect([by[first.id], by[second.id]]).toEqual(["done", "late"]);
-    const forfeits = (await ledgerOf(house.id)).filter((r) => r.kind === "forfeit");
+    const forfeits = (await ledgerOf(house)).filter((r) => r.kind === "forfeit");
     expect(forfeits.map((f) => f.amount_minor)).toEqual([-100]);
   });
 
@@ -243,13 +241,12 @@ describe("closing the month", () => {
     await tickHouse(db, house.id, later);
     await tickHouse(db, house.id, later);
 
-    const rows = (await ledgerOf(house.id)).filter((r) => r.month === month);
+    const rows = (await ledgerOf(house)).filter((r) => r.month === month);
     expect(rows.reduce((s, r) => s + r.amount_minor, 0)).toBe(0);
     expect(rows.filter((r) => r.kind === "share")).toHaveLength(2);
     expect(rows.filter((r) => r.user_id === a.user_id).reduce((s, r) => s + r.amount_minor, 0)).toBe(-300);
     const { data: closes } = await db.from("month_closes").select("month").eq("house_id", house.id);
     expect(closes!.map((c) => c.month)).toContain(month);
-    await expectLedgerAgrees(house.id);
   });
 
   it("shares forfeits only with people still in the house", async () => {
@@ -269,13 +266,11 @@ describe("closing the month", () => {
     await db.from("members").delete().eq("house_id", house.id).eq("user_id", cal.userId);
     await tickHouse(db, house.id, new Date(week.endsAt.getTime() + 40 * DAY));
 
-    const rows = (await ledgerOf(house.id)).filter((r) => r.month === month);
+    const rows = (await ledgerOf(house)).filter((r) => r.month === month);
     const shareOf = (id: string) => rows.filter((r) => r.kind === "share" && r.user_id === id).reduce((t, r) => t + r.amount_minor, 0);
     // Cal still pays, but gets none of Ava's: it all goes to Ben.
     expect([shareOf(ava.userId), shareOf(ben.userId), shareOf(cal.userId)]).toEqual([150, 450, 0]);
     expect(rows.reduce((t, r) => t + r.amount_minor, 0)).toBe(0);
-    // The ledger still has Cal in the month, from when Cal left.
-    await expectLedgerAgrees(house.id);
   });
 
   it("survives two ticks racing each other", async () => {
@@ -287,7 +282,7 @@ describe("closing the month", () => {
     // The race is the point here, so these really do run at once.
     await Promise.allSettled([tickHouse(db, house.id, later), tickHouse(db, house.id, later)]);
     await tickHouse(db, house.id, later);
-    const rows = await ledgerOf(house.id);
+    const rows = await ledgerOf(house);
     expect(rows.filter((r) => r.kind === "forfeit")).toHaveLength(2);
     expect(rows.reduce((s, r) => s + r.amount_minor, 0)).toBe(0);
   });

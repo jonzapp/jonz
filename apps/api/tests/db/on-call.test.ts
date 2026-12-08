@@ -6,7 +6,7 @@ import { expectDenied, expectOk, expectRule } from "@/tests/support/expect";
 import { actorFor, addJohns, deal, makeHouse, someoneElse, thisWeek } from "@/tests/support/factories";
 import { problemOf, v1 } from "@/tests/support/v1";
 import { fromNow, rightNow } from "@/tests/support/clock";
-import { weekSharesOf } from "@/tests/support/ledger";
+import { feeRowOf, weekSharesOf } from "@/tests/support/ledger";
 
 /**
  * On-call Johns: the deal puts someone on call, any housemate flags it, and
@@ -249,8 +249,7 @@ describe("the clock and flags", () => {
     await tickHouse(db, house.id, later);
     const { data: settled } = await db.from("assignments").select("outcome, user_id").eq("id", flagId!).single();
     expect(settled).toEqual({ outcome: "missed", user_id: holder.userId });
-    const { data: forfeit } = await db.from("ledger_entries").select("user_id, kind").eq("assignment_id", flagId!);
-    expect(forfeit).toEqual([{ user_id: holder.userId, kind: "forfeit" }]);
+    expect(await feeRowOf(flagId!)).toMatchObject({ user_id: holder.userId, fee: 300 });
 
     // Nothing opens in its place, however long the clock keeps ticking.
     await tickHouse(db, house.id, new Date(later.getTime() + 3 * HOUR));

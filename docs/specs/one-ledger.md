@@ -32,11 +32,15 @@ time:
    - 3a, points (`20270206090000_john_sharers.sql`): `john_sharers` (who
      shares each John's points), written by the deal, flags and early
      turns, so a week's share becomes a sum of its Johns.
-   - 3b, money: settling, closing a month, admin changes and undo stop
-     writing forfeit, cap refund, share and correction rows.
+   - 3b, money (`20270207090000_money_facts.sql`): settling, closing a
+     month, admin changes, claims and undo stop writing forfeit, cap refund,
+     share and correction rows; each John's fee is worked out from its
+     result (`rule_fee`).
    - 3c, pocket money worked out from the kids' done Johns.
 4. **Old rows dropped**, a month later, with a copy kept: week shares, the
-   forfeit, cap refund, share and correction rows, pocket earnings.
+   forfeit, cap refund, share and correction rows, pocket earnings, and
+   what an engine from before still sends (`deal_week`'s `p_shares`,
+   `admin_reset`'s `p_forfeits`, `close_month`'s `p_entries`).
 
 ## Inputs and outputs
 
@@ -67,9 +71,12 @@ time:
   the day asked about.
 - **What a John costs**: the late fee for a late John, the missed fee for a
   missed or covered one, by the rules in force when it was due (not today's),
-  and nothing when the house hadn't the Pass then. Its month is its due
-  day's, in the house's time zone then. A month an admin let off before it
-  was split costs nothing; one let off after keeps its money.
+  and nothing when the house hadn't the Pass then or its week was skipped
+  (`rule_fee`). Its month is its due day's, in the house's time zone then. A
+  month an admin let off costs nothing, whenever it was let off: one let off
+  after it was split hands its money back in that month, and what anyone
+  paid stays paid (since part 3b; before, the ledger kept such a month's
+  money, as the admin changes did by writing it back as corrections).
 - **A month's split**, penny for penny as core's `settleMonth`
   (`packages/core/src/stake.ts`, ported to SQL as `ledger_month` and tested
   against it on random months): the cap in force at the month's end, a
@@ -173,35 +180,50 @@ Supabase catch up with each other, an engine from before sends the week's
 shares whole and `deal_week` keeps them as it did; a database from before
 gets them too, and the engine then saves the groups' part as before.
 
-### The side-by-side check
+### Only facts for money (part 3b)
 
-`ledger_check(house, day)` (server only) lists where the ledger and today's
-sums disagree for one house: each person's share, work and standing against
-`house_balances`, each split month against its stored rows (forfeits, cap
-refunds, shares, corrections) and each month not yet split against its
-stored forfeits and corrections. Empty means they agree.
-`supabase/checks/ledger.sql` runs it over every house, read only.
+Nothing writes money but a payment. Settling writes each John's result,
+closing a month writes its date (`month_closes`), letting a month off writes
+that (`month_let_offs`), and an admin's change, a claim on a missed turn or
+an Undo changes the John's result, who did it or the week; the ledger works
+the money out from those (`house_ledger_fees`, `house_ledger_months`).
+`rule_fee(john)` is a John's fee by the rules and Pass when it was due, and
+nothing in a skipped week; `forfeit_of(john)` is what its holder pays, that
+fee or nothing in a month let off. The reset sheet's preview, the refusal to
+claim a missed turn once its month is split (`month_shared`) and Undo's reach
+read them. The clock closes each month something cost money in, once nothing
+due in it is still open.
 
-In the db tests, made-up houses played through the engine agree to the
-penny: covers, claims, roll calls with someone missing, a member leaving
-before or after a month's split, a fee changed after a month, a skipped
-week, a month let off, and payments. Run over every house the whole db
-suite builds (692 tests, 8 December 2026), the only differences were the
-penny below and houses whose tests write rows the engine never would (a
-month closed without its split, an outcome set without settling, money
-rows inserted by hand). Where they disagree, the ledger is the one that's
-right. Run read only on the live house on 8 December 2026, after #333
-merged, the check found no differences at all, so part 2 needed no
-carried-over lines. The differences it can find:
+So an admin's change to a split month moves what everyone owes at once, as
+the ledger splits the month again; there is no correction to write, and
+`correct_forfeit`, `correct_money`, `add_correction` are gone. Two things
+read the same everywhere now: a month let off is let off whenever it was
+(before, one let off after its split kept its money in the ledger while the
+admin changes handed it back as corrections), and a skipped week's Johns
+cost nothing, also ones already late or missed when it was skipped (before,
+the skip deleted their forfeits). Neither had happened on the live house
+(8 December 2026: no skipped weeks, no months let off), so nobody's money
+changes.
 
-- **An admin's change to a split month** (since 8 December 2026) writes the
-  difference as corrections, the odd penny to whoever comes first; the
-  ledger splits the month again, so a penny can land on someone else. Older
-  corrections went into the month that was open then.
-- **A fee changed between a John's due time and when it settled**, or the
-  Pass ending in between: today charges the fee at settling, the ledger the
-  fee when it was due.
-- **A cap**: corrections never pass through the cap; the ledger applies it.
+While Vercel and Supabase catch up with each other, an engine from before
+still sends forfeits to `settle_assignments`, a month's entries to
+`close_month` and the fees to `admin_reset`; they are ignored. A database
+from before writes rows nobody reads. The rows already written stay until
+part 4.
+
+### The side-by-side check (parts 1 to 3a)
+
+Until part 3b, `ledger_check(house, day)` (server only) listed where the
+ledger and the stored rows disagreed, and `supabase/checks/ledger.sql` ran it
+over every house. In the db tests, made-up houses played through the engine
+agreed to the penny (covers, claims, roll calls with someone missing, a
+member leaving before or after a month's split, a fee changed after a month,
+a skipped week, a month let off, and payments), apart from the odd penny of
+an admin's correction after a split, which the ledger put on whoever its new
+split gave it to. Run read only on the live house on 8 December 2026, after
+#333 merged, it found no differences at all, so no carried-over lines were
+needed. With no rows written from part 3b it went; the db tests now check the
+Stake's rows against core's own working (`settleMonth`) from the facts.
 
 ## Edge cases
 
@@ -227,6 +249,6 @@ what the app's screens read from, not how they look (above).
       the PR.
 - [ ] Part 3: only facts written.
   - [x] 3a: `john_sharers`; week shares no longer written or patched.
-  - [ ] 3b: money rows no longer written.
+  - [x] 3b: money rows no longer written (but payments).
   - [ ] 3c: pocket money worked out.
 - [ ] Part 4: old rows dropped, a copy kept.

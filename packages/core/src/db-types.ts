@@ -2831,16 +2831,6 @@ export type Database = {
     Functions: {
       account_deletion_preview: { Args: never; Returns: Json }
       account_deletion_status: { Args: never; Returns: Json }
-      add_correction: {
-        Args: {
-          p_amount: number
-          p_assignment: string
-          p_house: string
-          p_month: string
-          p_user: string
-        }
-        Returns: number[]
-      }
       admin_reset: {
         Args: {
           p_actor: string
@@ -2960,16 +2950,6 @@ export type Database = {
           timezone: string
         }
       }
-      ledger_check: {
-        Args: { p_before: string; p_house: string }
-        Returns: {
-          ledger: number | null
-          month: string | null
-          today: number | null
-          user_id: string
-          what: string
-        }[]
-      }
       ledger_month: {
         Args: { p_forfeits: Json; p_members: string[]; p_month: string; p_stake: number }
         Returns: {
@@ -2978,6 +2958,10 @@ export type Database = {
           share: number
           user_id: string
         }[]
+      }
+      rule_fee: {
+        Args: { a: Database["public"]["Tables"]["assignments"]["Row"] }
+        Returns: number
       }
       set_house_kind: {
         Args: { p_house: string; p_kind: string }
