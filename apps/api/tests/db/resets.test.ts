@@ -8,6 +8,7 @@ import { expectOk } from "@/tests/support/expect";
 import { actorFor, addJohns, deal, makeHouse, reread, thisWeek, ZONE } from "@/tests/support/factories";
 import { v1 } from "@/tests/support/v1";
 import { rightNow } from "@/tests/support/clock";
+import { expectLedgerAgrees } from "@/tests/support/ledger";
 
 /**
  * Resets (20270112090000_baseline.sql, lib/moves/resets.ts), called as
@@ -179,6 +180,7 @@ describe("skipping a week", () => {
     // Nothing given and nothing done: everyone reads level.
     expect(balances!.length).toBeGreaterThan(0);
     for (const b of balances!) expect(b).toMatchObject({ owed: 0, credited: 0, standing: 0 });
+    await expectLedgerAgrees(house.id);
 
     await undoLatestReset(house.admin, house.id);
     expect((await reread("weeks", weekId)).skipped_at).toBeNull();
@@ -197,6 +199,7 @@ describe("letting a month off", () => {
     expect(left).toEqual([]);
     const { data: mark } = await db.from("month_let_offs").select("month").eq("house_id", house.id);
     expect(mark).toEqual([{ month }]);
+    await expectLedgerAgrees(house.id);
   });
 });
 

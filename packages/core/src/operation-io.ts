@@ -3,7 +3,7 @@ import { z } from "zod";
 import { AUDIT_WHAT, AUDIT_WHO } from "./admin-list";
 import { APP_ACCESS } from "./app-access";
 import { CHAT_SAVED_TURNS, SavedTurn } from "./ask-chats";
-import { BEST_TIMES, CURRENCIES, DEAL_MODES, HOUSE_KINDS } from "./domain";
+import { BEST_TIMES, CURRENCIES, DEAL_MODES, HOUSE_KINDS, LEDGER_LINE_KINDS } from "./domain";
 import { AskUsage } from "./ask-allowance";
 import { ChatRequest, ChatResponse } from "./house-draft";
 import { PAGE_IDS } from "./pages";
@@ -617,6 +617,34 @@ export const OPERATION_IO = {
       closedMonths: z.array(text),
     }),
     "GET /v1/houses/{houseId}/stake",
+  ),
+  house_ledger: io(
+    z.object({ houseId: id, from: day.optional(), to: day.optional(), userId: id.optional() }),
+    z.object({
+      from: day.nullable(),
+      to: day,
+      lines: z.array(
+        z.object({
+          id: text,
+          kind: z.enum(LEDGER_LINE_KINDS),
+          at,
+          weekOn: day.nullable(),
+          month: month.nullable(),
+          john: z.object({ assignmentId: id, johnId: id.nullable(), name: text }).nullable(),
+          people: z.array(z.object({ userId: id, points: z.number(), money: int })),
+        }),
+      ),
+      people: z.array(
+        z.object({
+          userId: id,
+          livesHere: bool,
+          points: z.object({ start: z.number().nullable(), share: z.number(), done: z.number(), standing: z.number().nullable() }),
+          money: z.object({ months: z.record(month, int), stillOwed: int }),
+        }),
+      ),
+      closedMonths: z.array(month),
+    }),
+    "GET /v1/houses/{houseId}/ledger",
   ),
   house_pocket: io(
     z.object({ houseId: id }),

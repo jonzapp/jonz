@@ -199,6 +199,7 @@ export const OPERATIONS = {
   house_group_balances: op({ about: "Each person's points owed and done on each group's Johns over every week before one: their standing in that group, which the deal keeps apart from the rest of the house's", scope: "house", effect: "read", guard: perm("weeks:read"), rpc: { name: "house_group_balances" } }),
   house_record: op({ about: "Every week's Johns, shares and time away: the Track record", scope: "house", effect: "read", guard: perm("weeks:read"), rpc: { name: "house_record" }, tables: ["weeks", "away_periods", "week_shares", "assignments", "crew_members"], screen: true }),
   house_stake: op({ about: "The house's money: every forfeit, payment and closed month", scope: "house", effect: "read", guard: perm("payments:read"), rpc: { name: "house_stake" }, tables: ["ledger_entries", "assignments", "month_closes"], screen: true }),
+  house_ledger: op({ about: "The house's ledger of points and money, worked out from what happened each time it's read: every line that moved someone's points or money (a week dealt, each John, a month's split, a payment), and each person's totals", scope: "house", effect: "read", guard: perm("payments:read"), rpc: { name: "house_ledger" } }),
   house_pocket: op({ about: "Pocket money earned and paid", scope: "house", effect: "read", guard: perm("pocket_money:read"), rpc: { name: "house_pocket" }, tables: ["pocket_earnings", "pocket_pays"] }),
 
   // --- A house: your own Johns ----------------------------------------------------------------

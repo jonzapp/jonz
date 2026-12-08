@@ -6,6 +6,7 @@ import { adminClient } from "@/tests/support/clients";
 import { expectOk } from "@/tests/support/expect";
 import { actorFor, addJohns, deal, makeHouse, someoneElse, thisWeek, weeksAgo, ZONE } from "@/tests/support/factories";
 import { fromNow, rightNow } from "@/tests/support/clock";
+import { expectLedgerAgrees } from "@/tests/support/ledger";
 
 /**
  * The clock, driven by hand. The engine takes `now` as an argument, so a
@@ -248,6 +249,7 @@ describe("closing the month", () => {
     expect(rows.filter((r) => r.user_id === a.user_id).reduce((s, r) => s + r.amount_minor, 0)).toBe(-300);
     const { data: closes } = await db.from("month_closes").select("month").eq("house_id", house.id);
     expect(closes!.map((c) => c.month)).toContain(month);
+    await expectLedgerAgrees(house.id);
   });
 
   it("shares forfeits only with people still in the house", async () => {
@@ -272,6 +274,8 @@ describe("closing the month", () => {
     // Cal still pays, but gets none of Ava's: it all goes to Ben.
     expect([shareOf(ava.userId), shareOf(ben.userId), shareOf(cal.userId)]).toEqual([150, 450, 0]);
     expect(rows.reduce((t, r) => t + r.amount_minor, 0)).toBe(0);
+    // The ledger still has Cal in the month, from when Cal left.
+    await expectLedgerAgrees(house.id);
   });
 
   it("survives two ticks racing each other", async () => {

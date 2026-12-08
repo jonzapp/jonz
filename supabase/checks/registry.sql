@@ -46,6 +46,7 @@ insert into callable values
   ('house_by_code'),
   ('house_group_balances'),
   ('house_history'),
+  ('house_ledger'),
   ('house_live_since'),
   ('house_month'),
   ('house_pocket'),
