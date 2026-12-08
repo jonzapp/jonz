@@ -302,8 +302,10 @@ export function creditedTo(a: PastJohn): string | null {
 
 /**
  * What's left of each share of a week once its excused Johns come out of it:
- * every share is multiplied by this (house_balances does the same). 1 when
- * nothing was excused.
+ * every share is multiplied by this. 1 when nothing was excused. The same as
+ * the ledger when everyone shares every John alike; the ledger gives a John
+ * let off back to its own sharers (house_ledger_points), which this can't
+ * know from a week's shares.
  */
 export function keptOfWeek(totalShares: number, excusedPoints: number): number {
   return totalShares > 0 ? Math.max(0, 1 - excusedPoints / totalShares) : 1;
