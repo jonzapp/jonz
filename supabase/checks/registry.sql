@@ -30,6 +30,7 @@ insert into callable values
   ('confirm_payment'),
   ('cover_john'),
   ('create_house'),
+  ('deal_why'),
   ('delete_ask_chat'),
   ('delete_group'),
   ('delete_kind'),

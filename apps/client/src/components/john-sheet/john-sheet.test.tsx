@@ -7,6 +7,7 @@ import { Pressable, ScrollView, Text } from 'react-native';
 import type { Housemate, HouseSnapshot } from '@/api/board';
 import { loadHouse } from '@/api/board';
 import { loadHistory, undoAction } from '@/api/history';
+import { loadDealWhy } from '@/api/record';
 import { castVote } from '@/api/disputes';
 import { changeCrew, claimJohn, claimRoom, coverJohn, holdCover, markDone, removeFlag, rollCall, spendImmunity, spendSwap, undoCover, undoDone } from '@/api/johns';
 import { pickPhoto } from '@/api/photos';
@@ -46,6 +47,7 @@ jest.mock('@/api/resets', () => ({ previewReset: jest.fn(), applyReset: jest.fn(
 jest.mock('@/api/supabase', () => ({ supabase: {} }));
 // What can still be undone: nothing, unless a test says so.
 jest.mock('@/api/history', () => ({ loadHistory: jest.fn(), undoAction: jest.fn() }));
+jest.mock('@/api/record', () => ({ loadDealWhy: jest.fn(() => Promise.resolve(null)) }));
 
 const HOUR = 3_600_000;
 
@@ -206,8 +208,17 @@ describe('Why?', () => {
   it('owns up to a John dealt before the deal kept its working, with nothing to fold open', async () => {
     await show();
     await openOn('Open a1');
-    expect(screen.getByTestId('why-answer')).toHaveTextContent(words('john.why.unknown'));
+    expect(await screen.findByTestId('why-answer')).toHaveTextContent(words('john.why.unknown'));
+    expect(loadDealWhy).toHaveBeenCalledWith('a1');
     expect(screen.queryByTestId('why-adds-up')).toBeNull();
+  });
+
+  it("reads how a John was dealt when what it came with didn't say (an earlier week's, from the Track record)", async () => {
+    (loadDealWhy as jest.Mock).mockResolvedValueOnce({ to: 'priya', by: 'only', weighed: [{ userId: 'priya', standing: 0 }], away: ['sam'] });
+    await show();
+    await openOn('Open a1');
+    await waitFor(() => expect(screen.getByTestId('why-answer')).not.toHaveTextContent(words('john.why.unknown')));
+    expect(screen.getByTestId('why-answer')).toHaveTextContent('You were the only one sharing it who’s home that day. Sam is away that day.');
   });
 
   it("says whose work a housemate's settled John counted as", async () => {

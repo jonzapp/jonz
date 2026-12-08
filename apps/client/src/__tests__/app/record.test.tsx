@@ -25,7 +25,7 @@ const words = wordsFor('en', 'housemates');
 
 jest.mock('@/api/board', () => ({ loadHouse: jest.fn() }));
 jest.mock('@/api/house', () => ({ catchUp: jest.fn() }));
-jest.mock('@/api/record', () => ({ loadRecord: jest.fn() }));
+jest.mock('@/api/record', () => ({ loadRecord: jest.fn(), loadDealWhy: jest.fn(() => Promise.resolve(null)) }));
 jest.mock('@/api/settings', () => ({ loadJohnList: jest.fn() }));
 jest.mock('@/api/johns', () => ({ ...jest.requireActual('@/api/johns'), claimRoom: jest.fn(() => Promise.resolve(6)) }));
 jest.mock('@/api/stake', () => ({ loadStake: jest.fn() }));

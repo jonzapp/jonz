@@ -7685,6 +7685,88 @@
       }
     },
     {
+      "name": "deal_why",
+      "about": "Why the deal gave one John to whom it did: who it weighed and where each stood, for a John from any week",
+      "scope": "house",
+      "effect": "read",
+      "guard": {
+        "by": "permission",
+        "permission": "weeks:read"
+      },
+      "entitlement": null,
+      "entitlementWhen": null,
+      "destructive": false,
+      "method": "GET",
+      "path": "/v1/assignments/{assignmentId}/why",
+      "pathKeys": [
+        "assignmentId"
+      ],
+      "rpc": {
+        "name": "deal_why",
+        "server": false,
+        "args": {
+          "assignmentId": "p_assignment"
+        }
+      },
+      "tables": [],
+      "page": null,
+      "input": {
+        "type": "object",
+        "properties": {
+          "assignmentId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "assignmentId"
+        ]
+      },
+      "output": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/__schema0"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "$defs": {
+          "__schema0": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/__schema0"
+                }
+              },
+              {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "$ref": "#/$defs/__schema0"
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
       "name": "cover_john",
       "about": "Do someone else's overdue John",
       "scope": "house",

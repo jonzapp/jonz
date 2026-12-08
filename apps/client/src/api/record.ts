@@ -1,4 +1,4 @@
-import type { RecordInput } from '@app/core';
+import { readDealt, type DealWhy, type RecordInput } from '@app/core';
 
 import { snakeKeys } from './base';
 import { callV1 } from './v1';
@@ -20,4 +20,13 @@ export async function loadRecord(houseId: string): Promise<RecordRows> {
     crew: record.crew.map((c) => snakeKeys(c) as NonNullable<RecordRows['crew']>[number]),
     away: record.away,
   };
+}
+
+/**
+ * Why the deal gave one John to whom it did (deal_why), for a John from an
+ * earlier week, whose record row doesn't carry it: null when the deal
+ * didn't say.
+ */
+export async function loadDealWhy(assignmentId: string): Promise<DealWhy | null> {
+  return readDealt(await callV1('deal_why', { assignmentId }));
 }

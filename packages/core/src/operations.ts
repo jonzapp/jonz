@@ -221,6 +221,7 @@ export const OPERATIONS = {
   claim_next_turn: op({ about: "Say you did a John nobody was dealt in a week: it counts as its next turn, or as done early", scope: "house", effect: "write", guard: perm("ticks:write_own"), rpc: { name: "claim_next_turn" }, entitlement: "photos", entitlementWhen: "photoPath" }),
   change_crew: op({ about: "Change who did a John while it's being checked: add yourself if you helped, take yourself off, or on your own tick add or take off who helped", scope: "house", effect: "write", guard: perm("ticks:write_own"), rpc: { name: "change_crew" }, server: true }),
   claim_room: op({ about: "Points you may still claim this week, before you're two even shares ahead of the people at home", scope: "house", effect: "read", guard: perm("weeks:read"), rpc: { name: "claim_room" } }),
+  deal_why: op({ about: "Why the deal gave one John to whom it did: who it weighed and where each stood, for a John from any week", scope: "house", effect: "read", guard: perm("weeks:read"), rpc: { name: "deal_why" } }),
   cover_john: op({ about: "Do someone else's overdue John", scope: "house", effect: "write", guard: perm("swaps:write_own"), rpc: { name: "cover_john" }, entitlement: "photos", entitlementWhen: "photoPath" }),
   hold_cover: op({ about: "Say you're on someone else's overdue John", scope: "house", effect: "write", guard: perm("swaps:write_own"), rpc: { name: "hold_cover" } }),
   undo_cover: op({ about: "Take back a cover", scope: "house", effect: "write", guard: perm("swaps:write_own"), rpc: { name: "undo_cover" } }),
