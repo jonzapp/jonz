@@ -4,7 +4,8 @@ import { johnSheetMode } from "./john-sheet";
 // Changing who did a John afterwards (docs/specs/claims.md, "Changing who
 // did it"): while it's being checked, whoever did it adds or takes off who
 // helped, a helper adds others or comes off, and anyone else says they
-// helped; an admin changes anyone's until the month's money is split. The
+// helped; an admin changes anyone's, any month (once its money is split,
+// the difference goes into that month, owed at once). The
 // database decides (change_crew, reset_crew); this says what the John
 // sheet's "Who did it?" list offers each of them.
 
@@ -46,7 +47,7 @@ export function crewEditOf(item: CrewItem, viewerId: string, places: readonly { 
   return places.some((p) => p.userId === viewerId) ? null : "join";
 }
 
-/** "Change who did it" for an admin: any John someone did, not while a question decides it. The database refuses once its month's money is split. */
+/** "Change who did it" for an admin: any John someone did, any month, not while a question decides it. */
 export function adminCrewEdits(item: CrewItem): boolean {
   return item.doneAt !== null && !item.absentAt && !item.dispute && item.outcome !== "excused";
 }

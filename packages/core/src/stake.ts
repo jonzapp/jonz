@@ -22,8 +22,10 @@ import type { HouseRules, Outcome } from "./domain";
  *   share       at month end, each person's cut of everyone else's forfeits,
  *               plus the whole of any forfeit for a John they covered
  *   payment     when a payee confirms money arrived: +payer, −payee
- *   correction  an admin's reset after a month was shared out: the
- *               difference, in the month that's open, summing to zero
+ *   correction  an admin's change to a John after its month was split:
+ *               the difference, in that month, so it's owed at once
+ *               (before 8 Dec 2026, in the month that was open), summing
+ *               to zero
  */
 
 export type LedgerKind = "forfeit" | "cap_refund" | "share" | "payment" | "correction";
@@ -294,7 +296,7 @@ export function buildStake(input: {
   const live = settleMonth(memberIds, stakeMinor, thisMonthForfeits, month);
   const raw = new Map<string, number>();
   for (const f of thisMonthForfeits) raw.set(f.userId, (raw.get(f.userId) ?? 0) + f.amount);
-  // An admin's corrections to months already shared out land in this one, as they stand.
+  // Corrections written in this month (a change to a split month made before 8 Dec 2026 landed in the open one), as they stand.
   const corrections = new Map<string, number>();
   for (const r of ledger) {
     if (r.month === month && r.kind === "correction") corrections.set(r.user_id, (corrections.get(r.user_id) ?? 0) + r.amount_minor);

@@ -399,6 +399,26 @@ describe("monthMoney", () => {
     ]);
   });
 
+  it("says each person's corrections to one John once, as they add up, and none that come to nothing", () => {
+    const bins = { name: "Bins out", outcome: null, due_at: "2026-11-01T09:00:00Z" };
+    const hob = { name: "Wipe the hob", outcome: null, due_at: "2026-11-03T09:00:00Z" };
+    const at = (day: number) => ({ created_at: `2026-12-0${day}T10:00:00Z` });
+    const changed = [
+      h(entry("tom", "correction", 100, "2026-11", { id: 1, ...at(2) }), bins),
+      h(entry("sam", "correction", -50, "2026-11", { id: 2, ...at(2) }), bins),
+      h(entry("megan", "correction", -50, "2026-11", { id: 3, ...at(2) }), bins),
+      h(entry("tom", "correction", -300, "2026-11", { id: 4, ...at(3) }), bins),
+      h(entry("sam", "correction", 300, "2026-11", { id: 5, ...at(3) }), bins),
+      h(entry("megan", "correction", 50, "2026-11", { id: 6, ...at(4) }), bins),
+      h(entry("tom", "correction", -150, "2026-11", { id: 7, ...at(1) }), hob),
+    ];
+    expect(monthMoney({ ...input, ledger: changed, me: "sam" }, "2026-11", words).others.map((l) => [l.title, l.meta, l.amount])).toEqual([
+      [words("house.stake.correctionOf", { john: "Bins out" }), "You, Thu 3 Dec", "+£2.50"],
+      [words("house.stake.correctionOf", { john: "Bins out" }), "Tom, Thu 3 Dec", "−£2"],
+      [words("house.stake.correctionOf", { john: "Wipe the hob" }), "Tom, Tue 1 Dec", "−£1.50"],
+    ]);
+  });
+
   it("names someone who left, and is empty for a month with nothing in it", () => {
     const gone = [
       h(entry("ben", "payment", 100, "2026-10", { counterparty_user_id: "tom" })),

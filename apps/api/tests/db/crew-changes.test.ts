@@ -13,8 +13,10 @@ import { fromNow, rightNow } from "@/tests/support/clock";
  * did it"; 20270131090000_crew_changes.sql): while it's being checked,
  * whoever did it adds or takes off who helped, a helper adds others or
  * comes off, and anyone else says they helped (change_crew); an admin
- * changes anyone's until its month's money is split (reset_house, kind
- * crew). When it was done never changes, and Undo puts the crew back.
+ * changes anyone's (reset_house, kind crew), even once its month's money
+ * is split, when the difference goes into that month
+ * (20270202090000_closed_months.sql). When it was done never changes, and
+ * Undo puts the crew back.
  */
 
 const HOUR = 3_600_000;
@@ -193,13 +195,47 @@ describe("an admin changing who did it", () => {
     expect((await credited(late.house.id)).get(late.third.userId)).toBe(4);
   });
 
-  it("is refused once its month's money is split, on an admin's own John, and to anyone but an admin", async () => {
+  it("is refused on an admin's own John, and to anyone but an admin", async () => {
     const { house, a, third } = await settledJohn();
     expect((await reset(actorFor(house, a.user_id), { houseId: house.id, kind: "crew", assignmentId: a.id, crew: [a.user_id, third.userId] })).status).toBe(403);
     expect((await reset(house.admin, { houseId: house.id, kind: "crew", assignmentId: a.id, crew: [a.user_id, house.admin.userId] })).status).toBe(403);
-    await db.from("month_closes").insert({ house_id: house.id, month: monthOf(new Date(a.due_at), ZONE) });
-    const refused = await reset(house.admin, { houseId: house.id, kind: "crew", assignmentId: a.id, crew: [a.user_id, third.userId] });
-    expect(refused.status).toBeGreaterThanOrEqual(400);
-    expect(refused.body.detail).toBe("month_shared");
+  });
+
+  it("changes one once its month's money is split: the difference goes into that month, and a second change counts from the first", async () => {
+    const { house, a, third } = await settledJohn(4);
+    const month = monthOf(new Date(a.due_at), ZONE);
+    const { data: rules } = await db.from("houses").select("late_forfeit_minor, missed_forfeit_minor").eq("id", house.id).single();
+    const [late, missed] = [rules!.late_forfeit_minor, rules!.missed_forfeit_minor];
+    expect(await money(a.id)).toEqual(new Map([[a.user_id, -late]]));
+    await db.from("month_closes").insert({ house_id: house.id, month });
+
+    // Someone else did it after it could be covered: a cover, its holder's miss paid to them.
+    const preview = await reset(house.admin, { houseId: house.id, kind: "crew", assignmentId: a.id, crew: [third.userId] });
+    expect(preview.body.preview!.correction).toBe(true);
+    expect((await reset(house.admin, { houseId: house.id, kind: "crew", assignmentId: a.id, crew: [third.userId], apply: true })).status).toBe(201);
+    expect(await reread("assignments", a.id)).toMatchObject({ covered_by: third.userId, outcome: "covered" });
+    const { data: rows } = await db.from("ledger_entries").select("month, kind, amount_minor").eq("assignment_id", a.id);
+    // Into the split month itself, so it's owed at once; what was split stays as it was.
+    expect(rows!.filter((r) => r.kind === "correction").every((r) => r.month === month)).toBe(true);
+    expect(rows!.filter((r) => r.kind === "forfeit").map((r) => r.amount_minor)).toEqual([-late]);
+    const after = await money(a.id);
+    expect(after.get(a.user_id)).toBe(-missed);
+    // The late forfeit back from the two others, half each, and the miss to whoever did it.
+    expect(after.get(third.userId)).toBe(missed - late / 2);
+    expect(after.get(house.admin.userId)).toBe(-late / 2);
+
+    // Back to its holder, late: the miss goes back to the coverer and the late forfeit is shared again.
+    await reset(house.admin, { houseId: house.id, kind: "crew", assignmentId: a.id, crew: [a.user_id], apply: true });
+    expect(await reread("assignments", a.id)).toMatchObject({ covered_by: null, outcome: "late" });
+    const again = await money(a.id);
+    expect([again.get(a.user_id), again.get(third.userId) ?? 0, again.get(house.admin.userId) ?? 0]).toEqual([-late, 0, 0]);
   });
 });
+
+/** What each person has paid or got for one John: its forfeit and every change since, summed. */
+async function money(assignmentId: string) {
+  const { data } = await db.from("ledger_entries").select("user_id, amount_minor").eq("assignment_id", assignmentId).in("kind", ["forfeit", "correction"]);
+  const out = new Map<string, number>();
+  for (const r of data ?? []) out.set(r.user_id, (out.get(r.user_id) ?? 0) + r.amount_minor);
+  return new Map([...out].filter(([, n]) => n !== 0));
+}

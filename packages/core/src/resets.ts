@@ -53,7 +53,7 @@ export const ResetPreview = z.object({
   past_due: z.number(),
   flags: z.number(),
   disputes: z.number(),
-  /** Some of the money is in a month already shared out: it goes in as a correction. */
+  /** Some of the money is in a month already split: the difference goes into that month as a correction, owed at once. */
   correction: z.boolean(),
   nothing: z.boolean(),
 });
@@ -145,7 +145,7 @@ const RESULT_WORDS: Record<string, string> = {
 };
 
 /** What the reset does to the Stake: money taken off people, money added, or no change. */
-function stakeLine(preview: ResetPreview, w: ResetWords, words: Words): ResetLine {
+function stakeLine(preview: ResetPreview, w: ResetWords & { monthName: string }, words: Words): ResetLine {
   const people = Object.values(preview.people);
   const back = people.reduce((n, t) => n + Math.max(t.forfeit ?? 0, 0), 0);
   const owed = people.reduce((n, t) => n + Math.max(-(t.forfeit ?? 0), 0), 0);
@@ -158,7 +158,7 @@ function stakeLine(preview: ResetPreview, w: ResetWords, words: Words): ResetLin
     value:
       money.length === 0
         ? words('house.resets.noChange')
-        : `${money.join(", ")}${preview.correction ? `, ${words('house.resets.asCorrection')}` : ""}`,
+        : `${money.join(", ")}${preview.correction ? `, ${words('house.resets.asCorrection', { month: w.monthName })}` : ""}`,
   };
 }
 
@@ -196,7 +196,7 @@ export function resetSheet(preview: ResetPreview, w: ResetWords, words: Words): 
     });
   }
   // Who did a John changes its points; its money only if someone isn't blamed now, and its mark not at all.
-  const stake = stakeLine(preview, w, words);
+  const stake = stakeLine(preview, { ...w, monthName }, words);
   if (w.kind !== "crew" || stake.value !== words('house.resets.noChange')) lines.push(stake);
   if (w.kind !== "crew") lines.push({ key: "track", label: words('house.resets.track'), value: trackLine(preview, w) });
   const cleared: string[] = [];
@@ -210,7 +210,10 @@ export function resetSheet(preview: ResetPreview, w: ResetWords, words: Words): 
     body,
     lines,
     told: told.length === 0 ? words('house.resets.toldNobody') : resetTold(told.sort(), words),
-    undo: words('house.resets.undo', { until: preview.month ? monthOnly(preview.month, words) : "this month" }),
+    // A month already split takes the change at once (Glyn, 8 Dec 2026), and Undo doesn't reach it.
+    undo: preview.correction && w.kind !== "letoff"
+      ? words('house.resets.undoSplit', { month: monthName })
+      : words('house.resets.undo', { until: preview.month ? monthOnly(preview.month, words) : "this month" }),
     confirm,
   };
 }
