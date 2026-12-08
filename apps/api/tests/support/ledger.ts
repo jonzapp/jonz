@@ -50,11 +50,13 @@ export async function missedFee(houseId: string, userId: string, fee: number, mo
   missed += 1;
   const day = `${month}-${String((missed % 27) + 1).padStart(2, "0")}`;
   const due = new Date(`${day}T12:00:00Z`);
-  const { data: house } = await db.from("houses").select("timezone").eq("id", houseId).single();
+  const { data: house } = await db.from("houses").select("timezone, kind, pocket_cap_minor").eq("id", houseId).single();
   const rules = {
     house_id: houseId,
     starts_at: new Date(due.getTime() - 1000).toISOString(),
     timezone: house!.timezone,
+    kind: house!.kind,
+    pocket_cap_minor: house!.pocket_cap_minor,
     stake_minor: 1_000_000,
     late_forfeit_minor: fee,
     missed_forfeit_minor: fee,
@@ -92,4 +94,11 @@ export async function weekGroupSharesOf(weekId: string): Promise<{ group_id: str
   const { data, error } = await db.rpc("house_week_group_shares", { p_house: week!.house_id });
   expect(error).toBeNull();
   return (data ?? []).filter((r) => r.week_id === weekId).map((r) => ({ group_id: r.group_id, user_id: r.user_id, share: Number(r.share) }));
+}
+
+/** What each kid has earned, John by John, as the ledger works it out (house_pocket_earnings). */
+export async function pocketEarningsOf(houseId: string): Promise<{ assignment_id: string; user_id: string; month: string; amount_minor: number }[]> {
+  const { data, error } = await adminClient().rpc("house_pocket_earnings", { p_house: houseId });
+  expect(error).toBeNull();
+  return data ?? [];
 }

@@ -36,10 +36,12 @@ time:
      month, admin changes, claims and undo stop writing forfeit, cap refund,
      share and correction rows; each John's fee is worked out from its
      result (`rule_fee`).
-   - 3c, pocket money worked out from the kids' done Johns.
+   - 3c, pocket money (`20270208090000_pocket_facts.sql`): each kid's
+     earnings worked out from their done Johns (`house_pocket_earnings`),
+     by the house's kind and cap and who was a parent when each settled.
 4. **Old rows dropped**, a month later, with a copy kept: week shares, the
-   forfeit, cap refund, share and correction rows, pocket earnings, and
-   what an engine from before still sends (`deal_week`'s `p_shares`,
+   forfeit, cap refund, share and correction rows, pocket earnings
+   (`pocket_earnings`), and what an engine from before still sends (`deal_week`'s `p_shares`,
    `admin_reset`'s `p_forfeits`, `close_month`'s `p_entries`).
 
 ## Inputs and outputs
@@ -211,6 +213,33 @@ still sends forfeits to `settle_assignments`, a month's entries to
 from before writes rows nobody reads. The rows already written stay until
 part 4.
 
+### Pocket money worked out (part 3c)
+
+In a family, each John a kid did that pays something earns it once it
+settles done, up to the family's cap a month, in the month it was due.
+Until now a trigger wrote each earning (`pocket_earnings`) as the John
+settled, by the house and the kid's role that day. Now
+`house_pocket_earnings(house)` works them out on every read from the facts:
+
+- each John settled done and what it pays (`assignments.pay_minor`), and
+  whoever did it (`covered_by`, else its holder);
+- the house's kind and cap when it settled: `house_rule_changes` now keeps
+  `kind` and `pocket_cap_minor` beside the money rules;
+- whether they were a parent then: `member_roles` (new, server only) keeps
+  each person's role from each moment it changed, also after they leave;
+  `role_at(house, person, moment)` reads it.
+
+The cap fills in the order Johns settled. `house_pocket` and Paid
+(`pay_pocket_money`) read it; payments (`pocket_pays`) stay as they are.
+
+Two things change, both towards what happened: a John that stops counting
+(an Undo, an admin's change) frees its part of the cap for later Johns that
+month (before, they stayed short), and a John's pay changed after it settled
+counts as changed. No family house had earned anything on the live database
+(8 December 2026), so nobody's pocket money changes. Kind, cap and roles
+before this part are kept from what they were then: a house's kind and cap
+as they are now, and roles from the role changes the house kept.
+
 ### The side-by-side check (parts 1 to 3a)
 
 Until part 3b, `ledger_check(house, day)` (server only) listed where the
@@ -233,8 +262,9 @@ Stake's rows against core's own working (`settleMonth`) from the facts.
   only in months split while they lived here.
 - A week dealt before part 3 keeps its stored share as its dealt line; it
   can't be split back into its Johns exactly.
-- Group pools (`house_group_balances`) read the sums from part 3a; pocket
-  money is worked out as today until part 3c.
+- Group pools (`house_group_balances`) read the sums from part 3a.
+- A kid made a parent keeps what they earned as a kid; a family turned
+  housemates keeps its months as they were.
 
 ## Platforms
 
@@ -247,8 +277,8 @@ what the app's screens read from, not how they look (above).
       the made-up houses; the live check run read only after merging.
 - [x] Part 2: every reader on the ledger, screens unchanged; pictures in
       the PR.
-- [ ] Part 3: only facts written.
+- [x] Part 3: only facts written.
   - [x] 3a: `john_sharers`; week shares no longer written or patched.
   - [x] 3b: money rows no longer written (but payments).
-  - [ ] 3c: pocket money worked out.
+  - [x] 3c: pocket money worked out.
 - [ ] Part 4: old rows dropped, a copy kept.
