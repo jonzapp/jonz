@@ -7,7 +7,7 @@ import { addJohns, deal, makeHouse, thisWeek, ZONE } from "@/tests/support/facto
 import { fromNow, rightNow } from "@/tests/support/clock";
 import { remindMovers } from "@/lib/engine/remind";
 import { pushIn, type PushMessage, type SaidPush } from "@/lib/engine/shared";
-import { weekSharesOf } from "@/tests/support/ledger";
+import { missedFee, stillOwedOf, weekSharesOf } from "@/tests/support/ledger";
 
 /**
  * Bring Jonz to your next house (docs/specs/moving-on.md): the moving-out
@@ -103,6 +103,54 @@ describe("leaving", () => {
     const house = await makeHouse(["Ava", "Ben"]);
     expectOk(await house.admin.db.rpc("hand_over", { p_house: house.id, p_to: house.members[0].userId }));
     expect(await movesOf(house.admin.userId)).toHaveLength(1);
+  });
+
+  it("waits for you to settle up first, when you owe money from a month already split", async () => {
+    const house = await makeHouse(["Ava", "Ben"]);
+    const [ava, ben] = house.everyone;
+    await missedFee(house.id, ben.userId, 300, "2026-09", true);
+    const owed = -(await stillOwedOf(house.id)).get(ben.userId)!;
+    expect(owed).toBeGreaterThan(0);
+
+    expectRule(await ben.db.rpc("remove_member", { p_house: house.id, p_user: ben.userId }), "settle_first");
+    expect(await movesOf(ben.userId)).toHaveLength(0);
+    // Paid part of it: still waits.
+    expectOk(await ava.db.rpc("confirm_payment", { p_house: house.id, p_from: ben.userId, p_amount: owed - 1 }));
+    expectRule(await ben.db.rpc("remove_member", { p_house: house.id, p_user: ben.userId }), "settle_first");
+    expectOk(await ava.db.rpc("confirm_payment", { p_house: house.id, p_from: ben.userId, p_amount: 1 }));
+    expectOk(await ben.db.rpc("remove_member", { p_house: house.id, p_user: ben.userId }));
+    expect(await movesOf(ben.userId)).toHaveLength(1);
+  });
+
+  it("handing over waits too, and hands nothing over until you can go", async () => {
+    const house = await makeHouse(["Ava", "Ben"]);
+    const [ava, ben] = house.everyone;
+    await missedFee(house.id, ava.userId, 300, "2026-09", true);
+    expectRule(await ava.db.rpc("hand_over", { p_house: house.id, p_to: ben.userId }), "settle_first");
+    const { data: roles } = await db.from("members").select("user_id, role").eq("house_id", house.id).order("joined_at");
+    expect(roles).toEqual([{ user_id: ava.userId, role: "admin" }, { user_id: ben.userId, role: "member" }]);
+  });
+
+  it("is no bar to someone owed, to this month's fees not split yet, to an admin removing someone, or to the moving-out day", async () => {
+    const house = await makeHouse(["Ava", "Ben", "Cal", "Dee", "Eve"]);
+    const [, ben, cal, dee, eve] = house.everyone;
+    // Ben missed one in a split month, so the others are owed: they can go.
+    await missedFee(house.id, ben.userId, 400, "2026-09", true);
+    expect((await stillOwedOf(house.id)).get(cal.userId)).toBeGreaterThan(0);
+    expectOk(await cal.db.rpc("remove_member", { p_house: house.id, p_user: cal.userId }));
+    // Dee missed one this month, not split yet: nobody owes it yet.
+    await missedFee(house.id, dee.userId, 300, "2099-01", false);
+    expectOk(await dee.db.rpc("remove_member", { p_house: house.id, p_user: dee.userId }));
+    // An admin can still take out someone who owes; what they owe stays to settle up.
+    await missedFee(house.id, eve.userId, 300, "2026-10", true);
+    expectOk(await house.admin.db.rpc("remove_member", { p_house: house.id, p_user: eve.userId }));
+    expect((await stillOwedOf(house.id)).get(eve.userId)).toBeLessThan(0);
+    // And the moving-out day comes whatever they owe.
+    await db.from("members").update({ moving_out_on: "2026-09-01" }).eq("user_id", ben.userId);
+    const { data: moved, error } = await db.rpc("move_out_due", { p_house: house.id, p_at: rightNow().toISOString() });
+    expect(error).toBeNull();
+    expect(moved).toBe(1);
+    expect((await stillOwedOf(house.id)).get(ben.userId)).toBeLessThan(0);
   });
 
   it("someone an admin removes has no move, unless they'd said they were moving out", async () => {

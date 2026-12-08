@@ -6,6 +6,7 @@ import {
   houseSetupValues,
   leaveBar,
   leaveCost,
+  leaveWait,
   struckAt,
   topReaction,
   wallAge,
@@ -703,6 +704,31 @@ describe("leaveCost", () => {
     expect(leaveCost({ ...base, share: 0, transfers: [{ from: "gone", to: "sam", amount: 100 }] }, words)).toBe(
       "Someone who left still owes you £1.",
     );
+  });
+});
+
+describe("leaveWait", () => {
+  const base = { me: "sam", transfers: [], members: MEMBERS, currency: "GBP" as const };
+
+  it("waits while you owe anyone, as the database does (settle_first), and says what", () => {
+    expect(leaveWait({ ...base, transfers: [{ from: "sam", to: "priya", amount: 200 }] }, words)).toBe(
+      "You still owe Priya £2. Settle up on House first. Once it’s marked paid, you can leave.",
+    );
+    expect(
+      leaveWait({
+        ...base,
+        transfers: [
+          { from: "sam", to: "priya", amount: 200 },
+          { from: "tom", to: "sam", amount: 134 },
+          { from: "sam", to: "gone", amount: 50 },
+        ],
+      }, words),
+    ).toBe("You still owe Priya £2, and you still owe someone who left £0.50. Settle up on House first. Once it’s marked paid, you can leave.");
+  });
+
+  it("doesn't wait on money owed to you, or between two others", () => {
+    expect(leaveWait(base, words)).toBeNull();
+    expect(leaveWait({ ...base, transfers: [{ from: "tom", to: "sam", amount: 134 }, { from: "tom", to: "priya", amount: 100 }] }, words)).toBeNull();
   });
 });
 

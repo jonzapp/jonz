@@ -434,10 +434,37 @@ export function leaveCost(input: {
   for (const t of input.transfers) {
     if (t.to === me && t.from !== me) clauses.push(words('house.lower.owesYou', { who: named(t.from, me, members, words).subject, amount: money(t.amount) }));
   }
-  for (const t of input.transfers) {
-    if (t.from === me && t.to !== me) clauses.push(words('house.lower.youOwe', { whom: named(t.to, me, members, words).object, amount: money(t.amount) }));
-  }
+  clauses.push(...youOwe(input, words));
   if (clauses.length === 0) return words('house.lower.costsNothing');
-  const list = clauses.length < 2 ? clauses.join("") : words('house.lower.listAnd', { rest: clauses.slice(0, -1).join(", "), last: clauses[clauses.length - 1] });
-  return `${upperFirst(list)}.`;
+  return `${upperFirst(listAnd(clauses, words))}.`;
+}
+
+/**
+ * Why you can't leave yet, or null: you still owe money from a month already
+ * split, and leaving waits until it's marked paid (the database refuses it,
+ * settle_first). Money owed to you doesn't hold you back, and this month's
+ * forfeits aren't owed by anyone until the month is split. "You still owe
+ * Priya £2. Settle up on House first. Once it’s marked paid, you can leave."
+ */
+export function leaveWait(input: {
+  me: string;
+  transfers: readonly Transfer[];
+  members: readonly WallPerson[];
+  currency: Currency;
+}, words: Words): string | null {
+  const owing = youOwe(input, words);
+  if (owing.length === 0) return null;
+  return `${upperFirst(listAnd(owing, words))}. ${words('house.lower.settleFirst')}`;
+}
+
+/** "you still owe Priya £2", for each settle-up still open from you. */
+function youOwe(input: { me: string; transfers: readonly Transfer[]; members: readonly WallPerson[]; currency: Currency }, words: Words): string[] {
+  const { me, members } = input;
+  return input.transfers
+    .filter((t) => t.from === me && t.to !== me)
+    .map((t) => words('house.lower.youOwe', { whom: named(t.to, me, members, words).object, amount: formatMoney(t.amount, input.currency, words) }));
+}
+
+function listAnd(clauses: string[], words: Words): string {
+  return clauses.length < 2 ? clauses.join("") : words('house.lower.listAnd', { rest: clauses.slice(0, -1).join(", "), last: clauses[clauses.length - 1] });
 }

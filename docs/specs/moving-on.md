@@ -14,6 +14,15 @@ people who move out to start Jonz again in their new place.
   Today says "You move out on Tue 30 Jun ›", and from the day itself "Moving
   day. Leave Flat 3 from House when you're ready ›", to the foot of House.
   Leaving stays where it was, with its cost and its hand-over.
+- **Settle up before you leave.** Someone who still owes money from
+  forfeits already split can't leave, or hand over and leave, until it's
+  marked paid: Leave's sheet says what they owe and "Settle up on House
+  first. Once it's marked paid, you can leave.", with only Cancel under it,
+  and the database refuses it too (`settle_first`). Money owed to them
+  doesn't hold them back, and this month's forfeits aren't owed by anyone
+  until the month is split. An admin removing someone, the moving-out day
+  and deleting an account still go ahead whatever is owed; that money stays
+  to settle up with someone who moved out (docs/specs/one-ledger.md).
 - **The day after, the clock moves them out.** Someone still in the house
   the day after their date leaves as if they had pressed Leave themselves:
   the same Wall post, the same move, the same Moving on screen when they

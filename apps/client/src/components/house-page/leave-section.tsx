@@ -1,4 +1,4 @@
-import { dateRange, DELETION_DAYS, firstName, leaveBar, leaveCost, roleCopy } from '@app/core';
+import { dateRange, DELETION_DAYS, firstName, leaveBar, leaveCost, leaveWait, roleCopy } from '@app/core';
 import { useQueryClient } from '@tanstack/react-query';
 import { DoorOpenIcon, RefreshCwIcon, Trash2Icon, TruckIcon } from 'lucide-react-native';
 import { useState } from 'react';
@@ -39,41 +39,23 @@ import { useWords } from '@/hooks/use-words';
  * asks again the next time the sheet opens. The only admin of a house with
  * others in it picks who looks after it, and leaves by handing over
  * ("Make Sam admin and leave"), one step; the last one out is told the
- * house will be empty.
+ * house will be empty. Someone who still owes money from forfeits already
+ * split can't leave yet (the database refuses it, settle_first): the sheet
+ * says what they owe and to settle up first, with only Cancel under it.
  */
 export function LeaveSection({ houseId, userId, view }: { houseId: string; userId: string; view: HouseView }) {
   const words = useWords();
   const client = useQueryClient();
   const { refresh } = useMembership();
-  const stake = useStake(houseId, view.snapshot);
   const [asking, setAsking] = useState(false);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const [heir, setHeir] = useState<string | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [typed, setTyped] = useState('');
-  const { house, members, rules } = view.snapshot;
+  const { house, members } = view.snapshot;
   const movingOn = members.find((m) => m.userId === userId)?.movingOutOn ?? null;
-
-  // A read that failed, and isn't being tried again right now.
-  const unread = stake.isError && !stake.isFetching;
-  let cost: string = words('house.lower.costReading');
-  if (stake.data) {
-    cost = leaveCost({
-      me: userId,
-      month: stake.data.month,
-      share: stake.data.projection.find((p) => p.userId === userId)?.received ?? 0,
-      transfers: stake.data.transfers,
-      members,
-      currency: rules.currency,
-    }, words);
-  } else if (unread) {
-    cost = words('house.lower.costUnread');
-  }
-  const bar = leaveBar(userId, members);
-  const roles = roleCopy(useWords(house.kind));
-  const body = bar === 'last-admin' ? `${cost} ${roles.lastAdmin}` : bar === 'last-one' ? `${cost} ${words('house.lower.lastOne')}` : cost;
-  const heirName = heir ? firstName(members.find((m) => m.userId === heir)?.name ?? '') : null;
+  const { stake, unread, wait, bar, body, confirmLabel } = useLeaveAsk({ houseId, userId, view, heir });
 
   async function leave() {
     setBusy(true);
@@ -139,7 +121,7 @@ export function LeaveSection({ houseId, userId, view }: { houseId: string; userI
         visible={asking}
         title={words('house.lower.leaveAsk', { house: house.name })}
         body={body}
-        confirmLabel={bar === 'last-admin' ? (heirName ? roles.handOver(heirName) : null) : words('house.lower.leaveConfirm')}
+        confirmLabel={confirmLabel}
         icon={DoorOpenIcon}
         ready={namesHouse(typed, house.name)}
         busy={busy}
@@ -149,7 +131,7 @@ export function LeaveSection({ houseId, userId, view }: { houseId: string; userI
         onClose={() => setAsking(false)}
         testID="leave-sheet"
       >
-        {bar === 'last-admin' ? (
+        {bar === 'last-admin' && !wait ? (
           <Group testID="hand-over">
             {members
               .filter((m) => m.userId !== userId)
@@ -166,15 +148,17 @@ export function LeaveSection({ houseId, userId, view }: { houseId: string; userI
               ))}
           </Group>
         ) : null}
-        <Field
-          label={words('house.lower.leaveTypeName')}
-          value={typed}
-          onChangeText={setTyped}
-          placeholder={house.name}
-          autoCapitalize="none"
-          autoCorrect={false}
-          testID="leave-name"
-        />
+        {wait ? null : (
+          <Field
+            label={words('house.lower.leaveTypeName')}
+            value={typed}
+            onChangeText={setTyped}
+            placeholder={house.name}
+            autoCapitalize="none"
+            autoCorrect={false}
+            testID="leave-name"
+          />
+        )}
         {unread ? (
           <TextButton
             label={words('common.shell.retry')}
@@ -190,6 +174,39 @@ export function LeaveSection({ houseId, userId, view }: { houseId: string; userI
       </Sheet>
     </View>
   );
+}
+
+/**
+ * The leave sheet's words, from the Stake once it's read: what leaving
+ * costs, or what you owe and to settle up first (`wait`), and its move
+ * (null while it waits, or until the only admin picks who looks after it).
+ */
+function useLeaveAsk({ houseId, userId, view, heir }: { houseId: string; userId: string; view: HouseView; heir: string | null }) {
+  const words = useWords();
+  const stake = useStake(houseId, view.snapshot);
+  const { house, members, rules } = view.snapshot;
+  // A read that failed, and isn't being tried again right now.
+  const unread = stake.isError && !stake.isFetching;
+  let cost: string = words('house.lower.costReading');
+  if (stake.data) {
+    cost = leaveCost({
+      me: userId,
+      month: stake.data.month,
+      share: stake.data.projection.find((p) => p.userId === userId)?.received ?? 0,
+      transfers: stake.data.transfers,
+      members,
+      currency: rules.currency,
+    }, words);
+  } else if (unread) {
+    cost = words('house.lower.costUnread');
+  }
+  const heirName = heir ? firstName(members.find((m) => m.userId === heir)?.name ?? '') : null;
+  const wait = stake.data ? leaveWait({ me: userId, transfers: stake.data.transfers, members, currency: rules.currency }, words) : null;
+  const bar = leaveBar(userId, members);
+  const roles = roleCopy(useWords(house.kind));
+  const body = wait ?? (bar === 'last-admin' ? `${cost} ${roles.lastAdmin}` : bar === 'last-one' ? `${cost} ${words('house.lower.lastOne')}` : cost);
+  const move = bar === 'last-admin' ? (heirName ? roles.handOver(heirName) : null) : words('house.lower.leaveConfirm');
+  return { stake, unread, wait, bar, body, confirmLabel: wait ? null : move };
 }
 
 const styles = StyleSheet.create({

@@ -297,6 +297,10 @@ and it can be marked from this side (`20270210090000_pay_with_leavers.sql`):
   Undo works as for any payment.
 - Between two people living here only the one paid marks it, as before.
   Never more than either is owed.
+- Leaving yourself waits until what you owe is marked paid
+  (`20270211090000_settle_before_leaving.sql`, `settle_first`); an admin's
+  Remove, the moving-out day and deleting an account don't, so the rest of
+  this still matters (docs/specs/moving-on.md).
 
 ## Edge cases
 

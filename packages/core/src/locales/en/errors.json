@@ -42,6 +42,7 @@
   "errors.cover_held_once": "You’ve already said you’re on it.",
   "errors.more_than_owed": "That’s more than is owed.",
   "errors.bad_payment": "That payment doesn’t add up.",
+  "errors.settle_first": "Settle up first. You still owe money from forfeits already split. Once it’s marked paid, you can leave.",
   "errors.no_johns": "Add at least one John first.",
   "errors.week_started": "Someone’s already ticked or flagged a John this week, so it can’t be re-dealt.",
   "errors.not_in_house": "That isn’t in your house.",

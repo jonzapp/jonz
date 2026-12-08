@@ -129,8 +129,8 @@ it('says nothing about money until the Stake is read', async () => {
   const sheet = await ask();
   expect(sheet.getByText(words('house.lower.costReading'))).toBeOnTheScreen();
   expect(sheet.queryByText(words('house.lower.costsNothing'))).toBeNull();
-  answer(stake(0, [{ from: 'priya', to: 'sam', amount: 120 }]));
-  expect(await sheet.findByText('You still owe Sam £1.20.')).toBeOnTheScreen();
+  answer(stake(0, [{ from: 'sam', to: 'priya', amount: 120 }]));
+  expect(await sheet.findByText('Sam still owes you £1.20.')).toBeOnTheScreen();
 });
 
 it("says when it can't read what leaving costs, and reads the Stake again when asked again", async () => {
@@ -164,9 +164,36 @@ it("reads the Stake again from the sheet, when it couldn't", async () => {
   // While it reads, the sheet says so, and there's nothing to press again.
   expect(await sheet.findByText(words('house.lower.costReading'))).toBeOnTheScreen();
   expect(sheet.queryByTestId('leave-retry')).toBeNull();
-  answer(stake(0, [{ from: 'priya', to: 'sam', amount: 120 }]));
-  expect(await sheet.findByText('You still owe Sam £1.20.')).toBeOnTheScreen();
+  answer(stake(0, [{ from: 'sam', to: 'priya', amount: 120 }]));
+  expect(await sheet.findByText('Sam still owes you £1.20.')).toBeOnTheScreen();
   expect(sheet.queryByTestId('leave-retry')).toBeNull();
+});
+
+const settleFirst = `You still owe Sam £1.20. ${words('house.lower.settleFirst')}`;
+
+it('waits while you still owe from forfeits already split: says what and to settle up first, with only Cancel', async () => {
+  (loadStake as jest.Mock).mockResolvedValue(stake(333, [{ from: 'priya', to: 'sam', amount: 120 }]));
+  await open();
+  await waitFor(() => expect(loadStake).toHaveBeenCalled());
+  const sheet = await ask({ type: false });
+  expect(await sheet.findByText(settleFirst)).toBeOnTheScreen();
+  expect(sheet.queryByTestId('leave-name')).toBeNull();
+  expect(sheet.queryByTestId('confirm')).toBeNull();
+  await fireEvent.press(sheet.getByTestId('cancel'));
+  await waitFor(() => expect(screen.queryByTestId('leave-sheet')).toBeNull());
+  expect(removeMember).not.toHaveBeenCalled();
+});
+
+it('waits the same for the only admin, with nobody to pick yet', async () => {
+  (loadHouse as jest.Mock).mockResolvedValue(snapshot());
+  (loadStake as jest.Mock).mockResolvedValue(stake(0, [{ from: 'priya', to: 'sam', amount: 120 }]));
+  await open();
+  await waitFor(() => expect(loadStake).toHaveBeenCalled());
+  const sheet = await ask({ type: false });
+  expect(await sheet.findByText(settleFirst)).toBeOnTheScreen();
+  expect(sheet.queryByTestId('hand-over')).toBeNull();
+  expect(sheet.queryByTestId('confirm')).toBeNull();
+  expect(handOver).not.toHaveBeenCalled();
 });
 
 it('leaves once you confirm, and lets the guard move you on', async () => {
