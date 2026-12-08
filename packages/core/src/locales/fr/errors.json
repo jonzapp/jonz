@@ -42,6 +42,7 @@
   "errors.cover_held_once": "Tu as déjà dit que tu t’en occupes.",
   "errors.more_than_owed": "C’est plus que ce qui est dû.",
   "errors.bad_payment": "Ce paiement ne tient pas debout.",
+  "errors.settle_first": "Fais d’abord les comptes. Tu dois encore de l’argent de pénalités déjà réparties. Une fois que c’est marqué payé, tu peux partir.",
   "errors.no_johns": "Ajoute d’abord au moins un John.",
   "errors.week_started": "Quelqu’un a déjà coché ou signalé un John cette semaine, donc elle ne peut pas être redistribuée.",
   "errors.not_in_house": "Ça ne fait pas partie de ta maison.",

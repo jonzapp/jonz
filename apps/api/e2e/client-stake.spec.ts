@@ -8,7 +8,7 @@ const words = wordsFor("en", "housemates");
 
 // The Stake in the Expo app's web build: a closed month's money on the
 // Track record's Month, what it left owing on House, and the person paid
-// marking it received there.
+// marking it received there; and leaving waiting until it is.
 test.use({ baseURL: CLIENT_URL });
 
 const made: string[] = [];
@@ -159,4 +159,35 @@ test("money with someone who moved out is marked by whoever is still here, as Sp
   await expect(mine).toContainText(words("house.page.goneMarkPaid"));
   await mine.getByRole("button", { name: words("house.page.markPaidTo", { name: them, amount: four }) }).click();
   await expect(mine).toHaveCount(0);
+});
+
+test("leaving waits until what you owe is marked paid", async ({ browser }) => {
+  const four = formatMoney(400, "GBP", words);
+  const { avaContext, benContext, ben, houseId } = await avaAndBen(browser, "Flat 53");
+
+  // Ben missed last month's John, so he owes Ava £4: Leave says to settle up
+  // first, with nothing to press but Cancel.
+  await missedLastMonth(houseId, ben);
+  const benPage = await benContext.newPage();
+  await benPage.goto("/you");
+  await benPage.getByTestId("you-screen").getByTestId("leave").click();
+  const sheet = benPage.getByTestId("leave-sheet");
+  await expect(sheet).toContainText(`You still owe Ava ${four}. ${words("house.lower.settleFirst")}`);
+  await expect(sheet.getByTestId("confirm")).toHaveCount(0);
+  await expect(sheet.getByTestId("leave-name")).toHaveCount(0);
+  await sheet.getByTestId("cancel").click();
+  await expect(sheet).toHaveCount(0);
+
+  // Ava marks it received on House; then Ben can go.
+  const avaPage = await avaContext.newPage();
+  await avaPage.goto("/house");
+  const due = avaPage.getByTestId("house-screen").getByTestId("settle-up").getByTestId("transfer");
+  await due.getByRole("button", { name: words("house.page.markReceivedFrom", { name: "Ben", amount: four }) }).click();
+  await expect(due).toHaveCount(0);
+  await benPage.goto("/you");
+  await benPage.getByTestId("you-screen").getByTestId("leave").click();
+  await expect(sheet).toContainText(words("house.lower.costsNothing"));
+  await sheet.getByTestId("leave-name").fill("Flat 53");
+  await sheet.getByTestId("confirm").click();
+  await expect(benPage).toHaveURL(/\/welcome$/);
 });

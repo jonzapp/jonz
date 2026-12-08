@@ -50,6 +50,7 @@ const CODES = [
   "cover_held_once",
   "more_than_owed",
   "bad_payment",
+  "settle_first",
   "no_johns",
   "week_started",
   "not_in_house",

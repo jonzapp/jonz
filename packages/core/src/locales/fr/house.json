@@ -381,6 +381,7 @@
   "house.lower.loseShare": "tu perdras les {amount} qui te reviennent des pénalités de ce mois",
   "house.lower.owesYou": "{who} te doit encore {amount}",
   "house.lower.youOwe": "tu dois encore {amount} à {whom}",
+  "house.lower.settleFirst": "Fais d’abord les comptes sur Maison. Une fois que c’est marqué payé, tu peux partir.",
   "house.lower.costsNothing": "Tu es quitte avec tout le monde, donc ça ne te coûte rien.",
   "house.lower.lastOne": "Il ne restera personne, et l’invitation de la maison ne marchera plus.",
   "house.lower.costReading": "Calcul de ce que te coûte ton départ…",
