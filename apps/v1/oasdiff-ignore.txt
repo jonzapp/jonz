@@ -125,3 +125,6 @@ POST /v1/houses/{houseId}/ask added the new `crew` enum value to the `resets/ite
 POST /v1/houses/{houseId}/ask added the new 'crew' enum value to the 'resets/items/oneOf[subschema #1]/preview/kind' response property for the response status '201'
 POST /v1/houses/{houseId}/resets added the new `crew` enum value to the `preview/kind` response property for the response status `201`
 POST /v1/houses/{houseId}/resets added the new 'crew' enum value to the 'preview/kind' response property for the response status '201'
+# 2026-12-08, standing rule (Glyn, 2026-11-11): Ask Jonz's house moves can add the times an on-call John was done that nobody marked.
+POST /v1/houses/{houseId}/ask added the new `add_on_call_times` enum value to the `moves/items/oneOf[subschema #3]/operation` response property for the response status `201`
+POST /v1/houses/{houseId}/ask added the new 'add_on_call_times' enum value to the 'moves/items/oneOf[subschema #3]/operation' response property for the response status '201'

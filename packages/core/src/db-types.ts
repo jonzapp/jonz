@@ -2804,6 +2804,10 @@ export type Database = {
         Args: { p_parent: string; p_kid: string; p_born: number }
         Returns: string
       }
+      add_on_call_times: {
+        Args: { p_count: number; p_john: string; p_week: string }
+        Returns: string[]
+      }
       promotion_opened: {
         Args: { p_email: string; p_id: string }
         Returns: undefined

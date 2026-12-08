@@ -83,6 +83,7 @@ const CODES = [
   "already_undone",
   "not_on_call",
   "not_dealt",
+  "bad_count",
   "nobody_home",
   "just_done",
   "not_a_flag",

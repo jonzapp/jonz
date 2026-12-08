@@ -8,6 +8,7 @@ insert into callable values
   ('account_deletion_status'),
   ('add_john'),
   ('add_johns'),
+  ('add_on_call_times'),
   ('add_push_device'),
   ('answer_api_approval'),
   ('answer_dispute'),

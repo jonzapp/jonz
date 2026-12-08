@@ -3,7 +3,7 @@ import type { z } from 'zod';
 
 import { addKid } from './kids';
 import { castVote, answerTick, raiseDispute } from './disputes';
-import { raiseFlag } from './flags';
+import { addOnCallTimes, raiseFlag } from './flags';
 import { undoAction } from './history';
 import {
   answerSwap,
@@ -73,6 +73,7 @@ const CARD_OPERATIONS: { [N in AskCardOperation]: (input: Input<N>, ctx: Operati
   hold_cover: (i) => holdCover(i.assignmentId),
   undo_cover: (i) => undoCover(i.assignmentId),
   raise_flag: (i) => raiseFlag(i.johnId),
+  add_on_call_times: (i) => addOnCallTimes(i.johnId, i.weekId, i.count),
   raise_dispute: (i) => raiseDispute(i.assignmentId, i.reason),
   cast_vote: (i) => castVote(i.disputeId, i.upholds),
   confirm_payment: (i) => confirmPayment(i.houseId, i.fromId, i.amount, i.via === 'splitwise' ? 'splitwise' : undefined),

@@ -75,6 +75,16 @@ export interface RecordJohn {
   group_name?: string | null;
   /** An admin changed its result (a reset): its bar is drawn paler. */
   changed_by?: string | null;
+  /** When an on-call John was flagged: set on every one of its turns, when read. */
+  flagged_at?: string | null;
+}
+
+/** Who was on call for an on-call John in a week: `on_call_picks`, with the John's name. */
+export interface RecordOnCall {
+  week_id: string;
+  john_id: string;
+  user_id: string;
+  name: string;
 }
 
 /** Who did a John by roll call: `crew` rows, when read. */
@@ -92,6 +102,8 @@ export interface RecordInput {
   johns: readonly RecordJohn[];
   /** Roll calls; absent when not read. */
   crew?: readonly RecordCrew[];
+  /** Who was on call for each on-call John each week (record-on-call.ts); absent when not read. */
+  onCall?: readonly RecordOnCall[];
   away: readonly AwayPeriod[];
   memberIds: readonly string[];
   now: Date;

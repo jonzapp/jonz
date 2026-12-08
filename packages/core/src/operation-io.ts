@@ -598,9 +598,11 @@ export const OPERATION_IO = {
           absentAt: true,
         })
         // What claims added (claims.md): left out by an answer from before them, as the app and the API deploy apart.
-        .extend(T.assignments.pick({ claimed: true, doneEarly: true, photoPath: true, johnId: true, groupName: true }).partial().shape),
+        .extend(T.assignments.pick({ claimed: true, doneEarly: true, photoPath: true, johnId: true, groupName: true, flaggedAt: true }).partial().shape),
       ),
       crew: z.array(T.crew_members.pick({ jobId: true, assignmentId: true, userId: true, isHelper: true, points: true })),
+      // Who was on call for each on-call John each week (8 Dec 2026): left out by an answer from before it.
+      onCall: z.array(T.on_call_picks.pick({ weekId: true, johnId: true, userId: true }).extend({ name: text })).optional(),
     }),
     "GET /v1/houses/{houseId}/record",
   ),
@@ -653,6 +655,7 @@ export const OPERATION_IO = {
   // A house: anyone in it
   claim_john: io(z.object({ assignmentId: id, crew: z.array(id).min(1).max(20).optional(), photoPath: text.optional() }), count, "POST /v1/assignments/{assignmentId}/claim"),
   claim_next_turn: io(z.object({ johnId: id, weekId: id, crew: z.array(id).min(1).max(20).optional(), photoPath: text.optional() }), id, "POST /v1/johns/{johnId}/next-turn"),
+  add_on_call_times: io(z.object({ johnId: id, weekId: id, count: z.number().int().min(1).max(14) }), z.array(id), "POST /v1/johns/{johnId}/on-call-times"),
   change_crew: io(CrewChangeRequest, RollCallResponse, "PATCH /v1/assignments/{assignmentId}/crew"),
   claim_room: io(z.object({ houseId: id }), z.number().nullable(), "GET /v1/houses/{houseId}/claim-room"),
   deal_why: io(z.object({ assignmentId: id }), json.nullable(), "GET /v1/assignments/{assignmentId}/why"),
