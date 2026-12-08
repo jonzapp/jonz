@@ -7011,10 +7011,7 @@
           "houseId": "p_house"
         }
       },
-      "tables": [
-        "pocket_earnings",
-        "pocket_pays"
-      ],
+      "tables": [],
       "page": null,
       "input": {
         "type": "object",

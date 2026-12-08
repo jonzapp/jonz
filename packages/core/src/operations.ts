@@ -200,7 +200,7 @@ export const OPERATIONS = {
   house_record: op({ about: "Every week's Johns, shares and time away: the Track record", scope: "house", effect: "read", guard: perm("weeks:read"), rpc: { name: "house_record" }, tables: ["weeks", "away_periods", "week_shares", "assignments", "crew_members"], screen: true }),
   house_stake: op({ about: "The house's money: every forfeit, payment and closed month", scope: "house", effect: "read", guard: perm("payments:read"), rpc: { name: "house_stake" }, tables: ["ledger_entries", "assignments", "month_closes"], screen: true }),
   house_ledger: op({ about: "The house's ledger of points and money, worked out from what happened each time it's read: every line that moved someone's points or money (a week dealt, each John, a month's split, a payment), and each person's totals", scope: "house", effect: "read", guard: perm("payments:read"), rpc: { name: "house_ledger" } }),
-  house_pocket: op({ about: "Pocket money earned and paid", scope: "house", effect: "read", guard: perm("pocket_money:read"), rpc: { name: "house_pocket" }, tables: ["pocket_earnings", "pocket_pays"] }),
+  house_pocket: op({ about: "Pocket money earned and paid", scope: "house", effect: "read", guard: perm("pocket_money:read"), rpc: { name: "house_pocket" } }),
 
   // --- A house: your own Johns ----------------------------------------------------------------
   proof_upload: op({ about: "Get a link to upload a photo receipt for a John", scope: "house", effect: "write", guard: perm("ticks:write_own"), server: true, entitlement: "photos", firstParty: true }),
@@ -408,7 +408,7 @@ export const TABLES = {
   month_let_offs: reads("Forfeits let off", perm("payments:read")),
   moves: reads("Your own moves between houses", OWN),
   on_call_picks: reads("Who is on call", perm("weeks:read")),
-  pocket_earnings: reads("Pocket money earned", perm("pocket_money:read")),
+  pocket_earnings: reads("Pocket money earned for a John until 8 December 2026 (since, worked out from the Johns, read through house_pocket)", perm("pocket_money:read")),
   pocket_pays: reads("Pocket money paid", perm("pocket_money:read")),
   swap_offers: reads("Swap asks, seen by the two people in them", OWN),
   week_group_shares: reads("The part of each person's share of a week dealt before 8 December 2026 that was one group's Johns (since, each John keeps who shares it, read through the house's reads)", perm("weeks:read")),

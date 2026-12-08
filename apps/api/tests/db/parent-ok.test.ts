@@ -6,6 +6,7 @@ import { adminClient } from "@/tests/support/clients";
 import { expectDenied, expectOk, expectRule } from "@/tests/support/expect";
 import { addJohns, deal, makeHouse, reread, thisWeek, ZONE } from "@/tests/support/factories";
 import { pushIn, type PushMessage, type SaidPush } from "@/lib/engine/shared";
+import { pocketEarningsOf } from "@/tests/support/ledger";
 
 const words = wordsFor("en", "housemates");
 
@@ -76,8 +77,8 @@ describe("a kid's tick in a family", () => {
     expectOk(await leo.db.rpc("mark_done", { p_assignment: a.id }));
     const doneAt = Date.parse((await reread("assignments", a.id)).done_at as string);
     await tickHouse(db, house.id, new Date(doneAt + OK_WAIT_HOURS * HOUR));
-    const { data } = await db.from("pocket_earnings").select("user_id, amount_minor").eq("house_id", house.id);
-    expect(data).toEqual([{ user_id: leo.userId, amount_minor: 20 }]);
+    const earned = await pocketEarningsOf(house.id);
+    expect(earned.map((e) => ({ user_id: e.user_id, amount_minor: e.amount_minor }))).toEqual([{ user_id: leo.userId, amount_minor: 20 }]);
   });
 
   it("a Not yet inside the three days still sends it back, and the three days start again with the next tick", async () => {

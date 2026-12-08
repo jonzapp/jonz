@@ -107,11 +107,13 @@ moves the money. Parents' own Johns earn nothing.
 - `houses.pocket_cap_minor`: the most each kid can earn in a month. A family
   starts at 10 (£10, $10) and a parent changes it in House rules (**Pocket
   money a month**). `start_house_from` brings the cap and each John's pay.
-- `pocket_earnings`: one row per John a kid earned from, in the month it was
-  due, written by the trigger `pocket_earn` when a place settles done. The
-  amount is cut so the month stays within the cap. Whoever covered a John
-  earns it; a parent's place earns nothing. If a place stops being done (an
-  admin's reset) its earning goes.
+- Earnings: one per John a kid earned from, in the month it was due, worked
+  out on every read by `house_pocket_earnings` (docs/specs/one-ledger.md,
+  part 3c; until 8 December 2026 the trigger `pocket_earn` wrote them to
+  `pocket_earnings`). The amount is cut so the month stays within the cap,
+  filled in the order Johns settled. Whoever covered a John earns it; a
+  parent's place (a parent then) earns nothing. If a place stops being done
+  (an admin's reset) its earning goes, and frees its part of the cap.
 - `pay_pocket_money(p_house, p_kid, p_month)`: a parent only
   (`parents_only`), for a month that's over (`not_pay_day_yet`), paying what
   is still owed for it (`nothing_to_pay` when nothing is). It writes

@@ -987,10 +987,12 @@ export type Database = {
           created_at: string
           house_id: string
           id: string
+          kind: string
           late_forfeit_minor: number
           missed_forfeit_minor: number
           pass_ends_at: string | null
           pass_plan: string
+          pocket_cap_minor: number
           stake_minor: number
           starts_at: string
           timezone: string
@@ -999,10 +1001,12 @@ export type Database = {
           created_at?: string
           house_id: string
           id?: string
+          kind: string
           late_forfeit_minor: number
           missed_forfeit_minor: number
           pass_ends_at?: string | null
           pass_plan: string
+          pocket_cap_minor: number
           stake_minor: number
           starts_at: string
           timezone: string
@@ -1011,10 +1015,12 @@ export type Database = {
           created_at?: string
           house_id?: string
           id?: string
+          kind?: string
           late_forfeit_minor?: number
           missed_forfeit_minor?: number
           pass_ends_at?: string | null
           pass_plan?: string
+          pocket_cap_minor?: number
           stake_minor?: number
           starts_at?: string
           timezone?: string
@@ -1395,6 +1401,48 @@ export type Database = {
           },
           {
             foreignKeyName: "ledger_entries_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      member_roles: {
+        Row: {
+          created_at: string
+          house_id: string
+          id: string
+          role: string
+          starts_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          house_id: string
+          id?: string
+          role: string
+          starts_at: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          house_id?: string
+          id?: string
+          role?: string
+          starts_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "member_roles_house_id_fkey"
+            columns: ["house_id"]
+            isOneToOne: false
+            referencedRelation: "houses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "member_roles_user_id_fkey"
             columns: ["user_id"]
             isOneToOne: false
             referencedRelation: "profiles"
@@ -2941,14 +2989,29 @@ export type Database = {
           created_at: string
           house_id: string
           id: string
+          kind: string
           late_forfeit_minor: number
           missed_forfeit_minor: number
           pass_ends_at: string | null
           pass_plan: string
+          pocket_cap_minor: number
           stake_minor: number
           starts_at: string
           timezone: string
         }
+      }
+      house_pocket_earnings: {
+        Args: { p_house: string }
+        Returns: {
+          amount_minor: number
+          assignment_id: string
+          month: string
+          user_id: string
+        }[]
+      }
+      role_at: {
+        Args: { p_at: string; p_house: string; p_user: string }
+        Returns: string
       }
       ledger_month: {
         Args: { p_forfeits: Json; p_members: string[]; p_month: string; p_stake: number }

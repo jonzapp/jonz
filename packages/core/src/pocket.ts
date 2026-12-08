@@ -8,11 +8,11 @@ import type { Words } from "./words-for";
 /**
  * Pocket money, family step 3 (docs/specs/family-houses.md): each John a
  * parent OKs earns a kid what it says, up to the family's cap a month (the
- * database works out each earning, pocket_earn). After the month, a parent
+ * database works out each earning, house_pocket_earnings). After the month, a parent
  * pays each kid outside Jonz and taps Paid (pay_pocket_money).
  */
 
-/** A John's earning, as read from pocket_earnings. */
+/** A kid's earning, as house_pocket gives it (worked out by house_pocket_earnings). */
 export interface PocketEarningRow {
   user_id: string;
   month: string;

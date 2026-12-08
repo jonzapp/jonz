@@ -5,6 +5,7 @@ import { tickHouse } from "@/lib/engine/tick";
 import { adminClient } from "@/tests/support/clients";
 import { expectDenied, expectOk, expectRule } from "@/tests/support/expect";
 import { addJohns, deal, makeHouse, reread, thisWeek, ZONE } from "@/tests/support/factories";
+import { pocketEarningsOf } from "@/tests/support/ledger";
 
 /**
  * Pocket money and Pay day, family step 3 (docs/specs/family-houses.md): a
@@ -35,9 +36,9 @@ async function family(johns: { name: string; pay: number }[], to: "Sam" | "Leo" 
   return { house, sam, leo, maya, assignments };
 }
 
+/** What each kid has earned, as the ledger works it out from what happened. */
 async function earnings(houseId: string) {
-  const { data } = await db.from("pocket_earnings").select("user_id, month, amount_minor").eq("house_id", houseId);
-  return data!;
+  return (await pocketEarningsOf(houseId)).map(({ user_id, month, amount_minor }) => ({ user_id, month, amount_minor }));
 }
 
 describe("a family's pocket money", () => {
@@ -120,16 +121,98 @@ describe("a family's pocket money", () => {
   });
 });
 
+describe("worked out from what happened (one ledger, part 3c)", () => {
+  // Moments far either side of today, so each test's changes (made now) fall between them.
+  const BEFORE = "2020-01";
+  const AFTER = "2999-01";
+
+  /** Says, as facts, that `kid` did this John paying `pay` on the given day of `month` (also its due day) and it settled, done unless `more` says. */
+  async function did(assignmentId: string, kid: { userId: string }, pay: number, month: string, day: number, more: Record<string, unknown> = {}) {
+    const at = `${month}-${String(day).padStart(2, "0")}T10:00:00Z`;
+    expectOk(
+      await db
+        .from("assignments")
+        .update({ user_id: kid.userId, pay_minor: pay, due_at: at, done_at: at, settled_at: at, outcome: "done", ...more })
+        .eq("id", assignmentId)
+        .select("id"),
+    );
+  }
+
+  it("keeps what a kid earned before they were made a parent, and earns them nothing after", async () => {
+    const { house, sam, leo, assignments } = await family([
+      { name: "Feed the fish", pay: 20 },
+      { name: "Tidy your room", pay: 30 },
+    ]);
+    await did(assignments[0].id, leo, 20, BEFORE, 15);
+    expectOk(await sam.db.rpc("set_member_role", { p_house: house.id, p_user: leo.userId, p_role: "admin" }));
+    await did(assignments[1].id, leo, 30, AFTER, 15);
+    expect(await earnings(house.id)).toEqual([{ user_id: leo.userId, month: BEFORE, amount_minor: 20 }]);
+  });
+
+  it("keeps a family's earnings once it's housemates, and a month keeps the cap it had", async () => {
+    const { house, sam, leo, assignments } = await family([
+      { name: "Feed the fish", pay: 20 },
+      { name: "Tidy your room", pay: 30 },
+      { name: "Lay the table", pay: 30 },
+    ]);
+    await did(assignments[0].id, leo, 20, BEFORE, 15);
+    await did(assignments[1].id, leo, 30, BEFORE, 16);
+    // Lowered after: the month before keeps its £10.
+    expectOk(await db.from("houses").update({ pocket_cap_minor: 25 }).eq("id", house.id).select("id"));
+    expect(await earnings(house.id)).toEqual([
+      { user_id: leo.userId, month: BEFORE, amount_minor: 20 },
+      { user_id: leo.userId, month: BEFORE, amount_minor: 30 },
+    ]);
+    expectOk(await sam.db.rpc("set_house_kind", { p_house: house.id, p_kind: "housemates" }));
+    await did(assignments[2].id, leo, 30, AFTER, 15);
+    expect((await earnings(house.id)).map((e) => e.month)).toEqual([BEFORE, BEFORE]);
+  });
+
+  it("fills the cap in the order Johns settled, and a John that stops counting frees its part", async () => {
+    const { house, leo, assignments } = await family([
+      { name: "Feed the fish", pay: 60 },
+      { name: "Tidy your room", pay: 60 },
+      { name: "Lay the table", pay: 60 },
+    ]);
+    expectOk(await db.from("houses").update({ pocket_cap_minor: 100 }).eq("id", house.id).select("id"));
+    const [first, second, third] = assignments.map((a) => a.id);
+    // Written in another order than they settled.
+    await did(third, leo, 60, AFTER, 14);
+    await did(first, leo, 60, AFTER, 10);
+    await did(second, leo, 60, AFTER, 12);
+    const paid = async () => (await pocketEarningsOf(house.id)).map((e) => [e.assignment_id, e.amount_minor]);
+    expect(await paid()).toEqual([
+      [first, 60],
+      [second, 40],
+    ]);
+    await did(first, leo, 60, AFTER, 10, { outcome: "missed", done_at: null });
+    expect(await paid()).toEqual([
+      [second, 60],
+      [third, 40],
+    ]);
+  });
+
+  it("earns for whoever covered the John", async () => {
+    const { house, leo, maya, assignments } = await family([{ name: "Feed the fish", pay: 20 }]);
+    await did(assignments[0].id, leo, 20, AFTER, 15, { covered_by: maya.userId });
+    expect(await earnings(house.id)).toEqual([{ user_id: maya.userId, month: AFTER, amount_minor: 20 }]);
+  });
+});
+
 describe("Pay day", () => {
   const PAST = "2020-01";
 
+  /** A John the kid did in PAST that paid `amount`: what they earned, from the facts alone. */
   async function earned(house: { id: string }, kid: { userId: string }, assignmentId: string, amount: number) {
+    const at = `${PAST}-15T10:00:00Z`;
     expectOk(
       await db
-        .from("pocket_earnings")
-        .insert({ assignment_id: assignmentId, house_id: house.id, user_id: kid.userId, month: PAST, amount_minor: amount })
-        .select("assignment_id"),
+        .from("assignments")
+        .update({ user_id: kid.userId, pay_minor: amount, due_at: at, done_at: at, outcome: "done", settled_at: at })
+        .eq("id", assignmentId)
+        .select("id"),
     );
+    expect(await earnings(house.id)).toContainEqual({ user_id: kid.userId, month: PAST, amount_minor: amount });
   }
 
   it("pays a kid what they earned in a month that's over, once", async () => {
@@ -158,7 +241,7 @@ describe("Pay day", () => {
     expectDenied(await other.admin.db.rpc("pay_pocket_money", { p_house: house.id, p_kid: leo.userId, p_month: PAST }));
   });
 
-  it("can't be written by anyone but the clock and Paid", async () => {
+  it("can't be written by anyone but Paid", async () => {
     const { house, sam, leo, assignments } = await family([{ name: "Feed the fish", pay: 20 }]);
     const res = await sam.db
       .from("pocket_earnings")

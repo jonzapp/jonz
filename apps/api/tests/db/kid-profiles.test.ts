@@ -7,6 +7,7 @@ import { expectDenied, expectOk } from "@/tests/support/expect";
 import { addJohns, deal, makeHouse, reread, thisWeek, ZONE } from "@/tests/support/factories";
 import { APP_ORIGIN, v1 } from "@/tests/support/v1";
 import { rightNow } from "@/tests/support/clock";
+import { pocketEarningsOf } from "@/tests/support/ledger";
 
 /**
  * Kids without a sign-in, family step 4 (docs/specs/family-houses.md): a
@@ -101,8 +102,8 @@ describe("ticking for a child", () => {
     expectOk(await sam.db.rpc("mark_done", { p_assignment: a.id }));
     await tickHouse(db, house.id, LATER);
     expect((await reread("assignments", a.id)).outcome).toBe("done");
-    const { data: earned } = await db.from("pocket_earnings").select("user_id, amount_minor").eq("house_id", house.id);
-    expect(earned).toEqual([{ user_id: maya, amount_minor: 30 }]);
+    const earned = await pocketEarningsOf(house.id);
+    expect(earned.map((e) => ({ user_id: e.user_id, amount_minor: e.amount_minor }))).toEqual([{ user_id: maya, amount_minor: 30 }]);
   });
 
   it("is only for a kid who doesn't sign in, and only for a parent", async () => {

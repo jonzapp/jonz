@@ -20,7 +20,7 @@ const HOUSE_RULES: Record<string, string> = {
   remove_member: "the last admin can't be removed",
   move_out_due: "a house always keeps an admin: one is handed admin when the only one's moving-out date passes",
   set_member_role: "the last admin can't step down, and a role must be admin or member",
-  pocket_earn: "parents don't earn pocket money",
+  house_pocket_earnings: "parents don't earn pocket money (as they were when each John settled)",
   undo_action: "undoing a role change puts the old role back",
   owner_house: "the owner's read of a house lists its admins first; who may read it is is_owner()",
 };
