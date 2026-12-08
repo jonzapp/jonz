@@ -33,6 +33,9 @@ export function recordBoard(
     .map((j) => ({
       id: j.id,
       week_id: j.week_id,
+      // The John it was dealt from, and when an on-call one was flagged, as this week's say.
+      john_id: j.john_id ?? null,
+      flagged_at: j.flagged_at ?? null,
       user_id: j.user_id,
       name: j.name,
       points: j.points,

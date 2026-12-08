@@ -1,5 +1,6 @@
 import {
   livedIn,
+  onCallWeeks,
   oneRowPerJob,
   recordWeekItems,
   recordWeekLabel,
@@ -7,9 +8,11 @@ import {
   weekList,
   weekWho,
   whoseJohns,
+  whoseOnCall,
   undealtJohns,
   type BoardItem,
   type JohnDef,
+  type OnCallWeek,
   type RecordInput,
   type RecordWeek,
 } from '@app/core';
@@ -24,6 +27,7 @@ import { Section } from '@/components/section';
 import { Select } from '@/components/select';
 import { Body, Meta } from '@/components/text';
 import { TourSpot } from '@/components/tour/tour-spot';
+import { OnCallRows } from '@/components/week/on-call-rows';
 import { UndealtFold } from '@/components/week/undealt-fold';
 import { WeekTable } from '@/components/week/week-table';
 import type { HouseView } from '@/hooks/use-house';
@@ -54,8 +58,10 @@ export interface RecordJohnsOf {
  * naming the span with whose Johns beside it, then a section a week,
  * newest first, its Johns in a line at its right ("5 done, 2 missed").
  * Each John opens its sheet, where anything about it is done; the finished
- * ones fold away, as on Week. With nobody picked, the Johns on the list
- * nobody was dealt that week fold at its foot, for a week you lived here.
+ * ones fold away, as on Week. Each on-call John has one row a week after
+ * them, its turns gathered in its sheet. With nobody picked, the Johns on
+ * the list nobody was dealt that week fold at its foot, for a week you
+ * lived here.
  */
 export function RecordJohns({ of }: { of: RecordJohnsOf }) {
   const words = useWords();
@@ -64,11 +70,13 @@ export function RecordJohns({ of }: { of: RecordJohnsOf }) {
   const viewer = { userId, disputeHours: view.snapshot.rules.disputeHours };
   const list = useJohnList(view.snapshot.house.id).data;
   const sections = [...of.weeks].reverse().flatMap((week) => {
-    const all = recordWeekItems(input, week, { board: view.board, viewer });
-    const items = oneRowPerJob(who ? whoseJohns(all, who) : all, userId);
+    // An on-call John's turns are gathered under its one row.
+    const { rows, rest } = onCallWeeks(input.onCall, week.id, recordWeekItems(input, week, { board: view.board, viewer }));
+    const items = oneRowPerJob(who ? whoseJohns(rest, who) : rest, userId);
+    const onCall = who ? whoseOnCall(rows, who) : rows;
     const undealt =
       !who && list && livedIn(week, input, userId) ? undealtJohns(list.johns, { week, johns: input.johns, groups: list.groups, viewerId: userId }) : [];
-    return items.length > 0 || undealt.length > 0 ? [{ week, items, undealt }] : [];
+    return items.length > 0 || onCall.length > 0 || undealt.length > 0 ? [{ week, items, onCall, undealt }] : [];
   });
   const people = [
     { value: '', label: words('week.record.everyone') },
@@ -84,8 +92,8 @@ export function RecordJohns({ of }: { of: RecordJohnsOf }) {
           </Meta>
           <Select small options={people} value={who ?? ''} onChange={(v) => of.pick(v || null)} label={words('week.record.whose')} testID="record-who" />
         </View>
-        {sections.map(({ week, items, undealt }) => (
-          <WeekSection key={week.id} week={week} items={items} undealt={undealt} of={of} />
+        {sections.map((shown) => (
+          <WeekSection key={shown.week.id} shown={shown} of={of} />
         ))}
         {sections.length === 0 ? (
           <View style={styles.top}>
@@ -97,10 +105,23 @@ export function RecordJohns({ of }: { of: RecordJohnsOf }) {
   );
 }
 
-/** One week of the span: its Johns, what needs seeing first, the finished ones folded, then the ones nobody was dealt. */
-function WeekSection({ week, items, undealt, of }: { week: RecordWeek; items: BoardItem[]; undealt: readonly JohnDef[]; of: RecordJohnsOf }) {
+/** A week as its section shows it: its Johns, its on-call Johns' rows, and the Johns nobody was dealt. */
+interface ShownWeek {
+  week: RecordWeek;
+  items: BoardItem[];
+  onCall: readonly OnCallWeek[];
+  undealt: readonly JohnDef[];
+}
+
+/**
+ * One week of the span: its Johns, what needs seeing first, the finished
+ * ones folded, then a row for each on-call John, then the ones nobody was
+ * dealt.
+ */
+function WeekSection({ shown, of }: { shown: ShownWeek; of: RecordJohnsOf }) {
   const words = useWords();
   const zone = useShownZone();
+  const { week, items, onCall, undealt } = shown;
   const { view, input } = of;
   const members = view.snapshot.members;
   const context: JohnRowContext = {
@@ -113,9 +134,16 @@ function WeekSection({ week, items, undealt, of }: { week: RecordWeek; items: Bo
   };
   const ended = Date.parse(week.ends_at) <= input.now.getTime();
   const list = weekList(items, null);
-  const fold = <UndealtFold week={week} johns={undealt} now={input.now} />;
+  // Its line counts each time an on-call John was needed, as the bars do.
+  const counted = [...items, ...onCall.flatMap((r) => (of.who ? whoseJohns(r.turns, of.who) : r.turns))];
+  const fold = (
+    <>
+      <OnCallRows week={week} rows={onCall} context={context} />
+      <UndealtFold week={week} johns={undealt} now={input.now} />
+    </>
+  );
   return (
-    <Section label={recordWeekLabel(week, input, words)} right={recordWeekLine(items, ended, words)} testID="record-week">
+    <Section label={recordWeekLabel(week, input, words)} right={recordWeekLine(counted, ended, words)} testID="record-week">
       {of.table ? (
         <WeekTable rows={list.rows} folded={list.folded} context={context} foot={fold} />
       ) : (

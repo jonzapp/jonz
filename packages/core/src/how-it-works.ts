@@ -192,7 +192,12 @@ const TOPICS: Record<HowTopic, (at: Telling) => string> = {
     ),
   time_away: ({ words, makeup }) => lines(words("door.guide.page.away.book"), words("door.guide.page.away.makeup", { makeup })),
   on_call: ({ words }) =>
-    lines(words("door.guide.page.onCall.what"), words("door.guide.page.onCall.flag"), words("door.guide.page.onCall.deal", { weeks: ON_CALL_WEEKS })),
+    lines(
+      words("door.guide.page.onCall.what"),
+      words("door.guide.page.onCall.flag"),
+      words("door.guide.page.onCall.more"),
+      words("door.guide.page.onCall.deal", { weeks: ON_CALL_WEEKS }),
+    ),
   swaps: ({ words }) => lines(words("door.guide.page.swaps.ask"), words("house.page.rulesSwapBody")),
   ticks_and_questions: ({ rules, words }) =>
     lines(words("door.guide.page.ticks.question", { hours: rules.disputeHours }), words("door.guide.page.ticks.photo")),

@@ -75,6 +75,7 @@
   "errors.already_undone": "C’est déjà annulé.",
   "errors.not_on_call": "Ce John n’est pas de garde, donc il ne peut pas être signalé.",
   "errors.not_dealt": "Cette semaine n’a pas encore été distribuée, donc personne n’est de garde.",
+  "errors.bad_count": "Ajoutez entre 1 et 14 fois.",
   "errors.nobody_home": "Tous ceux qui partagent ce John sont absents aujourd’hui.",
   "errors.just_done": "Tu viens de le faire. Annule-le si c’était une erreur.",
   "errors.not_a_flag": "Ce John n’a pas été signalé.",

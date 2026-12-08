@@ -1,4 +1,17 @@
-import { hasPass, readUndealtId, recordBoard, rulesAsStaked, undealtItem, type BoardItem, type StakeView, type WeekBoard } from '@app/core';
+import {
+  hasPass,
+  onCallHead,
+  onCallWeeks,
+  readOnCallSheetId,
+  readUndealtId,
+  recordBoard,
+  recordWeekItems,
+  rulesAsStaked,
+  undealtItem,
+  type BoardItem,
+  type StakeView,
+  type WeekBoard,
+} from '@app/core';
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
 
 import type { RecordRows } from '@/api/record';
@@ -10,6 +23,7 @@ import { useShownZone } from '@/hooks/use-shown-zone';
 
 import { JohnSheetBody, type JohnSheetContext, type JohnSheetFocus } from './body';
 import { useCached } from './cached';
+import { OnCallSheetBody, type OnCallJohn } from './on-call';
 import { UndealtSheetBody, type UndealtJohn } from './undealt';
 import { useWords } from '@/hooks/use-words';
 
@@ -72,11 +86,32 @@ function undealtJohn(id: string, view: HouseView, { record, list }: { record?: R
 }
 
 /**
+ * An on-call John's week, as its row on the Track record opens it: the
+ * week's turns at it from the board or the record already read, and the
+ * John from the list when it's still on it. Null when the record isn't
+ * there, or nobody was on call for it that week.
+ */
+function onCallJohn(id: string, view: HouseView, { record, list }: { record?: RecordRows; list?: JohnList }): OnCallJohn | null {
+  const named = readOnCallSheetId(id);
+  const week = named && record?.weeks.find((w) => w.id === named.weekId);
+  if (!named || !record || !week) return null;
+  const input = { ...record, memberIds: view.snapshot.members.map((m) => m.userId), now: view.now };
+  const viewer = { userId: view.me?.userId ?? '', disputeHours: view.snapshot.rules.disputeHours };
+  const items = recordWeekItems(input, week, { board: view.board, viewer });
+  const row = onCallWeeks(record.onCall, week.id, items).rows.find((r) => r.johnId === named.johnId);
+  if (!row) return null;
+  const john = list?.johns.find((j) => j.id === named.johnId);
+  return { item: onCallHead(row, week, { john, kinds: list?.kinds ?? [], groups: list?.groups ?? [] }), row, week };
+}
+
+/**
  * The one John sheet: every John action lives in it, opened by tapping a
  * John anywhere (Today, Week, House, the Track record). Mounted once, in the
  * house layout. It reads the John live from the house's board by id, so it
  * follows ticks and votes as they land, and puts itself away if the John
  * goes (a re-deal). An earlier week's John comes from the record instead.
+ * A John nobody was dealt, and an on-call John's week, open by ids of
+ * their own (core's undealtId and onCallSheetId).
  */
 export function JohnSheetProvider({ houseId, userId, children }: { houseId: string; userId: string; children: ReactNode }) {
   const words = useWords();
@@ -97,9 +132,10 @@ export function JohnSheetProvider({ houseId, userId, children }: { houseId: stri
   const api = useMemo(() => ({ open, close }), [open, close]);
 
   const undealt = shown && view ? undealtJohn(shown.id, view, { record, list }) : null;
-  const live = shown && view && !undealt ? view.board.items.find((i) => i.id === shown.id) : undefined;
-  const past = shown && view && !undealt && !live ? pastJohn(record, shown.id, view) : null;
-  const item = shown && view ? (undealt?.item ?? live ?? past?.item ?? null) : null;
+  const onCall = shown && view && !undealt ? onCallJohn(shown.id, view, { record, list }) : null;
+  const live = shown && view && !undealt && !onCall ? view.board.items.find((i) => i.id === shown.id) : undefined;
+  const past = shown && view && !undealt && !onCall && !live ? pastJohn(record, shown.id, view) : null;
+  const item = shown && view ? (undealt?.item ?? onCall?.item ?? live ?? past?.item ?? null) : null;
   // Asked for a John the board doesn't have (any more, after a re-deal):
   // put the sheet away, so it stays shut should that id come back. (Set
   // while rendering, as React suggests for state that follows other state.)
@@ -129,6 +165,9 @@ export function JohnSheetProvider({ houseId, userId, children }: { houseId: stri
     body = undealt ? (
       // Once said, the sheet moves on to the turn it counted as.
       <UndealtSheetBody key={item.id} of={undealt} context={context} open={open} />
+    ) : onCall ? (
+      // Each time it was needed opens its own sheet in its place.
+      <OnCallSheetBody key={item.id} of={onCall} context={context} open={open} />
     ) : (
       <JohnSheetBody key={`${item.id}:${shown.focus ?? ''}:${shown.post ?? ''}`} item={item} context={context} />
     );

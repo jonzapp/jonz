@@ -19,6 +19,8 @@ export async function loadRecord(houseId: string): Promise<RecordRows> {
     johns: record.assignments.map((j) => snakeKeys(j) as RecordRows['johns'][number]),
     crew: record.crew.map((c) => snakeKeys(c) as NonNullable<RecordRows['crew']>[number]),
     away: record.away,
+    // Left out by an API from before it: on-call turns then stay rows of their own.
+    ...(record.onCall ? { onCall: record.onCall.map((p) => ({ week_id: p.weekId, john_id: p.johnId, user_id: p.userId, name: p.name })) } : {}),
   };
 }
 

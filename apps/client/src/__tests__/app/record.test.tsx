@@ -5,6 +5,7 @@ import { fireEvent, renderRouter, screen, waitFor, within } from 'expo-router/te
 import { useWindowDimensions } from 'react-native';
 
 import { loadHouse } from '@/api/board';
+import { addOnCallTimes } from '@/api/flags';
 import { catchUp } from '@/api/house';
 import { loadRecord, type RecordRows } from '@/api/record';
 import { loadJohnList } from '@/api/settings';
@@ -24,6 +25,7 @@ import { hoursFromNow as at } from '@/testing/clock';
 const words = wordsFor('en', 'housemates');
 
 jest.mock('@/api/board', () => ({ loadHouse: jest.fn() }));
+jest.mock('@/api/flags', () => ({ addOnCallTimes: jest.fn(() => Promise.resolve(['t1', 't2'])) }));
 jest.mock('@/api/house', () => ({ catchUp: jest.fn() }));
 jest.mock('@/api/record', () => ({ loadRecord: jest.fn(), loadDealWhy: jest.fn(() => Promise.resolve(null)) }));
 jest.mock('@/api/settings', () => ({ loadJohnList: jest.fn() }));
@@ -230,6 +232,89 @@ it("folds the Johns nobody was dealt at each week's foot, each opening its sheet
 
   await fireEvent.press((await screen.findAllByTestId('record-row'))[1]);
   await waitFor(() => expect(screen.queryByTestId('undealt-fold')).toBeNull());
+});
+
+describe('on-call Johns', () => {
+  const BIN = { ...NEW_JOHN, id: 'bin', name: 'Kitchen bin', when: 'on_call' as const, createdAt: at(-1000) };
+
+  beforeEach(() => {
+    // This week Priya is on call: one time flagged and done, one added afterwards (done the moment it was flagged).
+    (loadHouse as jest.Mock).mockResolvedValue({
+      ...THIS_WEEK,
+      assignments: [
+        ...THIS_WEEK.assignments,
+        assignment({ id: 'f1', name: 'Kitchen bin', john_id: 'bin', flagged_at: at(-30), flagged_by: 'sam', due_at: at(-18), done_at: at(-29) }),
+        assignment({ id: 'f2', name: 'Kitchen bin', john_id: 'bin', flagged_at: at(-5), flagged_by: 'priya', due_at: at(7), done_at: at(-5) }),
+      ],
+    });
+    // Last week Sam was, and missed the one time it was flagged.
+    const record = rows();
+    (loadRecord as jest.Mock).mockResolvedValue({
+      ...record,
+      johns: [
+        ...record.johns,
+        { ...record.johns[1], id: 'f0', name: 'Kitchen bin', john_id: 'bin', covered_by: null, outcome: 'missed', flagged_at: at(-170), due_at: at(-158) },
+      ],
+      onCall: [
+        { week_id: 'w1', john_id: 'bin', user_id: 'priya', name: 'Kitchen bin' },
+        { week_id: 'w0', john_id: 'bin', user_id: 'sam', name: 'Kitchen bin' },
+      ],
+    });
+    (loadJohnList as jest.Mock).mockResolvedValue({ johns: [BIN], kinds: [], groups: [] });
+  });
+
+  it('gathers its turns under one row a week, saying who was on call and how they went', async () => {
+    await show('/week/record');
+    const [now, before] = weeks();
+    // Its line counts each time, as the bars do.
+    expect(now).toHaveTextContent(new RegExp(`^${words('week.record.thisWeek')}3 done, 1 to go`));
+    expect(await within(now).findByTestId('on-call-row')).toHaveTextContent(/^PRKitchen binYou’re on call, 2 done$/);
+    expect(within(before).getByTestId('on-call-row')).toHaveTextContent(/^SAKitchen binSam was on call, 1 missed$/);
+    // No turn is a row of its own.
+    await fireEvent.press(within(now).getByTestId('done-fold'));
+    expect(within(now).queryAllByText('Kitchen bin')).toHaveLength(1);
+  });
+
+  it('opens a sheet listing each time, each opening its own sheet, and adds the times nobody marked', async () => {
+    await show('/week/record');
+    const [now] = weeks();
+    await fireEvent.press(await within(now).findByTestId('on-call-row'));
+    const sheet = within(await screen.findByTestId('john-sheet'));
+    expect(sheet.getByTestId('john-sheet-when')).toHaveTextContent('You’re on call this week');
+    expect(sheet.getByTestId('on-call-turns')).toHaveTextContent(/^Each time it was needed \(2\)/);
+    const [first, second] = sheet.getAllByTestId('on-call-turn');
+    expect(first).toHaveTextContent(/You, done /);
+    expect(second).toHaveTextContent(/You, added afterwards$/);
+
+    // How many, then Add: the sheet's one amber button.
+    expect(sheet.getByTestId('on-call-add')).toHaveTextContent(/^Did it more times\?Add the times you did it and didn’t mark\. Each counts this week, done on time, and shows on the Wall\./);
+    await fireEvent.press(sheet.getByLabelText('More: How many'));
+    await fireEvent.press(sheet.getByText('Add 2 times'));
+    await waitFor(() => expect(addOnCallTimes).toHaveBeenCalledWith('bin', 'w1', 2));
+    expect(await sheet.findByText('Add 1 time')).toBeTruthy();
+
+    // A time opens its own sheet in its place, where its Undo is.
+    await fireEvent.press(sheet.getAllByTestId('on-call-turn')[0]);
+    const turn = within(await screen.findByTestId('john-sheet'));
+    expect(turn.getByTestId('john-sheet-name')).toHaveTextContent('Kitchen bin');
+    expect(turn.queryByTestId('on-call-turns')).toBeNull();
+  });
+
+  it("lets an admin add someone else's times in an earlier week, and says nobody flagged it when nobody did", async () => {
+    const record = rows();
+    (loadRecord as jest.Mock).mockResolvedValue({ ...record, onCall: [{ week_id: 'w0', john_id: 'bin', user_id: 'sam', name: 'Kitchen bin' }] });
+    await show('/week/record');
+    const before = weeks()[1];
+    const row = await within(before).findByTestId('on-call-row');
+    expect(row).toHaveTextContent(/Sam was on call, not needed$/);
+    await fireEvent.press(row);
+    const sheet = within(await screen.findByTestId('john-sheet'));
+    expect(sheet.getByTestId('john-sheet-when')).toHaveTextContent(/^Sam was on call /);
+    expect(sheet.getByTestId('on-call-turns')).toHaveTextContent('Each time it was needed (0)Nobody flagged it.');
+    expect(sheet.getByTestId('on-call-add')).toHaveTextContent(/^Did Sam do it more times\?Add the times Sam did it and nobody marked\. Each counts in that week/);
+    await fireEvent.press(sheet.getByText('Add 1 time'));
+    await waitFor(() => expect(addOnCallTimes).toHaveBeenCalledWith('bin', 'w0', 1));
+  });
 });
 
 it('picks a person from the grid on a phone: their row marked, where their points come from under it, and only their Johns', async () => {
