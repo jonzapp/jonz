@@ -7,7 +7,8 @@ import { rightNow } from "../tests/support/clock";
 // asks for reduced motion, playwright.config.ts): the chat with Jonz slides
 // in from the window's edge and pushes the page over, never covering it or
 // drawing it laid out for the wrong room, and slides back off; the week's bar
-// grows in from the left the first time it shows (docs/style/states.md, "Motion").
+// grows in from the left the first time it shows; a sheet rises over a scrim
+// that stays where it is and fades (docs/style/states.md, "Motion").
 test.use({ baseURL: CLIENT_URL, reducedMotion: "no-preference" });
 
 const made: string[] = [];
@@ -72,6 +73,32 @@ function watchTheBar(page: Page, ms: number): Promise<number[]> {
   );
 }
 
+/** One frame of a sheet: the scrim's top, bottom and opacity, and the sheet's top. */
+type SheetFrame = { top: number; bottom: number; opacity: number; sheet: number } | null;
+
+/** Every frame the page draws for `ms`, from now: where Help's scrim and sheet are, or null once they've gone. */
+function watchTheSheet(page: Page, ms: number): Promise<SheetFrame[]> {
+  return page.evaluate(
+    (ms) =>
+      new Promise<SheetFrame[]>((resolve) => {
+        const frames: SheetFrame[] = [];
+        const start = performance.now();
+        const frame = () => {
+          const scrim = document.querySelector('[data-testid="sheet-scrim"]');
+          const sheet = document.querySelector('[data-testid="help-sheet"]');
+          if (scrim && sheet) {
+            const box = scrim.getBoundingClientRect();
+            frames.push({ top: box.top, bottom: box.bottom, opacity: Number(getComputedStyle(scrim).opacity), sheet: sheet.getBoundingClientRect().top });
+          } else frames.push(null);
+          if (performance.now() - start < ms) requestAnimationFrame(frame);
+          else resolve(frames);
+        };
+        requestAnimationFrame(frame);
+      }),
+    ms,
+  );
+}
+
 const rising = (values: number[]) => values.every((value, i) => i === 0 || value >= values[i - 1] - 0.5);
 
 test("the chat slides in and pushes the page over, and the week's bar grows in", async ({ browser }, info) => {
@@ -125,5 +152,49 @@ test("the chat slides in and pushes the page over, and the week's bar grows in",
   expect(scales[0]).toBeLessThan(0.5);
   expect(scales.at(-1)).toBeCloseTo(1, 2);
   expect(rising(scales.map((s) => s * 100))).toBe(true);
+  await context.close();
+});
+
+test("a sheet rises over a scrim that stays where it is and fades in, and goes back down as it fades out", async ({ browser }, info) => {
+  test.skip(info.project.name !== "android-chrome", "A sheet rises from the bottom on a phone");
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: "no-preference" });
+  const { userId } = await dealtHouseInClient(context, "Glyn Opens Help", "Glyn's helpful house", [
+    { name: "Bins and recycling out", preset: "bins" },
+  ]);
+  made.push(userId);
+  const page = await context.newPage();
+  await page.goto("/today");
+  const today = page.getByTestId("today-screen");
+  await expect(today.getByTestId("help-button")).toBeVisible();
+
+  // Opening: on every frame the scrim covers the whole window, from its top, growing darker; only the sheet moves,
+  // up from below the window's edge.
+  const opening = watchTheSheet(page, 700);
+  await today.getByTestId("help-button").click();
+  const opened = (await opening).filter((f) => f !== null);
+  expect(opened.length).toBeGreaterThan(2);
+  for (const f of opened) {
+    expect(f.top).toBe(0);
+    expect(f.bottom).toBeCloseTo(844, 0);
+  }
+  expect(opened.some((f) => f.opacity > 0.05 && f.opacity < 0.95)).toBe(true);
+  expect(rising(opened.map((f) => f.opacity * 100))).toBe(true);
+  expect(opened.at(-1)?.opacity).toBe(1);
+  const settled = opened.at(-1)!.sheet;
+  expect(opened.some((f) => f.sheet > settled + 100)).toBe(true);
+  expect(rising(opened.map((f) => -f.sheet))).toBe(true);
+
+  // Closing: the scrim fades where it is as the sheet goes back down, and then both are gone.
+  const closing = watchTheSheet(page, 700);
+  await page.getByTestId("help-sheet").getByTestId("sheet-close").click();
+  const frames = await closing;
+  const going = frames.filter((f) => f !== null);
+  for (const f of going) expect(f.top).toBe(0);
+  expect(going.some((f) => f.opacity > 0.05 && f.opacity < 0.95)).toBe(true);
+  expect(rising(going.map((f) => -f.opacity * 100))).toBe(true);
+  expect(going.some((f) => f.sheet > settled + 100)).toBe(true);
+  expect(rising(going.map((f) => f.sheet))).toBe(true);
+  expect(frames.at(-1)).toBeNull();
+  await expect(page.getByTestId("help-sheet")).toHaveCount(0);
   await context.close();
 });
