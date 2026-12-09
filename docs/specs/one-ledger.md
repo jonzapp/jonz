@@ -237,6 +237,20 @@ back.
 
 `ledger_entries` keeps its name, so the app's table reads stay as they are.
 
+### Admins change any month
+
+With nothing stored to rewrite, an admin's Undo reaches a month already
+split as it reaches an open one (Glyn, 9 December 2026:
+`20270213090000_undo_any_month.sql`): a tick, a cover, a change to who did
+it, a skip used, a payment, a role or a reset, with the limits that have
+nothing to do with the month as they were (a reset whose Johns were ticked
+or flagged since, a tick under dispute). What anyone owes for that month
+moves at once and payments already made stay, as for a change there
+(above). A week's reset (Reset this week, one person's week, re-deal) is
+still for a week not yet finished: reopening a finished week's Johns would
+only miss them again. A finished week's John changes one at a time (Fix the
+result, Change who did it), and a finished week can be skipped.
+
 ### Pocket money worked out (part 3c)
 
 In a family, each John a kid did that pays something earns it once it
