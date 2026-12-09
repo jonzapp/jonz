@@ -211,7 +211,6 @@ insert into table_grants values
   ('owner_ask_chats', 'authenticated', 'delete'),
   ('owner_ask_turns', 'authenticated', 'select'),
   ('permissions', 'authenticated', 'select'),
-  ('pocket_earnings', 'authenticated', 'select'),
   ('pocket_pays', 'authenticated', 'select'),
   ('profiles', 'authenticated', 'select'),
   ('profiles', 'authenticated', 'update'),

@@ -25,7 +25,7 @@ async function lived(): Promise<{ house: House; johnId: string }> {
   const mine = assignments.find((a) => a.user_id === house.admin.userId) ?? assignments[0];
   const who = house.everyone.find((p) => p.userId === mine.user_id)!;
   expectOk(await who.db.rpc("mark_done", { p_assignment: mine.id }));
-  expectOk(await db.from("ledger_entries").insert({ house_id: house.id, user_id: house.admin.userId, kind: "forfeit", amount_minor: -100, month: "2026-01" }));
+  expectOk(await db.from("ledger_entries").insert({ house_id: house.id, user_id: house.admin.userId, kind: "payment", amount_minor: -100, month: "2026-01", counterparty_user_id: house.members[0].userId }));
   expectOk(await db.from("month_closes").insert({ house_id: house.id, month: "2026-01" }));
   expectOk(await db.from("members").update({ streak: 3, immunity_token_count: 1, swap_token_count: 1 }).eq("house_id", house.id));
   expectOk(await db.from("away_periods").insert({ house_id: house.id, user_id: house.members[0].userId, starts_on: "2030-01-01", ends_on: "2030-01-07" }));

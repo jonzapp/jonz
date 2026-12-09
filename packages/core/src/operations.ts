@@ -408,7 +408,6 @@ export const TABLES = {
   month_let_offs: reads("Forfeits let off", perm("payments:read")),
   moves: reads("Your own moves between houses", OWN),
   on_call_picks: reads("Who is on call", perm("weeks:read")),
-  pocket_earnings: reads("Pocket money earned for a John until 8 December 2026 (since, worked out from the Johns, read through house_pocket)", perm("pocket_money:read")),
   pocket_pays: reads("Pocket money paid", perm("pocket_money:read")),
   swap_offers: reads("Swap asks, seen by the two people in them", OWN),
   week_group_shares: reads("The part of each person's share of a week dealt before 8 December 2026 that was one group's Johns (since, each John keeps who shares it, read through the house's reads)", perm("weeks:read")),

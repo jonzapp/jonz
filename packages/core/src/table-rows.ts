@@ -331,14 +331,6 @@ export const TABLE_ROWS = {
     createdAt: at,
     scope: text,
   }),
-  pocket_earnings: z.object({
-    assignmentId: id,
-    houseId: id,
-    userId: id,
-    month: text,
-    amountMinor: int,
-    createdAt: at,
-  }),
   pocket_pays: z.object({
     id,
     houseId: id,

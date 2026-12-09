@@ -101,7 +101,7 @@ describe("a housemate", () => {
       await me.db.from("ledger_entries").insert({
         house_id: house.id,
         user_id: me.userId,
-        kind: "share",
+        kind: "payment",
         amount_minor: 500,
         month: "2026-10",
       }),
@@ -123,12 +123,11 @@ describe("a housemate", () => {
         p_starts_at: "2026-10-04T23:00:00Z",
         p_ends_at: "2026-10-11T23:00:00Z",
         p_assignments: [],
-        p_shares: [],
       }),
     );
     expectDenied(await db.rpc("settle_assignments", { p_items: [] }));
     expectDenied(await db.rpc("close_week", { p_week: house.id, p_members: [] }));
-    expectDenied(await db.rpc("close_month", { p_house: house.id, p_month: "2026-09", p_entries: [] }));
+    expectDenied(await db.rpc("close_month", { p_house: house.id, p_month: "2026-09" }));
     expectDenied(await db.rpc("resolve_dispute", { p_dispute: house.id, p_resolution: "upheld" }));
   });
 

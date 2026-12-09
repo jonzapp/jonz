@@ -242,11 +242,7 @@ describe("Pay day", () => {
   });
 
   it("can't be written by anyone but Paid", async () => {
-    const { house, sam, leo, assignments } = await family([{ name: "Feed the fish", pay: 20 }]);
-    const res = await sam.db
-      .from("pocket_earnings")
-      .insert({ assignment_id: assignments[0].id, house_id: house.id, user_id: leo.userId, month: PAST, amount_minor: 1000 });
-    expect(res.error).not.toBeNull();
+    const { house, sam, leo } = await family([{ name: "Feed the fish", pay: 20 }]);
     const pay = await sam.db
       .from("pocket_pays")
       .insert({ house_id: house.id, user_id: leo.userId, month: PAST, amount_minor: 1000 });

@@ -2075,55 +2075,6 @@ export type Database = {
         }
         Relationships: []
       }
-      pocket_earnings: {
-        Row: {
-          amount_minor: number
-          assignment_id: string
-          created_at: string
-          house_id: string
-          month: string
-          user_id: string
-        }
-        Insert: {
-          amount_minor: number
-          assignment_id: string
-          created_at?: string
-          house_id: string
-          month: string
-          user_id: string
-        }
-        Update: {
-          amount_minor?: number
-          assignment_id?: string
-          created_at?: string
-          house_id?: string
-          month?: string
-          user_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "pocket_earnings_assignment_id_house_id_fkey"
-            columns: ["assignment_id", "house_id"]
-            isOneToOne: false
-            referencedRelation: "assignments"
-            referencedColumns: ["id", "house_id"]
-          },
-          {
-            foreignKeyName: "pocket_earnings_house_id_fkey"
-            columns: ["house_id"]
-            isOneToOne: false
-            referencedRelation: "houses"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "pocket_earnings_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
-            referencedRelation: "profiles"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       pocket_pays: {
         Row: {
           amount_minor: number
@@ -2883,7 +2834,6 @@ export type Database = {
         Args: {
           p_actor: string
           p_apply?: boolean
-          p_forfeits?: Json
           p_house: string
           p_kind: string
           p_target: Json
@@ -3232,7 +3182,7 @@ export type Database = {
         Returns: Json
       }
       close_month: {
-        Args: { p_entries: Json; p_house: string; p_month: string }
+        Args: { p_house: string; p_month: string }
         Returns: boolean
       }
       close_week: {
@@ -3299,7 +3249,6 @@ export type Database = {
           p_house: string
           p_on_call?: Json
           p_replace?: boolean
-          p_shares: Json
           p_starts_at: string
           p_starts_on: string
           p_state?: Json
@@ -3840,7 +3789,6 @@ export type Database = {
         Args: {
           p_actor: string
           p_apply: boolean
-          p_forfeits: Json
           p_house: string
           p_target: Json
         }
