@@ -29,8 +29,13 @@ export async function signInAsDemo(email: string, password: string): Promise<voi
   rememberStagingPassword(password);
 }
 
+/**
+ * Signs out this phone or laptop only. Your other devices, and apps you've
+ * connected such as Claude (disconnected on You, under Connected apps), stay
+ * signed in: Supabase's default would end every sign-in you have.
+ */
 export async function signOut(): Promise<void> {
-  const { error } = await supabase.auth.signOut();
+  const { error } = await supabase.auth.signOut({ scope: 'local' });
   await signOutOfGoogle();
   if (error) throw error;
 }

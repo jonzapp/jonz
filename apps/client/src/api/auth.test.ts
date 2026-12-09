@@ -210,6 +210,13 @@ describe('signOut', () => {
     expect(google.signOut).toHaveBeenCalled();
   });
 
+  it('signs out only this device: other phones and laptops, and connected apps such as Claude, stay signed in', async () => {
+    // Supabase's default is every sign-in you have, a connected app's too
+    // (Glyn's pick, 9 Dec 2026: Claude lost Jonz when he signed out of a laptop).
+    await signOut();
+    expect(auth.signOut).toHaveBeenCalledWith({ scope: 'local' });
+  });
+
   it('forgets the Google account even when Supabase reports an error, then says so', async () => {
     auth.signOut.mockResolvedValueOnce({ error: new Error('offline') });
     await expect(signOut()).rejects.toThrow('offline');
