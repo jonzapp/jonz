@@ -15,6 +15,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { IconButton } from '@/components/icon-button';
 import { Segmented } from '@/components/segmented';
 import { FOLD_IN, FoldButton, RailFrame, SlimPlace } from '@/components/shell/rail';
+import { ZZ_BAR, ZZ_SEL, ZzIcon, ZzTile } from '@/zz-sel';
 import { SignMark, Wordmark } from '@/components/wordmark';
 import { Chip } from '@/components/status-mark';
 import { Meta } from '@/components/text';
@@ -110,11 +111,12 @@ function OpenAdminRail({ page }: { page: AdminPage }) {
                 <Pressable
                   role="tab"
                   aria-selected={marked}
-                  style={StyleSheet.flatten([styles.item, marked && { backgroundColor: colors.card }])}
+                  style={StyleSheet.flatten([styles.item, marked && ZZ_BAR && { backgroundColor: colors.card }])}
                   testID={`admin-group-${group.key}`}
                 >
-                  {marked ? <View aria-hidden style={[styles.marker, { backgroundColor: colors.hivis }]} /> : null}
-                  <Icon size={22} color={colors.foreground} strokeWidth={2.5} />
+                  <ZzTile on={marked} x={0} />
+                  {marked && ZZ_BAR ? <View aria-hidden style={[styles.marker, { backgroundColor: colors.hivis }]} /> : null}
+                  <ZzIcon icon={Icon} size={22} on={marked} ink={colors.foreground} beside />
                   <Text style={[type.body, styles.label, { color: colors.foreground }]}>{group.label}</Text>
                 </Pressable>
               </Link>
@@ -125,10 +127,11 @@ function OpenAdminRail({ page }: { page: AdminPage }) {
                     <Pressable
                       role="tab"
                       aria-selected={here}
-                      style={StyleSheet.flatten([styles.item, styles.sub, here && { backgroundColor: colors.card }])}
+                      style={StyleSheet.flatten([styles.item, styles.sub, ZZ_SEL === 'b' && { paddingLeft: SPACE.md + 22 + SPACE.md + 12 }, here && ZZ_BAR && { backgroundColor: colors.card }])}
                       testID={`admin-nav-${key}`}
                     >
-                      {here ? <View aria-hidden style={[styles.marker, { backgroundColor: colors.hivis }]} /> : null}
+                      <ZzTile on={here} x={0} />
+                      {here && ZZ_BAR ? <View aria-hidden style={[styles.marker, { backgroundColor: colors.hivis }]} /> : null}
                       <Text style={[type.body, here && styles.label, { color: here ? colors.foreground : colors.mutedForeground }]}>
                         {adminPage(key).label}
                       </Text>
@@ -243,8 +246,9 @@ function AdminTab({ label, path, icon: Icon, on, testID }: { label: string; path
   return (
     <Link href={path as never} asChild>
       <Pressable role="tab" aria-selected={on} style={styles.tab} testID={testID}>
-        {on ? <View aria-hidden style={[styles.tabMarker, { backgroundColor: colors.hivis }]} /> : null}
-        <Icon size={24} color={ink} strokeWidth={2.5} aria-hidden />
+        <ZzTile on={on} x={SPACE.xs} y={SPACE.xs} />
+        {on && ZZ_BAR ? <View aria-hidden style={[styles.tabMarker, { backgroundColor: colors.hivis }]} /> : null}
+        <ZzIcon icon={Icon} on={on} ink={ink} />
         <Text style={[type.tabLabel, { color: ink }]}>{label}</Text>
       </Pressable>
     </Link>
