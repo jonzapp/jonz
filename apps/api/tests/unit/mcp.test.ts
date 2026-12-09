@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 import { V1_OPERATIONS, withHandlers } from "v1";
 
 import { V1_HANDLERS } from "@/lib/v1/handlers";
-import { buildMcpServer, handleMcp, mcpOperations, protectedResource } from "@/lib/mcp/server";
+import { buildMcpServer, handleMcp, mcpOperations, protectedResource, serveMcp } from "@/lib/mcp/server";
 
 /**
  * /mcp with the executor stood in for: one tool per operation /v1 serves
@@ -183,10 +183,73 @@ describe("/mcp", () => {
     expect(JSON.stringify(plain.content)).toContain(`approval_required: This can't be undone, so approve it in Jonz first: ${url}`);
   });
 
+  it("closes a client's listen at once: Jonz's tools never change while it's connected, so nothing holds a function open", async () => {
+    // A 2026-revision client listens for "the tools changed" on a POST that
+    // stays open. Jonz's tools change only with a deploy, and Vercel cuts any
+    // request at 300 seconds, so a listen left open only ran until it timed out.
+    const res = await createMcpHandler(() => buildMcpServer(fake(), TOKEN)).fetch(
+      new Request("https://api.jonz.app/mcp", {
+        method: "POST",
+        headers: { "content-type": "application/json", accept: "application/json, text/event-stream", "mcp-protocol-version": "2026-07-28", "mcp-method": "subscriptions/listen" },
+        body: JSON.stringify({
+          jsonrpc: "2.0",
+          id: 7,
+          method: "subscriptions/listen",
+          params: {
+            notifications: { toolsListChanged: true },
+            _meta: {
+              "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+              "io.modelcontextprotocol/clientCapabilities": {},
+              "io.modelcontextprotocol/clientInfo": { name: "test", version: "1" },
+            },
+          },
+        }),
+      }),
+    );
+    expect(res.status).toBe(200);
+    // The whole answer arrives and the stream ends: nothing is left open.
+    const ended = await Promise.race([res.text(), new Promise<null>((resolve) => setTimeout(() => resolve(null), 1_000))]);
+    expect(ended, "the listen was left open").not.toBeNull();
+    const messages = ended!.split("\n").filter((l) => l.startsWith("data: ")).map((l) => JSON.parse(l.slice(6)) as Record<string, unknown>);
+    expect(messages[0]).toMatchObject({ method: "notifications/subscriptions/acknowledged", params: { notifications: {} } });
+    expect(messages.at(-1)).toMatchObject({ id: 7, result: { resultType: "complete" } });
+    // And a 2025-revision client is told up front there's nothing to listen for.
+    const { result: started } = await rpc(fake(), "initialize", { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "test", version: "1" } });
+    expect(started!.capabilities).toMatchObject({ tools: { listChanged: false } });
+  });
+
   it("asks a caller with no token to sign in, and says where", async () => {
     const res = await handleMcp(new Request("https://api.jonz.app/mcp", { method: "POST", body: "{}" }));
     expect(res.status).toBe(401);
     expect(res.headers.get("www-authenticate")).toBe('Bearer resource_metadata="https://api.jonz.app/.well-known/oauth-protected-resource/mcp"');
+  });
+
+  it("turns away a token that's no longer good with 401, so the client signs in again, before any tool runs", async () => {
+    // Signing out of Jonz everywhere ends a connected app's sign-in too. Answered
+    // tool by tool, Claude only ever said "Your sign-in has expired" and never
+    // asked the person to connect again.
+    const execute = fake();
+    const expired = vi.fn(async () => {
+      throw new Problem("unauthenticated", "Your sign-in has expired. Sign in again.");
+    });
+    const listTools = () =>
+      new Request("https://api.jonz.app/mcp", {
+        method: "POST",
+        headers: { "content-type": "application/json", accept: "application/json, text/event-stream", "mcp-protocol-version": "2025-06-18", authorization: TOKEN },
+        body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list", params: {} }),
+      });
+    const refused = await serveMcp(listTools(), TOKEN, { execute, verify: expired, operations: V1_OPERATIONS });
+    expect(refused.status).toBe(401);
+    expect(refused.headers.get("www-authenticate")).toBe(
+      'Bearer error="invalid_token", resource_metadata="https://api.jonz.app/.well-known/oauth-protected-resource/mcp"',
+    );
+    expect(expired).toHaveBeenCalledWith(TOKEN);
+    expect(execute).not.toHaveBeenCalled();
+
+    const signedIn = vi.fn(async () => ({ sub: "someone", role: "authenticated" }));
+    const served = await serveMcp(listTools(), TOKEN, { execute, verify: signedIn, operations: V1_OPERATIONS });
+    expect(served.status).toBe(200);
+    expect(await served.text()).toContain('"tools"');
   });
 
   it("names Supabase Auth as where to sign in, and only scopes it can issue", () => {

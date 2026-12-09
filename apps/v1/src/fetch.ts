@@ -3,7 +3,7 @@
 // executor and the Fastify app are made once per instance, on the first
 // request, and reused; nothing about any request is kept.
 
-import { answersSafely, connect, createExecutor, notSetUpProblem, problemResponse, tokenVerifier, type ApiOperation, type Executor, type Sql } from "@app/server";
+import { answersSafely, connect, createExecutor, notSetUpProblem, problemResponse, tokenVerifier, type ApiOperation, type Executor, type Sql, type TokenVerifier } from "@app/server";
 import type { FastifyInstance } from "fastify";
 
 import { buildApp } from "./app";
@@ -13,6 +13,8 @@ import { withHandlers, type Handlers } from "./operations";
 interface Instance {
   sql: Sql;
   execute: Executor;
+  /** The executor's own token check, for a caller that must refuse a bad token before anything runs (/mcp). */
+  verify: TokenVerifier;
   app: FastifyInstance;
   /** What this instance serves: the database operations and the server ones it was given handlers for. */
   operations: readonly ApiOperation[];
@@ -31,16 +33,17 @@ export function v1Instance(env: NodeJS.ProcessEnv = process.env, handlers: Handl
     const operations = withHandlers(handlers);
     const config = readConfig({ ...env, SUPABASE_URL: env.SUPABASE_URL ?? env.NEXT_PUBLIC_SUPABASE_URL });
     const sql = connect(config.databaseUrl, config.poolSize);
+    const verify = tokenVerifier({ supabaseUrl: config.supabaseUrl, jwtSecret: config.jwtSecret });
     const execute = createExecutor({
       sql,
-      verify: tokenVerifier({ supabaseUrl: config.supabaseUrl, jwtSecret: config.jwtSecret }),
+      verify,
       operations,
       minimumBuilds: config.minimumBuilds,
       allowedClients: config.allowedClients,
     });
     const app = buildApp({ execute, operations, origin: config.origin, allowedOrigins: config.allowedOrigins });
     await app.ready();
-    return { sql, execute, app, operations };
+    return { sql, execute, verify, app, operations };
   })();
   instance.catch(() => (instance = null));
   return instance;
