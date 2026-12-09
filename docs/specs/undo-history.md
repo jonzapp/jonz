@@ -26,13 +26,15 @@ One rule for every move (`undo_reach` in the migration):
   while neither John is ticked, immunity until the week closes, a dispute
   until someone else votes, a vote while voting is open, a payment for
   seven days, time away until it's over.
-- **Admins, until the month is shared out.** Any admin can undo anyone's
-  move, settled or not, until its month's Stake is shared out. A settled
-  tick goes back to open, its forfeit goes, and the clock settles it again
-  (missed, if its John has closed). The person whose move it was sees
-  "Glyn undid your tick on Bins." on the Wall.
-- **After that, nothing.** Shared-out money isn't rewritten; fixing a
-  closed month is a correction (`docs/specs/admin-resets.md`).
+- **Admins, any month.** Any admin can undo anyone's move, settled or
+  not, whether or not its month's Stake is shared out yet (Glyn, 9 December
+  2026). A settled tick goes back to open, its forfeit goes, and the clock
+  settles it again (missed, if its John has closed). The person whose move
+  it was sees "Glyn undid your tick on Bins." on the Wall.
+- **A month already shared out** is worked out again from what happened
+  (`docs/specs/one-ledger.md`): what anyone owes for it moves at once, and
+  payments already made stay as they are, as an admin's change there does
+  (`docs/specs/admin-resets.md`).
 
 Still blocked, as before: a tick under dispute, and your own tick once a
 housemate has covered it.
@@ -56,7 +58,7 @@ notification's button, Ask Jonz) and the move functions stay as they were:
 | away | `set_away` | as `cancel_away`, for whoever it was |
 | role | `set_member_role` | the role before |
 | remove | `remove_member` (by an admin) | them back, with streak and tokens, within 7 days; the join code stays new |
-| crew | `change_crew` | who did it as it was, while its tick is checked (an admin's until its month's money is split), and only while no later change to it stands |
+| crew | `change_crew` | who did it as it was, while its tick is checked (an admin's any time), and only while no later change to it stands |
 
 Leaving yourself isn't recorded (rejoin with the code). The engine's own
 writes aren't moves and aren't recorded.

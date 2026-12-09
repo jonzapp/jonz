@@ -202,4 +202,26 @@ describe("made-up houses played at random", () => {
       }
     }
   });
+
+  it("are left exactly as they were by Undo of any change made after a split, paid or not", { timeout: 240_000 }, async () => {
+    for (let seed = 27; seed <= 32; seed += 1) {
+      const { house, r } = await randomHouse(seed);
+      await randomMonths(house, r);
+      const whole = await ledgerOf(house.id);
+      const johns = await changeable(house);
+      const { data: weeks } = await db.from("weeks").select("id").eq("house_id", house.id);
+      const bodies: Record<string, unknown>[] = [
+        ...(johns.length > 0 ? [{ kind: "result", assignmentId: r.pick(johns).id, outcome: r.pick(["done", "late", "missed", "excused"]) }] : []),
+        { kind: "skip", weekId: r.pick(weeks!).id },
+        { kind: "letoff", month: r.pick(["2026-09", "2026-10"]) },
+      ];
+      for (const body of bodies) {
+        const action = await tryChange(house, body);
+        if (!action) continue;
+        await expectAllAddsUp(house, `seed ${seed}, ${JSON.stringify(body)}`);
+        await undo(house, action);
+        expect(await ledgerOf(house.id), `seed ${seed}, undo ${JSON.stringify(body)}`).toEqual(whole);
+      }
+    }
+  });
 });

@@ -188,9 +188,10 @@ describe("a skipped week", () => {
     const { data: points } = await db.rpc("house_ledger_points", { p_house: house.id });
     expect(points!.filter((p) => p.week_id === week!.id)).toEqual([]);
 
-    // Undo ends once a week's month is split: the skip stands, and is changed again by hand.
-    expect((await house.admin.db.rpc("undo_action", { p_action: action })).error).not.toBeNull();
-    expect((await ledgerOf(house.id)).lines).not.toEqual(whole.lines);
+    // Undo reaches it, its month split or not (Glyn, 9 Dec 2026): every point and penny back.
+    await undo(house, action);
+    expect(await ledgerOf(house.id)).toEqual(whole);
+    await expectMoneyFromFacts(house.id);
   });
 
   it("before its month is split, Undo brings back every point and penny", async () => {

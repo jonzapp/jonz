@@ -229,6 +229,14 @@ describe("an admin changing who did it", () => {
     await reset(house.admin, { houseId: house.id, kind: "crew", assignmentId: a.id, crew: [a.user_id], apply: true });
     expect(await reread("assignments", a.id)).toMatchObject({ covered_by: null, outcome: "late" });
     expect(await owed()).toEqual([-late, late / 2, late / 2]);
+
+    // Undo reaches it too, split or not: back to whoever did it, owed at once.
+    const { data: rows } = await house.admin.db.rpc("house_history", { p_house: house.id });
+    const last = rows!.find((r) => r.kind === "reset" && !r.undone_at)!;
+    expect(last.reach).toBe("admin");
+    expectOk(await house.admin.db.rpc("undo_action", { p_action: last.id }));
+    expect(await reread("assignments", a.id)).toMatchObject({ covered_by: third.userId, outcome: "covered" });
+    expect(await owed()).toEqual([-missed, missed, 0]);
   });
 });
 

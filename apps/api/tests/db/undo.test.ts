@@ -5,13 +5,13 @@ import { adminClient, type Actor } from "@/tests/support/clients";
 import { expectOk, expectRule } from "@/tests/support/expect";
 import { actorFor, addJohns, deal, makeHouse, reread, someoneElse, thisWeek, ZONE } from "@/tests/support/factories";
 import { rightNow } from "@/tests/support/clock";
-import { feeOf, weekSharesOf } from "@/tests/support/ledger";
+import { feeOf, stillOwedOf, weekSharesOf } from "@/tests/support/ledger";
 
 /**
  * Undo and History (20270112090000_baseline.sql): each move is recorded
  * by a trigger, house_history says who may undo it now, and undo_action /
  * undo_latest put it back. Yours while it's open; anyone's, to an admin,
- * until its month is shared out.
+ * in any month, shared out or not (20270213090000_undo_any_month.sql).
  */
 
 const db = adminClient();
@@ -124,7 +124,7 @@ describe("an admin undoing someone else's", () => {
     expect(post).toMatchObject({ user_id: owner.userId, data: { by: house.admin.userId, what: "tick", name: a.name } });
   });
 
-  it("reaches a settled tick and its fee, until the month is shared out", async () => {
+  it("reaches a settled tick and its fee, its month shared out or not", async () => {
     const { house, a, owner } = await dealtHouse();
     expectOk(await owner.db.rpc("mark_done", { p_assignment: a.id }));
     const month = monthOf(new Date(a.due_at), ZONE);
@@ -133,9 +133,10 @@ describe("an admin undoing someone else's", () => {
     expect((await history(owner, house.id))[0].reach).toBeNull();
     expect((await history(house.admin, house.id))[0].reach).toBe("admin");
 
+    // Shared out, an admin still reaches it (Glyn, 9 Dec 2026).
     await db.from("month_closes").insert({ house_id: house.id, month });
-    expect((await history(house.admin, house.id))[0].reach).toBeNull();
-    await db.from("month_closes").delete().eq("house_id", house.id).eq("month", month);
+    expect((await stillOwedOf(house.id)).get(a.user_id)).toBe(-100);
+    expect((await history(house.admin, house.id))[0].reach).toBe("admin");
 
     // The toast's undo_latest is only ever for your own moves.
     expectRule(await house.admin.db.rpc("undo_latest", { p_kind: "tick", p_about: a.id }), "cannot_undo");
@@ -143,6 +144,34 @@ describe("an admin undoing someone else's", () => {
     expectOk(await house.admin.db.rpc("undo_action", { p_action: row.id }));
     expect(await reread("assignments", a.id)).toMatchObject({ outcome: null, settled_at: null, done_at: null });
     expect(await feeOf(a.id)).toBe(0);
+    // What anyone owes for the month moves at once.
+    expect([...(await stillOwedOf(house.id)).values()].every((v) => v === 0)).toBe(true);
+  });
+
+  it("reaches a payment and a role made in a month shared out", async () => {
+    const { house, a, owner } = await dealtHouse();
+    await db.from("assignments").update({ outcome: "missed", settled_at: rightNow().toISOString() }).eq("id", a.id);
+    await db.from("month_closes").insert({ house_id: house.id, month: monthOf(new Date(a.due_at), ZONE) });
+    const owed = await stillOwedOf(house.id);
+    // Paid to a housemate, so the payment is theirs, not the admin's.
+    const to = [...owed.entries()].find(([id, v]) => id !== a.user_id && id !== house.admin.userId && v > 0)![0];
+    expectOk(await actorFor(house, to).db.rpc("confirm_payment", { p_house: house.id, p_from: a.user_id, p_amount: owed.get(to)! }));
+    expect((await stillOwedOf(house.id)).get(to)).toBe(0);
+    expectOk(await house.admin.db.rpc("set_member_role", { p_house: house.id, p_user: owner.userId, p_role: "admin" }));
+
+    // The months they were made in are shared out too.
+    const rows = (await history(house.admin, house.id)).filter((r) => r.kind === "role" || r.kind === "payment");
+    expect(rows.map((r) => r.kind).sort()).toEqual(["payment", "role"]);
+    for (const month of new Set(rows.map((r) => monthOf(new Date(r.created_at), ZONE)))) {
+      await db.from("month_closes").upsert({ house_id: house.id, month }, { onConflict: "house_id,month", ignoreDuplicates: true });
+    }
+    for (const row of rows) {
+      expect((await history(house.admin, house.id)).find((r) => r.id === row.id)!.reach, row.kind).toBe("admin");
+      expectOk(await house.admin.db.rpc("undo_action", { p_action: row.id }));
+    }
+    expect(await stillOwedOf(house.id)).toEqual(owed);
+    const { data: role } = await db.from("members").select("role").eq("house_id", house.id).eq("user_id", owner.userId).single();
+    expect(role!.role).toBe("member");
   });
 
   it("puts a role and a removed housemate back", async () => {

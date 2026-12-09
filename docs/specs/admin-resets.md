@@ -70,10 +70,10 @@ of the month as it now stands and no Correction lines.
 ## Undo
 
 Each reset is one History row (`house_actions.kind = 'reset'`) holding every
-row it changed, as it was. Undo puts them back, for an admin, until the month
-it touched is split, and only while nobody has ticked or flagged any of it
-since. A change to a month already split can't be undone (its sheet says so):
-change it again instead. A re-deal's undo brings
+row it changed, as it was. Undo puts them back, for an admin, in any month,
+split or not (Glyn, 9 December 2026), and only while nobody has ticked or
+flagged any of it since. Undoing a change to a month already split moves what
+anyone owes for it at once, as the change did. A re-deal's undo brings
 the old deal back.
 
 ## Telling people

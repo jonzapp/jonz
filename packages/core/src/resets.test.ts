@@ -50,7 +50,7 @@ describe("the reset sheet", () => {
       { key: "track", label: "Track record", value: "This week shows open again" },
     ]);
     expect(sheet.told).toBe("Ada and Sam get a notification");
-    expect(sheet.undo).toBe("You can undo this from its post on the Wall until October’s forfeits are split.");
+    expect(sheet.undo).toBe("You can undo this from its post on the Wall.");
     expect(sheet.confirm).toBe("Reset this week");
   });
 
@@ -62,7 +62,7 @@ describe("the reset sheet", () => {
     expect(sheet.title).toBe("Mark Bathroom done?");
     expect(sheet.body).toBe("Sam’s Bathroom changes from missed to done.");
     expect(sheet.lines.find((l) => l.key === "stake")!.value).toBe("£3 of forfeits removed, as a correction to October");
-    expect(sheet.undo).toBe("October’s forfeits are already split, so what anyone owes changes now, and payments already made stay as they are. This can’t be undone, but you can change it again.");
+    expect(sheet.undo).toBe("October’s forfeits are already split, so what anyone owes changes now, and payments already made stay as they are. You can undo this from its post on the Wall.");
     expect(sheet.told).toBe("Sam gets a notification");
     expect(sheet.confirm).toBe("Mark it done");
   });

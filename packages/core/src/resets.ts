@@ -210,10 +210,10 @@ export function resetSheet(preview: ResetPreview, w: ResetWords, words: Words): 
     body,
     lines,
     told: told.length === 0 ? words('house.resets.toldNobody') : resetTold(told.sort(), words),
-    // A month already split takes the change at once (Glyn, 8 Dec 2026), and Undo doesn't reach it.
+    // A month already split takes the change at once (Glyn, 8 Dec 2026); Undo reaches any month (9 Dec 2026).
     undo: preview.correction && w.kind !== "letoff"
       ? words('house.resets.undoSplit', { month: monthName })
-      : words('house.resets.undo', { until: preview.month ? monthOnly(preview.month, words) : "this month" }),
+      : words('house.resets.undo'),
     confirm,
   };
 }

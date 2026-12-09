@@ -148,6 +148,25 @@ describe("changing one result", () => {
     expect(await stillOwedOf(house.id)).toEqual(split);
   });
 
+  it("undoes a change to a split month, and what's owed moves back at once", async () => {
+    const { house, a } = await dealtHouse();
+    await reset(house.admin, { houseId: house.id, kind: "result", assignmentId: a.id, outcome: "missed", apply: true });
+    await db.from("month_closes").insert({ house_id: house.id, month: monthOf(new Date(a.due_at), ZONE) });
+    const missed = await feeOf(a.id);
+    const split = await stillOwedOf(house.id);
+    await reset(house.admin, { houseId: house.id, kind: "result", assignmentId: a.id, outcome: "done", apply: true });
+    expect([...(await stillOwedOf(house.id)).values()].every((v) => v === 0)).toBe(true);
+
+    // Undo reaches it, split or not (Glyn, 9 Dec 2026).
+    await undoLatestReset(house.admin, house.id);
+    expect((await reread("assignments", a.id)).outcome).toBe("missed");
+    expect(await feeOf(a.id)).toBe(missed);
+    expect(await stillOwedOf(house.id)).toEqual(split);
+    // And so does the change made before it was split.
+    await undoLatestReset(house.admin, house.id);
+    expect(await feeOf(a.id)).toBe(0);
+  });
+
   it("charges nothing in a month let off after it was split, whatever changes in it", async () => {
     const { house, a } = await dealtHouse();
     await reset(house.admin, { houseId: house.id, kind: "result", assignmentId: a.id, outcome: "missed", apply: true });
