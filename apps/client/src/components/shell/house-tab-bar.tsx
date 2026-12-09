@@ -11,7 +11,6 @@ import { Meta, RowTitle } from '@/components/text';
 import { TourSpot } from '@/components/tour/tour-spot';
 import { useFoldKey, useRailFolded } from '@/hooks/use-rail';
 import { useWords } from '@/hooks/use-words';
-import { ZZ_BAR, ZZ_SEL, ZzIcon, ZzTile } from '@/zz-sel';
 import { FONT, GUTTER, HAIR, INSET, MARK_RADIUS, SPACE, TAP, useTheme } from '@/theme';
 
 /** The house's four places, in the order the tabs and the rail show them. */
@@ -87,18 +86,16 @@ export function HouseTabBar({
     if (folded) return <SlimPlace key={route.key} {...common} icon={Icon} label={label} on={focused} badge={badge} stroke={STROKE} />;
     return wide ? (
       <Pressable key={route.key} {...common} style={styles.railItem}>
-        <ZzTile on={focused} x={SPACE.md} />
-        {focused && ZZ_BAR ? <View aria-hidden style={[styles.railMarker, { backgroundColor: colors.hivis }]} /> : null}
-        <ZzIcon icon={Icon} on={focused} ink={ink} stroke={STROKE} beside />
+        {focused ? <View aria-hidden style={[styles.railMarker, { backgroundColor: colors.hivis }]} /> : null}
+        <Icon size={24} color={ink} {...STROKE} aria-hidden />
         <Text style={[type.body, styles.railLabel, { color: ink }]}>{label}</Text>
         <CountBadge count={badge} />
       </Pressable>
     ) : (
-      <Pressable key={route.key} {...common} style={[styles.tab, ZZ_SEL === 'b' && { minHeight: 64 }]}>
-        <ZzTile on={focused} x={SPACE.xs} y={SPACE.xs} />
-        {focused && ZZ_BAR ? <View aria-hidden style={[styles.marker, { backgroundColor: colors.hivis }]} /> : null}
+      <Pressable key={route.key} {...common} style={styles.tab}>
+        {focused ? <View aria-hidden style={[styles.marker, { backgroundColor: colors.hivis }]} /> : null}
         <View>
-          <ZzIcon icon={Icon} on={focused} ink={ink} stroke={STROKE} />
+          <Icon size={24} color={ink} {...STROKE} aria-hidden />
           {badge > 0 ? (
             <View style={styles.badge}>
               <CountBadge count={badge} ring />
@@ -146,13 +143,9 @@ function WideRail({ folded, house, children }: { folded: boolean; house: ShellHo
   return (
     <RailFrame folded={folded} testID="house-rail" style={[styles.rail, { backgroundColor: colors.background, borderRightColor: colors.border }]}>
       {folded ? (
-        <View style={[styles.slim, ZZ_SEL !== '' && { alignItems: 'stretch' }]}>
-          <View style={{ alignItems: 'center' }}>
-            <FoldButton folded />
-          </View>
-          <View style={{ alignItems: 'center' }}>
-            <RailSearch slim />
-          </View>
+        <View style={styles.slim}>
+          <FoldButton folded />
+          <RailSearch slim />
           {children}
         </View>
       ) : (

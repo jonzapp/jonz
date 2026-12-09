@@ -9,7 +9,6 @@ import { roomChanged } from '@/components/slide-panel';
 import { useReduceMotion } from '@/hooks/use-reduce-motion';
 import { foldRail } from '@/hooks/use-rail';
 import { useWords } from '@/hooks/use-words';
-import { ZZ_BAR, ZzIcon, ZzTile } from '@/zz-sel';
 import { FONT, GUTTER, ICON_ONLY, INSET, MARK_RADIUS, RAIL, RAIL_SLIM, SLIDE, SPACE, TAP, useTheme } from '@/theme';
 
 /**
@@ -117,11 +116,10 @@ export function SlimPlace({
   const ink = on ? colors.foreground : colors.mutedForeground;
   return (
     <Pressable {...press} style={small ? styles.small : styles.place}>
-      <ZzTile on={on} />
-      {on && ZZ_BAR ? <View aria-hidden style={[styles.marker, { backgroundColor: colors.hivis }]} /> : null}
+      {on ? <View aria-hidden style={[styles.marker, { backgroundColor: colors.hivis }]} /> : null}
       {Icon ? (
         <View>
-          <ZzIcon icon={Icon} on={on} ink={ink} stroke={stroke} />
+          <Icon size={24} color={ink} strokeWidth={2.5} {...stroke} aria-hidden />
           {badge > 0 ? (
             <View style={styles.badge}>
               <CountBadge count={badge} ring />
