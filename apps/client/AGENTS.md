@@ -209,7 +209,8 @@ permanent once a store has seen them.
     `SignHeading`), and `DefaultsLine`, a new house's defaults with Change.
   - `shell/`: `HouseTabBar`, the tabs and the rail, and `rail.tsx`, what
     the house's rail and the owner's share to fold (`RailFrame`,
-    `FoldButton`, `SlimPlace`); `hooks/use-rail.ts` keeps whether it's
+    `FoldButton`, `SlimPlace`) and to mark the current place (`PlaceIcon`,
+    its icon in the hi-vis pill); `hooks/use-rail.ts` keeps whether it's
     folded on this device, gives a page the rail's width (`useRailWidth`)
     and listens for Ctrl B.
 - **Sheets:** `Sheet` rises from the bottom on a phone and sits in the

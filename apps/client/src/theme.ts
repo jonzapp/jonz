@@ -66,6 +66,20 @@ export const RAIL = 232;
 /** The rail folded: its places' icons with their names under them, as a phone's tabs are. */
 export const RAIL_SLIM = 88;
 
+/** A phone's tab, and a place on the folded rail: its icon in its pill, its name under it. */
+export const TAB = 64;
+
+/**
+ * The hi-vis pill behind the current place's icon, on a phone's tabs and the
+ * folded rail (Material 3's active indicator): PLACE_PILL wide, PILL_TALL
+ * tall, never touching the place's name.
+ */
+export const PLACE_PILL = 56;
+/** The same pill beside its name on the open rail, narrower: from Search's box's edge, the icon where it always was. */
+export const PLACE_PILL_BESIDE = 48;
+/** Either pill's height. */
+export const PILL_TALL = 32;
+
 // Focus's layout, in points. A group or card starts GUTTER in from the page's
 // edge and its content INSET further in, so everything readable lines up on
 // one leading edge (32 on a phone): titles, section labels, rows' leading
@@ -87,7 +101,7 @@ export const ROW_GAP = 12;
 export const GROUP_RADIUS = 10;
 /** A sheet's and a dialog's corner. */
 export const SHEET_RADIUS = 16;
-/** A small mark's corner: a swatch, a grid's cell, a tab's marker, a sheet's grabber. */
+/** A small mark's corner: a swatch, a grid's cell, a sheet's grabber. */
 export const MARK_RADIUS = 2;
 /** A hair's room: between a row's title and its meta line, and what brings Overpass's capitals down level with what's beside them. */
 export const HAIR = 2;

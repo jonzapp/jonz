@@ -6,12 +6,12 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { CountBadge } from '@/components/badge';
 import { RailSearch } from '@/components/shell/command';
-import { FOLD_IN, FoldButton, RailFrame, SlimPlace } from '@/components/shell/rail';
+import { FOLD_IN, FoldButton, PlaceIcon, RailFrame, SlimPlace } from '@/components/shell/rail';
 import { Meta, RowTitle } from '@/components/text';
 import { TourSpot } from '@/components/tour/tour-spot';
 import { useFoldKey, useRailFolded } from '@/hooks/use-rail';
 import { useWords } from '@/hooks/use-words';
-import { FONT, GUTTER, HAIR, INSET, MARK_RADIUS, SPACE, TAP, useTheme } from '@/theme';
+import { FONT, GUTTER, HAIR, INSET, SPACE, TAB, TAP, useTheme } from '@/theme';
 
 /** The house's four places, in the order the tabs and the rail show them. */
 type Place = 'today' | 'week' | 'house' | 'you';
@@ -41,9 +41,9 @@ export interface ShellHouse {
  * The house's four places (Today, Week, House and Settings, your own
  * settings under a gear): tabs along the bottom of a phone, a rail down
  * the left from WIDE on the web, the same four either way, the rail's with
- * the house's name and Search (the command box, Ctrl K) over them. The current one
- * is ink with the 3pt hi-vis marker (amber's one job besides the primary
- * button); Today carries a badge counting the disputes waiting for your
+ * the house's name and Search (the command box, Ctrl K) over them. The current one's
+ * icon sits in the hi-vis pill (`PlaceIcon`, amber's one job besides the
+ * primary button), its name in ink; Today carries a badge counting the disputes waiting for your
  * vote, said in words to a screen reader. The rail folds to its icons with
  * their names under them, as the phone's tabs show them (the button beside
  * the house's name, or Ctrl B), and stays as it was left on this device.
@@ -86,22 +86,13 @@ export function HouseTabBar({
     if (folded) return <SlimPlace key={route.key} {...common} icon={Icon} label={label} on={focused} badge={badge} stroke={STROKE} />;
     return wide ? (
       <Pressable key={route.key} {...common} style={styles.railItem}>
-        {focused ? <View aria-hidden style={[styles.railMarker, { backgroundColor: colors.hivis }]} /> : null}
-        <Icon size={24} color={ink} {...STROKE} aria-hidden />
+        <PlaceIcon icon={Icon} on={focused} ink={ink} stroke={STROKE} beside />
         <Text style={[type.body, styles.railLabel, { color: ink }]}>{label}</Text>
         <CountBadge count={badge} />
       </Pressable>
     ) : (
       <Pressable key={route.key} {...common} style={styles.tab}>
-        {focused ? <View aria-hidden style={[styles.marker, { backgroundColor: colors.hivis }]} /> : null}
-        <View>
-          <Icon size={24} color={ink} {...STROKE} aria-hidden />
-          {badge > 0 ? (
-            <View style={styles.badge}>
-              <CountBadge count={badge} ring />
-            </View>
-          ) : null}
-        </View>
+        <PlaceIcon icon={Icon} on={focused} ink={ink} badge={badge} stroke={STROKE} />
         <Text style={[type.tabLabel, { color: ink }]}>{label}</Text>
       </Pressable>
     );
@@ -146,7 +137,7 @@ function WideRail({ folded, house, children }: { folded: boolean; house: ShellHo
         <View style={styles.slim}>
           <FoldButton folded />
           <RailSearch slim />
-          {children}
+          <View style={styles.slimPlaces}>{children}</View>
         </View>
       ) : (
         <View style={styles.open}>
@@ -173,17 +164,7 @@ function WideRail({ folded, house, children }: { folded: boolean; house: ShellHo
 
 const styles = StyleSheet.create({
   bar: { flexDirection: 'row', paddingHorizontal: SPACE.sm, borderTopWidth: StyleSheet.hairlineWidth },
-  tab: { flex: 1, minHeight: 56, alignItems: 'center', justifyContent: 'center', gap: SPACE.xs },
-  marker: {
-    position: 'absolute',
-    top: 0,
-    alignSelf: 'center',
-    width: TAP,
-    height: 3,
-    borderBottomLeftRadius: MARK_RADIUS,
-    borderBottomRightRadius: MARK_RADIUS,
-  },
-  badge: { position: 'absolute', top: -7, left: 14 },
+  tab: { flex: 1, minHeight: TAB, alignItems: 'center', justifyContent: 'center', gap: SPACE.xs },
   rail: { borderRightWidth: StyleSheet.hairlineWidth },
   open: { paddingVertical: SPACE.xl, gap: SPACE.xl },
   // The house's name, and the fold button at the end of its first line, its glyph as far in from the edge as the name.
@@ -192,7 +173,9 @@ const styles = StyleSheet.create({
   fold: { marginLeft: 'auto', marginTop: -SPACE.md },
   // Folded: the fold button where it was (a line above the icons), then Search's magnifier and the places.
   slim: { paddingTop: SPACE.xl - SPACE.md, paddingBottom: SPACE.xl, gap: SPACE.lg, alignItems: 'center' },
-  slimItems: { gap: SPACE.sm, alignSelf: 'stretch' },
+  // The places as wide as the rail (not only the longest name), each pressed anywhere across it.
+  slimPlaces: { alignSelf: 'stretch' },
+  slimItems: { gap: SPACE.sm },
   // The search box's magnifier lines up with the places' icons.
   search: { paddingHorizontal: GUTTER + INSET - SPACE.sm - SPACE.md },
   railItems: { gap: SPACE.xs },
@@ -202,15 +185,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: SPACE.md,
     paddingHorizontal: GUTTER + INSET - SPACE.sm,
-  },
-  railMarker: {
-    position: 'absolute',
-    left: 0,
-    top: SPACE.sm,
-    bottom: SPACE.sm,
-    width: 3,
-    borderTopRightRadius: MARK_RADIUS,
-    borderBottomRightRadius: MARK_RADIUS,
   },
   railLabel: { flex: 1, fontFamily: FONT.bold },
 });

@@ -7,10 +7,10 @@ kind of John. Calm by default, loud only for the moments that count.
 ## Colour
 
 - **Hi-vis amber has two jobs:** the fill of the one primary button on a
-  screen, and the marker on the current tab. Never text, a border, a bar, a
-  chip or an avatar. (Focus, #17) *Backed by* Material's "one high-emphasis
-  action per screen" and the HIG's single prominent button; amber text on
-  pavement would also fail contrast.
+  screen, and the pill behind the current tab's icon. Never text, a border,
+  a bar, a chip or an avatar. (Focus, #17; open tab's pill, 9 Dec) *Backed
+  by* Material's "one high-emphasis action per screen" and the HIG's single
+  prominent button; amber text on pavement would also fail contrast.
 - **Hazard** is only for late, overdue, missed, disputed, money lost or
   owed, and a limit nearly used (a `Progress` bar from 90%, its percentage
   beside it), and it always comes with an icon or a figure and a word. Destructive rows
