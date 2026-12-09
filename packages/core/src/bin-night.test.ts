@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import { BIN_NIGHT, cssVariables, lidColour, withAlpha } from "./bin-night";
+import { BIN_NIGHT, cssVariables, KIND_WASH, lidColour, withAlpha } from "./bin-night";
 import { LIDS } from "./domain";
+import { KIND_COLOURS } from "./kinds";
 
 describe("Bin Night", () => {
   it("names the same tokens in daylight and after dark", () => {
@@ -91,6 +92,26 @@ describe("Bin Night contrast", () => {
         ...Object.entries(s.bin).map(([k, c]): [string, string, string] => [`lid ${k}`, c, s.card]),
       ];
       for (const [name, a, b] of marks) expect([name, contrast(a, b) >= 3]).toEqual([name, true]);
+    });
+    it(`${scheme}: a kind's name reads at 4.5 to 1 on its tag, over a card or the pavement`, () => {
+      // The tag is the lid colour at KIND_WASH over what's behind it: mixed here as the screen mixes it.
+      const over = (lid: string, ground: string) =>
+        `#${[1, 3, 5]
+          .map((i) => {
+            const [a, b] = [parseInt(lid.slice(i, i + 2), 16), parseInt(ground.slice(i, i + 2), 16)];
+            return Math.round(a * KIND_WASH[scheme] + b * (1 - KIND_WASH[scheme]))
+              .toString(16)
+              .padStart(2, "0");
+          })
+          .join("")}`;
+      // The ready colours, the starting kinds' lids, and any colour a house might type.
+      const picked = [...KIND_COLOURS, ...LIDS, "#ff0000", "#ffff00", "#00ff00", "#00ffff", "#ffffff", "#000000", "#f6b800"];
+      for (const colour of picked) {
+        const lid = lidColour(s, colour);
+        for (const [ground, colourOf] of [["card", s.card], ["pavement", s.background]] as const) {
+          expect([colour, ground, contrast(s.foreground, over(lid, colourOf)) >= 4.5]).toEqual([colour, ground, true]);
+        }
+      }
     });
   }
 });

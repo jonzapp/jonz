@@ -10,8 +10,9 @@ const TRAVEL = TRACK.width - 2 * (TRACK.pad + TRACK.edge) - KNOB;
 
 /**
  * Turns one thing on or off, straight away (each reminder): a track with a
- * knob, dark and to the right when on (ink, never amber), pale and to the
- * left when off. The whole thumb-sized square around it takes the tap. A
+ * knob, the track hi-vis amber and the knob to the right, edged in ink,
+ * when on (amber marks what's on, as the open tab's pill marks where you
+ * are), pale and to the left when off. The whole thumb-sized square around it takes the tap. A
  * screen reader hears a switch, its name and whether it's on. Choosing
  * several things in a list stays a tick box (`ChoiceRow`); a setting saved
  * with the rest of a form too.
@@ -48,15 +49,15 @@ export function Switch({
         {...part}
         style={[
           styles.track,
-          { backgroundColor: value ? colors.foreground : colors.secondary, borderColor: value ? colors.foreground : colors.mutedForeground },
+          { backgroundColor: value ? colors.hivis : colors.secondary, borderColor: value ? colors.hivis : colors.mutedForeground },
         ]}
       >
         <View
           style={[
             styles.knob,
             {
-              backgroundColor: value ? colors.background : colors.card,
-              borderColor: value ? colors.foreground : colors.mutedForeground,
+              backgroundColor: colors.card,
+              borderColor: value ? colors.onHivis : colors.mutedForeground,
               transform: [{ translateX: value ? TRAVEL : 0 }],
             },
           ]}

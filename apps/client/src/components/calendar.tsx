@@ -18,8 +18,8 @@ export interface DateRange {
  * (this month when there's none), with the days either side from the
  * months around it, lighter. It picks a run of days, or one with `single`.
  * For a run the first tap is the first day (and the last, for a single
- * day), the next the last day; the two ends are solid ink and the days
- * between grey. Today is outlined. Nothing before `today` can be picked,
+ * day), the next the last day; the two ends are filled in hi-vis amber
+ * (what you picked) and the days between grey. Today is outlined. Nothing before `today` can be picked,
  * nor a month before this one shown. Time away picks a run in it, moving
  * out one day, and a DateField opens one.
  */
@@ -67,7 +67,7 @@ export function Calendar({
             const faint = past || date.slice(0, 7) !== month;
             const end = date === value.from || date === value.to;
             const inside = value.from !== null && value.to !== null && date > value.from && date < value.to;
-            const ink = end ? colors.background : faint ? colors.mutedForeground : colors.foreground;
+            const ink = end ? colors.onHivis : faint ? colors.mutedForeground : colors.foreground;
             // A picked day says so: the web hears aria-pressed, which React Native lacks.
             const picked = Platform.OS === 'web' ? ({ 'aria-pressed': end || inside } as object) : { 'aria-selected': end || inside };
             return (
@@ -81,7 +81,7 @@ export function Calendar({
                 onPress={() => tap(date)}
                 style={[
                   styles.day,
-                  end && { backgroundColor: colors.foreground },
+                  end && { backgroundColor: colors.hivis },
                   inside && { backgroundColor: colors.secondary },
                   date === today && !end && { borderColor: colors.foreground, borderWidth: 2 },
                 ]}

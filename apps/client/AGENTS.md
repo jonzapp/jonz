@@ -142,7 +142,7 @@ permanent once a store has seen them.
   section yet: the John list's No kind), `Row` (the one row,
   everywhere), `Fold` (and `QuietFold`, a chat's aside), `Card` (at most one stand-alone card a screen),
   `TickBox`, `StatusMark` and `Chip` (core's `STATUS_MARK`, drawn),
-  `LidBar`, `Avatar`, `CountBadge`, `Button`, `ButtonRow` (buttons side by
+  `KindMeta` (a meta line led by a John's kind named on a soft wash of its colour, its `KindTag`; Row's `kind`), `LidBar` (its colour where the line doesn't name it), `Avatar`, `CountBadge`, `Button`, `ButtonRow` (buttons side by
   side: equal, stacking when narrow), `IconButton` (every icon-only control, its name
   in a `Tooltip` on the web), `TextButton`, `TextLink`, `Popover` (a number or
   a rule explained: a card beside its opener on a laptop, a sheet on a phone), `Progress` (how far
@@ -390,7 +390,9 @@ The rules themselves (what to use where, on a phone and a laptop) are in
   `type.plate`; the border turns hazard once it's overdue), each John's
   `TickBox` (a small square plate with the sign's border) and the tab icons,
   stroked as the J is. Tape is otherwise only a row's 4pt edge on an overdue
-  or missed John, a lid colour only a `LidBar` before a John's kind, and
+  or missed John, a lid colour only a John's `KindTag` (its kind's name on a
+  soft wash of it) or, where the line doesn't name the kind (the John list,
+  Ask Jonz's cards), a `LidBar`, and
   where a John has got to a `StatusMark`. Decoration is `aria-hidden`.
 - **Controls** are at least `TAP` (48) tall; links get the same target
   (`TextLink`, or `Button` with `href`, which is an anchor on the web).

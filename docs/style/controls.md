@@ -145,8 +145,8 @@
   the Select. (Small picks A, 16 Nov; was the Select's edged box sized to
   its words, which read as a form in a list)
 - **A John's effort on a laptop is a `Slider`** (shadcn's Slider): its
-  name over it with the points at the end ("8 pts"), the grey track inked
-  up to a round knob, and 1, 5 and 20 marked under it, as the John list's
+  name over it with the points at the end ("8 pts"), the grey track filled
+  in hi-vis amber up to a round knob, and 1, 5 and 20 marked under it, as the John list's
   hint names them (the bins, a deep clean, a whole day). Drag the knob,
   click the track, or use the arrows (Page Up and Down by five, Home and
   End to the ends); the knob wears the focus ring. A screen reader hears a
@@ -164,12 +164,13 @@
   show the amount (£19) while it copies what the other app wants (19).
   (Settle up in Splitwise, 2 Dec; was a "Copy 19" button beside the words)
 - **Turning one thing on or off, straight away, is a `Switch`:** a track
-  with a knob, dark and to the right when on (ink, never amber), pale and to
-  the left when off. The whole 48 square round it takes the tap, and a
+  with a knob, the track hi-vis amber and the knob to the right, edged in
+  ink, when on; pale and to the left when off. The whole 48 square round it takes the tap, and a
   screen reader hears a switch, its name and whether it's on (Reminders'
   kinds of push). Choosing several things in a list stays a tick box
   (`ChoiceRow`), and so does a setting saved with the rest of a form. (Kit
-  to shadcn's breadth, 15 Nov; was an On | Off `Segmented`) *Backed by*
+  to shadcn's breadth, 15 Nov; was an On | Off `Segmented`; amber when on,
+  9 Dec, was ink) *Backed by*
   Apple's and Material's switch guidance and WAI-ARIA's switch role.
 - **A choice from a long list** (the house's time zone) is a `Combobox`:
   the Select's box, opening a search box over the likely ones first under
@@ -192,8 +193,10 @@
   and time 16 Nov)
 - **A few quick choices side by side are a `Segmented`,** wrapped into
   equal rows with `perRow` where the words don't fit one row; never pills
-  of our own, and the chosen one is never amber (the John editor's How
-  often, By what time and Done within, 13 Nov). A count with − and + uses
+  of our own (the John editor's How often, By what time and Done within, 13
+  Nov). The chosen one is filled in hi-vis amber, its words in bold ink, as
+  the open tab's pill is; so are the days picked in `DayChips`. (Picked in
+  amber, 9 Dec; was raised on the card colour) A count with − and + uses
   `IconButton`s with the outline edge.
 - **What period a section shows (this week or this month) is the small
   `Select` beside its heading,** showing the chosen one, as the House Table's This

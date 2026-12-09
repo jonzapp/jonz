@@ -461,9 +461,9 @@ describe('on a phone', () => {
       busyWeek({ assignments: busyWeek().assignments.map((a) => (a.id === 'a2' ? { ...a, done_at: at(-1) } : a)) }),
     );
     await open();
-    expect(within(row('Hoover the stairs')).getByText(/^Floors, questions close (today|tomorrow) \d\d:\d\d$/)).toBeOnTheScreen();
+    expect(within(row('Hoover the stairs')).getByText(/^Floors questions close (today|tomorrow) \d\d:\d\d$/)).toBeOnTheScreen();
     expect(within(row('Hoover the stairs')).getByRole('button', { name: words('today.nextUp.undo', { john: 'Hoover the stairs' }) })).toBeOnTheScreen();
-    expect(within(row('Clean the bath')).getByText(/^Bathroom, questions close /)).toBeOnTheScreen();
+    expect(within(row('Clean the bath')).getByText(/^Bathroom questions close /)).toBeOnTheScreen();
   });
 
   it("opens your own disputed John on nothing in particular, as you can't vote on it", async () => {

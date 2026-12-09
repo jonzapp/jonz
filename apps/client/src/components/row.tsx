@@ -8,7 +8,7 @@ import { RING_ROW, RING_ROW_HOLDER } from '@/components/focus-rings';
 import { Chip, StatusMark } from '@/components/status-mark';
 import { Hairline, useRowInset } from '@/components/group';
 import { HazardTape } from '@/components/hazard-tape';
-import { LidBar } from '@/components/lid';
+import { KindMeta, LidBar } from '@/components/lid';
 import { Body, Meta, RowTitle } from '@/components/text';
 import { HAIR, LEADING, MARK_GAP, pressTint, ROW_GAP, ROW_MIN, SPACE, TABULAR, TAP, useTheme } from '@/theme';
 
@@ -44,8 +44,13 @@ interface RowProps {
   sentence?: ReactNode;
   /** One line under the title, truncated: a string, or Meta text with spans of its own. */
   meta?: ReactNode;
-  /** A John's kind's colour (`other` for no kind): its lid bar leads the meta line. */
+  /** A John's kind's colour (`other` for no kind), where the line doesn't name it: its lid bar leads the meta line. */
   lid?: string;
+  /**
+   * A John's kind, named: its name ('' for none) on a `KindTag` of its
+   * colour leads the meta line, and `meta` (a string) is the rest.
+   */
+  kind?: { name: string; lid: string };
   leading?: ReactNode;
   /** One thing: a value (a string is set as Body), a StatusMark, or a TextButton. */
   trailing?: ReactNode;
@@ -115,6 +120,7 @@ export function Row({
   sentence,
   meta,
   lid,
+  kind,
   leading,
   trailing,
   onPress,
@@ -145,7 +151,7 @@ export function Row({
   const pressable = onPress != null || onLongPress != null || href != null;
   const leadingOutside = pressable && (leadingControl ?? looksLikeControl(leading));
   const trailingOutside = pressable && (trailingControl ?? looksLikeControl(trailing));
-  const hasMeta = (meta != null && meta !== '') || lid != null;
+  const hasMeta = (meta != null && meta !== '') || lid != null || !!kind?.name;
 
   const leadingSlot = leading != null ? <View style={styles.leading}>{leading}</View> : null;
   // On a top-lined row, how far the words' first line sits below the slot's top, to share its centre.
@@ -184,6 +190,7 @@ export function Row({
         sentence={sentence}
         meta={meta}
         lid={lid}
+        kind={kind}
         tone={tone}
         lines={{ title: titleLines, meta: metaLines }}
         dropBy={firstLine}
@@ -240,18 +247,19 @@ export function Row({
   );
 }
 
-/** A row's words: its title (or sentence) over its meta line, the lid's bar leading the meta. */
+/** A row's words: its title (or sentence) over its meta line, the kind's tag or the lid's bar leading the meta. */
 function RowWords({
   title,
   sentence,
   meta,
   lid,
+  kind,
   tone,
   lines,
   dropBy,
   below,
   onWidth,
-}: Pick<RowProps, 'title' | 'sentence' | 'meta' | 'lid' | 'tone'> & {
+}: Pick<RowProps, 'title' | 'sentence' | 'meta' | 'lid' | 'kind' | 'tone'> & {
   lines: { title: 1 | 2 | 3 | 6; meta: 1 | 2 | 3 | 6 };
   dropBy: number;
   /** The trailing chip, when it has moved under the meta line. */
@@ -259,7 +267,7 @@ function RowWords({
   onWidth?: (width: number) => void;
 }) {
   const { colors } = useTheme();
-  const hasMeta = (meta != null && meta !== '') || lid != null;
+  const hasMeta = (meta != null && meta !== '') || lid != null || !!kind?.name;
   return (
     <View onLayout={onWidth ? (event) => onWidth(event.nativeEvent.layout.width) : undefined} style={[styles.words, dropBy > 0 && { paddingTop: dropBy }]}>
       {sentence != null ? (
@@ -278,7 +286,13 @@ function RowWords({
             </View>
           ) : null}
           <View style={styles.metaText}>
-            {typeof meta === 'string' || typeof meta === 'number' ? <Meta numberOfLines={lines.meta}>{meta}</Meta> : meta}
+            {kind ? (
+              <KindMeta kind={kind.name} lid={kind.lid} rest={typeof meta === 'string' ? meta : ''} numberOfLines={lines.meta} />
+            ) : typeof meta === 'string' || typeof meta === 'number' ? (
+              <Meta numberOfLines={lines.meta}>{meta}</Meta>
+            ) : (
+              meta
+            )}
           </View>
         </View>
       ) : null}

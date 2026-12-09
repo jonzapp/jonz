@@ -165,7 +165,7 @@ function BoardRow({
   // Planned as the kid sees it: whether it's still to do, and its line.
   const plan = johnRow(item, { viewerId: item.userId, now, zone, nameOf: () => kid, words });
   const waits = item.awaitsOk === true && item.doneAt !== null;
-  const meta = waits ? words('today.board.waits') : item.needsPhoto && plan.ticks ? words('today.board.photo') : plan.meta;
+  const meta = waits ? words('today.board.waits') : item.needsPhoto && plan.ticks ? words('today.board.photo') : plan.rest;
   const leading =
     plan.ticks && !item.needsPhoto ? (
       <TickBox
@@ -183,7 +183,7 @@ function BoardRow({
         titleLines={2}
         meta={meta}
         metaLines={2}
-        lid={plan.lid ? (item.kindColour ?? 'other') : undefined}
+        kind={{ name: plan.kind, lid: item.kindColour ?? 'other' }}
         leading={leading}
         trailing={item.payMinor ? pocketMoney(item.payMinor, currency, words) : undefined}
         hazardEdge={plan.hazardEdge}

@@ -82,8 +82,9 @@ describe('the board', () => {
     const [sam, maya] = columns.map((c) => within(c));
     expect(sam.getByText('Sam')).toBeOnTheScreen();
     expect(sam.getByText('Feed the fish')).toBeOnTheScreen();
-    expect(sam.getByText(words('today.board.waits'))).toBeOnTheScreen();
-    expect(maya.getByText(words('today.board.photo'))).toBeOnTheScreen();
+    // After its kind's tag.
+    expect(sam.getByText(new RegExp(`${words('today.board.waits')}$`))).toBeOnTheScreen();
+    expect(maya.getByText(new RegExp(`${words('today.board.photo')}$`))).toBeOnTheScreen();
     expect(screen.queryByText('Cook tea')).toBeNull();
   });
 
