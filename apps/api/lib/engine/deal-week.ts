@@ -305,7 +305,6 @@ function dealtRows(plan: Plan, johns: Pick<DealFacts, "list" | "sharersOf">, byU
 interface DealToSave extends ReturnType<typeof dealtRows> {
   week: WeekWindow;
   replace: boolean;
-  memberIds: readonly string[];
   plan: Plan;
   ahead: ReturnType<typeof steadyAhead>;
   /** The early turns this deal counted, by id (deal_week marks them spent). */
@@ -315,37 +314,22 @@ interface DealToSave extends ReturnType<typeof dealtRows> {
 /**
  * Saves the deal (deal_week): each John with who shares its points
  * (john_sharers), which the database sums for each week's share and each
- * group's pool. A database from before that keeps the week's shares as sent
- * (week_shares), and the part that was each group's Johns is then saved
- * here, for the next deal's pools (house_group_balances).
+ * group's pool.
  */
-async function saveDeal(db: Db, house: HouseRow, { week, replace, memberIds, plan, ahead, spent, assignments, onCallDealt }: DealToSave) {
-  const weekId = must(
+async function saveDeal(db: Db, house: HouseRow, { week, replace, plan, ahead, spent, assignments, onCallDealt }: DealToSave) {
+  return must(
     await db.rpc("deal_week", {
       p_house: house.id,
       p_starts_on: week.startsOn,
       p_starts_at: week.startsAt.toISOString(),
       p_ends_at: week.endsAt.toISOString(),
       p_assignments: assignments,
-      p_shares: memberIds.map((id) => ({ user_id: id, share: Math.round((plan.shares.get(id) ?? 0) * 100) / 100 })),
       p_replace: replace,
       p_on_call: onCallDealt,
       p_state: { ...plan.state, ahead, spent } as unknown as Json,
     }),
     "deal_week",
   );
-  if (!weekId) return null;
-  const kept = await db.from("week_shares").select("user_id", { count: "exact", head: true }).eq("week_id", weekId);
-  if (kept.error) throw new Error(`week shares: ${kept.error.message}`);
-  if (!kept.count) return weekId;
-  must(await db.from("week_group_shares").delete().eq("week_id", weekId), "clear group shares");
-  const rows = [...plan.groupShares].flatMap(([groupId, shares]) =>
-    [...shares]
-      .filter(([, share]) => share > 0)
-      .map(([userId, share]) => ({ week_id: weekId, house_id: house.id, group_id: groupId, user_id: userId, share: Math.round(share * 100) / 100 })),
-  );
-  if (rows.length) must(await db.from("week_group_shares").insert(rows), "group shares");
-  return weekId;
 }
 
 /**
@@ -408,7 +392,7 @@ export async function dealWeek(
   if (rows.assignments.length === 0 && rows.onCallDealt.length === 0 && Object.keys(plan.state.waiting).length === 0 && spent.length === 0) {
     return { weekId: null, byUser };
   }
-  const weekId = await saveDeal(db, house, { week, replace, memberIds, plan, ahead: steadyAhead(args, plan), spent, ...rows });
+  const weekId = await saveDeal(db, house, { week, replace, plan, ahead: steadyAhead(args, plan), spent, ...rows });
   return { weekId: weekId ?? null, byUser };
 }
 

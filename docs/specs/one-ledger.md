@@ -39,10 +39,13 @@ time:
    - 3c, pocket money (`20270208090000_pocket_facts.sql`): each kid's
      earnings worked out from their done Johns (`house_pocket_earnings`),
      by the house's kind and cap and who was a parent when each settled.
-4. **Old rows dropped**, a month later, with a copy kept: week shares, the
+4. **Old rows dropped**, with a copy kept (`20270212090000_old_rows.sql`,
+   9 December 2026, brought forward from a month later at Glyn's ask): the
    forfeit, cap refund, share and correction rows, pocket earnings
-   (`pocket_earnings`), and what an engine from before still sends (`deal_week`'s `p_shares`,
-   `admin_reset`'s `p_forfeits`, `close_month`'s `p_entries`).
+   (`pocket_earnings`), and what an engine from before still sent
+   (`deal_week`'s `p_shares`, `admin_reset`'s `p_forfeits`, `close_month`'s
+   `p_entries`). Week shares from before part 3 stay: they are what those
+   deals worked out, and can't be worked out again.
 
 ## Inputs and outputs
 
@@ -216,6 +219,24 @@ still sends forfeits to `settle_assignments`, a month's entries to
 from before writes rows nobody reads. The rows already written stay until
 part 4.
 
+### Old rows gone (part 4)
+
+`ledger_entries` keeps payments only (its kind can't be anything else), and
+`pocket_earnings` is gone. What they held first went to the `archive`
+schema (`archive.ledger_entries`, `archive.pocket_earnings`), which nothing
+in Jonz reads and no signed-in person can reach; on the live database that
+was 14 forfeits, 1 cap refund and 2 shares, and no pocket money. `deal_week`
+takes only each John's sharers, `admin_reset` and `reset_crew` no fees, and
+`close_month` only its month.
+
+`week_shares` and `week_group_shares` stay, unwritten: a week dealt before
+8 December 2026 keeps the shares its deal worked out, as its Johns don't
+keep who shared them. Re-dealing such a week (this week, only until 14
+December 2026) drops them for its new Johns' sharers, and Undo puts them
+back.
+
+`ledger_entries` keeps its name, so the app's table reads stay as they are.
+
 ### Pocket money worked out (part 3c)
 
 In a family, each John a kid did that pays something earns it once it
@@ -329,4 +350,4 @@ what the app's screens read from, not how they look (above).
   - [x] 3a: `john_sharers`; week shares no longer written or patched.
   - [x] 3b: money rows no longer written (but payments).
   - [x] 3c: pocket money worked out.
-- [ ] Part 4: old rows dropped, a copy kept.
+- [x] Part 4: old rows dropped, a copy kept.

@@ -652,7 +652,7 @@ export const OPERATION_IO = {
   house_pocket: io(
     z.object({ houseId: id }),
     z.object({
-      earnings: z.array(T.pocket_earnings.pick({ userId: true, month: true, amountMinor: true })),
+      earnings: z.array(z.object({ userId: id, month: text, amountMinor: int })),
       pays: z.array(T.pocket_pays.pick({ userId: true, month: true, amountMinor: true, paidBy: true, createdAt: true })),
     }),
     "GET /v1/houses/{houseId}/pocket-money",

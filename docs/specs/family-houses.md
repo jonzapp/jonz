@@ -110,7 +110,7 @@ moves the money. Parents' own Johns earn nothing.
 - Earnings: one per John a kid earned from, in the month it was due, worked
   out on every read by `house_pocket_earnings` (docs/specs/one-ledger.md,
   part 3c; until 8 December 2026 the trigger `pocket_earn` wrote them to
-  `pocket_earnings`). The amount is cut so the month stays within the cap,
+  `pocket_earnings`, gone since part 4 with a copy in the archive). The amount is cut so the month stays within the cap,
   filled in the order Johns settled. Whoever covered a John earns it; a
   parent's place (a parent then) earns nothing. If a place stops being done
   (an admin's reset) its earning goes, and frees its part of the cap.

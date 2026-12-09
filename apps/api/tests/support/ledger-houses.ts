@@ -57,7 +57,7 @@ export async function play(johns: readonly John[], plan: readonly [Actor, Result
 
 /** The clock splits a month. */
 export async function split(houseId: string, month: string) {
-  const { data, error } = await adminClient().rpc("close_month", { p_house: houseId, p_month: month, p_entries: [] });
+  const { data, error } = await adminClient().rpc("close_month", { p_house: houseId, p_month: month });
   expect(error).toBeNull();
   expect(data).toBe(true);
 }

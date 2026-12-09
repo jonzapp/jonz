@@ -210,7 +210,7 @@ describe("money from facts alone (part 3b)", () => {
     expect(paid.map((l) => Number(l.money_minor)).sort((a, b) => a - b)).toEqual([-amount, amount]);
   });
 
-  it("ignores the forfeits and month entries an engine from before part 3b still sends", async () => {
+  it("keeps nothing but payments: settling and closing a month write no money (part 4)", async () => {
     const house = await makeHouse(["Ava", "Ben"]);
     const [ava, ben] = house.everyone;
     const week = weeksAgo(9, new Date("2026-11-08T12:00:00Z"));
@@ -218,16 +218,13 @@ describe("money from facts alone (part 3b)", () => {
     const { assignments } = await deal(house.id, week, week.startsAt);
     const month = monthOf(new Date(assignments[0].due_at), ZONE);
     expectOk(await db.from("assignments").update({ user_id: ava.userId }).eq("id", assignments[0].id));
-    expectOk(await db.rpc("settle_assignments", { p_items: [{ id: assignments[0].id, outcome: "missed", forfeit: 777, month }] }));
-    expectOk(
-      await db.rpc("close_month", {
-        p_house: house.id,
-        p_month: month,
-        p_entries: [{ user_id: ben.userId, kind: "share", amount: 777 }],
-      }),
-    );
+    expectOk(await db.rpc("settle_assignments", { p_items: [{ id: assignments[0].id, outcome: "missed" }] }));
+    expectOk(await db.rpc("close_month", { p_house: house.id, p_month: month }));
     const { count } = await db.from("ledger_entries").select("*", { count: "exact", head: true }).eq("house_id", house.id);
     expect(count).toBe(0);
+    // A money row of any other kind can't be written, even by the server.
+    const forfeit = await db.from("ledger_entries").insert({ house_id: house.id, user_id: ava.userId, kind: "forfeit", amount_minor: -300, month });
+    expect(forfeit.error?.code).toBe("23514");
     // The fee is the house's, and Ben gets it.
     const owed = await stillOwed(house.id);
     expect([owed.get(ava.userId), owed.get(ben.userId)]).toEqual([-300, 300]);
@@ -328,28 +325,35 @@ describe("who shares each John's points (part 3a)", () => {
     expect([...(await weekSharesOf(weekId)).entries()].sort()).toEqual(house.everyone.map((p) => [p.userId, 2]).sort());
   });
 
-  it("keeps a week's shares whole from an engine from before part 3, as it always did", async () => {
+  it("still reads the shares a week dealt before part 3 kept", async () => {
     const house = await makeHouse(["Ava", "Ben"]);
     const [ava, ben] = house.everyone;
     const week = weeksAgo(3);
-    const [bins] = await addJohns(house.id, [{ name: "Bins", points: 3 }], week);
-    const { data: weekId, error } = await db.rpc("deal_week", {
+    await addJohns(house.id, [{ name: "Bins", points: 3 }], week);
+    const { weekId } = await deal(house.id, week, week.startsAt);
+    // As a deal before 8 December 2026 left it: the week's shares whole, its Johns without sharers.
+    expectOk(await db.from("john_sharers").delete().eq("house_id", house.id));
+    expectOk(
+      await db.from("week_shares").insert([
+        { week_id: weekId, house_id: house.id, user_id: ava.userId, share: 1.5 },
+        { week_id: weekId, house_id: house.id, user_id: ben.userId, share: 1.5 },
+      ]),
+    );
+    expect([...(await weekSharesOf(weekId)).entries()].sort()).toEqual([[ava.userId, 1.5], [ben.userId, 1.5]].sort());
+  });
+
+  it("takes no week's shares from the engine any more (part 4)", async () => {
+    const house = await makeHouse(["Ava"]);
+    const week = weeksAgo(3);
+    const { error } = await db.rpc("deal_week", {
       p_house: house.id,
       p_starts_on: week.startsOn,
       p_starts_at: week.startsAt.toISOString(),
       p_ends_at: week.endsAt.toISOString(),
-      p_assignments: [{ john_id: bins.id, user_id: ava.userId, name: "Bins", points: 3, due_at: week.endsAt.toISOString() }],
-      p_shares: [
-        { user_id: ava.userId, share: 1.5 },
-        { user_id: ben.userId, share: 1.5 },
-      ],
+      p_assignments: [],
+      p_shares: [],
     });
-    expect(error).toBeNull();
-    const { data: kept } = await db.from("week_shares").select("user_id, share").eq("week_id", weekId!);
-    expect(kept!.map((r) => [r.user_id, Number(r.share)]).sort()).toEqual([[ava.userId, 1.5], [ben.userId, 1.5]].sort());
-    const { count } = await db.from("john_sharers").select("*", { count: "exact", head: true }).eq("house_id", house.id);
-    expect(count).toBe(0);
-    expect([...(await weekSharesOf(weekId!)).entries()].sort()).toEqual([[ava.userId, 1.5], [ben.userId, 1.5]].sort());
+    expect(error).not.toBeNull();
   });
 });
 

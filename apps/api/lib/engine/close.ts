@@ -127,7 +127,7 @@ export async function closeMonths(db: Db, house: HouseRow, now: Date) {
 
     // Only its date is written: the ledger splits its money from the facts
     // (house_ledger_months), with everyone in the house as it closed.
-    const applied = must(await db.rpc("close_month", { p_house: house.id, p_month: month, p_entries: [] }), "close_month");
+    const applied = must(await db.rpc("close_month", { p_house: house.id, p_month: month }), "close_month");
     if (applied) closed.push(month);
   }
   return closed;

@@ -185,7 +185,6 @@ describe("taking a roll call back some other way", () => {
         p_house: house.id,
         p_kind: "result",
         p_target: { assignment: second.id, outcome: "done" },
-        p_forfeits: {},
         p_apply: true,
       }),
     );
