@@ -29,19 +29,20 @@ kind of John. Calm by default, loud only for the moments that count.
 - **Colour stays neutral.** No colour per person, anywhere (the away
   calendar shades days, it doesn't colour people), and no colour that
   means nothing (no tinted icon tiles). (Who's away, #23; 9 Dec)
-- **A John's kind wears its colour as a tag on its name,** in place of the
-  lid bar that led it: the kind's name in bold ink on a soft wash of its
+- **A John's kind wears its colour as a tag on its name** wherever a John's
+  line names it: the kind's name in bold ink on a soft wash of its
   lid colour (20% by day, 30% after dark, `KIND_WASH`; the words reach 4.5
   to 1 on it whatever colour a house picks, which the theme test checks),
-  leading the meta line (`KindMeta`, Row's `kind`). That's a John's row
-  (Today, Week, the Track record's table, Ask Jonz's week), a family's
-  board, On call (which now names the kind), Next up, the John sheet's head
-  and search. A John with no kind has no tag. Where the line doesn't name
-  the kind (the John list, under its kind's name; Ask Jonz's John cards and
-  chips; the Kinds list) its colour is the `LidBar`. Lines that named a
-  kind in words with no colour (a cover row, the turns ahead on Week, the
-  Track record's rows on a phone) are as they were. (Kind colours on
-  Johns, 9 Dec; was a `LidBar`, #23) *Backed by* the coloured labels of
+  leading the meta line (`KindMeta`, Row's `kind`), or after whose it is
+  where a row says that first (the Track record's rows on a phone: "Sam,
+  [Kitchen] was due 06:00"). That's a John's row (Today, Week, the Track
+  record, Ask Jonz's week), a cover row, the turns ahead on Week, a
+  family's board, On call (which now names the kind), Next up, the John
+  sheet's head and search. A John with no kind has no tag. Where the line
+  doesn't name the kind (the John list, under its kind's name; Ask Jonz's
+  John cards and chips; the Kinds list) its colour is the `LidBar`. (Kind
+  colours on Johns, and the lines that named a kind in words tagged too,
+  9 Dec; was a `LidBar`, #23) *Backed by* the coloured labels of
   Linear, GitHub and Google Calendar; the name carries the meaning, so
   colour is never alone (WCAG 1.4.1).
 - **Each house picks its kinds' colours:** one of eleven ready colours (the

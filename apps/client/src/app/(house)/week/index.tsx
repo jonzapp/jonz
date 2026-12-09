@@ -102,8 +102,8 @@ function WeekFor({ houseId, userId }: { houseId: string; userId: string }) {
             wide={wide}
             shares={shares}
             johns={forDeal ? (list.data?.johns ?? null) : null}
-            // Each with its kind's name ('' for none), for the lines under the Johns waiting their turn.
-            list={list.data ? list.data.johns.map((j) => ({ ...j, kindName: kindOf(j, list.data!.kinds)?.name ?? '' })) : null}
+            // Each with its kind's name ('' for none) and colour, for the tags under the Johns waiting their turn.
+            list={list.data ? list.data.johns.map((j) => ({ ...j, kindName: kindOf(j, list.data!.kinds)?.name ?? '', kindColour: kindOf(j, list.data!.kinds)?.colour ?? 'other' })) : null}
           />
         )}
       </Waiting>
@@ -123,7 +123,7 @@ function Board({
   shares: ReturnType<typeof useTable>;
   johns: readonly unknown[] | null;
   /** The John list, once read: for what's coming up. */
-  list: readonly (JohnDef & { kindName?: string })[] | null;
+  list: readonly (JohnDef & { kindName?: string; kindColour?: string })[] | null;
 }) {
   const shares = sharesRead.data;
   const two = useColumns();
@@ -306,7 +306,7 @@ function LookAhead({
 }: {
   view: HouseView;
   week: NonNullable<HouseView['board']['week']>;
-  list: readonly (JohnDef & { kindName?: string })[];
+  list: readonly (JohnDef & { kindName?: string; kindColour?: string })[];
   context: JohnRowContext;
 }) {
   const words = useWords(view.snapshot.house.kind);

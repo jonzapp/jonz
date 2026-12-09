@@ -50,7 +50,7 @@ interface RowProps {
    * A John's kind, named: its name ('' for none) on a `KindTag` of its
    * colour leads the meta line, and `meta` (a string) is the rest.
    */
-  kind?: { name: string; lid: string };
+  kind?: { name: string; lid: string; before?: string };
   leading?: ReactNode;
   /** One thing: a value (a string is set as Body), a StatusMark, or a TextButton. */
   trailing?: ReactNode;
@@ -287,7 +287,7 @@ function RowWords({
           ) : null}
           <View style={styles.metaText}>
             {kind ? (
-              <KindMeta kind={kind.name} lid={kind.lid} rest={typeof meta === 'string' ? meta : ''} numberOfLines={lines.meta} />
+              <KindMeta before={kind.before} kind={kind.name} lid={kind.lid} rest={typeof meta === 'string' ? meta : ''} numberOfLines={lines.meta} />
             ) : typeof meta === 'string' || typeof meta === 'number' ? (
               <Meta numberOfLines={lines.meta}>{meta}</Meta>
             ) : (

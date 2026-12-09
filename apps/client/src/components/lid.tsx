@@ -45,12 +45,15 @@ function KindTag({ name, lid }: { name: string; lid: string }) {
  * rest in Meta ("Kitchen  today 21:00"). No kind, just the rest.
  */
 export function KindMeta({
+  before,
   kind,
   lid,
   rest,
   numberOfLines,
   testID,
 }: {
+  /** Whose it is, before the kind ("You, [Bins] done Tue"): the Track record's rows. */
+  before?: string;
   /** The kind's name; '' for none. */
   kind: string;
   /** Its colour, as LidBar takes it. */
@@ -62,6 +65,7 @@ export function KindMeta({
   const words = useWords();
   return (
     <Meta numberOfLines={numberOfLines} style={styles.shrink} testID={testID}>
+      {before ? words('common.join.then', { first: words('common.join.trailingComma', { text: before }), second: '' }) : null}
       {kind ? <KindTag name={kind} lid={lid} /> : null}
       {kind && rest ? words('common.join.lead', { text: rest }) : rest}
     </Meta>

@@ -14,14 +14,16 @@ import type { SteadyAheadWeek } from "./steady-deal";
 import type { DealMode } from "./domain";
 
 /** A John on the list, with its kind's name when the page has the house's kinds. */
-type WeekJohn = Pick<JohnDef, "id" | "name" | "points" | "when" | "crewCount"> & { kindName?: string | null };
+type WeekJohn = Pick<JohnDef, "id" | "name" | "points" | "when" | "crewCount"> & { kindName?: string | null; kindColour?: string | null };
 
 export interface WaitingRow {
   johnId: string;
   name: string;
   points: number;
-  /** "Bins, next week"; "Floors, week of 16 Nov"; "Bins, waiting 2 weeks" past what the deal looked ahead to. */
-  meta: string;
+  /** Its kind's name, for its tag ('' for none), and its colour. */
+  kind: { name: string; lid: string };
+  /** After the kind: "next week"; "week of 16 Nov"; "waiting 2 weeks" past what the deal looked ahead to. */
+  rest: string;
 }
 
 export interface TurnRow {
@@ -30,8 +32,10 @@ export interface TurnRow {
   points: number;
   /** Whose turn it is. */
   userId: string;
-  /** "Floors, Ada’s turn, next week". */
-  meta: string;
+  /** Its kind's name, for its tag ('' for none), and its colour. */
+  kind: { name: string; lid: string };
+  /** After the kind: "Ada’s turn, next week". */
+  rest: string;
 }
 
 export interface AheadPerson {
@@ -63,6 +67,11 @@ function firstTurn(ahead: readonly SteadyAheadWeek[], johnId: string): { k: numb
   return k < 0 ? null : { k, userIds: ahead[k].johns[johnId] };
 }
 
+/** A look-ahead row's meta: its kind, for its tag, then the rest. */
+function kindLine(j: WeekJohn, rest: string): { kind: { name: string; lid: string }; rest: string } {
+  return { kind: { name: johnKind(j.kindName), lid: j.kindColour ?? "other" }, rest };
+}
+
 /** Week's "Waiting their turn": every John left waiting, longest waiting first, with when its turn comes. */
 export function waitingRows(
   list: readonly WeekJohn[],
@@ -74,12 +83,8 @@ export function waitingRows(
     .sort((a, b) => b.weeks - a.weeks || a.j.name.localeCompare(b.j.name))
     .map(({ j, weeks }) => {
       const turn = firstTurn(state.ahead, j.id);
-      return {
-        johnId: j.id,
-        name: j.name,
-        points: j.points,
-        meta: [johnKind(j.kindName), turn ? whenOf(state.ahead[turn.k].startsOn, turn.k, words) : words('week.steady.waitingFor', { weeks })].filter(Boolean).join(", "),
-      };
+      const rest = turn ? whenOf(state.ahead[turn.k].startsOn, turn.k, words) : words('week.steady.waitingFor', { weeks });
+      return { johnId: j.id, name: j.name, points: j.points, ...kindLine(j, rest) };
     });
 }
 
@@ -110,7 +115,7 @@ export function turnRows(
         name: j.name,
         points: j.points,
         userId,
-        meta: [johnKind(j.kindName), turnLine(userId, viewerId, nameOf, when, words)].filter(Boolean).join(", "),
+        ...kindLine(j, turnLine(userId, viewerId, nameOf, when, words)),
       },
     });
   }

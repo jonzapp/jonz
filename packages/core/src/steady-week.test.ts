@@ -24,12 +24,14 @@ const nameOf = (id: string) => ({ me: "Glyn Finck", ada: "Ada Lovelace" })[id] ?
 describe("waitingRows", () => {
   it("lists every John waiting, longest first, with when its turn comes", () => {
     const rows = waitingRows(LIST, { waiting: { garbage: 1, recycling: 2, mop: 3 }, ahead: AHEAD.slice(0, 1) }, words);
-    expect(rows.map((r) => [r.name, r.meta])).toEqual([
-      ["Mopping", "Floors, waiting 3 weeks"],
-      ["Recycling", "Bins, waiting 2 weeks"],
-      ["Garbage", "Bins, next week"],
+    expect(rows.map((r) => [r.name, r.kind.name, r.rest])).toEqual([
+      ["Mopping", "Floors", "waiting 3 weeks"],
+      ["Recycling", "Bins", "waiting 2 weeks"],
+      ["Garbage", "Bins", "next week"],
     ]);
-    expect(waitingRows(LIST, { waiting: { recycling: 1 }, ahead: AHEAD }, words)[0].meta).toBe("Bins, week of 16 Nov");
+    expect(waitingRows(LIST, { waiting: { recycling: 1 }, ahead: AHEAD }, words)[0]).toMatchObject({ kind: { name: "Bins", lid: "other" }, rest: "week of 16 Nov" });
+    // Its kind's colour, for the tag, when the list says.
+    expect(waitingRows([{ ...LIST[3], kindColour: "#2a2d30" }], { waiting: { recycling: 1 }, ahead: AHEAD }, words)[0].kind).toEqual({ name: "Bins", lid: "#2a2d30" });
   });
 
   it("is nothing when nothing waits", () => {
@@ -40,10 +42,10 @@ describe("waitingRows", () => {
 describe("turnRows", () => {
   it("says whose turn is next for the Johns not out this week, soonest first", () => {
     const rows = turnRows(LIST, { waiting: {}, ahead: AHEAD }, new Set(["garbage"]), "me", nameOf, words);
-    expect(rows.map((r) => [r.name, r.meta])).toEqual([
-      ["Kitchen", "Kitchen, your turn, next week"],
-      ["Mopping", "Floors, your turn, week of 16 Nov"],
-      ["Recycling", "Bins, Ada’s turn, week of 16 Nov"],
+    expect(rows.map((r) => [r.name, r.kind.name, r.rest])).toEqual([
+      ["Kitchen", "Kitchen", "your turn, next week"],
+      ["Mopping", "Floors", "your turn, week of 16 Nov"],
+      ["Recycling", "Bins", "Ada’s turn, week of 16 Nov"],
     ]);
   });
 

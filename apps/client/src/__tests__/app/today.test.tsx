@@ -597,6 +597,8 @@ describe('Needs you', () => {
     const rows = within(section).getAllByTestId('cover-row');
     expect(rows).toHaveLength(1);
     expect(within(rows[0]).getByText('Cover Sam’s Clean the bath')).toBeOnTheScreen();
+    // Its kind on its tag, as the John's own row has it.
+    expect(within(rows[0]).getByTestId('kind-tag')).toBeOnTheScreen();
     await fireEvent.press(rows[0]);
     const body = await screen.findByTestId('john-sheet-body');
     expect(within(body).getByRole('button', { name: words('john.sheet.coverIt') })).toBeOnTheScreen();

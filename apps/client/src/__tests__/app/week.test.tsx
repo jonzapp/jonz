@@ -575,11 +575,12 @@ describe('the look ahead', () => {
     await open();
     const waiting = within(await screen.findByTestId('week-waiting'));
     expect(waiting.getByText(words('week.steady.waiting'))).toBeOnTheScreen();
-    expect(waiting.getByTestId('waiting-john')).toHaveTextContent(/Mopping.*Floors & vacuuming, next week.*3 pts/);
+    expect(waiting.getByTestId('waiting-john')).toHaveTextContent(/Mopping.*Floors & vacuuming next week.*3 pts/);
+    expect(within(waiting.getByTestId('waiting-john')).getByTestId('kind-tag')).toHaveTextContent('Floors & vacuuming');
     expect(screen.getByText(words('week.steady.waitingNote'))).toBeOnTheScreen();
     const next = within(screen.getByTestId('week-turns-next'));
     expect(next.getAllByTestId('turn-next')).toHaveLength(1);
-    expect(next.getByTestId('turn-next')).toHaveTextContent(/Kitchen.*Kitchen, your turn, week of 2 Nov/);
+    expect(next.getByTestId('turn-next')).toHaveTextContent(/Kitchen.*Kitchen your turn, week of 2 Nov/);
   });
 
   it('shows Classic as the next two weeks, person by person', async () => {

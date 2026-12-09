@@ -26,7 +26,8 @@ export function WaitingSection({ rows }: { rows: readonly WaitingRow[] }) {
             key={r.johnId}
             leading={<RowIcon icon={HourglassIcon} />}
             title={r.name}
-            meta={r.meta}
+            meta={r.rest}
+            kind={r.kind}
             trailing={pointsLabel(r.points, words)}
             testID="waiting-john"
           />
@@ -66,7 +67,8 @@ export function TurnsNextSection({
           title={r.name}
           // A John's name shows whole, on two lines if it must.
           titleLines={2}
-          meta={r.meta}
+          meta={r.rest}
+          kind={r.kind}
           trailing={pointsLabel(r.points, words)}
           testID="turn-next"
         />
