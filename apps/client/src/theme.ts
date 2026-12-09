@@ -206,7 +206,8 @@ export const PULSE_LOW = 0.55;
 /**
  * Motion (docs/style/states.md, "Motion"): a panel docked down the right on
  * a laptop (the chat with Jonz, a John) slides in from the window's edge
- * over SLIDE ms, pushing the page over; a menu drops in over DROP ms and a
+ * over SLIDE ms, pushing the page over, and a sheet rises over SLIDE ms as
+ * the scrim behind it fades in where it is; a menu drops in over DROP ms and a
  * message rises over RISE ms; bars and a progress fill grow into place over
  * GROW ms the first time they show. All of it holds still when the device
  * asks for reduced motion.

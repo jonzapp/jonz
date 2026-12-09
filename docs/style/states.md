@@ -124,6 +124,12 @@ picked motion B, 6 Dec)
   back off the same way and the page follows it (`SlidePanel`). The page is
   never covered, and never drawn laid out for the room it had a frame
   before.
+- **A sheet rises from the bottom while the page behind it dims where it
+  is:** the scrim covers the whole window from the start and fades in as
+  the sheet slides up over 200ms (`SLIDE`); closing, the sheet slides back
+  down, still showing what it showed, as the scrim fades out. Only the sheet
+  moves, never the scrim. On a laptop the dialog fades in and out with the
+  scrim (`Sheet`). (Glyn, 9 Dec: the grey slid up with the Help sheet)
 - **Bars fill in the first time they show:** a progress fill grows from
   nothing to its part, Week's summary bar grows from the left, and a row of
   week bars (Today's weeks, a Track record row) rises one bar after
@@ -139,13 +145,14 @@ picked motion B, 6 Dec)
   phone pushes its pages as the phone does; a laptop changes the page in
   place.
 - **Reduced motion stills all of it** (the phone's or the browser's
-  setting, read once for the whole app by `useReduceMotion`): a panel is
-  simply there, a bar at its length. The end-to-end tests ask for reduced
+  setting, read once for the whole app by `useReduceMotion`): a panel or a
+  sheet is simply there, a bar at its length. The end-to-end tests ask for reduced
   motion, and `client-motion.spec.ts` checks the movement itself.
 
 *Backed by* the HIG's Motion and Reduce Motion, WCAG 2.3.3, IBM Carbon's
 motion (productive motion of 150 to 240ms, things entering one after
-another), Atlassian's motion guidance, and the charts in Apple Fitness,
+another), Atlassian's motion guidance, Material's bottom sheets and iOS's
+sheets (the scrim fades, the sheet slides), and the charts in Apple Fitness,
 Apple Health and Duolingo, which grow in on first show. *Not* motion on
 every page change, or numbers counting up.
 
