@@ -101,9 +101,18 @@ export function toolDescription(op: ApiOperation): string {
   return `${o.about}.${where}`;
 }
 
+/**
+ * What /mcp says it can do: tools, whose list never changes while a client is
+ * connected (only a deploy changes it). Saying so matters: the SDK otherwise
+ * says it does, and a client then keeps a `subscriptions/listen` POST open for
+ * a change that never comes, until Vercel cuts it at 300 seconds. Said plainly,
+ * a listen is answered and closed at once.
+ */
+const MCP_CAPABILITIES = { tools: { listChanged: false } };
+
 /** The tools for one request: each runs `name` through the executor, as whoever the token says. */
 export function buildMcpServer(execute: Executor, authorization: string | null, operations: readonly ApiOperation[] = mcpOperations()): McpServer {
-  const server = new McpServer(MCP_INFO, { capabilities: { tools: {} }, instructions: MCP_INSTRUCTIONS });
+  const server = new McpServer(MCP_INFO, { capabilities: MCP_CAPABILITIES, instructions: MCP_INSTRUCTIONS });
   for (const op of operations) {
     server.registerTool(
       op.name,
@@ -152,18 +161,40 @@ export function protectedResource(origin: string) {
 const origin = () => process.env.API_ORIGIN ?? "https://api.jonz.app";
 const metadataUrl = () => `${origin()}/.well-known/oauth-protected-resource/mcp`;
 
+/** What /mcp uses of the instance it shares with /v1: the executor, its token check and what it serves. */
+type McpInstance = Pick<Awaited<NonNullable<ReturnType<typeof v1Instance>>>, "execute" | "verify" | "operations">;
+
+/**
+ * Asks the client to sign in, and says where (MCP authorization, RFC 9728
+ * §5.1). With invalid_token (RFC 6750 §3) it says the token it sent is no
+ * good, so the client refreshes it or asks the person to connect again.
+ */
+function signInFirst(message: string, error?: "invalid_token"): Response {
+  const said = error ? `error="${error}", ` : "";
+  return problemResponse(new Problem("unauthenticated", message, { "WWW-Authenticate": `Bearer ${said}resource_metadata="${metadataUrl()}"` }));
+}
+
+/**
+ * Serves one /mcp request that carries a token. A token that's no longer good
+ * (expired, or its sign-in ended) is turned away before anything runs, with
+ * 401 as MCP asks: answered tool by tool instead, the client never learns it
+ * must sign in again.
+ */
+export async function serveMcp(request: Request, authorization: string, instance: McpInstance): Promise<Response> {
+  try {
+    await instance.verify(authorization);
+  } catch (error) {
+    return signInFirst(asProblem(error).message, "invalid_token");
+  }
+  const handler = createMcpHandler(() => buildMcpServer(instance.execute, authorization, mcpOperations(instance.operations)));
+  return handler.fetch(request);
+}
+
 /** Answers one /mcp request. Anything it throws answers problem+json, with the cause only in the logs. */
 export const handleMcp = answersSafely("/mcp", async (request: Request): Promise<Response> => {
   const authorization = request.headers.get("authorization");
-  if (!authorization?.toLowerCase().startsWith("bearer ")) {
-    // Tells the client where to sign in (MCP authorization, RFC 9728 §5.1).
-    return problemResponse(
-      new Problem("unauthenticated", "Sign in to Jonz to use this.", { "WWW-Authenticate": `Bearer resource_metadata="${metadataUrl()}"` }),
-    );
-  }
+  if (!authorization?.toLowerCase().startsWith("bearer ")) return signInFirst("Sign in to Jonz to use this.");
   const ready = v1Instance(process.env, V1_HANDLERS);
   if (!ready) return problemResponse(notSetUpProblem(), { status: 503 });
-  const { execute, operations } = await ready;
-  const handler = createMcpHandler(() => buildMcpServer(execute, authorization, mcpOperations(operations)));
-  return handler.fetch(request);
+  return serveMcp(request, authorization, await ready);
 });
