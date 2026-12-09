@@ -5,13 +5,13 @@ import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ownerStatus } from '@/api/owner';
-import { ADMIN_TAB_BAR, AdminShell } from '@/components/admin/admin-shell';
+import { AdminShell } from '@/components/admin/admin-shell';
 import { CodeGate } from '@/components/admin/code-gate';
 import { OwnerAskDock, OwnerAskProvider, OwnerAskSheet } from '@/components/admin/owner-ask-panel';
 import { OutlinePage } from '@/components/outline';
 import { ToastProvider } from '@/components/toast';
 import { Waiting } from '@/components/waiting';
-import { CONTENT_MAX, GUTTER, SPACE, useTheme, WIDE } from '@/theme';
+import { CONTENT_MAX, GUTTER, SPACE, TAB, useTheme, WIDE } from '@/theme';
 
 import NotFound from '../+not-found';
 
@@ -40,7 +40,7 @@ export default function AdminLayout() {
   if (!status.data.mfa) return <CodeGate onPassed={() => void status.refetch()} />;
   const page = ADMIN_PAGES.find((p) => pathname.startsWith(p.path))?.key ?? 'overview';
   return (
-    <ToastProvider bottom={wide ? SPACE.xl : ADMIN_TAB_BAR + insets.bottom + SPACE.lg}>
+    <ToastProvider bottom={wide ? SPACE.xl : TAB + insets.bottom + SPACE.lg}>
       <OwnerAskProvider>
         <AdminShell page={page} aside={<OwnerAskDock />}>
           <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }} />

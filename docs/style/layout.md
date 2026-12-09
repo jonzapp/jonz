@@ -24,6 +24,17 @@ still look right stretched (content capped, nothing pinned to far edges).
   rail from `WIDE`. House is the house's (its life, its setup, its Pass);
   You is yours (your settings, help, moving out and leaving). Pages pushed
   from House or You keep the tabs. (Focus, #17; Fourth tab A, 12 Nov)
+- **The open tab's icon sits in a hi-vis pill,** its name in ink beside or
+  under it, the others' icons and names muted (`PlaceIcon`). One look on a
+  phone's tabs, the rail open or folded, and the owner's tabs: the pill is
+  56 by 32 round the icon, and 48 wide on the open rail, where it reaches
+  out to Search's edge and the icon stays put. It wraps only the icon, so
+  nothing comes near the words; a phone's tab and a folded place are 64
+  tall (`TAB`) to give it room. An owner's page under its tab is bold when
+  open. No line beside or over the tab. (Glyn: the line "doesn't get really
+  close to the text" picked the amber pill on the icon over a line at the
+  edge and a grey tile, 9 Dec; was a 3pt marker, #17) *Backed by* Material
+  3's active indicator on its navigation bar and rail.
 - **Ctrl K goes anywhere in the house** (⌘K on a Mac), on the web: the
   command box (`CommandBox`, shadcn's Command) over the page, as high as a
   third of the way down and as wide as a sheet. With nothing typed it lists
@@ -40,7 +51,7 @@ still look right stretched (content capped, nothing pinned to far edges).
   beside the house's name (beside the Owner chip on the owner's), or Ctrl
   B (⌘B on a Mac), folds it from `RAIL` (232) to `RAIL_SLIM` (88): each
   place's icon with its name under it, as the phone's tabs show them, the
-  current one with the hi-vis marker and Today's count over its icon, and
+  current one's icon in the hi-vis pill and Today's count over its icon, and
   Search as its magnifier (its name and Ctrl K in the tooltip). The house's
   name goes; the owner's rail keeps the sign over the Owner chip, lists each
   tab's pages under it in small words, and its foot is Back to my house's

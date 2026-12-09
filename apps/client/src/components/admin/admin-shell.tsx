@@ -14,12 +14,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { IconButton } from '@/components/icon-button';
 import { Segmented } from '@/components/segmented';
-import { FOLD_IN, FoldButton, RailFrame, SlimPlace } from '@/components/shell/rail';
+import { FOLD_IN, FoldButton, PlaceIcon, RailFrame, SlimPlace } from '@/components/shell/rail';
 import { SignMark, Wordmark } from '@/components/wordmark';
 import { Chip } from '@/components/status-mark';
 import { Meta } from '@/components/text';
 import { TextButton } from '@/components/text-button';
-import { FONT, MARK_RADIUS, RADIUS, SPACE, TAP, useTheme, WIDE } from '@/theme';
+import { FONT, PLACE_PILL_BESIDE, RADIUS, SPACE, TAB, TAP, useTheme, WIDE } from '@/theme';
 import { useFoldKey, useRailFolded } from '@/hooks/use-rail';
 import { useWords } from '@/hooks/use-words';
 
@@ -30,9 +30,6 @@ const GROUP_ICON: Record<AdminGroup, LucideIcon> = {
   houses: HouseIcon,
   send: SendIcon,
 };
-
-/** The tab bar's height above the home bar, so a toast clears it. */
-export const ADMIN_TAB_BAR = 56;
 
 /**
  * The owner's pages: a rail down the left from WIDE, as the house's, with
@@ -107,14 +104,8 @@ function OpenAdminRail({ page }: { page: AdminPage }) {
           return (
             <View key={group.key}>
               <Link href={adminPage(group.pages[0]).path as never} asChild>
-                <Pressable
-                  role="tab"
-                  aria-selected={marked}
-                  style={StyleSheet.flatten([styles.item, marked && { backgroundColor: colors.card }])}
-                  testID={`admin-group-${group.key}`}
-                >
-                  {marked ? <View aria-hidden style={[styles.marker, { backgroundColor: colors.hivis }]} /> : null}
-                  <Icon size={22} color={colors.foreground} strokeWidth={2.5} />
+                <Pressable role="tab" aria-selected={marked} style={styles.item} testID={`admin-group-${group.key}`}>
+                  <PlaceIcon icon={Icon} size={22} on={marked} ink={colors.foreground} beside />
                   <Text style={[type.body, styles.label, { color: colors.foreground }]}>{group.label}</Text>
                 </Pressable>
               </Link>
@@ -122,13 +113,7 @@ function OpenAdminRail({ page }: { page: AdminPage }) {
                 const here = key === page;
                 return (
                   <Link key={key} href={adminPage(key).path as never} asChild>
-                    <Pressable
-                      role="tab"
-                      aria-selected={here}
-                      style={StyleSheet.flatten([styles.item, styles.sub, here && { backgroundColor: colors.card }])}
-                      testID={`admin-nav-${key}`}
-                    >
-                      {here ? <View aria-hidden style={[styles.marker, { backgroundColor: colors.hivis }]} /> : null}
+                    <Pressable role="tab" aria-selected={here} style={StyleSheet.flatten([styles.item, styles.sub])} testID={`admin-nav-${key}`}>
                       <Text style={[type.body, here && styles.label, { color: here ? colors.foreground : colors.mutedForeground }]}>
                         {adminPage(key).label}
                       </Text>
@@ -188,7 +173,7 @@ function SlimAdminRail({ page }: { page: AdminPage }) {
   );
 }
 
-/** On a phone: the owner's groups as tabs along the bottom, the current one ink with the hi-vis marker. */
+/** On a phone: the owner's groups as tabs along the bottom, the current one's icon in the hi-vis pill. */
 function AdminTabs({ page }: { page: AdminPage }) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
@@ -243,8 +228,7 @@ function AdminTab({ label, path, icon: Icon, on, testID }: { label: string; path
   return (
     <Link href={path as never} asChild>
       <Pressable role="tab" aria-selected={on} style={styles.tab} testID={testID}>
-        {on ? <View aria-hidden style={[styles.tabMarker, { backgroundColor: colors.hivis }]} /> : null}
-        <Icon size={24} color={ink} strokeWidth={2.5} aria-hidden />
+        <PlaceIcon icon={Icon} on={on} ink={ink} />
         <Text style={[type.tabLabel, { color: ink }]}>{label}</Text>
       </Pressable>
     </Link>
@@ -265,8 +249,8 @@ const styles = StyleSheet.create({
   slimFoot: { marginTop: 'auto' },
   items: { gap: SPACE.xs },
   switch: { marginBottom: SPACE.xl },
-  // A page under its open tab, its words lined up with the tab's.
-  sub: { paddingLeft: SPACE.md + 22 + SPACE.md },
+  // A page under its open tab, its words lined up with the tab's: past the tab's pill, which reaches out to the item's edge.
+  sub: { paddingLeft: PLACE_PILL_BESIDE + SPACE.md },
   item: {
     minHeight: TAP,
     flexDirection: 'row',
@@ -274,20 +258,9 @@ const styles = StyleSheet.create({
     gap: SPACE.md,
     paddingHorizontal: SPACE.md,
     borderRadius: RADIUS,
-    overflow: 'hidden',
   },
-  marker: { position: 'absolute', left: 0, top: 0, bottom: 0, width: 3 },
   label: { fontFamily: FONT.bold },
   foot: { marginTop: 'auto', paddingHorizontal: SPACE.md, alignItems: 'flex-start' },
   bar: { flexDirection: 'row', paddingHorizontal: SPACE.sm, borderTopWidth: StyleSheet.hairlineWidth },
-  tab: { flex: 1, minHeight: ADMIN_TAB_BAR, alignItems: 'center', justifyContent: 'center', gap: SPACE.xs },
-  tabMarker: {
-    position: 'absolute',
-    top: 0,
-    alignSelf: 'center',
-    width: TAP,
-    height: 3,
-    borderBottomLeftRadius: MARK_RADIUS,
-    borderBottomRightRadius: MARK_RADIUS,
-  },
+  tab: { flex: 1, minHeight: TAB, alignItems: 'center', justifyContent: 'center', gap: SPACE.xs },
 });

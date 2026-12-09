@@ -9,7 +9,7 @@ import { roomChanged } from '@/components/slide-panel';
 import { useReduceMotion } from '@/hooks/use-reduce-motion';
 import { foldRail } from '@/hooks/use-rail';
 import { useWords } from '@/hooks/use-words';
-import { FONT, GUTTER, ICON_ONLY, INSET, MARK_RADIUS, RAIL, RAIL_SLIM, SLIDE, SPACE, TAP, useTheme } from '@/theme';
+import { FONT, GUTTER, ICON_ONLY, INSET, PILL_TALL, PLACE_PILL, PLACE_PILL_BESIDE, RAIL, RAIL_SLIM, SLIDE, SPACE, TAB, TAP, useTheme } from '@/theme';
 
 /**
  * From the open rail's right edge to the fold button's square, so the
@@ -87,16 +87,59 @@ export function FoldButton({ folded }: { folded: boolean }) {
   );
 }
 
+/** A place's icon: lucide's 24 grid, in the J's heavier line unless a `stroke` says otherwise. */
+const PLACE_ICON = 24;
+
+/**
+ * A place's icon on the tabs and the rail, in the hi-vis pill when it's the
+ * current one: ink on amber (amber's one job besides the primary button),
+ * else `ink`. The pill is there either way, clear when not current, so
+ * nothing moves when the place changes. Under its name (a phone's tab, the
+ * folded rail) it's PLACE_PILL wide, with Today's count over the icon's
+ * corner; beside its name on the open rail (`beside`) it's PLACE_PILL_BESIDE,
+ * reaching out past the icon to Search's edge, so the icon stays where it was.
+ */
+export function PlaceIcon({
+  icon: Icon,
+  on,
+  ink,
+  size = PLACE_ICON,
+  beside = false,
+  badge = 0,
+  stroke,
+}: {
+  icon: LucideIcon;
+  on: boolean;
+  ink: string;
+  size?: number;
+  beside?: boolean;
+  badge?: number;
+  /** The icon's line, where it isn't lucide's own (the house's tabs draw theirs as the mark's J). */
+  stroke?: object;
+}) {
+  const { colors } = useTheme();
+  return (
+    <View testID={on ? 'place-pill' : undefined} style={[beside ? styles.besidePill : styles.pill, on && { backgroundColor: colors.hivis }]}>
+      <Icon size={size} color={on ? colors.onHivis : ink} strokeWidth={2.5} {...stroke} aria-hidden />
+      {badge > 0 ? (
+        <View style={styles.badge}>
+          <CountBadge count={badge} ring />
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
 /**
  * One place on the folded rail: its icon with its name under it, as a
- * phone's tab shows it, the current one ink with the 3pt hi-vis marker at
- * the rail's edge; a count over the icon, as the phone's Today tab has.
+ * phone's tab shows it, the current one's icon in the hi-vis pill and its
+ * name in ink; a count over the icon, as the phone's Today tab has.
  * `small` is a page under its tab on the owner's rail: its name alone, in
  * the tab label's size, bold only when it's the one open. Whatever a `Link`
  * hands a Pressable (`asChild`), or a tab's own press, comes through.
  */
 export function SlimPlace({
-  icon: Icon,
+  icon,
   label,
   on,
   badge = 0,
@@ -116,17 +159,7 @@ export function SlimPlace({
   const ink = on ? colors.foreground : colors.mutedForeground;
   return (
     <Pressable {...press} style={small ? styles.small : styles.place}>
-      {on ? <View aria-hidden style={[styles.marker, { backgroundColor: colors.hivis }]} /> : null}
-      {Icon ? (
-        <View>
-          <Icon size={24} color={ink} strokeWidth={2.5} {...stroke} aria-hidden />
-          {badge > 0 ? (
-            <View style={styles.badge}>
-              <CountBadge count={badge} ring />
-            </View>
-          ) : null}
-        </View>
-      ) : null}
+      {icon ? <PlaceIcon icon={icon} on={on} ink={ink} badge={badge} stroke={stroke} /> : null}
       <Text numberOfLines={2} style={[type.tabLabel, styles.words, { color: ink }, small && !on && styles.quiet]}>
         {label}
       </Text>
@@ -139,20 +172,22 @@ const styles = StyleSheet.create({
   frame: { zIndex: 1 },
   moving: { overflow: 'hidden' },
   inner: { flexGrow: 1 },
-  // A phone's tab is 56 tall: the folded rail's places are the same.
-  place: { minHeight: 56, alignItems: 'center', justifyContent: 'center', gap: SPACE.xs, paddingHorizontal: SPACE.xs },
+  // A phone's tab is TAB tall: the folded rail's places are the same.
+  place: { minHeight: TAB, alignItems: 'center', justifyContent: 'center', gap: SPACE.xs, paddingHorizontal: SPACE.xs },
   small: { minHeight: TAP, alignItems: 'center', justifyContent: 'center', paddingHorizontal: SPACE.xs },
   words: { textAlign: 'center' },
   // A page under its tab that isn't open: in the body's weight, so the open one stands out as the open rail's does.
   quiet: { fontFamily: FONT.regular },
-  marker: {
-    position: 'absolute',
-    left: 0,
-    top: SPACE.sm,
-    bottom: SPACE.sm,
-    width: 3,
-    borderTopRightRadius: MARK_RADIUS,
-    borderBottomRightRadius: MARK_RADIUS,
+  pill: { width: PLACE_PILL, height: PILL_TALL, borderRadius: PILL_TALL / 2, alignItems: 'center', justifyContent: 'center' },
+  // Its left edge reaches out past the icon by as much as its right does, so the icon keeps its place in the row.
+  besidePill: {
+    width: PLACE_PILL_BESIDE,
+    height: PILL_TALL,
+    borderRadius: PILL_TALL / 2,
+    marginLeft: -(PLACE_PILL_BESIDE - PLACE_ICON) / 2,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  badge: { position: 'absolute', top: -7, left: 14 },
+  // Today's count over the icon's top right corner.
+  badge: { position: 'absolute', top: (PILL_TALL - PLACE_ICON) / 2 - 7, left: (PLACE_PILL - PLACE_ICON) / 2 + 14 },
 });

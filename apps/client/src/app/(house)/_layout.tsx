@@ -17,11 +17,8 @@ import { useHouse, useLiveHouse } from "@/hooks/use-house";
 import { useKeepMyZone } from "@/hooks/use-keep-my-zone";
 import { useMembership } from "@/hooks/use-membership";
 import { useRailWidth } from "@/hooks/use-rail";
-import { SPACE, useTheme, WIDE } from "@/theme";
+import { SPACE, TAB, useTheme, WIDE } from "@/theme";
 import { useWords } from '@/hooks/use-words';
-
-/** The tab bar's height above the home bar, so a toast clears it. */
-const TAB_BAR = 56;
 
 /**
  * A house's four places, Today, Week, House and You, as tabs along the bottom of
@@ -79,7 +76,7 @@ export default function HouseLayout() {
     <PhotosContext.Provider value={photos}>
       <SheetRailContext.Provider value={wide ? rail : 0}>
         <ToastProvider
-          bottom={wide ? SPACE.xl : TAB_BAR + insets.bottom + SPACE.lg}
+          bottom={wide ? SPACE.xl : TAB + insets.bottom + SPACE.lg}
         >
           <JohnSheetProvider houseId={house!.id} userId={session!.user.id}>
             <AskPanelProvider canAsk={memberCan(view?.me, "house:read")}>
