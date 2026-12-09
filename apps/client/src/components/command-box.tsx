@@ -3,7 +3,7 @@ import { useContext, useEffect, useId, useRef, useState, type ReactNode } from '
 import { Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type HostInstance, type TextInputKeyPressEvent } from 'react-native';
 
 import { Kbd } from '@/components/kbd';
-import { LidBar } from '@/components/lid';
+import { KindMeta } from '@/components/lid';
 import { SheetRailContext } from '@/components/sheet';
 import { Meta } from '@/components/text';
 import { useWords } from '@/hooks/use-words';
@@ -20,7 +20,7 @@ export interface CommandHit {
   leading: ReactNode;
   title: string;
   meta?: string;
-  /** A John's kind colour, drawn before `meta` as a Row draws it. */
+  /** A John's kind colour: `meta`, its kind's name, sits on a `KindTag` of it, as a John's row has it. */
   lid?: string;
   go: () => void;
 }
@@ -143,8 +143,7 @@ function Hit({ hit, id, active, onHover }: { hit: CommandHit; id: string; active
       <Text style={[type.body, styles.title, { color: colors.foreground }]}>{hit.title}</Text>
       {hit.meta ? (
         <View style={styles.meta}>
-          {hit.lid ? <LidBar lid={hit.lid} /> : null}
-          <Meta style={styles.metaWords}>{hit.meta}</Meta>
+          {hit.lid ? <KindMeta kind={hit.meta} lid={hit.lid} rest="" /> : <Meta style={styles.metaWords}>{hit.meta}</Meta>}
         </View>
       ) : null}
     </Pressable>

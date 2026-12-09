@@ -123,6 +123,14 @@ export function lidColour(scheme: BinNightScheme, lid: string): string {
   return (LIDS as readonly string[]).includes(lid) ? scheme.bin[lid as Lid] : scheme.bin.other;
 }
 
+/**
+ * How much of a kind's lid colour washes its tag (a John's kind named on
+ * it): a touch more after dark, where the card is dark too. Ink words read
+ * at 4.5 to 1 on it over a card or the pavement, whatever colour a house
+ * picks (bin-night.test.ts).
+ */
+export const KIND_WASH = { light: 0.2, dark: 0.3 } as const;
+
 /** A scheme as the web's CSS variables: `{ "--card-foreground": "#16181a", … }`. */
 export function cssVariables(scheme: BinNightScheme): Record<string, string> {
   const vars: Record<string, string> = {};

@@ -103,6 +103,8 @@ export const GROUP_RADIUS = 10;
 export const SHEET_RADIUS = 16;
 /** A small mark's corner: a swatch, a grid's cell, a sheet's grabber. */
 export const MARK_RADIUS = 2;
+/** A kind's tag's corner (`KindTag`): a label's, rounder than a mark's. */
+export const TAG_RADIUS = 4;
 /** A hair's room: between a row's title and its meta line, and what brings Overpass's capitals down level with what's beside them. */
 export const HAIR = 2;
 /** A dashed outline's line: a group of things in no section yet (the John list's Johns in no kind). */

@@ -43,24 +43,24 @@ export function TodaySample() {
       <Group>
         <Row
           title="Wipe the hob"
-          meta="By 9pm"
-          lid="kitchen"
+          meta="by 9pm"
+          kind={{ name: 'Kitchen', lid: 'kitchen' }}
           leading={<TickBox state="open" label="Wipe the hob" onPress={none} />}
           leadingControl
           onPress={none}
         />
         <Row
           title="Clean the bath"
-          meta="Done 2pm, Sam is checking it"
-          lid="bathroom"
+          meta="done 2pm, Sam is checking it"
+          kind={{ name: 'Bathroom', lid: 'bathroom' }}
           leading={<TickBox state="checking" label="Clean the bath" onPress={none} />}
           leadingControl
           onPress={none}
         />
         <Row
           title="Hoover the stairs"
-          meta="Done 10am"
-          lid="floors"
+          meta="done 10am"
+          kind={{ name: 'Floors', lid: 'floors' }}
           leading={<TickBox state="done" label="Hoover the stairs" onPress={none} />}
           leadingControl
           onPress={none}

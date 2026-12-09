@@ -81,9 +81,9 @@ function WeekRow({ item, context }: { item: BoardItem; context: JohnRowContext }
       <Row
         title={item.name}
         titleLines={2}
-        meta={john.plan.meta}
+        meta={john.plan.rest}
         metaLines={2}
-        lid={john.plan.lid ? (item.kindColour ?? 'other') : undefined}
+        kind={{ name: john.plan.kind, lid: item.kindColour ?? 'other' }}
         leading={john.leading}
         cells={
           <>

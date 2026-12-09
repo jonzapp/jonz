@@ -203,7 +203,8 @@ it("lists the span's Johns a week at a time, newest first, the finished ones fol
   const [now, before] = weeks();
   expect(now).toHaveTextContent(new RegExp(`^${words('week.record.thisWeek')}1 done, 1 to go`));
   // Whose it is leads its meta line; this week's come from the board, live.
-  expect(within(now).getByTestId('record-john')).toHaveTextContent(/^PRHoover the stairsYou, Bins, /);
+  expect(within(now).getByTestId('record-john')).toHaveTextContent(/^PRHoover the stairsYou, Bins /);
+  expect(within(within(now).getByTestId('record-john')).getByTestId('kind-tag')).toHaveTextContent('Bins');
   // An ended week: nothing in it can still be done on time.
   expect(before).toHaveTextContent(/^2–9 Nov2 done/);
   expect(within(before).queryByTestId('record-john')).toBeNull();

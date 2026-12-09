@@ -15,9 +15,9 @@ import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import type { Housemate } from '@/api/board';
-import { LidBar } from '@/components/lid';
+import { KindMeta } from '@/components/lid';
 import { STATUS_ICON } from '@/components/status-mark';
-import { Lead, Meta } from '@/components/text';
+import { Lead } from '@/components/text';
 import { INSET, MARK_GAP, SPACE, useTheme } from '@/theme';
 
 import { ChangeResult } from './change-result';
@@ -160,7 +160,7 @@ function ModeContent({
 }
 
 /**
- * The sheet's head: the lid bar before the kind, then the group, the
+ * The sheet's head: the kind on its tag, then the group, the
  * points and how often; the John's name in full as the Lead; then, while
  * it's to do, when it's due and what lateness costs its owner (capped at
  * what's left of their stake, once the Stake is read), and once it's
@@ -180,12 +180,7 @@ export function JohnSheetHeader({ item, context, said }: { item: BoardItem; cont
     <View style={styles.header}>
       {/* In full, as everything in the sheet is: it may take a second line. */}
       <View style={[styles.line, styles.top]}>
-        <View style={styles.mark}>
-          <LidBar lid={item.kindColour ?? 'other'} />
-        </View>
-        <Meta numberOfLines={2} style={styles.shrink}>
-          {sheetKind(item, words)}
-        </Meta>
+        <KindMeta {...sheetKind(item, words)} lid={item.kindColour ?? 'other'} numberOfLines={2} />
       </View>
       <Lead header testID="john-sheet-name">
         {item.name}
@@ -206,6 +201,5 @@ const styles = StyleSheet.create({
   line: { flexDirection: 'row', alignItems: 'center', gap: MARK_GAP },
   top: { alignItems: 'flex-start' },
   // The dot centred on the first line of words.
-  mark: { height: 20, justifyContent: 'center' },
   shrink: { flexShrink: 1 },
 });

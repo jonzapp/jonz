@@ -6,11 +6,19 @@ kind of John. Calm by default, loud only for the moments that count.
 
 ## Colour
 
-- **Hi-vis amber has two jobs:** the fill of the one primary button on a
-  screen, and the pill behind the current tab's icon. Never text, a border,
-  a bar, a chip or an avatar. (Focus, #17; open tab's pill, 9 Dec) *Backed
-  by* Material's "one high-emphasis action per screen" and the HIG's single
-  prominent button; amber text on pavement would also fail contrast.
+- **Hi-vis amber means your move, where you are and what you picked:** the
+  fill of the one primary button on a screen, the pill behind the current
+  tab's icon, and the fill of what's picked or on in a control: a
+  `Segmented`'s chosen part, the days picked in `DayChips`, a `Calendar`'s
+  picked ends, a `Switch` that's on and a `Slider`'s part up to its knob,
+  its words in ink (`onHivis`). Never text, a border, a bar, a chip or an
+  avatar, and never a button that's one of a pair you pick from (the vote's
+  chosen one keeps its ink edge: a filled amber button means "do this").
+  Ticks, rings and edges that mark a choice (`ChoiceRow`, `Select`,
+  `ChoiceCards`, `ColourPicker`, a row's radio) stay ink. (Focus, #17; open
+  tab's pill, 9 Dec; picked in amber, 9 Dec) *Backed by* Material's "one
+  high-emphasis action per screen" and its selected states in the primary
+  colour; amber text on pavement would also fail contrast.
 - **Hazard** is only for late, overdue, missed, disputed, money lost or
   owed, and a limit nearly used (a `Progress` bar from 90%, its percentage
   beside it), and it always comes with an icon or a figure and a word. Destructive rows
@@ -19,8 +27,24 @@ kind of John. Calm by default, loud only for the moments that count.
 - **Green** only for the done tick, a good headline figure and a complete
   `Progress` bar. (Focus, #17; Progress, 15 Nov)
 - **Colour stays neutral.** No colour per person, anywhere (the away
-  calendar shades days, it doesn't colour people). A John's kind colour
-  shows only as its `LidBar`. (Who's away, #23)
+  calendar shades days, it doesn't colour people), and no colour that
+  means nothing (no tinted icon tiles). (Who's away, #23; 9 Dec)
+- **A John's kind wears its colour as a tag on its name** wherever a John's
+  line names it: the kind's name in bold ink on a soft wash of its
+  lid colour (20% by day, 30% after dark, `KIND_WASH`; the words reach 4.5
+  to 1 on it whatever colour a house picks, which the theme test checks),
+  leading the meta line (`KindMeta`, Row's `kind`), or after whose it is
+  where a row says that first (the Track record's rows on a phone: "Sam,
+  [Kitchen] was due 06:00"). That's a John's row (Today, Week, the Track
+  record, Ask Jonz's week), a cover row, the turns ahead on Week, a
+  family's board, On call (which now names the kind), Next up, the John
+  sheet's head and search. A John with no kind has no tag. Where the line
+  doesn't name the kind (the John list, under its kind's name; Ask Jonz's
+  John cards and chips; the Kinds list) its colour is the `LidBar`. (Kind
+  colours on Johns, and the lines that named a kind in words tagged too,
+  9 Dec; was a `LidBar`, #23) *Backed by* the coloured labels of
+  Linear, GitHub and Google Calendar; the name carries the meaning, so
+  colour is never alone (WCAG 1.4.1).
 - **Each house picks its kinds' colours:** one of eleven ready colours (the
   six old lids first) or any colour. After dark a ready colour wears its
   own night shade, picked by eye; any other is made lighter (after dark) or

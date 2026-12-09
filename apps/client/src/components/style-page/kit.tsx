@@ -35,7 +35,7 @@ import { Group, GroupItem } from '@/components/group';
 import { HazardTape } from '@/components/hazard-tape';
 import { AddKindRow, KindRow } from '@/components/house/kinds-list';
 import { IconButton } from '@/components/icon-button';
-import { LidBar } from '@/components/lid';
+import { KindMeta, LidBar } from '@/components/lid';
 import { NoticeView } from '@/components/notice-banner';
 import { OutlineRows, OutlineText } from '@/components/outline';
 import { Photo } from '@/components/photo';
@@ -107,7 +107,7 @@ export function Colours() {
             {BINS.map((name) => (
               <View key={name} style={styles.swatch}>
                 <LidBar lid={name} />
-                <Meta>{name}</Meta>
+                <KindMeta kind={name} lid={name} rest="" />
               </View>
             ))}
           </View>
@@ -226,7 +226,7 @@ export function Choosing() {
           <SearchBox value={search} onChange={setSearch} placeholder="Search a city or country" testID="style-search" />
         </GroupItem>
         <Fold label="Done today" meta={<Meta>1</Meta>} initiallyOpen>
-          <Row title="Hoover the stairs" meta="Done 10am" lid="floors" leading={<TickBox state="done" label="Hoover the stairs" />} leadingControl />
+          <Row title="Hoover the stairs" meta="done 10am" kind={{ name: 'Floors', lid: 'floors' }} leading={<TickBox state="done" label="Hoover the stairs" />} leadingControl />
         </Fold>
         <Picking />
         <Sliding />
@@ -321,8 +321,8 @@ export function Lists() {
       <Group>
         <Row
           title="Take the bins out"
-          meta="Due tonight, 8pm"
-          lid="bins"
+          meta="due tonight, 8pm"
+          kind={{ name: 'Bins', lid: 'bins' }}
           leading={<TickBox state="open" label="Take the bins out" onPress={none} />}
           leadingControl
           onPress={none}
@@ -331,15 +331,15 @@ export function Lists() {
         <Row
           title="Clean the bath"
           meta="Sam is checking it"
-          lid="bathroom"
+          kind={{ name: 'Bathroom', lid: 'bathroom' }}
           leading={<TickBox state="checking" label="Clean the bath" onPress={none} />}
           leadingControl
           onPress={none}
         />
         <Row
           title="Wipe the hob"
-          meta="Two days late"
-          lid="kitchen"
+          meta="two days late"
+          kind={{ name: 'Kitchen', lid: 'kitchen' }}
           tone="hazard"
           hazardEdge
           leading={<TickBox state="open" label="Wipe the hob" onPress={none} />}

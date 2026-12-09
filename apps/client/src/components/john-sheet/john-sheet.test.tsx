@@ -143,15 +143,16 @@ describe('the header', () => {
     expect(screen.queryByTestId('john-sheet-body')).toBeNull();
     await openOn('Open a1');
     expect(screen.getByRole('header', { name: 'Bins out' })).toBeOnTheScreen();
-    expect(screen.getByText('Bins, 2 pts')).toBeOnTheScreen();
-    expect(screen.getByTestId('lid-bar', { includeHiddenElements: true })).toBeOnTheScreen();
+    // The kind on its tag, then the rest.
+    expect(screen.getByTestId('kind-tag')).toHaveTextContent('Bins');
+    expect(screen.getByText('Bins 2 pts')).toBeOnTheScreen();
     expect(screen.getByTestId('john-sheet-when')).toHaveTextContent(/^Due .+, late costs £1, missed £3$/);
   });
 
   it('says how often it comes round, from the John on the list it was dealt from', async () => {
     await show(house([binsOut({ john_id: 'j1', johns: { every_weeks: 2 } })]));
     await openOn('Open a1');
-    expect(screen.getByText('Bins, 2 pts, every 2 weeks')).toBeOnTheScreen();
+    expect(screen.getByText('Bins 2 pts, every 2 weeks')).toBeOnTheScreen();
   });
 
   it("says no more than lateness can still cost the John's owner this month, once a screen has read the Stake", async () => {

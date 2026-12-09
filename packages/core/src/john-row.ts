@@ -29,10 +29,12 @@ export interface JohnRowPlan {
   tickLabel: string;
   /** The tick box ticks it: yours, and still to do (overdue too; a missed one never). */
   ticks: boolean;
-  /** The meta line: the kind, then where it has got to; a dispute says who raised it instead. */
+  /** The meta line: the kind, then where it has got to; a dispute says who raised it instead. Said whole to a screen reader. */
   meta: string;
-  /** Whether the lid dot leads the meta line (not before a dispute's "Disputed by"). */
-  lid: boolean;
+  /** The kind's name leading the meta line, on its tag; '' for a John with no kind, and before a dispute's "Disputed by". */
+  kind: string;
+  /** The meta line after the kind: where it has got to. */
+  rest: string;
   /**
    * The one trailing item. The points while it's upcoming (it has no mark),
    * once it's done (the green box says done) and while it's disputed
@@ -232,14 +234,18 @@ function statusParts(item: MetaItem, viewing: RowViewing): string[] {
   }
 }
 
-/** The row's meta line, and whether its lid dot leads it. */
-function metaLine(item: MetaItem, viewing: RowViewing): { meta: string; lid: boolean } {
-  if (item.status === "disputed") return { meta: disputedMeta(item, viewing), lid: false };
+/** The row's meta line, whole and with its kind apart from the rest. */
+function metaLine(item: MetaItem, viewing: RowViewing): { meta: string; kind: string; rest: string } {
+  if (item.status === "disputed") {
+    const meta = disputedMeta(item, viewing);
+    return { meta, kind: "", rest: meta };
+  }
   const flagged = flaggedPart(item, viewing);
   const together = togetherPart(item, viewing);
-  const parts = [johnKind(item.kindName), ...(flagged ? [flagged] : []), ...statusParts(item, viewing), ...(together ? [together] : [])];
   // A John with no kind leaves it out.
-  return { meta: parts.filter(Boolean).join(", "), lid: true };
+  const kind = johnKind(item.kindName);
+  const rest = [...(flagged ? [flagged] : []), ...statusParts(item, viewing), ...(together ? [together] : [])].filter(Boolean).join(", ");
+  return { meta: [kind, rest].filter(Boolean).join(", "), kind, rest };
 }
 
 /**

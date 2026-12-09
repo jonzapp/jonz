@@ -173,7 +173,7 @@ export function forfeitRoom(
 
 /** The meta under Next up's John. */
 export interface NextUpMeta {
-  /** The kind, after its lid dot. */
+  /** The kind, on its tag. */
   kind: string;
   /** While it's to do: when it's due and what being late costs. Null once overdue. */
   due: string | null;

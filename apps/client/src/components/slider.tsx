@@ -24,8 +24,8 @@ function keyTo(key: string, value: number, ends: { min: number; max: number }): 
 /**
  * Drag to set a whole number (shadcn's Slider): a John's effort on a
  * laptop, where a pointer can drag it. Its name over it with the value in
- * words at the end (`shown`), then the grey track with the ink part up to
- * the knob, then `marks` under it at their places. Drag the knob, click
+ * words at the end (`shown`), then the grey track with the hi-vis amber
+ * part up to the knob (what you picked), then `marks` under it at their places. Drag the knob, click
  * the track, or use the arrows (Page Up and Down by five, Home and End to
  * the ends); the knob wears the focus ring when the keyboard reaches it.
  * A screen reader hears a slider named `label` at `shown`, which swiping
@@ -98,7 +98,7 @@ export function Slider({
         testID={testID ? `${testID}-track` : undefined}
       >
         <View ref={track} style={[styles.track, { backgroundColor: colors.secondary }]}>
-          <View style={[styles.fill, { width: `${part * 100}%`, backgroundColor: colors.foreground }]} testID={testID ? `${testID}-fill` : undefined} />
+          <View style={[styles.fill, { width: `${part * 100}%`, backgroundColor: colors.hivis }]} testID={testID ? `${testID}-fill` : undefined} />
           <View
             {...(Platform.OS === 'web' ? ({ dataSet: RING_PART_SHOWN } as object) : {})}
             style={[styles.knob, { left: `${part * 100}%`, backgroundColor: colors.card, borderColor: colors.foreground }]}

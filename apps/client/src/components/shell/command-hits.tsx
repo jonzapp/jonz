@@ -104,7 +104,7 @@ export function commandGroups({ query, house, to }: { query: string; house: Comm
   ].filter((group) => group.hits.length > 0);
 }
 
-/** A John the box found: its kind as its meta, after the kind's lid bar. */
+/** A John the box found: its kind as its meta, on the kind's tag. */
 function johnHit(john: JohnDef, { house, to }: { house: CommandHouse; to: CommandTo }, words: Words): CommandHit {
   const kind = kindOf(john, house.kinds);
   return {

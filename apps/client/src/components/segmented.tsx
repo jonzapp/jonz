@@ -5,7 +5,8 @@ import { FONT, NARROW, RADIUS, SPACE, TAP, useTheme } from '@/theme';
 /**
  * A small two- or three-way switch for how a section shows itself
  * (Mine | Whole house, Day | Night | Auto): a tinted track with
- * the chosen part raised on the card colour. A radio group to a screen
+ * the chosen part filled in hi-vis amber, its words in bold ink, as the
+ * open tab's pill is (amber marks where you are and what you picked). A radio group to a screen
  * reader, `label` naming it; the chosen part is `aria-checked`, and each
  * says its `spoken` name where what it shows is short for one ("Mon" for
  * Monday). `equal` spreads it across its container, the parts sharing the
@@ -60,12 +61,12 @@ export function Segmented<T extends string | number>({
               equal && styles.share,
               perRow ? [styles.cell, { flexBasis: `${100 / perRow}%` }] : null,
               { borderColor: colors.secondary },
-              chosen && { backgroundColor: colors.card },
+              chosen && { backgroundColor: colors.hivis },
             ]}
           >
             <Text
               numberOfLines={1}
-              style={[type.meta, chosen ? { fontFamily: FONT.bold, color: colors.foreground } : null]}
+              style={[type.meta, chosen ? { fontFamily: FONT.bold, color: colors.onHivis } : null]}
             >
               {option.label}
             </Text>

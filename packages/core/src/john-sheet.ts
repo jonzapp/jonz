@@ -101,14 +101,14 @@ export function johnSheetMode(
   return yours ? "yours-open" : "theirs-open";
 }
 
+type SheetKindItem = Pick<BoardItem, "groupName" | "points" | "everyWeeks"> & Partial<Pick<BoardItem, "kindName" | "flaggedAt" | "everyMonths" | "together">>;
+
 /**
- * The sheet's first line: "Bathroom, Upstairs bathroom, 1 pt, every
- * week" (the group when it has one; how often while its John is still on
- * the list).
+ * The sheet's first line: the kind's name, for its tag ('' for none), and
+ * the rest, "Upstairs bathroom, 1 pt, every week" (the group when it has
+ * one; how often while its John is still on the list).
  */
-export function sheetKind(
-  item: Pick<BoardItem, "groupName" | "points" | "everyWeeks"> & Partial<Pick<BoardItem, "kindName" | "flaggedAt" | "everyMonths" | "together">>, words: Words,
-): string {
+export function sheetKind(item: SheetKindItem, words: Words): { kind: string; rest: string } {
   // A flag comes round when it's flagged, not every N weeks.
   const often = item.flaggedAt
     ? words('john.sheet.onCall')
@@ -118,9 +118,7 @@ export function sheetKind(
         ? words('john.sheet.every', { weeks: item.everyWeeks })
         : null;
   const points = (item.together?.length ?? 1) > 1 ? words('john.crew.each', { points: pointsLabel(item.points, words) }) : pointsLabel(item.points, words);
-  return [johnKind(item.kindName), item.groupName, points, often]
-    .filter(Boolean)
-    .join(", ");
+  return { kind: johnKind(item.kindName), rest: [item.groupName, points, often].filter(Boolean).join(", ") };
 }
 
 /** What lateness costs, for the sheet: "late costs £1, missed £3". Null when both are free. */

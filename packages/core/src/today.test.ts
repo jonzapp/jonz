@@ -407,15 +407,18 @@ describe("johnSheetMode", () => {
 });
 
 describe("the sheet's header", () => {
-  it("says the kind, the group, the points and how often", () => {
-    expect(sheetKind(item("a", { kindName: "Bathroom", points: 1 }), words)).toBe("Bathroom, 1 pt, every week");
-    expect(sheetKind(item("a", { groupName: "Upstairs bathroom", points: 4, everyWeeks: 2 }), words)).toBe(
-      "Kitchen, Upstairs bathroom, 4 pts, every 2 weeks",
-    );
-    expect(sheetKind(item("a", { kindName: "Bins" }), words)).toBe("Bins, 2 pts, every week");
-    expect(sheetKind(item("a", { points: 8, everyMonths: 3 }), words)).toBe("Kitchen, 8 pts, every 3 months");
+  it("says the kind, then the group, the points and how often", () => {
+    expect(sheetKind(item("a", { kindName: "Bathroom", points: 1 }), words)).toEqual({ kind: "Bathroom", rest: "1 pt, every week" });
+    expect(sheetKind(item("a", { groupName: "Upstairs bathroom", points: 4, everyWeeks: 2 }), words)).toEqual({
+      kind: "Kitchen",
+      rest: "Upstairs bathroom, 4 pts, every 2 weeks",
+    });
+    expect(sheetKind(item("a", { kindName: "Bins" }), words)).toEqual({ kind: "Bins", rest: "2 pts, every week" });
+    expect(sheetKind(item("a", { points: 8, everyMonths: 3 }), words)).toEqual({ kind: "Kitchen", rest: "8 pts, every 3 months" });
     // Its John taken off the list since the deal (or a read that didn't say): no "every".
-    expect(sheetKind(item("a", { johnId: null, everyWeeks: null }), words)).toBe("Kitchen, 2 pts");
+    expect(sheetKind(item("a", { johnId: null, everyWeeks: null }), words)).toEqual({ kind: "Kitchen", rest: "2 pts" });
+    // No kind, no tag.
+    expect(sheetKind(item("a", { kindName: null, points: 1 }), words)).toEqual({ kind: "", rest: "1 pt, every week" });
   });
 
   it("says the house's time after yours when your clock isn't the house's", () => {

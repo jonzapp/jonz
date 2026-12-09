@@ -163,9 +163,9 @@ export function JohnRow({ item, context, testID }: { item: BoardItem; context: J
       <Row
         title={item.name}
         titleLines={6}
-        meta={john.plan.meta}
+        meta={john.plan.rest}
         metaLines={6}
-        lid={john.plan.lid ? (item.kindColour ?? 'other') : undefined}
+        kind={{ name: john.plan.kind, lid: item.kindColour ?? 'other' }}
         leading={john.leading}
         trailing={john.trailing}
         hazardEdge={john.plan.hazardEdge}

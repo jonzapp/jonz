@@ -8,8 +8,8 @@ const DAYS: readonly IsoDow[] = [1, 2, 3, 4, 5, 6, 7];
 
 /**
  * Pick any of the seven days, Monday first: a Segmented's tinted track
- * across the page, each day a thumb-tall part ("Mo") raised on the card
- * colour while it's picked. To a screen reader each day is a checkbox
+ * across the page, each day a thumb-tall part ("Mo") filled in hi-vis
+ * amber while it's picked, as a Segmented's chosen part is. To a screen reader each day is a checkbox
  * saying the whole day ("Monday"), `aria-checked` while picked, in a group
  * that `label` names.
  */
@@ -37,10 +37,10 @@ export function DayChips({
             accessibilityLabel={weekdayName(day, words)}
             aria-checked={picked}
             onPress={() => onChange(picked ? value.filter((d) => d !== day) : [...value, day].sort((a, b) => a - b))}
-            style={[styles.part, { borderColor: colors.secondary }, picked && { backgroundColor: colors.card }]}
+            style={[styles.part, { borderColor: colors.secondary }, picked && { backgroundColor: colors.hivis }]}
             testID={`${testID ?? 'day'}-${day}`}
           >
-            <Text numberOfLines={1} style={[type.meta, picked ? { fontFamily: FONT.bold, color: colors.foreground } : null]}>
+            <Text numberOfLines={1} style={[type.meta, picked ? { fontFamily: FONT.bold, color: colors.onHivis } : null]}>
               {weekdayName(day, words, 'tiny')}
             </Text>
           </Pressable>

@@ -173,13 +173,13 @@ function RecordJohnRow({ item, context }: { item: BoardItem; context: JohnRowCon
   const john = useJohnRow(item, context);
   const name = context.nameOf(item.userId) ?? words('common.shell.formerHousemate');
   const who = weekWho(item.userId, context.userId, context.nameOf, words);
-  const meta = [who, john.plan.meta].filter(Boolean).join(', ');
   return (
     <>
       <Row
         title={item.name}
         titleLines={2}
-        meta={meta}
+        meta={john.plan.rest}
+        kind={{ before: who, name: john.plan.kind, lid: item.kindColour ?? 'other' }}
         metaLines={2}
         leading={<Avatar name={name} userId={item.userId} me={item.userId === context.userId} />}
         trailing={john.trailing}

@@ -18,7 +18,7 @@ import { Alert } from '@/components/alert';
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
 import { useJohnSheet } from '@/components/john-sheet';
-import { LidBar } from '@/components/lid';
+import { KindMeta } from '@/components/lid';
 import { PlanIt } from '@/components/plan-it';
 import { StreetPlate } from '@/components/street-plate';
 import { Lead, Meta, SectionLabel } from '@/components/text';
@@ -186,13 +186,8 @@ function NextJohn({
       </Pressable>
       {/* Not a row: the meta may wrap to a second line on a narrow phone rather than lose the cost. */}
       <View style={[styles.meta, styles.underPlate]}>
-        <View style={styles.mark}>
-          <LidBar lid={item.kindColour ?? 'other'} />
-        </View>
-        <Meta numberOfLines={2} style={styles.shrink} testID="next-up-meta">
-          {/* A John with no kind says only when it's due. */}
-          {meta.kind && meta.due ? words('common.join.comma', { first: meta.kind, second: meta.due }) : meta.due || meta.kind}
-        </Meta>
+        {/* A John with no kind says only when it's due. */}
+        <KindMeta kind={meta.kind} lid={item.kindColour ?? 'other'} rest={meta.due ?? ''} numberOfLines={2} testID="next-up-meta" />
       </View>
       {meta.overdue ? (
         <View style={[styles.meta, styles.words]} testID="next-up-overdue">

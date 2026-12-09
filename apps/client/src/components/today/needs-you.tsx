@@ -67,7 +67,7 @@ export function CouldCover({
           leading={<Avatar name={nameOf(item.userId) ?? words('common.shell.formerHousemate')} userId={item.userId} />}
           title={coverTitle(item, members, words)}
           titleLines={2}
-          meta={johnRow(item, { viewerId: userId, now, zone, nameOf, words }).meta}
+          {...coverMeta(johnRow(item, { viewerId: userId, now, zone, nameOf, words }), item)}
           chevron
           hazardEdge
           onPress={() => sheet.open(item.id)}
@@ -76,4 +76,9 @@ export function CouldCover({
       ))}
     </Section>
   );
+}
+
+/** A cover row's meta: its kind on its tag, then how overdue it is, as the John's own row has it. */
+function coverMeta(plan: { kind: string; rest: string }, item: BoardItem) {
+  return { meta: plan.rest, kind: { name: plan.kind, lid: item.kindColour ?? 'other' } };
 }

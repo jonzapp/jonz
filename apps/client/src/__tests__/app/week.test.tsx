@@ -461,9 +461,9 @@ describe('on a phone', () => {
       busyWeek({ assignments: busyWeek().assignments.map((a) => (a.id === 'a2' ? { ...a, done_at: at(-1) } : a)) }),
     );
     await open();
-    expect(within(row('Hoover the stairs')).getByText(/^Floors, questions close (today|tomorrow) \d\d:\d\d$/)).toBeOnTheScreen();
+    expect(within(row('Hoover the stairs')).getByText(/^Floors questions close (today|tomorrow) \d\d:\d\d$/)).toBeOnTheScreen();
     expect(within(row('Hoover the stairs')).getByRole('button', { name: words('today.nextUp.undo', { john: 'Hoover the stairs' }) })).toBeOnTheScreen();
-    expect(within(row('Clean the bath')).getByText(/^Bathroom, questions close /)).toBeOnTheScreen();
+    expect(within(row('Clean the bath')).getByText(/^Bathroom questions close /)).toBeOnTheScreen();
   });
 
   it("opens your own disputed John on nothing in particular, as you can't vote on it", async () => {
@@ -575,11 +575,12 @@ describe('the look ahead', () => {
     await open();
     const waiting = within(await screen.findByTestId('week-waiting'));
     expect(waiting.getByText(words('week.steady.waiting'))).toBeOnTheScreen();
-    expect(waiting.getByTestId('waiting-john')).toHaveTextContent(/Mopping.*Floors & vacuuming, next week.*3 pts/);
+    expect(waiting.getByTestId('waiting-john')).toHaveTextContent(/Mopping.*Floors & vacuuming next week.*3 pts/);
+    expect(within(waiting.getByTestId('waiting-john')).getByTestId('kind-tag')).toHaveTextContent('Floors & vacuuming');
     expect(screen.getByText(words('week.steady.waitingNote'))).toBeOnTheScreen();
     const next = within(screen.getByTestId('week-turns-next'));
     expect(next.getAllByTestId('turn-next')).toHaveLength(1);
-    expect(next.getByTestId('turn-next')).toHaveTextContent(/Kitchen.*Kitchen, your turn, week of 2 Nov/);
+    expect(next.getByTestId('turn-next')).toHaveTextContent(/Kitchen.*Kitchen your turn, week of 2 Nov/);
   });
 
   it('shows Classic as the next two weeks, person by person', async () => {

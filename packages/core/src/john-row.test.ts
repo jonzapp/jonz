@@ -88,7 +88,8 @@ describe("johnRow", () => {
       tickLabel: "Mark a done",
       ticks: true,
       meta: "Kitchen, tomorrow 21:00",
-      lid: true,
+      kind: "Kitchen",
+      rest: "tomorrow 21:00",
       trailing: "status",
       points: 2,
       focus: null,
@@ -157,10 +158,10 @@ describe("johnRow", () => {
       const john = item("a", { userId: "tom", status, dispute: status === "disputed" ? dispute({ myVote: false }) : null, standsAt: at(5) });
       const mine = johnRow(john, { viewerId: "tom", now, zone: ZONE, nameOf, words });
       const theirs = johnRow(john, { viewerId: "sam", now, zone: ZONE, nameOf, words });
-      expect([theirs.tick, theirs.meta, theirs.lid, theirs.points, theirs.hazardEdge]).toEqual([
+      expect([theirs.tick, theirs.meta, theirs.kind, theirs.points, theirs.hazardEdge]).toEqual([
         mine.tick,
         mine.meta,
-        mine.lid,
+        mine.kind,
         mine.points,
         mine.hazardEdge,
       ]);
@@ -174,6 +175,14 @@ describe("johnRow's meta line", () => {
   it("leads with the kind, then when it's due, mid-sentence", () => {
     expect(meta({ kindName: "Bathroom", status: "due-soon", dueAt: new Date("2026-10-22T20:00:00Z") })).toBe("Bathroom, today 21:00");
     expect(meta({ kindName: "Floors", dueAt: new Date("2026-10-23T06:30:00Z") })).toBe("Floors, tomorrow 07:30");
+  });
+
+  it("keeps the kind apart from the rest, for its tag: none for no kind or a dispute", () => {
+    const due = new Date("2026-10-22T20:00:00Z");
+    expect(row({ kindName: "Bathroom", status: "due-soon", dueAt: due })).toMatchObject({ kind: "Bathroom", rest: "today 21:00" });
+    expect(row({ kindName: null, status: "due-soon", dueAt: due })).toMatchObject({ meta: "today 21:00", kind: "", rest: "today 21:00" });
+    const disputed = row({ status: "disputed", dispute: dispute() });
+    expect(disputed).toMatchObject({ kind: "", rest: disputed.meta });
   });
 
   it("says when an overdue or missed John was due, short enough to sit beside its mark", () => {
@@ -193,10 +202,10 @@ describe("johnRow's meta line", () => {
     expect(meta({ status: "checking", standsAt: null, awaitsOk: true })).toBe("Kitchen, waiting for a parent’s OK");
   });
 
-  it("says who disputed it and how long is left, with no lid dot", () => {
+  it("says who disputed it and how long is left, with no kind tag", () => {
     expect(row({ userId: "priya", status: "disputed", dispute: dispute() })).toMatchObject({
       meta: "Disputed by Megan, 17h left",
-      lid: false,
+      kind: "",
     });
     expect(meta({ userId: "priya", status: "disputed", dispute: dispute({ raisedBy: "sam", myVote: true }) })).toBe(
       "Disputed by you, 17h left",
@@ -204,7 +213,7 @@ describe("johnRow's meta line", () => {
     expect(meta({ status: "disputed", dispute: dispute({ raisedBy: null, closesAt: at(-1) }) })).toBe(
       "Disputed by someone who left, closing now",
     );
-    expect(row({ status: "disputed", dispute: null })).toMatchObject({ meta: "Disputed", lid: false });
+    expect(row({ status: "disputed", dispute: null })).toMatchObject({ meta: "Disputed", kind: "" });
   });
 
   it("says when a finished one was done, and that a skip skipped one", () => {

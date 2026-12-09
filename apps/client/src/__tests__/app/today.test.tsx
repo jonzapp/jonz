@@ -148,7 +148,8 @@ describe('Next up', () => {
     expect(within(card).getByRole('button', { name: `${words('today.nextUp.label')}: Bins out` })).toBeOnTheScreen();
     expect(within(card).getByText('Bins out')).toBeOnTheScreen();
     expect(within(card).getByTestId('plate-border')).toBeOnTheScreen();
-    expect(screen.getByTestId('next-up-meta')).toHaveTextContent(/^Bins, due .+, £1 if late$/);
+    expect(screen.getByTestId('next-up-meta')).toHaveTextContent(/^Bins due .+, £1 if late$/);
+    expect(within(screen.getByTestId('next-up-meta')).getByTestId('kind-tag')).toHaveTextContent('Bins');
     expect(within(card).getByRole('button', { name: words('john.row.markDone') })).toBeOnTheScreen();
     expect(within(card).getByRole('button', { name: words('today.nextUp.photo') })).toBeOnTheScreen();
     // Not overdue, and no skip to use: no hazard, no way to skip.
@@ -187,7 +188,7 @@ describe('Next up', () => {
     // The tick waits for the house in the rest of the week, with Undo.
     const rows = within(screen.getByTestId('rest-of-week')).getAllByTestId('my-john');
     expect(rows[0]).toHaveTextContent(/Bins out/);
-    expect(rows[0]).toHaveTextContent(/Bins, questions close (today|tomorrow) \d\d:\d\d/);
+    expect(rows[0]).toHaveTextContent(/Bins questions close (today|tomorrow) \d\d:\d\d/);
   });
 
   it('ticks with a photo from the camera', async () => {
@@ -596,6 +597,8 @@ describe('Needs you', () => {
     const rows = within(section).getAllByTestId('cover-row');
     expect(rows).toHaveLength(1);
     expect(within(rows[0]).getByText('Cover Sam’s Clean the bath')).toBeOnTheScreen();
+    // Its kind on its tag, as the John's own row has it.
+    expect(within(rows[0]).getByTestId('kind-tag')).toBeOnTheScreen();
     await fireEvent.press(rows[0]);
     const body = await screen.findByTestId('john-sheet-body');
     expect(within(body).getByRole('button', { name: words('john.sheet.coverIt') })).toBeOnTheScreen();
@@ -684,7 +687,7 @@ describe('the rest of your week', () => {
     await fireEvent.press(fold);
     // Done once: the green box, then the points it earned, not a second mark.
     const hob = within(section).getAllByTestId('my-john')[1];
-    expect(hob).toHaveTextContent(/^Wipe the hobKitchen, done .+2 pts$/);
+    expect(hob).toHaveTextContent(/^Wipe the hobKitchen done .+2 pts$/);
     expect(within(hob).getByLabelText(words('today.nextUp.stateLabel.done'))).toBeOnTheScreen();
     expect(within(hob).queryByTestId('status-done')).toBeNull();
   });
@@ -715,7 +718,7 @@ describe('the rest of your week', () => {
     expect(within(stairs).getByLabelText(words('today.nextUp.stateLabel.disputed'))).toBeOnTheScreen();
     await fireEvent.press(screen.getByTestId('done-fold'));
     const hob = within(section).getAllByTestId('my-john')[1];
-    expect(hob).toHaveTextContent(/^Wipe the hobKitchen, skipped$/);
+    expect(hob).toHaveTextContent(/^Wipe the hobKitchen skipped$/);
     // Never spoken as "Not done".
     expect(within(hob).queryByLabelText(words('today.nextUp.stateLabel.open'))).toBeNull();
   });
@@ -816,7 +819,8 @@ describe('On call', () => {
     await open();
     const section = within(await screen.findByTestId('on-call'));
     expect(section.getByText('Empty the bins')).toBeOnTheScreen();
-    expect(section.getByText(`${words('today.onCall.holder', { name: 'Sam' })}, ${words('today.onCall.times', { n: 0 })}`)).toBeOnTheScreen();
+    // Its kind on its tag, then who has it.
+    expect(section.getByText(`Bins ${words('today.onCall.holder', { name: 'Sam' })}, ${words('today.onCall.times', { n: 0 })}`)).toBeOnTheScreen();
     await fireEvent.press(section.getByTestId('on-call-flag'));
     await waitFor(() => expect(raiseFlag).toHaveBeenCalledWith('j-bins'));
     expect(markDone).not.toHaveBeenCalled();
@@ -827,7 +831,7 @@ describe('On call', () => {
     read.mockResolvedValue(snapshot({ onCall: [{ ...BINS_ON_CALL, user_id: 'priya' }] }));
     await open();
     const section = within(await screen.findByTestId('on-call'));
-    expect(section.getByText(`${words('today.onCall.youreOnCall')}, ${words('today.onCall.times', { n: 0 })}`)).toBeOnTheScreen();
+    expect(section.getByText(`Bins ${words('today.onCall.youreOnCall')}, ${words('today.onCall.times', { n: 0 })}`)).toBeOnTheScreen();
     await fireEvent.press(section.getByTestId('on-call-done'));
     await waitFor(() => expect(markDone).toHaveBeenCalledWith('f1'));
     expect(raiseFlag).toHaveBeenCalledWith('j-bins');
@@ -897,7 +901,7 @@ describe('On call', () => {
     await open();
     const section = within(await screen.findByTestId('on-call'));
     expect(section.getByTestId('on-call-flagged')).toBeOnTheScreen();
-    expect(section.getByText(new RegExp(`^${words('today.onCall.flagged', { name: 'Sam' })}, due `))).toBeOnTheScreen();
+    expect(section.getByText(new RegExp(`^Bins ${words('today.onCall.flagged', { name: 'Sam' })}, due `))).toBeOnTheScreen();
     expect(section.queryByTestId('on-call-flag')).toBeNull();
   });
 

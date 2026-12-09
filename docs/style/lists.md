@@ -191,7 +191,7 @@ Built for very many rows from the start. (Admin lists, 31 Oct)
 - One calendar shape: every calendar is the month (weeks from the house's
   first day, the months either side lighter, the same day height). A page
   shows one calendar; picking days is in a sheet from a button under it,
-  plain (no shading), its picked ends solid ink and the days between grey.
+  plain (no shading), its picked ends hi-vis amber (ink before 9 Dec) and the days between grey.
   (One calendar D, 13 Nov) Picking is the kit's `Calendar`, a run of days
   (time away) or one (moving out, a `DateField`'s), opening on the month
   of the day picked. (Kit to shadcn's breadth, 15 Nov)

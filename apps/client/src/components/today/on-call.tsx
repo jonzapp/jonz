@@ -1,4 +1,4 @@
-import { dueInLine, firstName, heldDoneIt, sinceLabel, type HouseRules, type OnCallItem } from '@app/core';
+import { dueInLine, firstName, heldDoneIt, johnKind, sinceLabel, type HouseRules, type OnCallItem } from '@app/core';
 import { BellRingIcon, CheckIcon } from 'lucide-react-native';
 
 import type { Housemate } from '@/api/board';
@@ -100,7 +100,7 @@ function OnCallLine({ item, scene, move }: { item: OnCallItem; scene: Scene; mov
     return (
       <Row
         title={item.name}
-        lid={item.kindColour ?? 'other'}
+        kind={kindOf(item)}
         meta={`${withMe ? words('today.onCall.flaggedYou') : words('today.onCall.flagged', { name: nameOf(flag.userId) })}, due ${dueInLine(flag.dueAt, now, zone, words)}`}
         chevron
         onPress={() => sheet.open(flag.id)}
@@ -114,7 +114,7 @@ function OnCallLine({ item, scene, move }: { item: OnCallItem; scene: Scene; mov
     return (
       <Row
         title={item.name}
-        lid={item.kindColour ?? 'other'}
+        kind={kindOf(item)}
         meta={words('today.onCall.didIt', { time: sinceLabel(held.doneAt, now, zone, words) })}
         trailing={<Chip label={words('today.onCall.done')} icon={CheckIcon} tone="good" />}
         onPress={() => sheet.open(held.id)}
@@ -152,7 +152,7 @@ function WaitingRow({ item, scene, move }: { item: OnCallItem; scene: Scene; mov
   return (
     <Row
       title={item.name}
-      lid={item.kindColour ?? 'other'}
+      kind={kindOf(item)}
       meta={meta}
       trailing={
         <TextButton
@@ -168,4 +168,9 @@ function WaitingRow({ item, scene, move }: { item: OnCallItem; scene: Scene; mov
       testID="on-call-row"
     />
   );
+}
+
+/** An on-call John's kind, named on its tag before where it has got to. */
+function kindOf(item: OnCallItem): { name: string; lid: string } {
+  return { name: johnKind(item.kindName), lid: item.kindColour ?? 'other' };
 }
