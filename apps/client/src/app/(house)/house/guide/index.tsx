@@ -1,17 +1,12 @@
-import { guideTopic, guideSections, type HowTopic } from '@app/core';
-import { router, useLocalSearchParams } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
+import { guideSections } from '@app/core';
+import { useLocalSearchParams } from 'expo-router';
 
 import { AskRow } from '@/components/guide/ask-row';
-import { TopicWords } from '@/components/guide/topic-words';
+import { GuideTopics, type GuideOf } from '@/components/guide/guide-topics';
+import { houseFacts } from '@/components/guide/topic-words';
 import { HousePage } from '@/components/house/house-page';
-import { Pair, useSideBySide } from '@/components/page-columns';
-import { Row } from '@/components/row';
-import { Section } from '@/components/section';
-import { Body } from '@/components/text';
 import { useHouse, type HouseView } from '@/hooks/use-house';
 import { useMembership } from '@/hooks/use-membership';
-import { INSET, SECTION_GAP } from '@/theme';
 import { ListPageOutline } from '@/components/page-outlines';
 import { useWords } from '@/hooks/use-words';
 
@@ -47,51 +42,14 @@ export default function GuideScreen() {
 
 function Guide({ view, open }: { view: HouseView; open: string | null }) {
   const words = useWords();
-  const beside = useSideBySide();
-  const sections = guideSections(view.snapshot.house.kind === 'family', words);
+  const facts = houseFacts(view);
   // A topic this house's guide doesn't have (a family's, in a house of housemates) opens the first.
-  const chosen: HowTopic = sections.flatMap((s) => s.topics).find((t) => t === open) ?? sections[0].topics[0];
-  const list = (
-    <View style={styles.stack}>
-      <Body style={styles.lead}>{words('door.guide.lead')}</Body>
-      {sections.map((section) => (
-        <Section key={section.label} label={section.label}>
-          {section.topics.map((topic) => (
-            <Row
-              key={topic}
-              title={guideTopic(topic, words).title}
-              meta={guideTopic(topic, words).meta}
-              {...(beside
-                ? { onPress: () => router.setParams({ topic }), current: topic === chosen }
-                : { href: `/house/guide/${topic}` as never, chevron: true })}
-              testID={`guide-${topic}`}
-            />
-          ))}
-        </Section>
-      ))}
-      {beside ? null : <AskRow me={view.me} title={words('door.guide.ask')} />}
-    </View>
-  );
-  if (!beside) return list;
-  return (
-    <Pair
-      testID="guide-pair"
-      stays="end"
-      showing={chosen}
-      start={list}
-      end={
-        <View style={styles.stack} testID="guide-open">
-          <Section label={guideTopic(chosen, words).title} bare>
-            <TopicWords key={chosen} topic={chosen} view={view} />
-          </Section>
-          <AskRow me={view.me} title={words('door.guide.askAbout')} />
-        </View>
-      }
-    />
-  );
+  const guide: GuideOf = {
+    sections: guideSections(facts.family, words),
+    facts,
+    lead: words('door.guide.lead'),
+    topicHref: (topic) => `/house/guide/${topic}` as never,
+    foot: (beside) => <AskRow me={view.me} title={words(beside ? 'door.guide.askAbout' : 'door.guide.ask')} />,
+  };
+  return <GuideTopics guide={guide} open={open} />;
 }
-
-const styles = StyleSheet.create({
-  stack: { gap: SECTION_GAP },
-  lead: { paddingHorizontal: INSET },
-});

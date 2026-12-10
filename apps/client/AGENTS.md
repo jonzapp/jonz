@@ -72,7 +72,8 @@ permanent once a store has seen them.
   on every platform. A join link
   (`join/[joinCode]`, which is `jonz://join/CODE` on a phone) sits outside
   the guards and signs you in in place, so the code survives. So do
-  `privacy` and `+not-found` (anything not a route, `/_sitemap` included:
+  `privacy`, `help`, the open guide (`guide/`, a new house's numbers;
+  someone in a house is sent to their house's own) and `+not-found` (anything not a route, `/_sitemap` included:
   the router plugin's `sitemap` is off), open to anyone. The root layout's
   `ErrorBoundary` is the web's error page: a screen that throws shows it,
   with "Try again".
@@ -316,10 +317,23 @@ permanent once a store has seen them.
   web build calls `/api/*` on its own origin, which passes it on to
   `apps/api`; the e2e serves it the same way (`e2e/serve-client.mjs`
   follows `vercel.json`).
+- **Public pages are written out with their words.** After `expo export`,
+  `npm run export:web` runs `scripts/prerender.ts`, which writes each page
+  in core's `publicPages` (`packages/core/src/public-pages.ts`: the front
+  door, Help, Privacy, Terms, the chore split and the open guide at
+  `/guide`) into `dist`
+  as its own file (`help/index.html`), with its title, line, address and
+  words in the HTML, plus `sitemap.xml` and `robots.txt`. Search engines
+  and AI assistants that don't run JavaScript read those; with scripts,
+  the template's style hides the words and the app replaces them, so
+  people see the app as ever. Every other path gets `app.html`, the app
+  marked `noindex` (vercel.json's last rewrite). A new page anyone can
+  open without signing in is a screen here plus an entry in
+  `publicPages`, its words from where the screen's come from.
 - `public/` is copied to the web build's root. `index.html` is the page
-  every route is served from (Expo fills in `%LANG_ISO_CODE%` and
-  `%WEB_TITLE%`): the description, theme colours and home-screen tags the
-  web's layout has. Beside it the web's `manifest.webmanifest`, icons and
+  template every route is served from (Expo fills in `%LANG_ISO_CODE%` and
+  `%WEB_TITLE%`; the prerender fills `<!-- jonz:words -->`): the
+  description, theme colours and home-screen tags the web's layout has. Beside it the web's `manifest.webmanifest`, icons and
   `sw.js`, at the same paths and scope, so a phone that installed the site
   or turned on reminders keeps both. `src/__tests__/web-files.test.ts`
   checks them against core's words and colours. They are the only copies:
@@ -327,7 +341,8 @@ permanent once a store has seen them.
 - A pasted jonz.app link's card (iMessage, WhatsApp, Slack): `index.html`
   carries the brand card's tags for every page, but the bots that draw cards
   don't run the app, so `vercel.json` sends them by user agent to
-  `apps/api`'s `/api/share/*`, which answers with the page's own card: a join
+  `apps/api`'s `/api/share/*` (a public page's own file comes first, with
+  its own card tags), which answers with the page's own card: a join
   link's names its house, drawn per house by `/api/og/join/[code]`. The words
   and paths are in `packages/core/src/share.ts`.
 - When a change adds a native module or config plugin, say clearly that a

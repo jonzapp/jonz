@@ -3,7 +3,7 @@ import { Redirect, useLocalSearchParams } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
 import { AskRow } from '@/components/guide/ask-row';
-import { TopicWords } from '@/components/guide/topic-words';
+import { houseFacts, TopicWords } from '@/components/guide/topic-words';
 import { HousePage } from '@/components/house/house-page';
 import { useOpensBeside } from '@/components/page-columns';
 import { useHouse } from '@/hooks/use-house';
@@ -42,7 +42,7 @@ export default function GuideTopicScreen() {
     >
       {() => (
         <View style={styles.stack}>
-          <TopicWords topic={topic} view={view!} />
+          <TopicWords topic={topic} facts={houseFacts(view!)} />
           <AskRow me={view!.me} title={words('door.guide.askAbout')} />
         </View>
       )}
