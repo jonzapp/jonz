@@ -300,6 +300,7 @@ export const TABLE_ROWS = {
     timezone: text.nullable(),
     updatedAt: at,
     createdAt: at,
+    wantsMonthReport: bool,
   }),
   on_call_picks: z.object({
     weekId: id,

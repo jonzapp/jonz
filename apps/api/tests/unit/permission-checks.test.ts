@@ -21,6 +21,7 @@ const HOUSE_RULES: Record<string, string> = {
   move_out_due: "a house always keeps an admin: one is handed admin when the only one's moving-out date passes",
   set_member_role: "the last admin can't step down, and a role must be admin or member",
   house_pocket_earnings: "parents don't earn pocket money (as they were when each John settled)",
+  month_report_readers: "a family's monthly report goes to its parents, not to the kids",
   undo_action: "undoing a role change puts the old role back",
   owner_house: "the owner's read of a house lists its admins first; who may read it is is_owner()",
 };

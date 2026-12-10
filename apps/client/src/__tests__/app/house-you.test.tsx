@@ -12,6 +12,10 @@ const words = wordsFor('en', 'housemates');
 
 jest.mock('@/api/board', () => ({ loadHouse: jest.fn() }));
 jest.mock('@/api/house', () => ({ catchUp: jest.fn() }));
+jest.mock('@/api/notification-prefs', () => ({
+  loadPrefs: jest.fn(async () => (jest.requireActual('@app/core') as typeof import('@app/core')).DEFAULT_PREFS),
+  savePrefs: jest.fn(),
+}));
 jest.mock('@/api/auth', () => ({ signOut: jest.fn() }));
 jest.mock('@/api/profile', () => ({ renameMe: jest.fn() }));
 jest.mock('@/api/settings', () => ({ removeMember: jest.fn(), handOver: jest.fn() }));
