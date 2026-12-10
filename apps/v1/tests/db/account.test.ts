@@ -77,7 +77,10 @@ describe("your account on /v1", () => {
     expect((await call("me", "GET", "/v1/me/notifications")).json()).toBeNull();
     const prefs = { wantsReminders: true, wantsChecks: false, wantsFlags: true, wantsDeal: false, quietFrom: 22, quietUntil: 7, timezone: "Europe/London" };
     expect((await call("me", "PATCH", "/v1/me/notifications", prefs)).statusCode).toBe(201);
-    expect((await call("me", "GET", "/v1/me/notifications")).json()).toEqual(prefs);
+    // The monthly report is on unless you turn it off.
+    expect((await call("me", "GET", "/v1/me/notifications")).json()).toEqual({ ...prefs, wantsMonthReport: true });
+    expect((await call("me", "PATCH", "/v1/me/notifications", { ...prefs, wantsMonthReport: false })).statusCode).toBe(201);
+    expect((await call("me", "GET", "/v1/me/notifications")).json()).toEqual({ ...prefs, wantsMonthReport: false });
     expect((await call("me", "PATCH", "/v1/me/notifications", { ...prefs, quietUntil: null })).json().title).toBe("invalid_input");
     expect((await call("other", "GET", "/v1/me/notifications")).json()).toBeNull();
   });
