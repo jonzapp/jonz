@@ -7,17 +7,23 @@ import { register } from "node:module";
 import { resolve } from "node:path";
 
 // @app/core imports its files without an extension, as its bundlers allow;
-// Node asks for one, so try ".ts" when a relative import has none.
+// Node asks for one, so try ".ts", then a folder's "index.ts" (the words),
+// when a relative import has none, and reads the words' JSON as JSON.
 register(
   "data:text/javascript," +
     encodeURIComponent(`export async function resolve(spec, ctx, next) {
       if (spec.startsWith(".") && !/\\.[a-z]+$/.test(spec)) {
         try { return await next(spec + ".ts", ctx); } catch {}
+        try { return await next(spec + "/index.ts", ctx); } catch {}
       }
       return next(spec, ctx);
+    }
+    export async function load(url, ctx, next) {
+      return url.endsWith(".json") ? next(url, { ...ctx, importAttributes: { type: "json" } }) : next(url, ctx);
     }`),
 );
 const { accountDeletedEmail, EMAIL_ASSETS, noticeEmail } = await import("../packages/core/src/email.ts");
+const { monthReport, monthReportEmail } = await import("../packages/core/src/month-report.ts");
 
 const OUT = "email-previews";
 const local = `file://${resolve("apps/client/public/email")}`;
@@ -48,6 +54,36 @@ const EMAILS = {
     unsubscribeUrl: "https://jonz.app/house/notifications",
   }),
 };
+
+/** November 2026 at Flat 3, as Priya reads it: five weeks, a late tick, a cover, and the month split. */
+function sampleReport() {
+  const weeks = ["2026-11-02", "2026-11-09", "2026-11-16", "2026-11-23", "2026-11-30"].map((day) => {
+    const start = new Date(`${day}T00:00:00Z`);
+    return { id: day, starts_on: day, starts_at: start.toISOString(), ends_at: new Date(start.getTime() + 7 * 86_400_000).toISOString() };
+  });
+  const john = (week, user_id, outcome = "done", covered_by = null) => ({
+    id: `${week.id}-${user_id}`, week_id: week.id, user_id, name: "Bins", points: 2,
+    due_at: new Date(Date.parse(week.starts_at) + 86_400_000).toISOString(),
+    done_at: null, outcome, excused: false, covered_by,
+  });
+  const johns = [
+    ...weeks.map((w) => john(w, "priya")),
+    ...weeks.map((w, i) => john(w, "sam", i === 1 ? "late" : i === 3 ? "covered" : "done", i === 3 ? "priya" : null)),
+    ...weeks.slice(0, 4).map((w) => john(w, "ben")),
+  ];
+  const owed = new Map([["priya", 400], ["ben", 50], ["sam", -450]]);
+  return monthReport({
+    month: "2026-11",
+    house: { name: "Flat 3", kind: "housemates", currency: "GBP", zone: "Europe/London" },
+    record: { weeks, johns, shares: [], away: [], memberIds: ["priya", "sam", "ben"] },
+    names: new Map([["priya", "Priya"], ["sam", "Sam Okafor"], ["ben", "Ben"]]),
+    streaks: new Map([["priya", 6], ["sam", 0], ["ben", 3]]),
+    parents: new Set(),
+    money: { month: owed, stillOwed: owed },
+    pocket: null,
+  });
+}
+EMAILS["month-report"] = monthReportEmail(sampleReport(), { userId: "priya", name: "Priya" });
 
 mkdirSync(OUT, { recursive: true });
 for (const [name, email] of Object.entries(EMAILS)) {

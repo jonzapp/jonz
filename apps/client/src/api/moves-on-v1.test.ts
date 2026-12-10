@@ -81,11 +81,11 @@ it('reads a connected app’s request as the approval page shows it', async () =
 });
 
 it('reads and saves your notification settings', async () => {
-  call.mockResolvedValue({ wantsReminders: true, wantsChecks: false, wantsFlags: true, wantsDeal: true, quietFrom: 22, quietUntil: 7, timezone: 'Europe/London' });
-  await expect(loadPrefs('u1')).resolves.toMatchObject({ checks: false, quietFrom: 22, quietUntil: 7 });
+  call.mockResolvedValue({ wantsReminders: true, wantsChecks: false, wantsFlags: true, wantsDeal: true, quietFrom: 22, quietUntil: 7, timezone: 'Europe/London', wantsMonthReport: false });
+  await expect(loadPrefs('u1')).resolves.toMatchObject({ checks: false, quietFrom: 22, quietUntil: 7, monthReport: false });
   call.mockResolvedValue(null);
-  await savePrefs('u1', { reminders: true, checks: true, flags: true, deal: true, quietFrom: null, quietUntil: null, timezone: null });
-  expect(call).toHaveBeenLastCalledWith('save_notifications', expect.objectContaining({ quietFrom: null, quietUntil: null }));
+  await savePrefs('u1', { reminders: true, checks: true, flags: true, deal: true, quietFrom: null, quietUntil: null, timezone: null, monthReport: true });
+  expect(call).toHaveBeenLastCalledWith('save_notifications', expect.objectContaining({ quietFrom: null, quietUntil: null, wantsMonthReport: true }));
 });
 
 it('reads pocket money and the track record as core sums them', async () => {

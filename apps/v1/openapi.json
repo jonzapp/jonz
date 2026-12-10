@@ -3095,6 +3095,9 @@
                             "string",
                             "null"
                           ]
+                        },
+                        "wantsMonthReport": {
+                          "type": "boolean"
                         }
                       },
                       "required": [
@@ -3104,7 +3107,8 @@
                         "wantsDeal",
                         "quietFrom",
                         "quietUntil",
-                        "timezone"
+                        "timezone",
+                        "wantsMonthReport"
                       ],
                       "additionalProperties": false
                     },
@@ -3210,6 +3214,9 @@
                         "type": "null"
                       }
                     ]
+                  },
+                  "wantsMonthReport": {
+                    "type": "boolean"
                   }
                 },
                 "required": [

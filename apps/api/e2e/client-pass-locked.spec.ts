@@ -38,3 +38,22 @@ test("without the House Pass, a photo John ticks plainly", async ({ browser }) =
   await next.getByTestId("mark-done").click();
   await expect.poll(async () => (await admin().from("assignments").select("done_at").eq("house_id", houseId).single()).data?.done_at).not.toBeNull();
 });
+
+test("without the House Pass, Settings says the monthly report comes with it, and opens it", async ({ browser }) => {
+  const context = await browser.newContext();
+  const { userId, houseId } = await dealtHouseInClient(context, "Ava Unlocked", "Flat 42", [{ name: "Bins", preset: "bins" }]);
+  made.push(userId);
+  const { error } = await admin()
+    .from("houses")
+    .update({ pass_plan: "trial", pass_ends_at: fromNow(-86_400_000).toISOString() })
+    .eq("id", houseId);
+  expect(error).toBeNull();
+
+  const page = await context.newPage();
+  await page.goto("/you");
+  const locked = page.getByTestId("month-report-locked");
+  await expect(locked).toContainText(words("house.lower.monthReportLocked"));
+  await expect(page.getByTestId("month-report")).toHaveCount(0);
+  await locked.click();
+  await expect(page).toHaveURL(/\/house\/pass$/);
+});

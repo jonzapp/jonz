@@ -2714,6 +2714,9 @@
                   "string",
                   "null"
                 ]
+              },
+              "wantsMonthReport": {
+                "type": "boolean"
               }
             },
             "required": [
@@ -2723,7 +2726,8 @@
               "wantsDeal",
               "quietFrom",
               "quietUntil",
-              "timezone"
+              "timezone",
+              "wantsMonthReport"
             ]
           },
           {
@@ -2757,7 +2761,8 @@
           "wantsDeal": "p_wants_deal",
           "quietFrom": "p_quiet_from",
           "quietUntil": "p_quiet_until",
-          "timezone": "p_timezone"
+          "timezone": "p_timezone",
+          "wantsMonthReport": "p_wants_month_report"
         }
       },
       "tables": [
@@ -2813,6 +2818,9 @@
                 "type": "null"
               }
             ]
+          },
+          "wantsMonthReport": {
+            "type": "boolean"
           }
         },
         "required": [

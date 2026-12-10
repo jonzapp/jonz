@@ -20,6 +20,7 @@ export async function loadPrefs(_userId: string): Promise<NotificationPrefs> {
       quiet_from: row.quietFrom,
       quiet_until: row.quietUntil,
       timezone: row.timezone,
+      wants_month_report: row.wantsMonthReport,
     },
   );
 }
@@ -34,6 +35,7 @@ export async function savePrefs(_userId: string, prefs: NotificationPrefs): Prom
     quietFrom: prefs.quietFrom,
     quietUntil: prefs.quietUntil,
     timezone: deviceTimeZone(),
+    wantsMonthReport: prefs.monthReport,
   });
   if (!parsed.success) throw new Error(parsed.error.issues[0].message);
   await callV1('save_notifications', parsed.data);
