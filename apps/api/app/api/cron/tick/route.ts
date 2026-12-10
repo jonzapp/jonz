@@ -5,6 +5,7 @@ import { NextResponse } from "next/server";
 import { runDeletions } from "@/lib/account/deletions";
 import { sendEmail } from "@/lib/email";
 import { tickAll } from "@/lib/engine/tick";
+import { clearOldRecords } from "@/lib/move-out/store";
 import { sendOutbox } from "@/lib/moves/messages";
 import { stopCarriedPasses } from "@/lib/pass/moves";
 import { passStripe } from "@/lib/pass/stripe";
@@ -47,6 +48,12 @@ async function tick(request: Request) {
     for (const error of run.errors) results.push({ houseId: "deletions", error });
   } catch (e) {
     results.push({ houseId: "deletions", error: e instanceof Error ? e.message : String(e) });
+  }
+  // Move-out records kept for more than a day (lib/move-out/store.ts).
+  try {
+    await clearOldRecords(db, now);
+  } catch (e) {
+    results.push({ houseId: "move_out_records", error: e instanceof Error ? e.message : String(e) });
   }
   // The owner's messages still to push and email, for up to 20 seconds (lib/moves/messages.ts).
   try {

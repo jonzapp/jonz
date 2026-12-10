@@ -17,6 +17,7 @@ import { raiseFlag } from "@/lib/moves/flags";
 import { deleteHouse } from "@/lib/moves/houses";
 import { addKid } from "@/lib/moves/kids";
 import { sendMessage } from "@/lib/moves/messages";
+import { makeMoveOutRecord } from "@/lib/moves/move-out";
 import { answerTick } from "@/lib/moves/oks";
 import { ownerTurn } from "@/lib/moves/owner-ask";
 import { openBilling, startCheckout, type PassAnswer } from "@/lib/moves/pass";
@@ -86,6 +87,12 @@ const HANDLERS: Handlers = {
   async file_links(ctx: HandlerContext) {
     const { kind, paths } = ctx.input as { kind: "proof" | "shot"; paths: string[] };
     return { links: await seeLinks(ctx.token, filesSite(ctx), kind, paths) };
+  },
+
+  async move_out_record(ctx: HandlerContext) {
+    const made = await makeMoveOutRecord(ctx, filesSite(ctx));
+    if (!made) throw refusal({ code: "42501", message: "not_in_house" });
+    return made;
   },
 
   async ask_usage(ctx: HandlerContext) {

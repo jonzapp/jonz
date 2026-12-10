@@ -1,5 +1,5 @@
 import { env } from "@/lib/env";
-import { BUCKETS, SEE_SECONDS } from "@/lib/files";
+import { BUCKETS, RECORDS_BUCKET, SEE_SECONDS } from "@/lib/files";
 
 /**
  * Files on our own address (lib/files.ts, docs/specs/api.md C3): the site
@@ -12,9 +12,13 @@ import { BUCKETS, SEE_SECONDS } from "@/lib/files";
  * - `GET /files/photo/avatars/{path}` shows someone's photo, read with
  *   the server's key: the bucket is private like the others.
  *
+ * - `GET /files/see/move-out-records/{path}?token=` shows a move-out
+ *   record (lib/move-out) while its link works: the one PDF, streamed, so
+ *   its size isn't held to a response's 4.5 MB.
+ *
  * Storage checks its own token on each, so a link only ever does what the
- * API handed out. Pictures only; anything Storage refuses comes back as a
- * plain 404, with nothing of Storage's in it.
+ * API handed out. Pictures only, and the records' PDFs; anything Storage
+ * refuses comes back as a plain 404, with nothing of Storage's in it.
  */
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -22,7 +26,10 @@ export const dynamic = "force-dynamic";
 /** Vercel takes a request body up to 4.5 MB; a picture is far smaller. */
 const MOST_BYTES = 4 * 1024 * 1024;
 const PICTURES = new Set(["image/jpeg", "image/png"]);
-const KNOWN = new Set<string>(Object.values(BUCKETS));
+const KNOWN = new Set<string>([...Object.values(BUCKETS), RECORDS_BUCKET]);
+
+/** What a bucket's files may be served as: the records bucket holds PDFs, every other pictures. */
+const servesAs = (bucket: string, type: string) => (bucket === RECORDS_BUCKET ? type === "application/pdf" : PICTURES.has(type));
 
 type Params = { params: Promise<{ what: string; bucket: string; path: string[] }> };
 
@@ -51,17 +58,19 @@ async function storageUrl(params: Params["params"], request: Request, what: stri
 }
 
 export async function GET(request: Request, { params }: Params) {
-  const { what } = await params;
+  const { what, bucket } = await params;
   const url = await storageUrl(params, request, what, what === "photo" ? "authenticated" : "sign");
   if (!url || (what !== "see" && what !== "photo")) return nothing();
   const answer = what === "photo" ? await fetch(url, { headers: serverKey() }) : await fetch(url);
   const type = answer.headers.get("content-type") ?? "";
-  if (!answer.ok || !answer.body || !PICTURES.has(type.split(";")[0].trim())) return nothing();
+  if (!answer.ok || !answer.body || !servesAs(bucket, type.split(";")[0].trim())) return nothing();
   return new Response(answer.body, {
     headers: {
       "Content-Type": type,
       // A private picture's link is its own; a photo's address changes with each new photo.
       "Cache-Control": what === "photo" ? "public, max-age=86400" : `private, max-age=${SEE_SECONDS}`,
+      // A record opens in the browser's own PDF viewer, named for what it is when saved.
+      ...(bucket === RECORDS_BUCKET ? { "Content-Disposition": 'inline; filename="move-out-record.pdf"' } : {}),
     },
   });
 }
@@ -69,7 +78,8 @@ export async function GET(request: Request, { params }: Params) {
 export async function PUT(request: Request, { params }: Params) {
   const url = await storageUrl(params, request, "up", "upload/sign");
   const type = (request.headers.get("content-type") ?? "").split(";")[0].trim();
-  if (!url) return nothing();
+  // Only the server puts a record, straight into Storage: never through here.
+  if (!url || (await params).bucket === RECORDS_BUCKET) return nothing();
   if (!PICTURES.has(type)) return nothing(415);
   const bytes = await request.arrayBuffer();
   if (bytes.byteLength === 0 || bytes.byteLength > MOST_BYTES) return nothing(413);

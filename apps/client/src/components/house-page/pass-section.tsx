@@ -72,6 +72,8 @@ export function PassLocked({ label, feature, testID }: { label: string; feature:
       <Row
         leading={<RowIcon icon={LockIcon} />}
         title={words('house.pass.locked', { feature })}
+        // A sentence, so two lines: on a phone the House Pass, its point, would be cut off one.
+        titleLines={2}
         meta={words('house.pass.unlock')}
         href="/house/pass"
         chevron

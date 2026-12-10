@@ -16,7 +16,7 @@ export const PASS_PLANS = ["trial", "monthly", "yearly", "founding"] as const;
 export type PassPlan = (typeof PASS_PLANS)[number];
 
 /** What the Pass unlocks. Everything else is free for every house. */
-export const PASS_FEATURES = ["stake", "table", "photos", "history"] as const;
+export const PASS_FEATURES = ["stake", "table", "photos", "history", "moveOut"] as const;
 export type PassFeature = (typeof PASS_FEATURES)[number];
 
 export interface HousePass {

@@ -52,3 +52,19 @@ export async function startHouseFrom(fromHouse: string, input: CreateHouse): Pro
   const { name, timezone, currency, weekStarts } = parsed.data;
   return callV1('start_house_from', { fromId: fromHouse, name, timezone, currency, weekStarts });
 }
+
+/** A move-out record, made: the PDF's link (it works for an hour), and how many photos and Johns done it holds. */
+export interface MoveOutRecordLink {
+  url: string;
+  photos: number;
+  johns: number;
+}
+
+/**
+ * Make your move-out record (docs/specs/house-pass.md, "Move-out record"):
+ * one PDF of the house's record since you moved in, with every photo taken
+ * as proof. A House Pass extra; without the Pass it's refused.
+ */
+export async function makeMoveOutRecord(houseId: string): Promise<MoveOutRecordLink> {
+  return callV1('move_out_record', { houseId });
+}

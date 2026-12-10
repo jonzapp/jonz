@@ -621,6 +621,12 @@ export const OPERATION_IO = {
     }),
     "GET /v1/houses/{houseId}/record",
   ),
+  move_out_record: io(
+    z.object({ houseId: id }),
+    // The PDF's link (on the site's /files, for an hour), and what it holds.
+    z.object({ url: z.url(), photos: z.number().int().nonnegative(), johns: z.number().int().nonnegative() }),
+    "POST /v1/houses/{houseId}/move-out-record",
+  ),
   house_stake: io(
     z.object({ houseId: id }),
     z.object({

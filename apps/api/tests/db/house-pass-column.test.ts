@@ -65,6 +65,7 @@ const INPUTS: Record<string, (f: Fixture) => { on: Record<string, unknown>; off?
   claim_john: (f) => ({ on: { assignmentId: f.assignmentId, photoPath: f.photoPath }, off: { assignmentId: f.assignmentId } }),
   claim_next_turn: (f) => ({ on: { johnId: f.johnId, weekId: f.weekId, photoPath: f.photoPath }, off: { johnId: f.johnId, weekId: f.weekId } }),
   confirm_payment: (f) => ({ on: { houseId: f.house.id, fromId: f.house.members[0].userId, amount: 500 } }),
+  move_out_record: (f) => ({ on: { houseId: f.house.id } }),
 };
 
 /** The app's own gated operations (not on /mcp), with an input in a house. */

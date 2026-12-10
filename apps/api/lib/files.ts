@@ -18,6 +18,13 @@ import { userClient } from "@/lib/supabase/user";
 export const BUCKETS = { proof: "proofs", shot: "report-shots", photo: "avatars" } as const;
 type Kind = keyof typeof BUCKETS;
 
+/**
+ * Where a move-out record waits for a day (lib/move-out): a PDF the server
+ * draws, keeps and signs a link to, after the operation's checks. The bucket
+ * has no rules for anyone else, so only the server reaches it.
+ */
+export const RECORDS_BUCKET = "move-out-records";
+
 /** How long a private picture's link works. */
 export const SEE_SECONDS = 60 * 60;
 
@@ -26,7 +33,7 @@ export const fileUrl = (site: string, what: "up" | "see" | "photo", bucket: stri
   `${site}/files/${what}/${bucket}/${path.split("/").map(encodeURIComponent).join("/")}${token ? `?token=${encodeURIComponent(token)}` : ""}`;
 
 /** Storage's token from one of its signed addresses. */
-const tokenOf = (signed: string) => new URL(signed).searchParams.get("token");
+export const tokenOf = (signed: string) => new URL(signed).searchParams.get("token");
 
 /** Where a new file goes, for each kind, and as what. */
 function newPath(kind: Kind, who: string, type: string, place?: { houseId: string; assignmentId: string }): string {

@@ -63,9 +63,10 @@ money in place of the Stake.
 - **Help built in.** Short tours, a guide, and Report a problem from inside
   the app, answered by email.
 - **The House Pass**, for houses that want chores to actually get done:
-  money on the line, photo proof and more help from Jonz, for the whole
-  house at $39.99 a year (under $1 a person a month in a house of four), or
-  $4.99 a month, with a free month first. Sharing chores fairly stays free.
+  money on the line, photo proof, a move-out record and more help from
+  Jonz, for the whole house at $39.99 a year (under $1 a person a month in
+  a house of four), or $4.99 a month, with a free month first. Sharing
+  chores fairly stays free.
 
 It works on any phone and spreads out on a laptop, in the Bin Night house
 style: council signage, hi-vis amber, a bin-lid colour per kind of John.
