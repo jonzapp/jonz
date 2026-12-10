@@ -276,5 +276,5 @@ phones, Stripe on the web) and waits for the store release.
 - [x] Buying works on the web (Stripe), behind `EXPO_PUBLIC_PASS_CHECKOUT`.
 - [ ] Buying works on iOS and Android.
 - [x] The buyer can split the Pass's cost with the house in the month's money (off to start).
-- [ ] Stripe's webhook endpoint sends `invoice.paid` (sandbox and live), so payments are kept.
+- [x] Stripe's webhook endpoints send `invoice.paid` (live, sandbox and staging; Glyn, 10 December 2026), so payments are kept.
 - [x] Someone moving out can get their move-out record as a PDF with the Pass.
