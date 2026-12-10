@@ -2,6 +2,7 @@ import { Marked } from "marked";
 
 import { pageTitle, TAGLINE } from "./app";
 import { signInPath, SIGN_IN } from "./auth-paths";
+import { splitMarkdown } from "./chore-split-page";
 import { DOOR } from "./front-door";
 import { frontDoorWords } from "./family";
 import { guideMarkdown, guideSections, guideTopic, howItWorks, type HowFacts, type HowTopic } from "./how-it-works";
@@ -117,10 +118,29 @@ function readingPages(words: Words): PublicPage[] {
   }));
 }
 
+/** Where the free chore split lives (app/tools/chore-split.tsx). */
+export const CHORE_SPLIT_PATH = "/tools/chore-split";
+
+/** The free chore split, as the screen opens: its example house split. */
+function choreSplit(words: Words): PublicPage {
+  return {
+    path: CHORE_SPLIT_PATH,
+    title: pageTitle(words("door.split.title")),
+    description: words("door.split.about"),
+    markdown: splitMarkdown(words),
+  };
+}
+
 /** Every public page, the front door first. */
 export function publicPages(words: Words): PublicPage[] {
   const topics = openGuideSections(words).flatMap((s) => s.topics);
-  return [frontDoor(words), ...readingPages(words), guideList(words), ...topics.map((topic) => guidePage(topic, words))];
+  return [
+    frontDoor(words),
+    ...readingPages(words),
+    choreSplit(words),
+    guideList(words),
+    ...topics.map((topic) => guidePage(topic, words)),
+  ];
 }
 
 /** A page's address in full: https://jonz.app/help, https://jonz.app/. */
@@ -152,11 +172,12 @@ export const TEMPLATE_MARKS = {
 // Words only: any HTML typed into a page's Markdown shows as the characters typed.
 const markdown = new Marked({ gfm: true, renderer: { html: ({ text }) => escapeHtml(text) } });
 
-/** Each page's way on to the others, at its foot: the front door, the guide, Help and the two policies. */
+/** Each page's way on to the others, at its foot: the front door, the guide, the chore split, Help and the two policies. */
 function footLinks(words: Words): string {
   const links: [string, string][] = [
     [pageTitle(), "/"],
     [words("door.guide.helpLabel"), OPEN_GUIDE_PATH],
+    [words("door.split.title"), CHORE_SPLIT_PATH],
     [words("common.title.help"), LEGAL.helpPath],
     [words("door.signIn.privacy"), LEGAL.privacyPath],
     [words("door.signIn.termsLink"), LEGAL.termsPath],

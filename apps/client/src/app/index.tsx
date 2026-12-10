@@ -1,14 +1,13 @@
-import { APP_NAME, DOOR, DOOR_POINTS, FAMILY_OPEN, frontDoorWords, type Words, HOUSE_KINDS, type HouseKind, SIGN_IN, signInPath } from '@app/core';
+import { DOOR, DOOR_POINTS, FAMILY_OPEN, frontDoorWords, type Words, HOUSE_KINDS, type HouseKind, SIGN_IN, signInPath } from '@app/core';
 import { useState } from 'react';
 import { CoinsIcon, ListTodoIcon, ShuffleIcon, type LucideIcon } from 'lucide-react-native';
 import { StyleSheet, View, useWindowDimensions } from 'react-native';
 
 import { Button } from '@/components/button';
-import { Door, DoorFoot, Sign } from '@/components/front-door/door';
+import { Door, DoorSmallPrint, Sign } from '@/components/front-door/door';
 import { PageTitle } from '@/components/page-title';
-import { Body, Heading, Meta } from '@/components/text';
+import { Body, Heading } from '@/components/text';
 import { TextButton } from '@/components/text-button';
-import { TextLink } from '@/components/text-link';
 import { ButtonRow } from '@/components/button-row';
 import { Segmented } from '@/components/segmented';
 import { rememberedKind, rememberKind } from '@/door-kind';
@@ -88,13 +87,7 @@ export default function FrontDoor() {
           <Button href={signInPath(DOOR.invite)} label={words('door.welcome.invite')} variant="outline" testID="invite" />
         </ButtonRow>
       </Sign>
-      <DoorFoot>
-        <View style={styles.foot}>
-          <Meta>{APP_NAME}</Meta>
-          <TextLink href="/privacy" label={words('door.signIn.privacy')} small testID="privacy" />
-          <TextLink href="/terms" label={words('door.signIn.termsLink')} small testID="terms" />
-        </View>
-      </DoorFoot>
+      <DoorSmallPrint />
     </Door>
   );
 }
@@ -105,5 +98,4 @@ const styles = StyleSheet.create({
   // The icon sits on the first line's middle, in the row's leading slot.
   icon: { width: LEADING, alignItems: 'center' },
   words: { flex: 1 },
-  foot: { flexDirection: 'row', alignItems: 'center', gap: SPACE.lg },
 });

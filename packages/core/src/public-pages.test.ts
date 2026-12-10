@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { pageTitle, TAGLINE } from "./app";
 import { signInPath, SIGN_IN } from "./auth-paths";
+import { splitMarkdown } from "./chore-split-page";
 import { frontDoorWords } from "./family";
 import { DOOR } from "./front-door";
 import { guideSections, guideTopic, HOW_TOPICS } from "./how-it-works";
@@ -10,6 +11,7 @@ import { READING_PAGES } from "./pages";
 import {
   APP_SHELL_FILE,
   appShellHtml,
+  CHORE_SPLIT_PATH,
   isOpenGuideTopic,
   OPEN_GUIDE_FACTS,
   openGuidePath,
@@ -48,9 +50,17 @@ const TEMPLATE = `<!doctype html>
 </html>`;
 
 describe("the public pages", () => {
-  it("are the front door, Help, Privacy, Terms, the open guide and each of its topics, once each", () => {
+  it("are the front door, Help, Privacy, Terms, the chore split, the open guide and each of its topics, once each", () => {
     const topics = guideSections(false, words).flatMap((s) => s.topics);
-    expect(pages.map((p) => p.path)).toEqual(["/", "/help", "/privacy", "/terms", "/guide", ...topics.map((t) => `/guide/${t}`)]);
+    expect(pages.map((p) => p.path)).toEqual([
+      "/",
+      "/help",
+      "/privacy",
+      "/terms",
+      CHORE_SPLIT_PATH,
+      "/guide",
+      ...topics.map((t) => `/guide/${t}`),
+    ]);
     expect(new Set(pages.map((p) => p.path)).size).toBe(pages.length);
   });
 
@@ -82,6 +92,13 @@ describe("the public pages", () => {
       expect(p.markdown).toContain(`# ${READING_PAGES[id].title}`);
       for (const { heading } of READING_PAGES[id].sections) expect(p.markdown).toContain(`## ${heading}`);
     }
+  });
+
+  it("put the chore split's example house on its page, as the tool opens", () => {
+    const split = page(CHORE_SPLIT_PATH);
+    expect(split.title).toBe(pageTitle(words("door.split.title")));
+    expect(split.description).toBe(words("door.split.about"));
+    expect(split.markdown).toBe(splitMarkdown(words));
   });
 
   it("list the open guide's topics by section, each linked to its page with what it covers", () => {
@@ -142,7 +159,7 @@ describe("a public page's file", () => {
     expect(root).toContain("<h1>Help</h1>");
     for (const { heading } of READING_PAGES.help.sections) expect(root).toContain(`<h2>${heading}</h2>`);
     expect(root).toContain('<a href="mailto:support@jonz.app">');
-    for (const href of ["/", "/guide", "/help", "/privacy", "/terms"]) expect(root).toContain(`<a href="${href}">`);
+    for (const href of ["/", "/guide", CHORE_SPLIT_PATH, "/help", "/privacy", "/terms"]) expect(root).toContain(`<a href="${href}">`);
     expect(help).not.toContain(TEMPLATE_MARKS.words);
   });
 

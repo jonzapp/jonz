@@ -111,7 +111,11 @@ const PAGES: [RegExp, string][] = [
   [/^\/privacy$/, words('common.title.privacy')],
   [/^\/help$/, words('common.title.help')],
   [/^\/welcome$/, words('common.title.welcome')],
+  [/^\/tools\/chore-split$/, words('door.split.title')],
 ];
+
+/** A page whose card says what it does in its own line, rather than the brand's: one open to anyone. */
+const LINES: [RegExp, string][] = [[/^\/tools\/chore-split$/, words('door.split.about')]];
 
 /** The join code in a join link's path, as typed (the API checks it), or null. */
 export function joinCodeIn(path: string): string | null {
@@ -132,7 +136,7 @@ export function pagePreview(path: string): SharePreview {
   const page = PAGES.find(([pattern]) => pattern.test(at))?.[1];
   return {
     title: pageTitle(page),
-    description: words('common.share.description'),
+    description: LINES.find(([pattern]) => pattern.test(at))?.[1] ?? words('common.share.description'),
     url: `${SHARE_SITE}${at === "/" ? "" : at}`,
     image: `${SHARE_SITE}/og.png`,
     imageAlt: words('common.share.imageAlt'),

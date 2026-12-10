@@ -7,7 +7,9 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Card } from '@/components/card';
 import { HazardTape, SIGN_TAPE } from '@/components/hazard-tape';
 import { Body, Heading, Meta } from '@/components/text';
+import { TextLink } from '@/components/text-link';
 import { Wordmark } from '@/components/wordmark';
+import { useWords } from '@/hooks/use-words';
 import { GUTTER, INSET, SECTION_GAP, SPACE, TAP, useTheme, WIDE } from '@/theme';
 
 /**
@@ -102,6 +104,20 @@ export function DoorFoot({ children }: { children: ReactNode }) {
   return <View style={styles.foot}>{children}</View>;
 }
 
+/** A brand page's small print, as its foot: the app's name, then Privacy and Terms. */
+export function DoorSmallPrint() {
+  const words = useWords();
+  return (
+    <DoorFoot>
+      <View style={styles.smallPrint}>
+        <Meta>{APP_NAME}</Meta>
+        <TextLink href="/privacy" label={words('door.signIn.privacy')} small testID="privacy" />
+        <TextLink href="/terms" label={words('door.signIn.termsLink')} small testID="terms" />
+      </View>
+    </DoorFoot>
+  );
+}
+
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   page: {
@@ -128,4 +144,5 @@ const styles = StyleSheet.create({
   tape: { position: 'absolute', top: 0, left: 0, right: 0 },
   heading: { gap: SPACE.sm },
   foot: { paddingHorizontal: INSET, alignItems: 'flex-start' },
+  smallPrint: { flexDirection: 'row', alignItems: 'center', gap: SPACE.lg },
 });

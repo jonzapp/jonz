@@ -320,7 +320,8 @@ permanent once a store has seen them.
 - **Public pages are written out with their words.** After `expo export`,
   `npm run export:web` runs `scripts/prerender.ts`, which writes each page
   in core's `publicPages` (`packages/core/src/public-pages.ts`: the front
-  door, Help, Privacy, Terms and the open guide at `/guide`) into `dist`
+  door, Help, Privacy, Terms, the chore split and the open guide at
+  `/guide`) into `dist`
   as its own file (`help/index.html`), with its title, line, address and
   words in the HTML, plus `sitemap.xml` and `robots.txt`. Search engines
   and AI assistants that don't run JavaScript read those; with scripts,
