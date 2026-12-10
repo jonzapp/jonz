@@ -24,6 +24,8 @@ export * from "./bin-night";
 export * from "./board";
 export * from "./board-views";
 export * from "./chat-moves";
+export * from "./chore-split";
+export * from "./chore-split-page";
 export * from "./cors";
 export * from "./crew";
 export * from "./crew-change";

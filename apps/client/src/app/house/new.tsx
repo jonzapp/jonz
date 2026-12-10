@@ -18,6 +18,7 @@ import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { keepSplit } from '@/api/draft';
 import { visitSource } from '@/api/first-touch';
 import { createHouse } from '@/api/house';
 import { startHouseFrom } from '@/api/moving';
@@ -30,11 +31,12 @@ import { Door, DoorFoot, Sign, SignHeading } from '@/components/front-door/door'
 import { KindChoice } from '@/components/front-door/kind-choice';
 import { PageTitle } from '@/components/page-title';
 import { Select } from '@/components/select';
-import { Meta } from '@/components/text';
+import { Body, Meta } from '@/components/text';
 import { TextButton } from '@/components/text-button';
 import { useMembership } from '@/hooks/use-membership';
 import { useMovingOn } from '@/hooks/use-moving-on';
 import { rememberedKind } from '@/door-kind';
+import { carriedSplit, dropSplit } from '@/split-carry';
 import { deviceCurrency, deviceTimeZone } from '@/locale';
 import { SPACE } from '@/theme';
 import { useWords } from '@/hooks/use-words';
@@ -54,7 +56,9 @@ import { useWords } from '@/hooks/use-words';
  * asks for a family.
  *
  * From the Moving on screen (`?from=` the house you left) it's your new
- * place, and the old house's John list comes with it.
+ * place, and the old house's John list comes with it. From the chore
+ * split's "Start this house", its chores come with it as the house's
+ * Johns, said under the heading with "Leave them out".
  *
  * Last, "How did you find Jonz?", optional, and not asked of a move, which
  * came from Jonz. The answer and where this visit came from go with the new
@@ -81,6 +85,9 @@ export default function NewHouse() {
   const askMoney = kind === 'housemates' && !copying;
   const [weekStarts, setWeekStarts] = useState<IsoDow>(1);
   const [found, setFound] = useState<FoundAnswer | ''>('');
+  const [split, setSplit] = useState(() => carriedSplit(new Date()));
+  // A move brings the old house's list, so the split's chores wait.
+  const bringing = copying ? null : split;
   const [changing, setChanging] = useState(false);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
@@ -96,8 +103,16 @@ export default function NewHouse() {
       const input = { name, timezone, currency, weekStarts };
       const source = visitSource();
       const told = { ...(source ? { source } : {}), ...(found && found !== 'none' ? { foundBy: found } : {}) };
-      await (copying ? startHouseFrom(copying.fromHouse, input) : createHouse({ ...input, kind, ...(askMoney ? { money } : {}), ...told }));
-      await refresh();
+      const houseId = await (copying ? startHouseFrom(copying.fromHouse, input) : createHouse({ ...input, kind, ...(askMoney ? { money } : {}), ...told }));
+      try {
+        if (bringing) {
+          await keepSplit({ houseId, timezone, currency, weekStarts, now: new Date() }, bringing, words);
+          dropSplit();
+        }
+      } finally {
+        // The house is there either way: into it, where the John list takes anything that didn't come.
+        await refresh();
+      }
     } catch (reason) {
       setProblem(reason instanceof Error ? reason.message : String(reason));
       setBusy(false);
@@ -113,6 +128,20 @@ export default function NewHouse() {
         ) : (
           <SignHeading title={sign.heading} body={sign.intro} />
         )}
+        {bringing ? (
+          <View style={styles.bringing} testID="house-from-split">
+            <Body>{words('door.newHouse.fromSplit', { n: bringing.length })}</Body>
+            <TextButton
+              label={words('door.newHouse.leaveSplit')}
+              onPress={() => {
+                dropSplit();
+                setSplit(null);
+              }}
+              align="start"
+              testID="leave-split"
+            />
+          </View>
+        ) : null}
         {asking ? (
           <View style={styles.pick}>
             <FieldLabel>{words('house.family.whoLivesHere')}</FieldLabel>
@@ -197,4 +226,6 @@ const styles = StyleSheet.create({
   rest: { gap: SPACE.xl },
   // Labelled as a field is.
   pick: { gap: SPACE.sm },
+  // The chores coming with it, and the way to leave them out right under them.
+  bringing: { gap: SPACE.xs },
 });

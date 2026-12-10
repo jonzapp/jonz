@@ -1,15 +1,20 @@
-import { BIN_NIGHT, wordsFor } from '@app/core';
+import { BIN_NIGHT, sampleSplit, wordsFor } from '@app/core';
 import { fireEvent, render, screen, within } from '@testing-library/react-native';
 
+import { keepSplit } from '@/api/draft';
 import { createHouse } from '@/api/house';
 import { startHouseFrom } from '@/api/moving';
+import { authStorage } from '@/api/storage';
 import NewHouse from '@/app/house/new';
+import { carriedSplit, carrySplit } from '@/split-carry';
+import { NOW } from '@/testing/clock';
 
 const words = wordsFor('en', 'housemates');
 
 const mockRefresh = jest.fn();
 jest.mock('@/api/house', () => ({ createHouse: jest.fn() }));
 jest.mock('@/api/moving', () => ({ startHouseFrom: jest.fn() }));
+jest.mock('@/api/draft', () => ({ keepSplit: jest.fn() }));
 let mockSource: { ref?: string; referrer?: string; landing?: string } | undefined;
 jest.mock('@/api/first-touch', () => ({ visitSource: () => mockSource }));
 let mockMoving: { fromHouse: string; houseName: string; johns: number } | null = null;
@@ -26,6 +31,7 @@ const line = (...parts: string[]) => parts.join(', ');
 
 beforeEach(() => {
   jest.clearAllMocks();
+  authStorage?.clear();
   mockMoving = null;
   mockFrom = undefined;
   mockKind = undefined;
@@ -248,5 +254,51 @@ describe('from the Moving on screen', () => {
     mockMoving = { fromHouse: 'h0', houseName: 'Flat 3', johns: 0 };
     await render(<NewHouse />);
     expect(screen.getByRole('header', { name: words('door.newHouse.heading') })).toBeOnTheScreen();
+  });
+});
+
+describe('from the chore split', () => {
+  const chores = sampleSplit().chores;
+  const keep = keepSplit as jest.Mock;
+
+  beforeEach(() => {
+    carrySplit(chores, NOW);
+    create.mockResolvedValue('h1');
+  });
+
+  it('says the chores come with it, and keeps them as the new house’s Johns', async () => {
+    keep.mockResolvedValue(chores.length);
+    await render(<NewHouse />);
+    expect(screen.getByText(words('door.newHouse.fromSplit', { n: chores.length }))).toBeOnTheScreen();
+    await fireEvent.changeText(screen.getByLabelText(words('door.welcome.name')), 'Flat 3');
+    await fireEvent.press(screen.getByRole('button', { name: words('door.welcome.submit') }));
+    expect(keep).toHaveBeenCalledWith({ houseId: 'h1', timezone: 'America/St_Johns', currency: 'CAD', weekStarts: 1, now: NOW }, chores, expect.any(Function));
+    expect(carriedSplit(NOW)).toBeNull();
+    expect(mockRefresh).toHaveBeenCalled();
+  });
+
+  it('leaves them out when asked', async () => {
+    await render(<NewHouse />);
+    await fireEvent.press(screen.getByRole('button', { name: words('door.newHouse.leaveSplit') }));
+    expect(screen.queryByTestId('house-from-split')).not.toBeOnTheScreen();
+    await fireEvent.changeText(screen.getByLabelText(words('door.welcome.name')), 'Flat 3');
+    await fireEvent.press(screen.getByRole('button', { name: words('door.welcome.submit') }));
+    expect(keep).not.toHaveBeenCalled();
+    expect(carriedSplit(NOW)).toBeNull();
+  });
+
+  it('goes into the house even if the chores couldn’t be added, where the John list takes them by hand', async () => {
+    keep.mockRejectedValue(new Error('No connection.'));
+    await render(<NewHouse />);
+    await fireEvent.changeText(screen.getByLabelText(words('door.welcome.name')), 'Flat 3');
+    await fireEvent.press(screen.getByRole('button', { name: words('door.welcome.submit') }));
+    expect(mockRefresh).toHaveBeenCalled();
+  });
+
+  it('waits while a move brings the old house’s list', async () => {
+    mockMoving = { fromHouse: 'h0', houseName: 'Flat 3', johns: 6 };
+    mockFrom = 'h0';
+    await render(<NewHouse />);
+    expect(screen.queryByTestId('house-from-split')).not.toBeOnTheScreen();
   });
 });

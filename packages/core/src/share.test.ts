@@ -21,6 +21,15 @@ describe("a pasted link's card", () => {
     expect(pagePreview("/").url).toBe("https://jonz.app");
   });
 
+  it("says what the free chore split does, as it's open to anyone", () => {
+    expect(pagePreview("/tools/chore-split")).toMatchObject({
+      title: "Fair chore split · Jonz",
+      description: expect.stringContaining("free chore split"),
+      url: "https://jonz.app/tools/chore-split",
+    });
+    expect(pagePreview("/today").description).toBe(pagePreview("/").description);
+  });
+
   it("finds a join link's code, and nothing in any other path", () => {
     expect(joinCodeIn("/join/TRC4QX7M")).toBe("TRC4QX7M");
     expect(joinCodeIn("/join/trc4qx7m/")).toBe("trc4qx7m");

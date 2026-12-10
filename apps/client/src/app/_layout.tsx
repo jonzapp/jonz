@@ -154,11 +154,12 @@ function Routes() {
           <Stack.Screen name="approve/[approvalId]" />
           {/* And a connected app's sign-in, to allow or not. */}
           <Stack.Screen name="oauth/consent" />
-          {/* So do the Privacy Policy, the Terms, Help, deleting an account, and a link to nowhere. */}
+          {/* So do the Privacy Policy, the Terms, Help, deleting an account, the free chore split, and a link to nowhere. */}
           <Stack.Screen name="privacy" />
           <Stack.Screen name="help" />
           <Stack.Screen name="delete" />
           <Stack.Screen name="terms" />
+          <Stack.Screen name="tools/chore-split" />
           {/* The style page, where it's shown at all (components/style-page/enabled.ts). */}
           <Stack.Screen name="style" />
           <Stack.Screen name="+not-found" />
