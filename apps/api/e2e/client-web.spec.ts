@@ -1,4 +1,4 @@
-import { ASSISTANTS, GOOGLE_LIMITED_USE, HELP_PAGE, LEGAL_COPY, MCP_ADDRESS, PRIVACY_POLICY, TERMS, wordsFor } from "@app/core";
+import { ASSISTANTS, GOOGLE_LIMITED_USE, HELP_PAGE, LEGAL_COPY, MCP_ADDRESS, PRIVACY_POLICY, publicPages, publicUrl, TERMS, wordsFor } from "@app/core";
 import { type BrowserContext, expect, test } from "@playwright/test";
 
 import { admin, CLIENT_URL, cleanUp, dealtHouseInClient, undealtHouseInClient } from "./auth";
@@ -39,6 +39,41 @@ test("privacy, the terms, help, and a link to nowhere, open for anyone", async (
   await page.getByRole("link", { name: words('door.notFound.backToDoor') }).click();
   await expect(page).toHaveURL(/\/$/);
   await expect(page.getByRole("link", { name: words('door.signIn.privacy') })).toBeVisible();
+});
+
+test("the public pages read without JavaScript, each its own page with its words, as search engines and AI assistants read them", async ({ browser }) => {
+  const reader = await browser.newContext({ baseURL: CLIENT_URL, javaScriptEnabled: false });
+  const page = await reader.newPage();
+  const pages = publicPages(words);
+  for (const path of ["/", "/help", "/guide", "/guide/deal"]) {
+    const { title, markdown } = pages.find((p) => p.path === path)!;
+    await page.goto(path);
+    await expect(page).toHaveTitle(title);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(markdown.split("\n")[0].slice(2));
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", publicUrl(path));
+    await expect(page.getByRole("link", { name: words("door.guide.helpLabel") })).toHaveAttribute("href", "/guide");
+  }
+  await page.goto("/guide/stake");
+  await expect(page.getByText(/stakes \$20 a month/)).toBeVisible();
+  // The app's own pages say what they need, and stay out of search results.
+  await page.goto("/today");
+  expect(await page.locator("body").innerText()).toContain("Jonz needs JavaScript.");
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex");
+  // And the list for search engines to find them all.
+  const sitemap = await page.request.get("/sitemap.xml");
+  for (const { path } of pages) expect(await sitemap.text()).toContain(`<loc>${publicUrl(path)}</loc>`);
+  expect(await (await page.request.get("/robots.txt")).text()).toContain("Sitemap: https://jonz.app/sitemap.xml");
+  await reader.close();
+});
+
+test("with JavaScript the app draws a public page as ever, the written words never showing", async ({ page }) => {
+  await page.goto("/guide");
+  await expect(page.getByTestId("open-guide")).toBeVisible();
+  await expect(page.getByText(words("door.guide.openLead"))).toBeVisible();
+  await expect(page.locator("main.words")).toHaveCount(0);
+  await page.goto("/");
+  await expect(page.getByTestId("front-door")).toBeVisible();
+  await expect(page.locator("main.words")).toHaveCount(0);
 });
 
 test("a page to read lists its sections beside the words on a laptop, each jumping to its own", async ({ page }, info) => {

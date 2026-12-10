@@ -1,4 +1,4 @@
-import { APP_NAME, BIN_NIGHT, SIGN, TAGLINE, TILE_RADIUS, signParts } from '@app/core';
+import { APP_NAME, appShellHtml, BIN_NIGHT, publicPageHtml, publicPages, SIGN, TAGLINE, TEMPLATE_MARKS, TILE_RADIUS, signParts, wordsFor } from '@app/core';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -52,6 +52,30 @@ describe('the page template', () => {
     expect(html).toContain(`viewBox="${from} ${from} ${512 - 2 * from} ${512 - 2 * from}"`);
     // As big as the phone apps' splash draws it.
     expect(html).toContain(`.start svg { width: ${START_SIGN}px; height: ${START_SIGN}px; }`);
+  });
+
+  it("marks where a public page's words go, inside the app's root, for the web build to write in", () => {
+    // scripts/prerender.ts fills these from core's publicPages; it fails the build if one is missing.
+    const words = wordsFor('en', 'housemates');
+    for (const page of publicPages(words)) expect(() => publicPageHtml(html, page, words)).not.toThrow();
+    expect(() => appShellHtml(html)).not.toThrow();
+    const root = html.slice(html.indexOf('<div id="root">'));
+    expect(root).toContain(TEMPLATE_MARKS.words);
+    expect(html).toContain(TEMPLATE_MARKS.noScript);
+  });
+
+  it('keeps those words hidden while scripts run, so the J sign shows until the app draws the page', () => {
+    // Set before the body is read, so the words never flash.
+    expect(html.indexOf("document.documentElement.classList.add('js');")).toBeLessThan(html.indexOf('<body>'));
+    expect(html).toContain(':root.js .words { display: none; }');
+    expect(html).toContain(':root:not(.js) .start { display: none; }');
+  });
+
+  it("shows them without scripts as a plain page in each look's ink and lines", () => {
+    expect(html).toContain(`:root:not(.js) body { overflow: auto; color: ${BIN_NIGHT.light.foreground};`);
+    expect(html).toContain(`border-top: 1px solid ${BIN_NIGHT.light.border}; color: ${BIN_NIGHT.light.mutedForeground}; }`);
+    expect(html).toContain(`:root:not(.js) body { color: ${BIN_NIGHT.dark.foreground}; }`);
+    expect(html).toContain(`nav.words { border-color: ${BIN_NIGHT.dark.border}; color: ${BIN_NIGHT.dark.mutedForeground}; }`);
   });
 
   it('draws no scrollbar beside any scrolling area, even with a mouse plugged in', () => {

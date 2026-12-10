@@ -67,6 +67,9 @@
          (hooks/look.tsx keeps it under "theme"). A test keeps these
          colours equal to Bin Night's and the sign equal to the app's. -->
     <script>
+      // Scripts run here, so the app will draw the page: keep a public page's
+      // written words (below) out of sight until it does.
+      document.documentElement.classList.add('js');
       try {
         var look = localStorage.getItem('theme');
         if (look === 'light' || look === 'dark') document.documentElement.setAttribute('data-look', look);
@@ -86,6 +89,27 @@
       :root[data-look='dark'] .start .day { display: none; }
       :root[data-look='dark'] .start .night { display: block; }
     </style>
+    <!-- A public page's words, written into its file by the web build
+         (scripts/prerender.ts, packages/core/src/public-pages.ts) for search
+         engines, AI assistants and anyone without JavaScript. With scripts,
+         the J sign shows as ever and the app replaces both. Without, the
+         words show as a plain page in Bin Night's colours (a test keeps
+         them equal). -->
+    <style id="jonz-words">
+      :root.js .words { display: none; }
+      :root:not(.js) .start { display: none; }
+      :root:not(.js) body { overflow: auto; color: #16181a; font: 17px/1.5 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+      :root:not(.js) #root { display: block; height: auto; }
+      .words { max-width: 40rem; margin: 0 auto; padding: 24px 20px; }
+      .words h1 { font-size: 28px; font-weight: 900; line-height: 1.2; text-transform: uppercase; }
+      .words h2 { font-size: 20px; margin-top: 32px; }
+      .words a { color: inherit; }
+      nav.words { display: flex; flex-wrap: wrap; gap: 8px 20px; padding-bottom: 48px; border-top: 1px solid #c5c9c3; color: #596066; }
+      @media (prefers-color-scheme: dark) {
+        :root:not(.js) body { color: #edefeb; }
+        nav.words { border-color: #2c3135; color: #99a0a5; }
+      }
+    </style>
   </head>
 
   <body>
@@ -95,6 +119,7 @@
         <svg class="day" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#f6b800"/><rect x="104" y="104" width="304" height="304" rx="40" fill="none" stroke="#16181a" stroke-width="30"/><path transform="translate(47.325 23.525) scale(0.85)" d="M300 162 V300 C300 344 276 362 246 362 C214 362 196 344 190 314" fill="none" stroke="#16181a" stroke-width="54.118" stroke-linejoin="round"/></svg>
         <svg class="night" xmlns="http://www.w3.org/2000/svg" viewBox="77 77 358 358" aria-hidden="true"><rect x="104" y="104" width="304" height="304" rx="40" fill="none" stroke="#ffc21a" stroke-width="30"/><path transform="translate(47.325 23.525) scale(0.85)" d="M300 162 V300 C300 344 276 362 246 362 C214 362 196 344 190 314" fill="none" stroke="#ffc21a" stroke-width="54.118" stroke-linejoin="round"/></svg>
       </div>
+      <!-- jonz:words -->
     </div>
   </body>
 </html>

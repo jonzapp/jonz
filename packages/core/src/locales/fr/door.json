@@ -191,6 +191,8 @@
   "door.guide.lead": "Comment marche Jonz, page par page, avec les chiffres de ta maison. Jonz lit le même guide, alors tu peux aussi lui demander.",
   "door.guide.helpLabel": "Comment marche Jonz",
   "door.guide.helpMeta": "Chaque page et chaque règle, avec les chiffres de ta maison",
+  "door.guide.openLead": "Comment marche Jonz, page par page, avec les chiffres d’une nouvelle maison. Chez toi, le guide utilise ceux de ta maison.",
+  "door.guide.openMeta": "Chaque page et chaque règle, avant de commencer",
   "door.guide.ask": "Pas ici ? Demande à Jonz",
   "door.guide.section.start": "Pour commencer",
   "door.guide.section.how": "Comment ça marche",
