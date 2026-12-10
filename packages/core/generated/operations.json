@@ -6597,6 +6597,63 @@
       }
     },
     {
+      "name": "move_out_record",
+      "about": "A PDF of the house's record since you moved in, with every photo taken as proof, for a landlord or your next house: a link to it that works for an hour",
+      "scope": "house",
+      "effect": "read",
+      "guard": {
+        "by": "permission",
+        "permission": "weeks:read"
+      },
+      "entitlement": "moveOut",
+      "entitlementWhen": null,
+      "destructive": false,
+      "method": "POST",
+      "path": "/v1/houses/{houseId}/move-out-record",
+      "pathKeys": [
+        "houseId"
+      ],
+      "rpc": null,
+      "tables": [],
+      "page": null,
+      "input": {
+        "type": "object",
+        "properties": {
+          "houseId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "houseId"
+        ]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "photos": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "johns": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "url",
+          "photos",
+          "johns"
+        ]
+      }
+    },
+    {
       "name": "house_stake",
       "about": "The house's money: every forfeit, payment and closed month",
       "scope": "house",

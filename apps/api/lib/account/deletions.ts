@@ -1,6 +1,7 @@
 import { accountDeletedEmail, deletedOnDay, languageOf, wordsFor, type Language } from "@app/core";
 
 import { sendEmail } from "@/lib/email";
+import { RECORDS_BUCKET } from "@/lib/files";
 import type { AdminClient } from "@/lib/supabase/admin";
 import type { PassStripe } from "@/lib/pass/stripe";
 
@@ -138,6 +139,8 @@ async function finishDue(db: AdminClient, stripe: PassStripe | null, now: Date, 
       if (finished) throw new Error(finished.message);
       await removePhotos(db, row.user_id);
       await removeFolder(db, SHOTS, row.user_id);
+      // A move-out record made in the last day (lib/move-out/store.ts).
+      await removeFolder(db, RECORDS_BUCKET, row.user_id);
       // Soft: Supabase scrambles the email and unlinks the sign-in, and the
       // profile the house's history points at stays.
       const { error: gone } = await db.auth.admin.deleteUser(row.user_id, true);

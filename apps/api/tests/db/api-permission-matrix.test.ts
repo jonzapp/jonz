@@ -375,6 +375,7 @@ describe("every operation /v1 serves", () => {
     list_pages: "account:read",
     read_page: "account:read",
     catch_up: "house:read",
+    move_out_record: "weeks:read",
     proof_upload: "ticks:write_own",
     roll_call: "ticks:write_own",
     change_crew: "ticks:write_own",

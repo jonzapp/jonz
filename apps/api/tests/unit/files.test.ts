@@ -92,3 +92,32 @@ describe("/files", () => {
     expect((await put("image/jpeg", "jpeg")).status).toBe(403);
   });
 });
+
+describe("/files for a move-out record", () => {
+  const record = ["u1", "r1.pdf"];
+  it("shows the PDF in the browser's own viewer, named for what it is, while its link works", async () => {
+    fetchMock.mockResolvedValue(new Response("%PDF", { headers: { "content-type": "application/pdf" } }));
+    const answer = await GET(new Request("https://jonz.app/files/see/move-out-records/u1/r1.pdf?token=t"), params("see", "move-out-records", record));
+    expect(fetchMock).toHaveBeenCalledWith(`${STORAGE}/storage/v1/object/sign/move-out-records/u1/r1.pdf?token=t`);
+    expect(answer.status).toBe(200);
+    expect(answer.headers.get("content-disposition")).toBe('inline; filename="move-out-record.pdf"');
+    expect(await answer.text()).toBe("%PDF");
+  });
+
+  it("serves only PDFs from the records bucket, and no PDF from any other", async () => {
+    fetchMock.mockResolvedValue(new Response("<html>", { headers: { "content-type": "text/html" } }));
+    expect((await GET(new Request("https://jonz.app/files/see/move-out-records/u1/r1.pdf?token=t"), params("see", "move-out-records", record))).status).toBe(404);
+    fetchMock.mockResolvedValue(new Response("%PDF", { headers: { "content-type": "application/pdf" } }));
+    expect((await GET(new Request("https://jonz.app/files/see/proofs/h1/a1/p.pdf?token=t"), params("see", "proofs", ["h1", "a1", "p.pdf"]))).status).toBe(404);
+  });
+
+  it("never takes an upload into the records bucket, and never shows a record as a photo", async () => {
+    const put = await PUT(
+      new Request("https://jonz.app/files/up/move-out-records/u1/r1.pdf?token=t", { method: "PUT", headers: { "content-type": "image/jpeg" }, body: "jpeg" }),
+      params("up", "move-out-records", record),
+    );
+    expect(put.status).toBe(404);
+    expect((await GET(new Request("https://jonz.app/files/photo/move-out-records/u1/r1.pdf"), params("photo", "move-out-records", record))).status).toBe(404);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+});

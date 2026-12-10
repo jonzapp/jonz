@@ -10,12 +10,13 @@ import { Button } from '@/components/button';
 import { ButtonRow } from '@/components/button-row';
 import { Calendar } from '@/components/calendar';
 import { GroupItem } from '@/components/group';
+import { MoveOutSection } from '@/components/house-page/move-out-section';
 import { HousePage } from '@/components/house/house-page';
 import { Pair, useSideBySide } from '@/components/page-columns';
 import { Section } from '@/components/section';
 import { Body, Meta } from '@/components/text';
 import { TextButton } from '@/components/text-button';
-import { useHouse } from '@/hooks/use-house';
+import { useHouse, type HouseView } from '@/hooks/use-house';
 import { useMembership } from '@/hooks/use-membership';
 import { useMove } from '@/hooks/use-move';
 import { usePull } from '@/hooks/use-refresh';
@@ -27,7 +28,8 @@ import { useWords } from '@/hooks/use-words';
  * Moving out, pushed from House, You: the day you move out, picked from the
  * booking calendar time away uses, and "I'm staying after all" once it's
  * set. From that day the deal gives you nothing, and the house sees the
- * date on the Wall. Leaving itself is at the foot of You.
+ * date on the Wall. Once it's set, the move-out record is offered (a Pass
+ * extra). Leaving itself is at the foot of You.
  */
 export default function MovingScreen() {
   const { session, house } = useMembership();
@@ -59,7 +61,7 @@ function MovingFor({ houseId, userId }: { houseId: string; userId: string }) {
       onRefresh={pull}
     >
       {/* Whole values only: the React Compiler can hoist a field read out of this callback, before it's ready. */}
-      {() => <MovingForm houseId={houseId} saved={saved} today={today!} weekStarts={weekStarts!} clock={clock!} />}
+      {() => <MovingForm houseId={houseId} saved={saved} today={today!} weekStarts={weekStarts!} clock={clock!} view={view!} />}
     </HousePage>
   );
 }
@@ -70,6 +72,7 @@ function MovingForm({
   today,
   weekStarts,
   clock,
+  view,
 }: {
   houseId: string;
   saved: string | null;
@@ -77,6 +80,8 @@ function MovingForm({
   weekStarts: IsoDow;
   /** The house's zone and the time now: the day is on the house's calendar. */
   clock: HouseClock;
+  /** The house as read: the move-out record is a Pass extra, and its locked row says what the Pass comes to. */
+  view: HouseView;
 }) {
   const words = useWords();
   const move = useMove(houseId);
@@ -116,6 +121,7 @@ function MovingForm({
               </GroupItem>
             </Section>
           ) : null}
+          {saved ? <MoveOutSection houseId={houseId} view={view} /> : null}
           <Section label={saved ? words('house.moving.change') : words('house.moving.pick')}>
             <GroupItem>
               <Calendar today={today} weekStarts={weekStarts} value={{ from: picked, to: picked }} onChange={(next) => setPicked(next.from)} single />

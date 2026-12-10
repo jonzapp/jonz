@@ -4,10 +4,10 @@
 
 One subscription per house. Any housemate can buy it, and everyone in the
 house gets the extras: the Stake, the Table and its perks, photo receipts,
-history beyond four weeks, and a monthly report by email
-(docs/specs/month-report.md). Running a fair house stays free for every
-house: the deal, the housemate check, reminders, covering, on-call Johns and
-time away. No ads.
+history beyond four weeks, a monthly report by email
+(docs/specs/month-report.md), and a move-out record. Running a fair house
+stays free for every house: the deal, the housemate check, reminders,
+covering, on-call Johns and time away. No ads.
 
 Every new house gets the Pass free for its first 30 days. The houses made
 before the Pass locked (11 Nov 2026) got it free for good (plan `founding`).
@@ -55,7 +55,7 @@ link); give it with a Promotions gift named for their email.
   you; on a laptop, under the Table and the Wall.
 - The Pass's groups: Put money on it (the Stake, the Table and its perks),
   Proof, not arguments (photos, every week on record, track record, the
-  monthly report) and
+  monthly report, the move-out record) and
   More help from Jonz (five times the Ask Jonz pool, changing the list with
   Jonz). A family's are Pocket money, Kid profiles, Proof and More help.
 - Stripe's `house_pass` product carries the promise as its description
@@ -161,6 +161,38 @@ that off and it should default to off").
 - Not handled: a refund. Stripe refunds are rare; the split stays as paid
   (tell support, who can let the month off).
 
+## Move-out record
+
+Glyn picked it on 2026-12-10, with the tuned House Pass (the money model
+doc). One PDF of the house's record since you moved in, with every
+photo-proofed John, to show a landlord or your next house. Jonz still holds
+no money and sends nothing anywhere: you get the PDF and share it yourself.
+
+- Offered on Moving out (`/you/moving`) once you've set your moving-out
+  day: "Get my move-out record" makes it, then "Open my move-out record"
+  opens it (two taps, since a browser blocks a page opened after a wait).
+  Without the Pass it's the Pass's locked row, to the Pass page.
+- `move_out_record` (`POST /v1/houses/{houseId}/move-out-record`, entitlement
+  `moveOut` in `PASS_FEATURES`): a read, so the executor refuses it without
+  the Pass (`pass_required`). It reads the house's record as you
+  (`house_record`), works out the words with `moveOutRecord` in `@app/core`
+  (`move-out.ts`), fetches the photos as you, and draws the pages
+  (`apps/api/lib/move-out`, pdfkit, Overpass, the sign).
+- What it says: the house, your name, the day you moved in to your
+  moving-out day (today if none is set), when it was made, how the house
+  checked ticks (the kind's own sentence), the totals, who did what (as the
+  Track record counts it, you first), week by week (Johns done of those
+  dealt, and photos), then every photo-proofed John that was done, newest
+  first, with who did it, when, and On time or Late. At most
+  `MOVE_OUT_PHOTOS_MAX` (300) photos, shrunk for print (900 pixels on the
+  long side); a line says how many older ones were left out. Letter in the
+  US and Canada (by the house's currency), A4 elsewhere. A struck or open
+  John isn't listed, and a photo that can't be read is a gap that says so.
+- It's kept in the private `move-out-records` bucket (service role only,
+  PDFs only, 50 MB) at `<user id>/<id>.pdf`, served through `/files/see`
+  with a link that works for an hour. The tick removes records after a
+  day; deleting your account removes yours at once.
+
 ## What happens without the Pass
 
 - The Stake: settled Johns forfeit nothing (the engine's `settleDue`).
@@ -179,6 +211,8 @@ that off and it should default to off").
   question on your tick with a photo goes too; the house just votes.
 - History: the last four weeks (`house_history` reads older moves only with
   the Pass), and the end of the list goes to the Pass page.
+- Move-out record: Moving out shows the Pass's locked row in its place, and
+  the executor refuses `move_out_record` (`pass_required`).
 - The monthly report: none is sent. Settings' Monthly report row has a
   lock, says it comes with the Pass and opens the Pass page.
 
@@ -188,8 +222,9 @@ The money model research (10 Dec 2026,
 https://claude.ai/artifact/CgaQ2VR7Z8kDvPJTxYU4uw) found that people buy
 when they meet what the Pass would have given them, in place, rather than
 from a list. Glyn picked the "Tuned House Pass" (same price, the free month,
-no caps on free) with three new extras: the monthly report and Split the
-Pass (built) and the move-out record. The places the Pass is offered today:
+no caps on free) with three new extras, all built: the monthly report,
+Split the Pass and the move-out record. The places the Pass is offered
+today:
 
 - House's Free and House Pass card, and its row to the Pass page.
 - A locked extra's own row, where the extra would be, with a lock: the
@@ -200,11 +235,16 @@ Pass (built) and the move-out record. The places the Pass is offered today:
   Pass page.
 - The Pass page, before buying, in a house of housemates: what each would
   pay if the buyer splits it (Split the Pass).
+- Moving out, once you've set your moving-out day: the move-out record's
+  own section, the offer the research named for that moment. Without the
+  Pass it's the locked row ("Your move-out record comes with the House
+  Pass"), its link the same as the Table's.
 
-The research's five moments, for later (each a new prompt, so Glyn picks
-how it looks first, principle 5): the free month ending, a tick questioned
-(where a photo would have settled it), History's fifth week back, Ask Jonz
-running low, and a moving-out date being set (the move-out record).
+The research's other four moments, for later (each a new prompt, so Glyn
+picks how it looks first, principle 5): the free month ending, a tick
+questioned (where a photo would have settled it), History's fifth week
+back, and Ask Jonz running low. The fifth, a moving-out date being set, is
+the move-out record's section on Moving out.
 
 ## Still to build
 
@@ -237,3 +277,4 @@ phones, Stripe on the web) and waits for the store release.
 - [ ] Buying works on iOS and Android.
 - [x] The buyer can split the Pass's cost with the house in the month's money (off to start).
 - [ ] Stripe's webhook endpoint sends `invoice.paid` (sandbox and live), so payments are kept.
+- [x] Someone moving out can get their move-out record as a PDF with the Pass.

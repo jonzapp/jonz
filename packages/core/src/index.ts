@@ -61,6 +61,7 @@ export * from "./legal";
 export * from "./mark";
 export * from "./money";
 export * from "./month-report";
+export * from "./move-out";
 export * from "./moving";
 export * from "./notices";
 export * from "./notify";

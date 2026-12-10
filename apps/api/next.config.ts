@@ -22,8 +22,8 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   // /v1 (apps/v1) runs on Node as it is: Fastify and the Postgres driver aren't bundled.
   serverExternalPackages: ["fastify", "postgres", "@modelcontextprotocol/server"],
-  // The link-preview cards read Overpass off the disk (lib/share/card.tsx).
-  outputFileTracingIncludes: { "/api/og/**": ["./assets/fonts/**"] },
+  // The link-preview cards (lib/share/card.tsx) and the move-out record's PDF (lib/move-out/pdf.ts) read Overpass off the disk.
+  outputFileTracingIncludes: { "/api/og/**": ["./assets/fonts/**"], "/v1/**": ["./assets/fonts/**"] },
   async headers() {
     return [{ source: "/:path*", headers: SECURITY_HEADERS }];
   },

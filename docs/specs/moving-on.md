@@ -60,6 +60,10 @@ people who move out to start Jonz again in their new place.
 The buyer's Pass comes with them, and the Moving on screen offers leaving it
 with the old house instead: see `docs/specs/house-pass.md`, Moving out.
 
+With the Pass, Moving out offers a move-out record once the day is set: one
+PDF of the house's record since you moved in, with every photo-proofed John
+(`docs/specs/house-pass.md`, Move-out record).
+
 ## Data
 
 - `members.moving_out_on` (date), set only by `set_moving_out(p_on)`, which

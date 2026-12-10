@@ -108,7 +108,7 @@ We don’t sell your information, show you ads, or use what you put in Jonz to t
       heading: "Who sees what",
       body: `Only people in your house see your house: your name and photo, the Johns, ticks, photos, disputes, points, time away and the Stake. Your email address isn’t shown to them. If you buy the House Pass, the house sees that you bought it.
 
-Tick photos are stored privately and shown through links that expire after an hour. Profile photos are shown from web addresses that aren’t listed anywhere, so the app can load them quickly.
+Tick photos are stored privately and shown through links that expire after an hour. Someone moving out can make a move-out record with the House Pass: a PDF of the house’s record since they moved in, with everyone’s names and tick photos, to show a landlord or their next house. It’s made only for them, stored privately, opened through a link that expires after an hour, and deleted after a day; who they show it to is up to them. Profile photos are shown from web addresses that aren’t listed anywhere, so the app can load them quickly.
 
 Jonz never moves money. The ledger records what housemates owe each other; you settle up however you like, outside the app.`,
     },

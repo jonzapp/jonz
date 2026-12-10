@@ -201,6 +201,10 @@ Migration `20261219090000_api_layer.sql` sets up the following:
     so the route needs no secret and a link dies when Storage's token does.
     Your photo is `/files/photo/avatars/<you>/<file>`, which set_my_photo
     now takes. A picture is at most 4 MB (Vercel's request limit is 4.5).
+    A move-out record (`move_out_record`) is the one PDF: the server puts
+    it in `move-out-records` itself, and `/files/see` streams it back, so
+    its size isn't held to a response's 4.5 MB; nothing is ever uploaded
+    to that bucket through `/files/up`.
     `FILES_URL` points the links elsewhere (staging, whose site passes
     /files to production). `files.jonz.app` can follow as another name for
     the same route.
