@@ -70,7 +70,7 @@ export default defineConfig({
       // Exported against the same local stack (EXPO_PUBLIC_ values are baked
       // in at export), then served as Vercel serves it: serve-client.mjs
       // follows apps/client/vercel.json.
-      command: `npx expo export -p web && node ../api/e2e/serve-client.mjs dist ${CLIENT_PORT} http://localhost:${PORT}`,
+      command: `npm run export:web && node ../api/e2e/serve-client.mjs dist ${CLIENT_PORT} http://localhost:${PORT}`,
       cwd: "../client",
       url: `http://localhost:${CLIENT_PORT}/`,
       reuseExistingServer: !process.env.CI,

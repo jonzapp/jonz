@@ -59,9 +59,11 @@ it('leads someone in a house into the guide, before the ways to ask', async () =
   expect(within(screen.getByTestId('help-guide')).getByRole('link', { name: new RegExp(words('door.guide.title')) })).toHaveProp('href', '/house/guide');
 });
 
-it('has no guide for someone signed out: it is written with a house’s own numbers', async () => {
+it('leads anyone else into the open guide, told with a new house’s numbers', async () => {
   await render(<Help />);
-  expect(screen.queryByTestId('help-guide')).toBeNull();
+  const row = within(screen.getByTestId('help-guide')).getByRole('link', { name: new RegExp(words('door.guide.title')) });
+  expect(row).toHaveProp('href', '/guide');
+  expect(within(screen.getByTestId('help-guide')).getByText(words('door.guide.openMeta'))).toBeOnTheScreen();
 });
 
 it('draws Help’s Markdown: numbered steps, bold names, links, and the address with Copy', async () => {

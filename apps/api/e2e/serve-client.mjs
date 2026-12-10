@@ -1,6 +1,7 @@
 // Serves the Expo app's web build for the e2e the way Vercel serves it in
 // production: one of apps/client/vercel.json's redirects first (the old /wall
-// goes on to /house/wall), then a file as it is, otherwise the first of its
+// goes on to /house/wall), then a file as it is, or a folder's index.html (the
+// public pages the build writes: / and /help), otherwise the first of its
 // rewrites that matches, so /signin and /today open on a reload (`expo serve`
 // 404s those) and /api/* goes on to apps/api. A rewrite to another origin
 // (apps/api's production name) goes to the local API instead.
@@ -18,6 +19,8 @@ const TYPES = {
   ".html": "text/html; charset=utf-8",
   ".js": "text/javascript; charset=utf-8",
   ".json": "application/json",
+  ".xml": "application/xml",
+  ".txt": "text/plain; charset=utf-8",
   ".webmanifest": "application/manifest+json",
   ".css": "text/css",
   ".png": "image/png",
@@ -71,6 +74,7 @@ createServer((request, response) => {
   const move = moves.find(({ pattern }) => pattern.test(url.pathname));
   if (move) return response.writeHead(move.status, { location: move.destination + url.search }).end();
   if (isFile(file)) return send(response, file);
+  if (isFile(path.join(file, "index.html"))) return send(response, path.join(file, "index.html"));
 
   const to = rewrite(url.pathname);
   if (to === null) return response.writeHead(404).end();

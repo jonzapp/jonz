@@ -78,6 +78,7 @@ export * from "./pocket";
 export * from "./points";
 export * from "./promotions";
 export * from "./proof";
+export * from "./public-pages";
 export * from "./qr-shape";
 export * from "./record";
 export * from "./record-johns";
