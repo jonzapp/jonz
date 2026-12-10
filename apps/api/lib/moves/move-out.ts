@@ -25,7 +25,7 @@ export interface MadeRecord {
  */
 export async function makeMoveOutRecord(ctx: HandlerContext, site: string): Promise<MadeRecord | null> {
   const houseId = ctx.input.houseId as string;
-  const read = await readMoveOut(ctx.tx, houseId, ctx.claims.sub, ctx.now);
+  const read = await readMoveOut(ctx.tx, { houseId, userId: ctx.claims.sub, now: ctx.now });
   if (!read) return null;
   const words = wordsFor(read.language, read.kind);
   const record = moveOutRecord(read.facts, words);

@@ -60,7 +60,7 @@ describe("telling the other side", () => {
   });
 
   it("sends a reply's push whatever the push switches say, quietly in quiet hours", () => {
-    const off: NotificationPrefs = { reminders: false, checks: false, flags: false, deal: false, quietFrom: 22, quietUntil: 7, timezone: "UTC" };
+    const off: NotificationPrefs = { reminders: false, checks: false, flags: false, deal: false, quietFrom: 22, quietUntil: 7, timezone: "UTC", monthReport: false };
     expect(pushFor(off, "support", new Date("2026-10-31T12:00:00Z"), "UTC")).toBe("send");
     expect(pushFor(off, "support", new Date("2026-10-31T23:00:00Z"), "UTC")).toBe("quiet");
     expect(pushFor(off, "checks", new Date("2026-10-31T12:00:00Z"), "UTC")).toBe("skip");

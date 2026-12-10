@@ -34,7 +34,8 @@ interface RecordRows {
  * do in the app, so the record holds only what this person may see. Null
  * when they aren't in the house.
  */
-export async function readMoveOut(tx: Tx, houseId: string, userId: string, now: Date): Promise<MoveOutRead | null> {
+export async function readMoveOut(tx: Tx, asking: { houseId: string; userId: string; now: Date }): Promise<MoveOutRead | null> {
+  const { houseId, userId, now } = asking;
   const [house] = await tx<HouseRow[]>`select name, timezone, kind, currency from public.houses where id = ${houseId}::uuid`;
   const [me] = await tx<{ joined_at: Date; moving_out_on: string | null; language: string | null }[]>`
     select m.joined_at, m.moving_out_on::text as moving_out_on, p.language

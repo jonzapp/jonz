@@ -204,7 +204,7 @@
   "door.guide.page.house.setUp": "{kind, select, family {Parents set the house up:} other {Admins set the house up:}}",
   "door.guide.page.house.record": "Track record, from History or the foot of Week, goes back to the first week, a week or a month at a time:",
   "door.guide.page.settings.lead": "Settings is the fourth tab: it’s about you, not the house.",
-  "door.guide.page.settings.you": "- You: Your name, reminders, your preferences (the days that suit you, your best time and the Johns you’d rather or rather not, which the deal goes by), the look, the language, your password and signing out.",
+  "door.guide.page.settings.you": "- You: Your name, reminders, your preferences (the days that suit you, your best time and the Johns you’d rather or rather not, which the deal goes by), the monthly report by email (with the Pass), the look, the language, your password and signing out.",
   "door.guide.page.settings.apps": "- Connected apps: Use Jonz from an AI assistant, such as Claude or ChatGPT.",
   "door.guide.page.settings.help": "- Help: This guide, the tours, and a way to report a problem or send an idea.",
   "door.guide.page.settings.leave": "- Leave: Plan a move out, leave the house, or delete your account.",

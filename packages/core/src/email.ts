@@ -264,7 +264,7 @@ ${spec.blocks.map(blockHtml).join("\n")}
 // ── The emails ──────────────────────────────────────────────────────────────
 
 /** Hi, by first name when there is one. */
-const hi = (name: string | null | undefined, words: Words) => {
+export const hi = (name: string | null | undefined, words: Words) => {
   const first = name?.trim().split(/\s+/)[0];
   return first ? words("email.hi", { name: first }) : words("email.hiAnon");
 };

@@ -15,6 +15,7 @@ import { CodeBoxes } from '@/components/code-boxes';
 import { Field } from '@/components/field';
 import { Reminders } from '@/components/house/reminders';
 import { HelpSection } from '@/components/house-page/help-section';
+import { MonthReportRow } from '@/components/house-page/month-report-row';
 import { PendingMeta } from '@/components/house-page/setup-section';
 import { Row, RowIcon } from '@/components/row';
 import { Section } from '@/components/section';
@@ -32,7 +33,8 @@ import { useLanguage, useWords } from '@/hooks/use-words';
 
 /**
  * You: your name (a sheet to change it), reminders on this device (a sheet
- * holding their switch, where there are any to offer), your days and
+ * holding their switch, where there are any to offer), the monthly report
+ * (a switch with the Pass, MonthReportRow), your days and
  * preferences in this house (their own page, pushed on Settings), the look in the row itself, your language from a menu in its
  * row (where there's more than one to pick), a password to sign in with by
  * email (a sheet), and signing out. Reminders and the look are this
@@ -89,6 +91,7 @@ export function YouSection({
               testID="to-reminders"
             />
           )}
+          <MonthReportRow userId={userId} view={view} />
           <Row
             leading={<RowIcon icon={SlidersHorizontalIcon} />}
             title={words('common.title.prefs')}

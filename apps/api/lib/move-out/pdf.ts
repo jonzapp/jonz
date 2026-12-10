@@ -111,7 +111,8 @@ function columns(pen: Pen, table: MoveOutTable, each: number): { x: number; w: n
   return table.heads.map((_, i) => ({ x: i === 0 ? pen.left : pen.left + first + each * (i - 1), w: i === 0 ? first : each }));
 }
 
-function row(pen: Pen, cells: readonly string[], cols: { x: number; w: number }[], head: boolean) {
+function row(pen: Pen, cells: readonly string[], at: { cols: { x: number; w: number }[]; head: boolean }) {
+  const { cols, head } = at;
   const { doc } = pen;
   doc.font(head ? "bold" : "body").fontSize(head ? 8.5 : 10);
   const height = Math.max(...cells.map((c, i) => doc.heightOfString(c || " ", { width: cols[i].w - 6 }))) + 8;
@@ -127,14 +128,14 @@ function table(pen: Pen, t: MoveOutTable, each: number) {
   if (t.rows.length === 0) return;
   section(pen, t.title, 40);
   const cols = columns(pen, t, each);
-  row(pen, t.heads.map((h) => h.toLocaleUpperCase(pen.words.locale)), cols, true);
-  for (const r of t.rows) row(pen, r, cols, false);
+  row(pen, t.heads.map((h) => h.toLocaleUpperCase(pen.words.locale)), { cols, head: true });
+  for (const r of t.rows) row(pen, r, { cols, head: false });
   pen.y += 20;
 }
 
-/** One line of words at (x, y), cut short with an ellipsis when it's wider than `w`. Returns the line's height. */
-function line(doc: Doc, text: string, at: { x: number; y: number; w: number }, style: { font: keyof typeof FONTS; size: number; color: string }) {
-  doc.font(style.font).fontSize(style.size).fillColor(style.color);
+/** One line of words at (x, y) in its font, size and colour, cut short with an ellipsis when it's wider than `w`. Returns the line's height. */
+function line(doc: Doc, text: string, at: { x: number; y: number; w: number; font: keyof typeof FONTS; size: number; color: string }) {
+  doc.font(at.font).fontSize(at.size).fillColor(at.color);
   const height = doc.currentLineHeight(true);
   doc.text(text, at.x, at.y, { width: at.w, height, ellipsis: true, lineBreak: false });
   return height;
@@ -148,9 +149,9 @@ function photoCell(pen: Pen, cell: { item: MoveOutPhoto; photo: PrintPhoto; x: n
   if (photo) doc.image(photo.jpeg, x, pen.y, { fit: [w, h], align: "center", valign: "center" });
   else doc.font("body").fontSize(9).fillColor(MUTED).text(words("house.moveOut.pdf.photoGone"), x + 8, pen.y + h / 2 - 6, { width: w - 16, align: "center" });
   let y = pen.y + h + 6;
-  y += line(doc, item.john, { x, y, w }, { font: "bold", size: 10.5, color: INK });
-  y += line(doc, item.line, { x, y, w }, { font: "body", size: 9, color: MUTED });
-  line(doc, item.mark, { x, y, w }, { font: "bold", size: 9, color: item.late ? DAY.hazard : INK });
+  y += line(doc, item.john, { x, y, w, font: "bold", size: 10.5, color: INK });
+  y += line(doc, item.line, { x, y, w, font: "body", size: 9, color: MUTED });
+  line(doc, item.mark, { x, y, w, font: "bold", size: 9, color: item.late ? DAY.hazard : INK });
 }
 
 /** Every photo, two to a row and PHOTO_ROWS rows to a page, each row kept whole on its page. */
