@@ -1,6 +1,7 @@
 import { Platform, Pressable, StyleSheet, View } from 'react-native';
 
 import { RING_PART, RING_PART_SHOWN } from '@/components/focus-rings';
+import { OutlineBar } from '@/components/outline';
 import { TAP, useTheme } from '@/theme';
 
 /** The track's size and the room inside its edge; the knob fills its height and travels the rest of its width. */
@@ -64,6 +65,15 @@ export function Switch({
         />
       </View>
     </Pressable>
+  );
+}
+
+/** A switch whose setting is still being read: its track in outline, the same size, so nothing moves when it lands. */
+export function SwitchOutline() {
+  return (
+    <View style={styles.target}>
+      <OutlineBar width={TRACK.width} height={TRACK.height} radius={TRACK.height / 2} />
+    </View>
   );
 }
 

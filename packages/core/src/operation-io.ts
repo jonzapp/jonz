@@ -499,7 +499,7 @@ export const OPERATION_IO = {
   time_zones: io(none, z.array(z.string().describe("An IANA time zone, such as Europe/London")), "GET /v1/time-zones"),
   my_notifications: io(
     none,
-    T.notification_prefs.pick({ wantsReminders: true, wantsChecks: true, wantsFlags: true, wantsDeal: true, quietFrom: true, quietUntil: true, timezone: true }).nullable(),
+    T.notification_prefs.pick({ wantsReminders: true, wantsChecks: true, wantsFlags: true, wantsDeal: true, quietFrom: true, quietUntil: true, timezone: true, wantsMonthReport: true }).nullable(),
     "GET /v1/me/notifications",
   ),
   save_notifications: io(NotificationPrefsDraft, nothing, "PATCH /v1/me/notifications"),

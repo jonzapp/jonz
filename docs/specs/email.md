@@ -36,7 +36,8 @@ https://claude.ai/artifact/85XFzmVpq1J99RY2YdxA4C. Glyn picked look B,
   HTML and plain text from blocks (text, small print, button, code, rows) and
   an optional panel. Every word is escaped and every link must be https (or a
   Supabase template placeholder). `accountDeletedEmail` and `noticeEmail`
-  are the first two emails.
+  are the first two emails; `monthReportEmail` (`month-report.ts`) is the
+  House Pass's monthly report (docs/specs/month-report.md).
 - `apps/api/lib/email.ts`: `sendEmail(to, message, { tag, idempotencyKey })`
   posts to Resend. With no `RESEND_API_KEY` it logs and sends nothing.
   Resend's refusals come back as `{ sent: false }`, never thrown: the caller

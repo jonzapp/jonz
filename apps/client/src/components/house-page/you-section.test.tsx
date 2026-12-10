@@ -1,8 +1,9 @@
-import { LANGUAGE_NAMES, PASSWORD_MIN, wordsFor } from '@app/core';
+import { DEFAULT_PREFS, LANGUAGE_NAMES, PASSWORD_MIN, wordsFor } from '@app/core';
 import { fireEvent, screen, waitFor, within } from 'expo-router/testing-library';
 
 import { signOut } from '@/api/auth';
 import { loadHouse } from '@/api/board';
+import { loadPrefs, savePrefs } from '@/api/notification-prefs';
 import { renameMe } from '@/api/profile';
 import { reminderSupport, remindersOn } from '@/api/push';
 import { authStorage } from '@/api/storage';
@@ -20,6 +21,7 @@ jest.mock('@/api/auth', () => ({ signOut: jest.fn() }));
 jest.mock('@/api/email-auth', () => ({ emailSignIn: jest.fn(async () => null), setPassword: jest.fn() }));
 jest.mock('@/api/board', () => ({ loadHouse: jest.fn() }));
 jest.mock('@/api/house', () => ({ catchUp: jest.fn() }));
+jest.mock('@/api/notification-prefs', () => ({ loadPrefs: jest.fn(), savePrefs: jest.fn() }));
 jest.mock('@/api/profile', () => ({ renameMe: jest.fn() }));
 jest.mock('@/api/push', () => ({
   reminderSupport: jest.fn(),
@@ -45,7 +47,8 @@ beforeEach(() => {
   (loadHouse as jest.Mock).mockResolvedValue(snapshot());
   (reminderSupport as jest.Mock).mockReturnValue('none');
   (remindersOn as jest.Mock).mockResolvedValue(false);
-  for (const move of [renameMe, signOut]) (move as jest.Mock).mockResolvedValue(undefined);
+  for (const move of [renameMe, signOut, savePrefs]) (move as jest.Mock).mockResolvedValue(undefined);
+  (loadPrefs as jest.Mock).mockResolvedValue(DEFAULT_PREFS);
 });
 
 it('says your preferences in a line, and pushes their page', async () => {
@@ -234,4 +237,53 @@ it('leaves out the password row for an account with no email address', async () 
   await open();
   await waitFor(() => expect(screen.getByTestId('sign-out')).toBeOnTheScreen());
   expect(screen.queryByTestId('to-password')).toBeNull();
+});
+
+describe('the monthly report', () => {
+  const base = snapshot();
+  const house = (changes: Partial<typeof base.house>, role?: 'admin' | 'member') =>
+    snapshot({ house: { ...base.house, ...changes }, members: base.members.map((m) => (m.userId === 'priya' && role ? { ...m, role } : m)) });
+
+  it('has a switch with the Pass, on until you turn it off, saved at once', async () => {
+    await open();
+    const row = screen.getByTestId('month-report-row');
+    expect(row).toHaveTextContent(new RegExp(words('house.lower.monthReport')));
+    const toggle = await within(row).findByRole('switch', { name: words('house.lower.monthReport') });
+    expect(toggle).toBeChecked();
+    await fireEvent.press(toggle);
+    expect(savePrefs).toHaveBeenCalledWith('priya', { ...DEFAULT_PREFS, monthReport: false });
+    expect(toggle).not.toBeChecked();
+  });
+
+  it("goes back, and says so, when the switch can't be saved", async () => {
+    (savePrefs as jest.Mock).mockRejectedValue(new Error('offline'));
+    function Host() {
+      const { view } = useHouse('h1', 'priya');
+      return view ? <YouSection houseId="h1" userId="priya" view={view} /> : null;
+    }
+    await renderPages({ 'house/index': () => <ToastProvider><Host /></ToastProvider> }, '/house');
+    const toggle = await screen.findByRole('switch', { name: words('house.lower.monthReport') });
+    await fireEvent.press(toggle);
+    await waitFor(() => expect(toggle).toBeChecked());
+    expect(await screen.findByText(words('house.notify.failed'))).toBeOnTheScreen();
+  });
+
+  it('says it comes with the Pass, and opens it, once the Pass has ended', async () => {
+    (loadHouse as jest.Mock).mockResolvedValue(house({ pass: { plan: 'trial', until: new Date(0), buyerId: null } }));
+    await open();
+    const row = screen.getByTestId('month-report-locked');
+    expect(row).toHaveTextContent(new RegExp(`${words('house.lower.monthReport')}.*${words('house.lower.monthReportLocked')}`));
+    expect(screen.queryByRole('switch', { name: words('house.lower.monthReport') })).toBeNull();
+    expect(loadPrefs).not.toHaveBeenCalled();
+  });
+
+  it("is a parent's in a family, and a kid has no row", async () => {
+    (loadHouse as jest.Mock).mockResolvedValue(house({ kind: 'family' }, 'member'));
+    await open();
+    expect(screen.queryByTestId('month-report-row')).toBeNull();
+    expect(screen.queryByTestId('month-report-locked')).toBeNull();
+    (loadHouse as jest.Mock).mockResolvedValue(house({ kind: 'family' }, 'admin'));
+    await open();
+    expect(screen.getByTestId('month-report-row')).toHaveTextContent(/parents/);
+  });
 });
