@@ -55,10 +55,16 @@ test("with the House Pass, Moving out makes the record and opens it as a PDF", a
   await section.getByRole("button", { name: words("house.moveOut.make") }).click();
   await expect(page.getByTestId("move-out-ready")).toHaveText(words("house.moveOut.ready", { photos: 1 }));
 
-  // Opened from a tap of its own, in a new tab: the PDF itself, from the person's own folder.
-  const [tab] = await Promise.all([context.waitForEvent("page"), section.getByRole("button", { name: words("house.moveOut.open") }).click()]);
-  expect(tab.url()).toContain(`/files/see/move-out-records/${userId}/`);
-  const answer = await context.request.get(tab.url());
+  // Opened from a tap of its own, in a new tab: the PDF itself, from the person's own folder. Safari's new tab
+  // has no address until it loads, so the tab's own request says where it went.
+  const record = (r: { url(): string }) => r.url().includes(`/files/see/move-out-records/${userId}/`);
+  const [tab, asked] = await Promise.all([
+    context.waitForEvent("page"),
+    context.waitForEvent("request", record),
+    section.getByRole("button", { name: words("house.moveOut.open") }).click(),
+  ]);
+  expect(asked.frame().page()).toBe(tab);
+  const answer = await context.request.get(asked.url());
   expect(answer.status()).toBe(200);
   expect(answer.headers()["content-type"]).toBe("application/pdf");
   expect((await answer.body()).subarray(0, 5).toString()).toBe("%PDF-");
