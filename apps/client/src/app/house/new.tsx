@@ -1,9 +1,24 @@
-import { type Currency, CURRENCY_CHOICES, dayChoices, DOOR, FAMILY_OPEN, houseDefaults, type HouseKind, type IsoDow, kindParam, newHouseWords, startMoney, zonePlace } from '@app/core';
+import {
+  type Currency,
+  CURRENCY_CHOICES,
+  dayChoices,
+  DOOR,
+  FAMILY_OPEN,
+  type FoundAnswer,
+  houseDefaults,
+  type HouseKind,
+  type IsoDow,
+  kindParam,
+  newHouseWords,
+  startMoney,
+  zonePlace,
+} from '@app/core';
 import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { keepSplit } from '@/api/draft';
+import { visitSource } from '@/api/first-touch';
 import { createHouse } from '@/api/house';
 import { startHouseFrom } from '@/api/moving';
 import { Alert } from '@/components/alert';
@@ -12,6 +27,7 @@ import { ChoiceCards } from '@/components/choice-cards';
 import { Field, FieldLabel } from '@/components/field';
 import { DefaultsLine } from '@/components/front-door/defaults-line';
 import { Door, DoorFoot, Sign, SignHeading } from '@/components/front-door/door';
+import { FoundChoice } from '@/components/front-door/found-choice';
 import { KindChoice } from '@/components/front-door/kind-choice';
 import { PageTitle } from '@/components/page-title';
 import { Select } from '@/components/select';
@@ -43,6 +59,10 @@ import { useWords } from '@/hooks/use-words';
  * place, and the old house's John list comes with it. From the chore
  * split's "Start this house", its chores come with it as the house's
  * Johns, said under the heading with "Leave them out".
+ *
+ * Last, "How did you find Jonz?", optional, and not asked of a move, which
+ * came from Jonz. The answer and where this visit came from go with the new
+ * house (docs/specs/house-sources.md).
  */
 export default function NewHouse() {
   const words = useWords();
@@ -64,6 +84,7 @@ export default function NewHouse() {
   // usual stake, its kind the old house's; Rules changes either.
   const askMoney = kind === 'housemates' && !copying;
   const [weekStarts, setWeekStarts] = useState<IsoDow>(1);
+  const [found, setFound] = useState<FoundAnswer | ''>('');
   const [split, setSplit] = useState(() => carriedSplit(new Date()));
   // A move brings the old house's list, so the split's chores wait.
   const bringing = copying ? null : split;
@@ -80,7 +101,9 @@ export default function NewHouse() {
     setProblem(null);
     try {
       const input = { name, timezone, currency, weekStarts };
-      const houseId = await (copying ? startHouseFrom(copying.fromHouse, input) : createHouse({ ...input, kind, ...(askMoney ? { money } : {}) }));
+      const source = visitSource();
+      const told = { ...(source ? { source } : {}), ...(found && found !== 'none' ? { foundBy: found } : {}) };
+      const houseId = await (copying ? startHouseFrom(copying.fromHouse, input) : createHouse({ ...input, kind, ...(askMoney ? { money } : {}), ...told }));
       try {
         if (bringing) {
           await keepSplit({ houseId, timezone, currency, weekStarts, now: new Date() }, bringing, words);
@@ -170,6 +193,7 @@ export default function NewHouse() {
             <Meta>{words('door.welcome.zoneNote', { zone: zonePlace(timezone, words) })}</Meta>
           </View>
         ) : null}
+        {copying ? null : <FoundChoice value={found} onChange={setFound} />}
         {problem ? <Alert message={problem} /> : null}
         <Button
           label={sign.submit}

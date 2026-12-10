@@ -1035,6 +1035,50 @@ export type Database = {
           },
         ]
       }
+      house_sources: {
+        Row: {
+          created_at: string
+          found_by: string | null
+          house_id: string
+          landing_path: string | null
+          ref: string | null
+          referrer_host: string | null
+          utm_campaign: string | null
+          utm_medium: string | null
+          utm_source: string | null
+        }
+        Insert: {
+          created_at?: string
+          found_by?: string | null
+          house_id: string
+          landing_path?: string | null
+          ref?: string | null
+          referrer_host?: string | null
+          utm_campaign?: string | null
+          utm_medium?: string | null
+          utm_source?: string | null
+        }
+        Update: {
+          created_at?: string
+          found_by?: string | null
+          house_id?: string
+          landing_path?: string | null
+          ref?: string | null
+          referrer_host?: string | null
+          utm_campaign?: string | null
+          utm_medium?: string | null
+          utm_source?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "house_sources_house_id_fkey"
+            columns: ["house_id"]
+            isOneToOne: true
+            referencedRelation: "houses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       houses: {
         Row: {
           away_makeup: number
@@ -3221,9 +3265,11 @@ export type Database = {
       create_house: {
         Args: {
           p_currency: string
+          p_found_by?: string
           p_kind?: string
           p_money?: boolean
           p_name: string
+          p_source?: Json
           p_timezone: string
           p_week_starts: number
         }

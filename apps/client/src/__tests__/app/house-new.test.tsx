@@ -1,5 +1,5 @@
 import { BIN_NIGHT, sampleSplit, wordsFor } from '@app/core';
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { fireEvent, render, screen, within } from '@testing-library/react-native';
 
 import { keepSplit } from '@/api/draft';
 import { createHouse } from '@/api/house';
@@ -15,6 +15,8 @@ const mockRefresh = jest.fn();
 jest.mock('@/api/house', () => ({ createHouse: jest.fn() }));
 jest.mock('@/api/moving', () => ({ startHouseFrom: jest.fn() }));
 jest.mock('@/api/draft', () => ({ keepSplit: jest.fn() }));
+let mockSource: { ref?: string; referrer?: string; landing?: string } | undefined;
+jest.mock('@/api/first-touch', () => ({ visitSource: () => mockSource }));
 let mockMoving: { fromHouse: string; houseName: string; johns: number } | null = null;
 let mockFrom: string | undefined;
 let mockKind: string | undefined;
@@ -33,6 +35,7 @@ beforeEach(() => {
   mockMoving = null;
   mockFrom = undefined;
   mockKind = undefined;
+  mockSource = undefined;
 });
 
 const kindName = (kind: 'family' | 'housemates') => `${words(`house.family.kinds.${kind}` as const)}, ${words(`house.family.kindBody.${kind}` as const)}`;
@@ -91,6 +94,42 @@ it('starts the house with the defaults, then reads the house again', async () =>
   await fireEvent.press(screen.getByRole('button', { name: words('door.welcome.submit') }));
   expect(create).toHaveBeenCalledWith({ name: 'Flat 3', timezone: 'America/St_Johns', currency: 'CAD', weekStarts: 1, kind: 'housemates', money: true });
   expect(mockRefresh).toHaveBeenCalled();
+});
+
+it('asks how you found Jonz, if you like, and sends it with where this visit came from', async () => {
+  create.mockResolvedValue('h1');
+  mockSource = { ref: 'reddit', referrer: 'reddit.com', landing: '/' };
+  await render(<NewHouse />);
+  // A Select, nothing picked: its box says Choose one, and under it that it's optional.
+  expect(screen.getByRole('button', { name: `${words('door.newHouse.foundLabel')}, ${words('door.newHouse.foundPick')}` })).toBeOnTheScreen();
+  expect(screen.getByText(words('door.newHouse.foundHint'))).toBeOnTheScreen();
+  await fireEvent.press(screen.getByTestId('house-found'));
+  // Nothing in the list is ticked until something is picked.
+  for (const radio of within(screen.getByTestId('house-found-choices')).getAllByRole('radio')) expect(radio).not.toBeChecked();
+  await fireEvent.press(screen.getByRole('radio', { name: words('door.newHouse.found.reddit') }));
+  expect(screen.getByRole('button', { name: `${words('door.newHouse.foundLabel')}, ${words('door.newHouse.found.reddit')}` })).toBeOnTheScreen();
+  await fireEvent.changeText(screen.getByLabelText(words('door.welcome.name')), 'Flat 3');
+  await fireEvent.press(screen.getByRole('button', { name: words('door.welcome.submit') }));
+  expect(create).toHaveBeenCalledWith(expect.objectContaining({ name: 'Flat 3', source: mockSource, foundBy: 'reddit' }));
+});
+
+it('starts the house without an answer when none is picked', async () => {
+  create.mockResolvedValue('h1');
+  await render(<NewHouse />);
+  await fireEvent.changeText(screen.getByLabelText(words('door.welcome.name')), 'Flat 3');
+  await fireEvent.press(screen.getByRole('button', { name: words('door.welcome.submit') }));
+  expect(create).toHaveBeenCalledWith(expect.not.objectContaining({ foundBy: expect.anything() }));
+});
+
+it('keeps no answer for Rather not say, and says it in the box', async () => {
+  create.mockResolvedValue('h1');
+  await render(<NewHouse />);
+  await fireEvent.press(screen.getByTestId('house-found'));
+  await fireEvent.press(screen.getByRole('radio', { name: words('door.newHouse.found.none') }));
+  expect(screen.getByRole('button', { name: `${words('door.newHouse.foundLabel')}, ${words('door.newHouse.found.none')}` })).toBeOnTheScreen();
+  await fireEvent.changeText(screen.getByLabelText(words('door.welcome.name')), 'Flat 3');
+  await fireEvent.press(screen.getByRole('button', { name: words('door.welcome.submit') }));
+  expect(create).toHaveBeenCalledWith(expect.not.objectContaining({ foundBy: expect.anything() }));
 });
 
 it('opens the currency and the first day under Change, and the line follows them', async () => {
@@ -197,8 +236,9 @@ describe('from the Moving on screen', () => {
     await render(<NewHouse />);
     expect(screen.getByRole('header', { name: words('house.moving.newHeading') })).toBeOnTheScreen();
     expect(screen.getByText(words('house.moving.newIntro', { house: 'Flat 3', johns: 6 }))).toBeOnTheScreen();
-    // The old house's rules come too, money and all, so there's nothing to ask.
+    // The old house's rules come too, money and all, so there's nothing to ask; nor how they found Jonz.
     expect(screen.queryByTestId('house-money')).not.toBeOnTheScreen();
+    expect(screen.queryByTestId('house-found')).not.toBeOnTheScreen();
     await fireEvent.changeText(screen.getByLabelText(words('door.welcome.name')), 'New flat');
     await fireEvent.press(screen.getByRole('button', { name: words('door.welcome.submit') }));
     expect(startHouseFrom).toHaveBeenCalledWith('h0', { name: 'New flat', timezone: 'America/St_Johns', currency: 'CAD', weekStarts: 1 });

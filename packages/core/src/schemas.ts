@@ -1,6 +1,7 @@
 import { z } from "zod";
 
-import { BUDGETS, CURRENCIES, DEAL_MODES, HOUSE_KINDS, JOHN_WHEN, SETTLE_IN } from "./domain";
+import { BUDGETS, CURRENCIES, DEAL_MODES, FOUND_BY, HOUSE_KINDS, JOHN_WHEN, SETTLE_IN } from "./domain";
+import { HouseSource } from "./house-source";
 import { PASS_PURCHASES } from "./pass";
 
 // Shapes the apps and the API agree on. The API validates requests with
@@ -45,6 +46,10 @@ export const CreateHouse = z.object({
   kind: z.enum(HOUSE_KINDS).optional(),
   /** Play for money: the usual stake and fines unless it says false. A family never does. */
   money: z.boolean().optional(),
+  /** Where its starter came from, on the web: the link's tags, the site that sent them, the page they landed on. */
+  source: HouseSource.optional(),
+  /** How its starter said they found Jonz, if they did. */
+  foundBy: z.enum(FOUND_BY).optional(),
 });
 export type CreateHouse = z.infer<typeof CreateHouse>;
 

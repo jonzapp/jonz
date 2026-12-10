@@ -1,7 +1,7 @@
 import { DELETE_PATH } from "./account-deletion";
 import { APPROVE_PATH, CONSENT_PATH_WITH_ID } from "./approvals";
 import { safeNext, signInPath, signInReason } from "./auth-paths";
-import { CURRENCIES, type Currency, DEFAULT_RULES, FAMILY_POCKET_CAP, type HouseKind, type IsoDow } from "./domain";
+import { CURRENCIES, type Currency, DEFAULT_RULES, FAMILY_POCKET_CAP, FOUND_BY, type FoundBy, type HouseKind, type IsoDow } from "./domain";
 import { formatMoney, moneyInput } from "./money";
 import { normaliseJoinCode } from "./schemas";
 import type { Words } from "./words-for";
@@ -132,4 +132,19 @@ export const CURRENCY_CHOICES: readonly { value: Currency; label: string }[] = C
 /** What Change offers for the first day of the week: the short name to see, the whole day to hear. */
 export function dayChoices(words: Words): { value: IsoDow; label: string; spoken: string }[] {
   return ([1, 2, 3, 4, 5, 6, 7] as const).map((day) => ({ value: day, label: weekdayName(day, words, "short"), spoken: weekdayName(day, words) }));
+}
+
+/** An answer to "How did you find Jonz?": one of FOUND_BY, or Rather not say. */
+export type FoundAnswer = FoundBy | "none";
+
+/**
+ * Start your house's "How did you find Jonz?": each answer, then Rather
+ * not say, which keeps no answer, as not picking one does
+ * (docs/specs/house-sources.md).
+ */
+export function foundChoices(words: Words): { value: FoundAnswer; label: string }[] {
+  return [
+    ...FOUND_BY.map((value) => ({ value, label: words(`door.newHouse.found.${value}`) })),
+    { value: "none" as const, label: words("door.newHouse.found.none") },
+  ];
 }

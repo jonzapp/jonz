@@ -51,6 +51,20 @@ describe('Select', () => {
     expect(screen.queryByRole('radio')).toBeNull();
   });
 
+  it('shows its placeholder, muted, until something is picked, with nothing in the list ticked', async () => {
+    function Asked() {
+      const [day, setDay] = useState<number | ''>('');
+      return <Select<number | ''> label="Weeks start" placeholder="Choose one" options={DAYS} value={day} onChange={setDay} testID="days" />;
+    }
+    await render(<Asked />);
+    expect(screen.getByRole('button', { name: 'Weeks start, Choose one' })).toBeOnTheScreen();
+    expect(StyleSheet.flatten(screen.getByText('Choose one').props.style)).toMatchObject({ color: light.mutedForeground });
+    await fireEvent.press(screen.getByTestId('days'));
+    for (const radio of screen.getAllByRole('radio')) expect(radio).not.toBeChecked();
+    await fireEvent.press(screen.getByTestId('days-3'));
+    expect(StyleSheet.flatten(screen.getByText('Wednesday').props.style)).toMatchObject({ color: light.foreground });
+  });
+
   it('floats its list under the box, the chosen one ticked, and puts it away once one is picked', async () => {
     const onChange = jest.fn();
     await render(<Days onChange={onChange} />);

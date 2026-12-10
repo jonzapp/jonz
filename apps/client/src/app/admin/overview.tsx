@@ -1,4 +1,16 @@
-import { clockState, humanError, databaseState, needRow, noticeToShow, ownerFigures, overviewRange, type Overview, type OverviewSpan } from '@app/core';
+import {
+  clockState,
+  humanError,
+  databaseState,
+  needRow,
+  noticeToShow,
+  ownerFigures,
+  overviewRange,
+  saidLabel,
+  sourceRow,
+  type Overview,
+  type OverviewSpan,
+} from '@app/core';
 import { useQuery } from '@tanstack/react-query';
 import { ArrowLeftIcon, CheckIcon, TriangleAlertIcon } from 'lucide-react-native';
 import { useState } from 'react';
@@ -39,9 +51,9 @@ const FIGURE_HREF: Record<string, string | undefined> = {
 /**
  * Overview: is Jonz healthy, and does anything need me? What's waiting
  * first, then how the database and the clock are, then the week's (or
- * month's) figures and ten weeks of active houses. No buttons: every row
- * opens its page. On a laptop how things are right now, and the notice
- * people see, sit beside the figures.
+ * month's) figures, ten weeks of active houses, and where the span's new
+ * houses came from. No buttons: every row opens its page. On a laptop how
+ * things are right now, and the notice people see, sit beside the figures.
  */
 export default function OverviewPage() {
   const words = useWords();
@@ -66,6 +78,7 @@ function OverviewBody() {
   const needs = <NeedsYou overview={overview} now={now} />;
   const health = <RightNow overview={overview} ms={ms} now={now} />;
   const numbers = <Numbers overview={overview} zone={zone} onSpan={setSpan} />;
+  const sources = <Sources overview={overview} />;
   if (two) {
     return (
       <Columns
@@ -73,6 +86,7 @@ function OverviewBody() {
           <View style={styles.stack}>
             {needs}
             {numbers}
+            {sources}
           </View>
         }
         side={
@@ -89,6 +103,7 @@ function OverviewBody() {
       {needs}
       {health}
       {numbers}
+      {sources}
       <InTheApp />
       {/* On a phone there's no rail to carry it. */}
       <View style={styles.words}>
@@ -169,6 +184,38 @@ function Numbers({ overview, zone, onSpan }: { overview: Overview; zone: string;
           testID="overview-chart"
         />
       </Section>
+    </>
+  );
+}
+
+/**
+ * Where the span's new houses came from (docs/specs/house-sources.md): the
+ * link or site that brought whoever started each, then what they said on
+ * Start your house. With no new houses, that's said once.
+ */
+function Sources({ overview }: { overview: Overview }) {
+  const words = useWords();
+  const houses = (count: number) => words('admin.overview.houses', { count });
+  return (
+    <>
+      <Section label={words('admin.overview.cameFrom')} testID="overview-sources">
+        {overview.sources.length === 0 ? (
+          <Row title={words('admin.overview.noNewHouses', { span: overview.span })} />
+        ) : (
+          overview.sources.map((source) => {
+            const row = sourceRow(source, words);
+            const key = `${source.kind}-${source.name ?? ''}`;
+            return <Row key={key} title={row.title} meta={row.meta} trailing={houses(source.houses)} testID={`source-${key}`} />;
+          })
+        )}
+      </Section>
+      {overview.said.length > 0 ? (
+        <Section label={words('admin.overview.said')} testID="overview-said">
+          {overview.said.map((said) => (
+            <Row key={said.answer ?? 'none'} title={saidLabel(said.answer, words)} trailing={houses(said.houses)} testID={`said-${said.answer ?? 'none'}`} />
+          ))}
+        </Section>
+      ) : null}
     </>
   );
 }

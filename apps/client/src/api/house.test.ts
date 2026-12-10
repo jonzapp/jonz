@@ -108,6 +108,13 @@ describe('createHouse', () => {
     expect(call).toHaveBeenCalledWith('create_house', expect.objectContaining({ kind: 'family' }));
   });
 
+  it('says where its starter came from, when the page knows', async () => {
+    call.mockResolvedValue('h1');
+    const source = { ref: 'reddit', referrer: 'reddit.com', landing: '/' };
+    await createHouse({ ...house, source, foundBy: 'reddit' });
+    expect(call).toHaveBeenCalledWith('create_house', expect.objectContaining({ source, foundBy: 'reddit' }));
+  });
+
   it('asks for a name before asking', async () => {
     await expect(createHouse({ ...house, name: ' ' })).rejects.toThrow('Give the house a name.');
     expect(call).not.toHaveBeenCalled();

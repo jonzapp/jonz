@@ -34,7 +34,8 @@ const SETTLE = [50, 250];
  * heading, at the end of a row) has no box and no name shown: the chosen
  * one's words in bold ink with a ⌄, where a See all would sit, opening the
  * same list. A screen reader hears a button that opens a list, then a radio
- * group named `label`.
+ * group named `label`. `placeholder`, muted as a text box's, stands in the
+ * box while nothing listed is chosen (an optional question not yet answered).
  */
 export function Select<T extends string | number>({
   label,
@@ -44,6 +45,7 @@ export function Select<T extends string | number>({
   small = false,
   disabled = false,
   hint,
+  placeholder,
   testID,
 }: {
   label: string;
@@ -53,6 +55,7 @@ export function Select<T extends string | number>({
   small?: boolean;
   disabled?: boolean;
   hint?: string;
+  placeholder?: string;
   testID?: string;
 }) {
   const win = useWindowDimensions();
@@ -68,7 +71,8 @@ export function Select<T extends string | number>({
     <SelectBox
       boxRef={box}
       label={label}
-      shown={chosen?.short ?? chosen?.label ?? String(value)}
+      shown={chosen ? (chosen.short ?? chosen.label) : (placeholder ?? String(value))}
+      muted={!chosen && placeholder !== undefined}
       open={place !== null}
       onPress={() => placeFloat(box, small ? { win, most: LIST_TALL, least: SMALL_LIST, end: true } : { win, most: LIST_TALL }, setPlace)}
       small={small}
@@ -101,12 +105,13 @@ export function Select<T extends string | number>({
  * focus ring while its list is open; `small`, only the words in bold ink and
  * a smaller ⌄, ending at the edge as a See all does. A Combobox opens from
  * the same box, and a DateField with a calendar `icon` for the chevron,
- * opening a dialog (`popup`).
+ * opening a dialog (`popup`). `muted` words are a placeholder's.
  */
 export function SelectBox({
   boxRef,
   label,
   shown,
+  muted = false,
   open,
   onPress,
   small = false,
@@ -118,6 +123,7 @@ export function SelectBox({
   boxRef: RefObject<HostInstance | null>;
   label: string;
   shown: string;
+  muted?: boolean;
   open: boolean;
   onPress: () => void;
   small?: boolean;
@@ -148,7 +154,7 @@ export function SelectBox({
         disabled && styles.off,
       ]}
     >
-      <Text numberOfLines={1} style={[type.body, TABULAR, { color: colors.foreground }, small ? styles.bold : styles.grow, small && styles.hug]}>
+      <Text numberOfLines={1} style={[type.body, TABULAR, { color: muted ? colors.mutedForeground : colors.foreground }, small ? styles.bold : styles.grow, small && styles.hug]}>
         {shown}
       </Text>
       <Chevron size={small ? SMALL_CHEVRON : 20} color={small ? colors.foreground : colors.mutedForeground} aria-hidden />

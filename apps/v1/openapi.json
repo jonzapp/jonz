@@ -607,6 +607,53 @@
                   },
                   "money": {
                     "type": "boolean"
+                  },
+                  "source": {
+                    "type": "object",
+                    "properties": {
+                      "ref": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 100
+                      },
+                      "utmSource": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 100
+                      },
+                      "utmMedium": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 100
+                      },
+                      "utmCampaign": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 100
+                      },
+                      "referrer": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 100
+                      },
+                      "landing": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 200
+                      }
+                    }
+                  },
+                  "foundBy": {
+                    "type": "string",
+                    "enum": [
+                      "someone",
+                      "search",
+                      "ai",
+                      "reddit",
+                      "social",
+                      "article",
+                      "other"
+                    ]
                   }
                 },
                 "required": [
@@ -13514,6 +13561,79 @@
                         ],
                         "additionalProperties": false
                       }
+                    },
+                    "sources": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "moving",
+                              "link",
+                              "site",
+                              "direct",
+                              "unknown",
+                              "others"
+                            ]
+                          },
+                          "name": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "houses": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "name",
+                          "houses"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "said": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "answer": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "someone",
+                                  "search",
+                                  "ai",
+                                  "reddit",
+                                  "social",
+                                  "article",
+                                  "other"
+                                ]
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "houses": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          }
+                        },
+                        "required": [
+                          "answer",
+                          "houses"
+                        ],
+                        "additionalProperties": false
+                      }
                     }
                   },
                   "required": [
@@ -13531,7 +13651,9 @@
                     "weeks",
                     "clock",
                     "reports",
-                    "needs"
+                    "needs",
+                    "sources",
+                    "said"
                   ],
                   "additionalProperties": false
                 }

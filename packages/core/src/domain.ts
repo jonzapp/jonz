@@ -105,6 +105,13 @@ export function houseKind(kind: string | null | undefined): HouseKind {
   return kind === "family" ? "family" : "housemates";
 }
 
+/**
+ * How whoever started a house says they found Jonz (house_sources.found_by),
+ * the optional question on Start your house (docs/specs/house-sources.md).
+ */
+export const FOUND_BY = ["someone", "search", "ai", "reddit", "social", "article", "other"] as const;
+export type FoundBy = (typeof FOUND_BY)[number];
+
 /** The knobs a house turns. Money is always in minor units (pence, cents). */
 /** Where a house settles up at month end (houses.settle_in): here, by marking what arrives, or in Splitwise. */
 export const SETTLE_IN = ["jonz", "splitwise"] as const;

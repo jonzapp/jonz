@@ -90,6 +90,11 @@ answers it, again every minute while the page is open.
   Passes open the Houses list, filtered.
 - **Active houses each week:** ten weeks, the last ending now, as one ink line
   with the latest value labelled.
+- **Where new houses came from:** the span's new houses by source, most first
+  (Moving on, a tagged link, the site that sent them, Straight to jonz.app,
+  Not known; the top six, then Everywhere else), and **How they said they
+  found Jonz**, each answer to Start your house's optional question
+  (docs/specs/house-sources.md).
 - **In the app now:** the notice people see, as they see it, and Change it
   in Notices.
 - On a laptop Right now and the notice sit beside the rest; on a phone they
