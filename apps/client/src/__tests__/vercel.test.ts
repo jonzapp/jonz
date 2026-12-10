@@ -115,7 +115,7 @@ describe("jonz.app's web build on Vercel", () => {
   });
 
   it('opens any other path on the app, which draws its own not-found', () => {
-    expect(config.rewrites.at(-1)).toEqual({ source: '/((?!_expo/).*)', destination: '/index.html' });
+    expect(config.rewrites.at(-1)).toEqual({ source: '/((?!_expo/|_vercel/).*)', destination: '/index.html' });
     expect(config.rewrites).toHaveLength(7);
   });
 
@@ -131,6 +131,15 @@ describe("jonz.app's web build on Vercel", () => {
     expect(page.test('/week')).toBe(true);
     expect(page.test('/house/wall')).toBe(true);
     expect(page.test('/')).toBe(true);
+  });
+
+  it("leaves Vercel's own paths to Vercel: Web Analytics' script and its counts, never the app's page", () => {
+    // With Web Analytics switched on, Vercel answers /_vercel/insights/*
+    // itself; switched off, the script is a 404 the page shrugs off, never
+    // index.html run as a script (docs/specs/house-sources.md).
+    const page = new RegExp(`^${config.rewrites.at(-1)!.source}$`);
+    expect(page.test('/_vercel/insights/script.js')).toBe(false);
+    expect(page.test('/_vercel/insights/view')).toBe(false);
   });
 
   it('sends the headers the Next app sends (apps/api/next.config.ts)', () => {

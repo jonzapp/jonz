@@ -8,9 +8,11 @@ import { RefreshCwIcon } from 'lucide-react-native';
 import { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { noteFirstTouch } from '@/api/first-touch';
 import { reloadOntoNewBuild } from '@/api/new-build';
 import { notePage } from '@/api/report-details';
 import { useTooOld } from '@/api/too-old';
+import { startWebAnalytics } from '@/api/web-analytics';
 import { BeingDeleted } from '@/components/account/being-deleted';
 import { Button } from '@/components/button';
 import { ButtonRow } from '@/components/button-row';
@@ -32,6 +34,11 @@ import { useWords } from '@/hooks/use-words';
 // house) has been read, so no screen shows the system font first, or the
 // wrong screen to someone already signed in.
 void SplashScreen.preventAutoHideAsync();
+
+// On the web, where this visit came from, read before the router moves the
+// address, and page views counted without cookies (docs/specs/house-sources.md).
+noteFirstTouch();
+startWebAnalytics();
 
 export default function RootLayout() {
   return (

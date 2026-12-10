@@ -102,6 +102,18 @@ const OVERVIEW: Overview = {
   clock: minutesAgo(4),
   reports: 2,
   needs: [{ kind: 'report', id: 'r1', name: 'Sam', words: 'Charged twice', house: 'The Annexe', at: minutesAgo(120) }],
+  sources: [
+    { kind: 'link', name: 'reddit', houses: 5 },
+    { kind: 'site', name: 'google.com', houses: 3 },
+    { kind: 'moving', name: null, houses: 2 },
+    { kind: 'direct', name: null, houses: 1 },
+    { kind: 'unknown', name: null, houses: 1 },
+  ],
+  said: [
+    { answer: 'reddit', houses: 4 },
+    { answer: 'someone', houses: 3 },
+    { answer: null, houses: 3 },
+  ],
 };
 
 beforeEach(() => {
@@ -139,6 +151,29 @@ describe('Overview', () => {
     await fireEvent.press(screen.getByTestId('overview-span'));
     await fireEvent.press(screen.getByRole('radio', { name: words('admin.overview.spans.month') }));
     await waitFor(() => expect(ownerOverview).toHaveBeenLastCalledWith('month', expect.any(String)));
+  });
+
+  it('says where the new houses came from, and what their starters said', async () => {
+    await renderPages(ROUTES, '/admin/overview');
+    await untilRead(words);
+    const sources = screen.getByTestId('overview-sources');
+    expect(within(sources).getByTestId('source-link-reddit')).toHaveTextContent(/reddit.*A link tagged with this ref or utm_source.*5 houses/);
+    expect(within(sources).getByTestId('source-site-google.com')).toHaveTextContent(/google\.com.*The site that sent them.*3 houses/);
+    expect(within(sources).getByTestId('source-moving-')).toHaveTextContent(/Moving on.*Started by someone who left a house on Jonz.*2 houses/);
+    expect(within(sources).getByTestId('source-direct-')).toHaveTextContent(/Straight to jonz\.app.*1 house$/);
+    expect(within(sources).getByTestId('source-unknown-')).toHaveTextContent(/Not known/);
+    const said = screen.getByTestId('overview-said');
+    expect(within(said).getByTestId('said-reddit')).toHaveTextContent(/Reddit.*4 houses/);
+    expect(within(said).getByTestId('said-someone')).toHaveTextContent(/Someone I know.*3 houses/);
+    expect(within(said).getByTestId('said-none')).toHaveTextContent(/Didn’t say.*3 houses/);
+  });
+
+  it('says once that no houses are new yet', async () => {
+    jest.mocked(ownerOverview).mockResolvedValue({ overview: { ...OVERVIEW, housesNew: 0, sources: [], said: [] }, ms: 80 });
+    await renderPages(ROUTES, '/admin/overview');
+    await untilRead(words);
+    expect(within(screen.getByTestId('overview-sources')).getByText(words('admin.overview.noNewHouses', { span: 'week' }))).toBeVisible();
+    expect(screen.queryByTestId('overview-said')).not.toBeOnTheScreen();
   });
 
   it('says nothing needs you when nothing does', async () => {

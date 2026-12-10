@@ -102,8 +102,17 @@ export async function joinHouse(code: string): Promise<string> {
 export async function createHouse(input: CreateHouse): Promise<string> {
   const parsed = CreateHouse.safeParse(input);
   if (!parsed.success) throw new Error(parsed.error.issues[0].message);
-  const { name, timezone, currency, weekStarts, kind, money } = parsed.data;
-  return callV1('create_house', { name, timezone, currency, weekStarts, kind: kind ?? 'housemates', ...(money === undefined ? {} : { money }) });
+  const { name, timezone, currency, weekStarts, kind, money, source, foundBy } = parsed.data;
+  return callV1('create_house', {
+    name,
+    timezone,
+    currency,
+    weekStarts,
+    kind: kind ?? 'housemates',
+    ...(money === undefined ? {} : { money }),
+    ...(source === undefined ? {} : { source }),
+    ...(foundBy === undefined ? {} : { foundBy }),
+  });
 }
 
 /**

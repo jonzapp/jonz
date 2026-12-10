@@ -1,7 +1,7 @@
 import type { Words } from "./words-for";
 import type { ListFacet, ListWhen } from "./admin-list";
 import { monthLabel, weekRange } from "./format";
-import type { HouseKind } from "./domain";
+import type { FoundBy, HouseKind } from "./domain";
 import type { PassPlan } from "./pass";
 import { monthOf } from "./week";
 import { zonePlace } from "./zones";
@@ -227,6 +227,23 @@ export interface Overview {
   clock: string | null;
   reports: number;
   needs: OverviewNeed[];
+  /** The span's new houses by where their starter came from, most first; past the sixth, the rest together as `others`. */
+  sources: OverviewSource[];
+  /** The span's new houses by how their starter said they found Jonz, most first (null: they didn't say). Moves aren't asked. */
+  said: { answer: FoundBy | null; houses: number }[];
+}
+
+/**
+ * Where a new house's starter came from (house_sources): moving on from a
+ * house on Jonz; a tagged link (`name` its ref or utm_source); a site that
+ * sent them (`name` its host); straight to jonz.app; not known (no record:
+ * started before this was counted, or not on the web); or the smaller
+ * sources together.
+ */
+export interface OverviewSource {
+  kind: "moving" | "link" | "site" | "direct" | "unknown" | "others";
+  name: string | null;
+  houses: number;
 }
 
 /** One figure on the Overview: what it counts, the number, and what it means. */
@@ -278,6 +295,23 @@ export function ownerFigures(o: Overview, words: Words): Figure[] {
       meta: o.ask.failed === 0 ? "every one answered" : `${n(o.ask.failed)} didn’t answer`,
     },
   ];
+}
+
+/** A source's row on the Overview: what it was, in words, and what that means. */
+export function sourceRow(source: OverviewSource, words: Words): { title: string; meta: string } {
+  switch (source.kind) {
+    case "link":
+      return { title: source.name ?? "", meta: words("admin.overview.source.link") };
+    case "site":
+      return { title: source.name ?? "", meta: words("admin.overview.source.site") };
+    default:
+      return { title: words(`admin.overview.source.${source.kind}`), meta: words(`admin.overview.source.${source.kind}Body`) };
+  }
+}
+
+/** What a starter said on Start your house, as the Overview lists it. */
+export function saidLabel(answer: FoundBy | null, words: Words): string {
+  return answer ? words(`door.newHouse.found.${answer}`) : words("admin.overview.didntSay");
 }
 
 /** How the clock is: it ticks every ten minutes, so more than half an hour quiet is late. */

@@ -1,8 +1,24 @@
-import { type Currency, CURRENCY_CHOICES, dayChoices, DOOR, FAMILY_OPEN, houseDefaults, type HouseKind, type IsoDow, kindParam, newHouseWords, startMoney, zonePlace } from '@app/core';
+import {
+  type Currency,
+  CURRENCY_CHOICES,
+  dayChoices,
+  DOOR,
+  FAMILY_OPEN,
+  foundChoices,
+  type FoundAnswer,
+  houseDefaults,
+  type HouseKind,
+  type IsoDow,
+  kindParam,
+  newHouseWords,
+  startMoney,
+  zonePlace,
+} from '@app/core';
 import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { visitSource } from '@/api/first-touch';
 import { createHouse } from '@/api/house';
 import { startHouseFrom } from '@/api/moving';
 import { Alert } from '@/components/alert';
@@ -39,6 +55,10 @@ import { useWords } from '@/hooks/use-words';
  *
  * From the Moving on screen (`?from=` the house you left) it's your new
  * place, and the old house's John list comes with it.
+ *
+ * Last, "How did you find Jonz?", optional, and not asked of a move, which
+ * came from Jonz. The answer and where this visit came from go with the new
+ * house (docs/specs/house-sources.md).
  */
 export default function NewHouse() {
   const words = useWords();
@@ -60,6 +80,7 @@ export default function NewHouse() {
   // usual stake, its kind the old house's; Rules changes either.
   const askMoney = kind === 'housemates' && !copying;
   const [weekStarts, setWeekStarts] = useState<IsoDow>(1);
+  const [found, setFound] = useState<FoundAnswer | ''>('');
   const [changing, setChanging] = useState(false);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
@@ -73,7 +94,9 @@ export default function NewHouse() {
     setProblem(null);
     try {
       const input = { name, timezone, currency, weekStarts };
-      await (copying ? startHouseFrom(copying.fromHouse, input) : createHouse({ ...input, kind, ...(askMoney ? { money } : {}) }));
+      const source = visitSource();
+      const told = { ...(source ? { source } : {}), ...(found && found !== 'none' ? { foundBy: found } : {}) };
+      await (copying ? startHouseFrom(copying.fromHouse, input) : createHouse({ ...input, kind, ...(askMoney ? { money } : {}), ...told }));
       await refresh();
     } catch (reason) {
       setProblem(reason instanceof Error ? reason.message : String(reason));
@@ -141,6 +164,17 @@ export default function NewHouse() {
             <Meta>{words('door.welcome.zoneNote', { zone: zonePlace(timezone, words) })}</Meta>
           </View>
         ) : null}
+        {copying ? null : (
+          <Select<FoundAnswer | ''>
+            label={words('door.newHouse.foundLabel')}
+            hint={words('door.newHouse.foundHint')}
+            placeholder={words('door.newHouse.foundPick')}
+            options={foundChoices(words)}
+            value={found}
+            onChange={setFound}
+            testID="house-found"
+          />
+        )}
         {problem ? <Alert message={problem} /> : null}
         <Button
           label={sign.submit}

@@ -12,6 +12,7 @@ import {
   houseDefaults,
   inviteCode,
   signInLine,
+  foundChoices,
   startMoney,
 } from "./front-door";
 import { DOOR_POINTS } from "./family";
@@ -151,6 +152,19 @@ describe("houseDefaults", () => {
       "weeks start Sunday",
       "St Johns, Canada",
     ]);
+  });
+});
+
+describe("foundChoices", () => {
+  it("offers every answer, then Rather not say", () => {
+    const choices = foundChoices(words);
+    expect(choices.map((c) => c.value)).toEqual(["someone", "search", "ai", "reddit", "social", "article", "other", "none"]);
+    expect(choices[0].label).toBe("Someone I know");
+    expect(choices.at(-1)).toEqual({ value: "none", label: "Rather not say" });
+  });
+
+  it("asks in French too", () => {
+    expect(foundChoices(wordsFor("fr", "housemates")).at(-1)).toEqual({ value: "none", label: "Je préfère ne pas répondre" });
   });
 });
 

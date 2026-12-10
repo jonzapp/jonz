@@ -14,6 +14,8 @@ import {
   passLabel,
   percentOf,
   personMeta,
+  saidLabel,
+  sourceRow,
   type HouseDetail,
   type HouseRow,
   type Overview,
@@ -167,6 +169,8 @@ const overview = (over: Partial<Overview> = {}): Overview => ({
   clock: minus(4 * MIN),
   reports: 2,
   needs: [],
+  sources: [],
+  said: [],
   ...over,
 });
 
@@ -217,5 +221,22 @@ describe("overviewRange", () => {
     expect(overviewRange({ span: "week", from: "2026-11-02T00:00:00Z" }, "Europe/London", words)).toBe("2–8 Nov");
     expect(overviewRange({ span: "week", from: "2026-10-26T00:00:00Z" }, "Europe/London", words)).toBe("26 Oct–1 Nov");
     expect(overviewRange({ span: "month", from: "2026-11-01T00:00:00Z" }, "Europe/London", words)).toBe("November 2026");
+  });
+});
+
+describe("where new houses came from", () => {
+  it("names each source, and says what it means", () => {
+    expect(sourceRow({ kind: "link", name: "reddit", houses: 3 }, words)).toEqual({ title: "reddit", meta: "A link tagged with this ref or utm_source" });
+    expect(sourceRow({ kind: "site", name: "google.com", houses: 1 }, words)).toEqual({ title: "google.com", meta: "The site that sent them" });
+    expect(sourceRow({ kind: "moving", name: null, houses: 1 }, words)).toEqual({ title: "Moving on", meta: "Started by someone who left a house on Jonz" });
+    expect(sourceRow({ kind: "direct", name: null, houses: 1 }, words).title).toBe("Straight to jonz.app");
+    expect(sourceRow({ kind: "unknown", name: null, houses: 1 }, words).title).toBe("Not known");
+    expect(sourceRow({ kind: "others", name: null, houses: 9 }, words)).toEqual({ title: "Everywhere else", meta: "The smaller ones added together" });
+  });
+
+  it("says each answer as Start your house asks it, and no answer as Didn’t say", () => {
+    expect(saidLabel("someone", words)).toBe("Someone I know");
+    expect(saidLabel("social", words)).toBe("TikTok, Instagram or YouTube");
+    expect(saidLabel(null, words)).toBe("Didn’t say");
   });
 });

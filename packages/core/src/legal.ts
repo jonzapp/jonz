@@ -19,7 +19,7 @@ export const LEGAL = {
   /** Whose courts and law the Terms name. */
   law: "England and Wales",
   /** When either page last changed in substance. */
-  updated: "6 December 2026",
+  updated: "10 December 2026",
   privacyPath: "/privacy",
   helpPath: "/help",
   termsPath: "/terms",
@@ -81,7 +81,8 @@ export const PRIVACY_POLICY: LegalPage = {
 - **The House Pass:** which plan your house has, who bought it, and the IDs Stripe gives the purchase. We never see or store card details.
 - **Ask Jonz:** your chats with it (what you wrote, Jonz’s replies, and whether a reply had changes to apply), kept until you delete them, and how much of the house’s weekly allowance each person used. Only you can see your chats. They’re deleted if you leave the house or delete your account.
 - **Reports:** a problem, idea or question you send us in the app, any screenshots you add, our replies, and the details you choose to send with it (described below).
-- **Technical:** our hosts keep short-lived logs of requests (your IP address, browser and the page asked for) to keep the service running and secure. Your browser or phone stores your sign-in and your light or dark choice. There are no ads, no analytics, and no tracking cookies.`,
+- **Where your house came from:** when you start a house on the website, the tag on the link that brought you there (such as ref or utm_source), the website that sent you, the page you first opened, and your answer to “How did you find Jonz?” if you give one. It’s kept with the house, so we can tell which ways of finding Jonz work, and it’s deleted with the house.
+- **Technical:** our hosts keep short-lived logs of requests (your IP address, browser and the page asked for) to keep the service running and secure. Your browser or phone stores your sign-in and your light or dark choice, and, until you close the tab, the link that first brought you to the website. Vercel Web Analytics counts visits to the website without cookies: it doesn’t keep your IP address, and it can’t tell you apart from one day to the next or follow you to other sites. There are no ads and no tracking cookies.`,
     },
     {
       heading: "Signing in with Google or Apple",
@@ -134,7 +135,7 @@ If you email ${LEGAL.email}, we keep your email address, the name your email giv
       body: `These companies process information for us, only to provide their part of the service:
 
 - **Supabase:** our database, sign-in and photo storage, in London, UK.
-- **Vercel:** hosts the website and the API, mainly in the United States.
+- **Vercel:** hosts the website and the API, mainly in the United States, and counts visits to the website (Web Analytics, without cookies).
 - **Anthropic**, through Vercel: writes Ask Jonz’s answers.
 - **Resend:** sends Jonz’s emails and receives replies to them, in Ireland, EU. It sees your email address and the email, and keeps them for 30 days.
 - **Cloudflare Turnstile:** checks that whoever signs in or makes an account with an email is a person, not a bot. It sees your browser or phone and its internet address, not your email or password, and doesn’t track you across sites.

@@ -62,6 +62,12 @@ password is a Resend key, pasted in the dashboard (Email, below).
 
 ### What stays manual, and why
 
+- **Vercel Web Analytics.** Switched on once, by hand, in the `jonz-web`
+  project: Analytics, then Enable (Hobby counts 50,000 events a month free;
+  on Pro each 1,000 costs $0.03). The web build loads Vercel's script only on
+  jonz.app and staging.jonz.app (`apps/client/src/api/web-analytics.web.ts`);
+  until it's on, `/_vercel/insights/script.js` answers 404 and nothing is
+  counted. It sets no cookies (docs/specs/house-sources.md).
 - **The Google sign-in client.** Google has no API for creating sign-in
   clients or for the consent screen's branding. The first run prints exactly
   what to paste where (a Cloud project for Johns, its branding page with the

@@ -3,7 +3,8 @@ import { z } from "zod";
 import { AUDIT_WHAT, AUDIT_WHO } from "./admin-list";
 import { APP_ACCESS } from "./app-access";
 import { CHAT_SAVED_TURNS, SavedTurn } from "./ask-chats";
-import { BEST_TIMES, CURRENCIES, DEAL_MODES, HOUSE_KINDS, LEDGER_LINE_KINDS } from "./domain";
+import { BEST_TIMES, CURRENCIES, DEAL_MODES, FOUND_BY, HOUSE_KINDS, LEDGER_LINE_KINDS } from "./domain";
+import { HouseSource } from "./house-source";
 import { AskUsage } from "./ask-allowance";
 import { ChatRequest, ChatResponse } from "./house-draft";
 import { PAGE_IDS } from "./pages";
@@ -293,6 +294,8 @@ const overview = z.object({
   clock: at.nullable(),
   reports: count,
   needs: z.array(z.object({ kind: z.enum(["report", "deletion"]), id: text, name: text.nullable(), words: text.nullable(), house: text.nullable(), at })),
+  sources: z.array(z.object({ kind: z.enum(["moving", "link", "site", "direct", "unknown", "others"]), name: text.nullable(), houses: count })),
+  said: z.array(z.object({ answer: z.enum(FOUND_BY).nullable(), houses: count })),
 });
 /** A reset, its ids named as /v1 names them; `toRequest` gives the move's ResetRequest. */
 const resetInput = ResetRequest.omit({ week: true, user: true, assignment: true }).extend({
@@ -372,7 +375,16 @@ export const OPERATION_IO = {
 
   // Your account
   create_house: io(
-    z.object({ name: text, timezone: text, currency: z.enum(CURRENCIES), weekStarts: z.int().min(1).max(7), kind: z.enum(HOUSE_KINDS).optional(), money: bool.optional() }),
+    z.object({
+      name: text,
+      timezone: text,
+      currency: z.enum(CURRENCIES),
+      weekStarts: z.int().min(1).max(7),
+      kind: z.enum(HOUSE_KINDS).optional(),
+      money: bool.optional(),
+      source: HouseSource.optional(),
+      foundBy: z.enum(FOUND_BY).optional(),
+    }),
     id,
     "POST /v1/houses",
   ),

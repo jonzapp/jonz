@@ -62,6 +62,35 @@ test("start a house, and land on it caught up", async ({ context, page }) => {
   expect(house).toEqual({ stake_minor: 0, late_forfeit_minor: 0, missed_forfeit_minor: 0 });
 });
 
+test("a new house keeps the link that brought its starter, and how they said they found Jonz", async ({ context, page }) => {
+  made.push(await signInToClient(context, "Fin Found"));
+  const name = `Found ${rightNow().getTime() % 10_000}`;
+
+  // The visit's first link is the one kept, however the starter goes on from it.
+  await page.goto("/?ref=Poster&utm_source=Reddit&utm_campaign=move-in&code=secret");
+  await expect(page).toHaveURL(/\/welcome/);
+  await page.goto("/house/new");
+  await page.getByLabel(words('door.welcome.name')).fill(name);
+  // Optional, and starts unanswered.
+  await expect(page.getByTestId("house-found")).toContainText(words('door.newHouse.foundPick'));
+  await page.getByTestId("house-found").click();
+  await page.getByRole("radio", { name: words('door.newHouse.found.reddit') }).click();
+  await page.getByTestId("create-house").click();
+  await expect(page).toHaveURL(/\/today$/);
+
+  const { data: house } = await admin().from("houses").select("id").eq("name", name).single();
+  const { data: source } = await admin().from("house_sources").select("*").eq("house_id", house!.id).single();
+  expect(source).toMatchObject({
+    ref: "poster",
+    utm_source: "reddit",
+    utm_medium: null,
+    utm_campaign: "move-in",
+    referrer_host: null,
+    landing_path: "/",
+    found_by: "reddit",
+  });
+});
+
 test("a join link opens on the invite, signs you in on the spot, then joins", async ({ context, page }) => {
   const { ownerId, code } = await houseOf("Ben Owner", "Number 9");
   made.push(ownerId);
