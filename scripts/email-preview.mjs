@@ -55,27 +55,29 @@ const EMAILS = {
   }),
 };
 
+/** November 2026's five weeks, and a weekly John in each of them. */
+const WEEKS = ["2026-11-02", "2026-11-09", "2026-11-16", "2026-11-23", "2026-11-30"].map((day) => {
+  const start = new Date(`${day}T00:00:00Z`);
+  return { id: day, starts_on: day, starts_at: start.toISOString(), ends_at: new Date(start.getTime() + 7 * 86_400_000).toISOString() };
+});
+const john = (week, user_id, outcome = "done", covered_by = null) => ({
+  id: `${week.id}-${user_id}`, week_id: week.id, user_id, name: "Bins", points: 2,
+  due_at: new Date(Date.parse(week.starts_at) + 86_400_000).toISOString(),
+  done_at: null, outcome, excused: false, covered_by,
+});
+
 /** November 2026 at Flat 3, as Priya reads it: five weeks, a late tick, a cover, and the month split. */
 function sampleReport() {
-  const weeks = ["2026-11-02", "2026-11-09", "2026-11-16", "2026-11-23", "2026-11-30"].map((day) => {
-    const start = new Date(`${day}T00:00:00Z`);
-    return { id: day, starts_on: day, starts_at: start.toISOString(), ends_at: new Date(start.getTime() + 7 * 86_400_000).toISOString() };
-  });
-  const john = (week, user_id, outcome = "done", covered_by = null) => ({
-    id: `${week.id}-${user_id}`, week_id: week.id, user_id, name: "Bins", points: 2,
-    due_at: new Date(Date.parse(week.starts_at) + 86_400_000).toISOString(),
-    done_at: null, outcome, excused: false, covered_by,
-  });
   const johns = [
-    ...weeks.map((w) => john(w, "priya")),
-    ...weeks.map((w, i) => john(w, "sam", i === 1 ? "late" : i === 3 ? "covered" : "done", i === 3 ? "priya" : null)),
-    ...weeks.slice(0, 4).map((w) => john(w, "ben")),
+    ...WEEKS.map((w) => john(w, "priya")),
+    ...WEEKS.map((w, i) => john(w, "sam", i === 1 ? "late" : i === 3 ? "covered" : "done", i === 3 ? "priya" : null)),
+    ...WEEKS.slice(0, 4).map((w) => john(w, "ben")),
   ];
   const owed = new Map([["priya", 400], ["ben", 50], ["sam", -450]]);
   return monthReport({
     month: "2026-11",
     house: { name: "Flat 3", kind: "housemates", currency: "GBP", zone: "Europe/London" },
-    record: { weeks, johns, shares: [], away: [], memberIds: ["priya", "sam", "ben"] },
+    record: { weeks: WEEKS, johns, shares: [], away: [], memberIds: ["priya", "sam", "ben"] },
     names: new Map([["priya", "Priya"], ["sam", "Sam Okafor"], ["ben", "Ben"]]),
     streaks: new Map([["priya", 6], ["sam", 0], ["ben", 3]]),
     parents: new Set(),
@@ -83,7 +85,24 @@ function sampleReport() {
     pocket: null,
   });
 }
+
+/** The same November in the Okafors' family, as Mum reads it: two kids, one away a week, and pocket money. */
+function familyReport() {
+  const johns = [...WEEKS.map((w) => john(w, "leo")), ...WEEKS.filter((_, i) => i !== 2).map((w, i) => john(w, "ada", i === 0 ? "late" : "done"))];
+  return monthReport({
+    month: "2026-11",
+    house: { name: "The Okafors", kind: "family", currency: "GBP", zone: "Europe/London" },
+    record: { weeks: WEEKS, johns, shares: [], away: [{ id: "trip", userId: "ada", startsOn: "2026-11-16", endsOn: "2026-11-22", note: null }], memberIds: ["mum", "leo", "ada"] },
+    names: new Map([["mum", "Mum"], ["leo", "Leo"], ["ada", "Ada"]]),
+    streaks: new Map([["mum", 0], ["leo", 9], ["ada", 2]]),
+    parents: new Set(["mum"]),
+    money: null,
+    pocket: new Map([["leo", 250], ["ada", 150]]),
+  });
+}
 EMAILS["month-report"] = monthReportEmail(sampleReport(), { userId: "priya", name: "Priya" });
+EMAILS["month-report-fr"] = monthReportEmail(sampleReport(), { userId: "priya", name: "Priya", language: "fr" });
+EMAILS["month-report-family"] = monthReportEmail(familyReport(), { userId: "mum", name: "Mum" });
 
 mkdirSync(OUT, { recursive: true });
 for (const [name, email] of Object.entries(EMAILS)) {
