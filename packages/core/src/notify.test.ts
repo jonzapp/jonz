@@ -18,7 +18,13 @@ describe("prefsOf", () => {
   it("reads a row", () => {
     expect(
       prefsOf({ wants_reminders: false, wants_checks: true, wants_flags: true, wants_deal: false, quiet_from: 22, quiet_until: 7, timezone: LONDON }),
-    ).toEqual({ reminders: false, checks: true, flags: true, deal: false, quietFrom: 22, quietUntil: 7, timezone: LONDON });
+    ).toEqual({ reminders: false, checks: true, flags: true, deal: false, quietFrom: 22, quietUntil: 7, timezone: LONDON, monthReport: true });
+  });
+
+  it("reads the monthly report's yes or no, and a row from before it as yes", () => {
+    const row = { wants_reminders: true, wants_checks: true, wants_flags: true, wants_deal: true, quiet_from: null, quiet_until: null, timezone: null };
+    expect(prefsOf({ ...row, wants_month_report: false }).monthReport).toBe(false);
+    expect(prefsOf(row).monthReport).toBe(true);
   });
 });
 

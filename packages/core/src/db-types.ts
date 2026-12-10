@@ -1625,6 +1625,38 @@ export type Database = {
           },
         ]
       }
+      month_reports: {
+        Row: {
+          created_at: string
+          house_id: string
+          id: string
+          month: string
+          reader_count: number
+        }
+        Insert: {
+          created_at?: string
+          house_id: string
+          id?: string
+          month: string
+          reader_count: number
+        }
+        Update: {
+          created_at?: string
+          house_id?: string
+          id?: string
+          month?: string
+          reader_count?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "month_reports_house_id_fkey"
+            columns: ["house_id"]
+            isOneToOne: false
+            referencedRelation: "houses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       moves: {
         Row: {
           created_at: string
@@ -1783,6 +1815,7 @@ export type Database = {
           created_at: string
           wants_deal: boolean
           wants_flags: boolean
+          wants_month_report: boolean
           quiet_from: number | null
           quiet_until: number | null
           wants_reminders: boolean
@@ -1795,6 +1828,7 @@ export type Database = {
           created_at?: string
           wants_deal?: boolean
           wants_flags?: boolean
+          wants_month_report?: boolean
           quiet_from?: number | null
           quiet_until?: number | null
           wants_reminders?: boolean
@@ -1807,6 +1841,7 @@ export type Database = {
           created_at?: string
           wants_deal?: boolean
           wants_flags?: boolean
+          wants_month_report?: boolean
           quiet_from?: number | null
           quiet_until?: number | null
           wants_reminders?: boolean
@@ -3388,6 +3423,15 @@ export type Database = {
         Returns: undefined
       }
       month_open: { Args: { p_at: string; p_house: string }; Returns: boolean }
+      month_report_readers: {
+        Args: { p_house: string }
+        Returns: {
+          email: string
+          language: string
+          name: string
+          user_id: string
+        }[]
+      }
       move_out_due: { Args: { p_at: string; p_house: string }; Returns: number }
       moving_on: {
         Args: never
@@ -3890,6 +3934,19 @@ export type Database = {
           p_title: string
         }
         Returns: string
+      }
+      save_notifications: {
+        Args: {
+          p_quiet_from: number
+          p_quiet_until: number
+          p_timezone: string
+          p_wants_checks: boolean
+          p_wants_deal: boolean
+          p_wants_flags: boolean
+          p_wants_month_report?: boolean
+          p_wants_reminders: boolean
+        }
+        Returns: undefined
       }
       save_prefs: {
         Args: {

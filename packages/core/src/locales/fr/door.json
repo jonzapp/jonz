@@ -205,7 +205,7 @@
   "door.guide.page.house.setUp": "{kind, select, family {Les parents configurent la maison :} other {Les admins configurent la maison :}}",
   "door.guide.page.house.record": "L’Historique des résultats, depuis Historique ou le bas de Semaine, remonte jusqu’à la première semaine, une semaine ou un mois à la fois :",
   "door.guide.page.settings.lead": "Réglages est le quatrième onglet : il parle de toi, pas de la maison.",
-  "door.guide.page.settings.you": "- Toi : Ton nom, tes rappels, tes préférences (les jours qui te conviennent, ton meilleur moment et les Johns que tu préfères ou pas, dont la distribution tient compte), l’apparence, la langue, ton mot de passe et la déconnexion.",
+  "door.guide.page.settings.you": "- Toi : Ton nom, tes rappels, tes préférences (les jours qui te conviennent, ton meilleur moment et les Johns que tu préfères ou pas, dont la distribution tient compte), le bilan du mois par e-mail (avec le Pass), l’apparence, la langue, ton mot de passe et la déconnexion.",
   "door.guide.page.settings.apps": "- Apps connectées : Utilise Jonz depuis un assistant IA, comme Claude ou ChatGPT.",
   "door.guide.page.settings.help": "- Aide : Ce guide, les visites, et un moyen de signaler un problème ou d’envoyer une idée.",
   "door.guide.page.settings.leave": "- Quitter : Prévoir un déménagement, quitter la maison ou supprimer ton compte.",

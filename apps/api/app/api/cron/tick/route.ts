@@ -7,6 +7,7 @@ import { sendEmail } from "@/lib/email";
 import { tickAll } from "@/lib/engine/tick";
 import { sendOutbox } from "@/lib/moves/messages";
 import { stopCarriedPasses } from "@/lib/pass/moves";
+import { sendMonthReports } from "@/lib/pass/report";
 import { passStripe } from "@/lib/pass/stripe";
 import { pushNotifier } from "@/lib/push";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -53,6 +54,13 @@ async function tick(request: Request) {
     await sendOutbox({ db, notify: pushNotifier(db), email: sendEmail }, { until: Date.now() + 20_000 });
   } catch (e) {
     results.push({ houseId: "messages", error: e instanceof Error ? e.message : String(e) });
+  }
+  // Last month's report to each house with the House Pass, for up to 15 seconds (lib/pass/report.ts).
+  try {
+    const reports = await sendMonthReports(db, now, { until: Date.now() + 15_000 });
+    for (const error of reports.errors) results.push({ houseId: "month_reports", error });
+  } catch (e) {
+    results.push({ houseId: "month_reports", error: e instanceof Error ? e.message : String(e) });
   }
   const failed = results.filter((r) => r.error);
   return NextResponse.json(

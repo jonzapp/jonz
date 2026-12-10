@@ -4,7 +4,8 @@
 
 One subscription per house. Any housemate can buy it, and everyone in the
 house gets the extras: the Stake, the Table and its perks, photo receipts,
-and history beyond four weeks. Running a fair house stays free for every
+history beyond four weeks, and a monthly report by email
+(docs/specs/month-report.md). Running a fair house stays free for every
 house: the deal, the housemate check, reminders, covering, on-call Johns and
 time away. No ads.
 
@@ -53,7 +54,8 @@ link); give it with a Promotions gift named for their email.
   promise, the same groups, and the plans. On a phone it is under Setup and
   you; on a laptop, under the Table and the Wall.
 - The Pass's groups: Put money on it (the Stake, the Table and its perks),
-  Proof, not arguments (photos, every week on record, track record) and
+  Proof, not arguments (photos, every week on record, track record, the
+  monthly report) and
   More help from Jonz (five times the Ask Jonz pool, changing the list with
   Jonz). A family's are Pocket money, Kid profiles, Proof and More help.
 - Stripe's `house_pass` product carries the promise as its description
@@ -132,6 +134,28 @@ The Pass belongs to whoever paid for it, and covers the house they live in
   question on your tick with a photo goes too; the house just votes.
 - History: the last four weeks (`house_history` reads older moves only with
   the Pass), and the end of the list goes to the Pass page.
+- The monthly report: none is sent. Settings' Monthly report row has a
+  lock, says it comes with the Pass and opens the Pass page.
+
+## Where the Pass is offered
+
+The money model research (10 Dec 2026,
+https://claude.ai/artifact/CgaQ2VR7Z8kDvPJTxYU4uw) found that people buy
+when they meet what the Pass would have given them, in place, rather than
+from a list. Glyn picked the "Tuned House Pass" (same price, the free month,
+no caps on free) with three new extras: the monthly report (built), Split
+the Pass and the move-out record. The places the Pass is offered today:
+
+- House's Free and House Pass card, and its row to the Pass page.
+- A locked extra's own row, where the extra would be, with a lock: the
+  Table on House ("Standings and perks comes with the House Pass") and the
+  Monthly report on Settings ("Comes with the House Pass"). Each opens the
+  Pass page.
+
+The research's five moments, for later (each a new prompt, so Glyn picks
+how it looks first, principle 5): the free month ending, a tick questioned
+(where a photo would have settled it), History's fifth week back, Ask Jonz
+running low, and a moving-out date being set (the move-out record).
 
 ## Still to build
 
