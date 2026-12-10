@@ -15,9 +15,11 @@ Jonz.
 - When: from 09:00 on the 1st, in the house's time zone, on the clock's next
   turn (`/api/cron/tick`, every ten minutes). Only last month's report is
   ever sent. A house's report waits until that month can't change any more:
-  every John due in it settled, and, if any of them cost money, the month
-  split (`month_closes`). So a month with a late tick still being checked
-  goes a day or two later, never wrong.
+  every John in a week that started in it settled (the Track record's month,
+  so a last week that starts on the 30th runs on into the next month), every
+  John due in it settled, and, if any of them cost money, the month split
+  (`month_closes`). So a month with a tick still being checked, or a last
+  week still going, goes a few days later, never wrong.
 - Who: everyone living in the house who signs in and hasn't turned it off
   (`month_report_readers`, server only), in their own language. In a family,
   the parents only. A month with nothing dealt in it sends nothing.

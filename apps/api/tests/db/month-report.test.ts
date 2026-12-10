@@ -107,6 +107,21 @@ describe("the monthly house report", () => {
     expect((await clock(MORNING)).sentTo(house)).toHaveLength(3);
   });
 
+  it("waits for a week that started in March to finish, though its Johns fall due in April", async () => {
+    const { house, ava, ben, cal, johns } = await march();
+    await play([johns.Bins, johns.Hob, johns.Mop], [[ben, "done"], [cal, "done"], [ava, "done"]]);
+    // Monday 31 March starts the month's last week; its Johns are due in April.
+    const last = await dealt(house, weekOf("2025-03-31"));
+    const lastJohns = [last.Bins, last.Hob, last.Mop];
+    expect(lastJohns.every((j) => j.due_at >= "2025-04-01")).toBe(true);
+    expect((await clock(MORNING)).sentTo(house)).toEqual([]);
+
+    await play(lastJohns, [[ava, "done"], [ben, "done"], [cal, "done"]]);
+    const sent = (await clock(MORNING)).sentTo(house);
+    expect(sent).toHaveLength(3);
+    expect(sent.find((s) => s.to === ben.email)!.message.text).toContain("You: 2 Johns: all on time.");
+  });
+
   it("isn't sent to someone who turned it off in Settings", async () => {
     const { house, ava, ben, cal, johns } = await march();
     await play([johns.Bins, johns.Hob, johns.Mop], [[ben, "done"], [cal, "done"], [ava, "done"]]);

@@ -107,7 +107,8 @@ async function dueHouses(db: AdminClient, now: Date): Promise<Due[]> {
  */
 async function sendHouseReport(db: AdminClient, due: Due, send: SendEmail): Promise<number | null> {
   const { house, month } = due;
-  if (!(await hasWeeks(db, due)) || !(await settled(db, due))) return null;
+  const weekIds = await monthWeeks(db, due);
+  if (weekIds.length === 0 || !(await settled(db, due, weekIds))) return null;
   const report = monthReport(await readFacts(db, due));
   if (!report) return null;
   const readers = must(await db.rpc("month_report_readers", { p_house: house.id }), "who gets it");
@@ -124,34 +125,31 @@ async function sendHouseReport(db: AdminClient, due: Due, send: SendEmail): Prom
   return emailed;
 }
 
-/** Whether any week started in the month: a quiet month has no report, and costs no more reads. */
-async function hasWeeks(db: AdminClient, { house, month }: Due): Promise<boolean> {
+/** The weeks that started in the month: a quiet month has none, and no report. */
+async function monthWeeks(db: AdminClient, { house, month }: Due): Promise<string[]> {
   const { startsAt, endsAt } = monthWindow(month, house.timezone);
-  const { count, error } = await db
-    .from("weeks")
-    .select("id", { count: "exact", head: true })
-    .eq("house_id", house.id)
-    .gte("starts_at", startsAt.toISOString())
-    .lt("starts_at", endsAt.toISOString());
-  if (error) throw new Error(`weeks: ${error.message}`);
-  return (count ?? 0) > 0;
+  const weeks = must(
+    await db.from("weeks").select("id").eq("house_id", house.id).gte("starts_at", startsAt.toISOString()).lt("starts_at", endsAt.toISOString()),
+    "weeks",
+  );
+  return weeks.map((w) => w.id);
 }
 
 /**
- * Whether the month can't change any more: every John due in it settled,
- * and, if any of them cost money, the month split (closeMonths, engine/close.ts).
+ * Whether the month can't change any more: every John in a week that started
+ * in it settled (the Track record's month, so its last week can run on into
+ * the next), every John due in it settled (its money), and, if any of them
+ * cost money, the month split (closeMonths, engine/close.ts).
  */
-async function settled(db: AdminClient, { house, month }: Due): Promise<boolean> {
+async function settled(db: AdminClient, { house, month }: Due, weekIds: readonly string[]): Promise<boolean> {
   const { startsAt, endsAt } = monthWindow(month, house.timezone);
-  const { count, error } = await db
-    .from("assignments")
-    .select("id", { count: "exact", head: true })
-    .eq("house_id", house.id)
-    .is("outcome", null)
-    .gte("due_at", startsAt.toISOString())
-    .lt("due_at", endsAt.toISOString());
-  if (error) throw new Error(`unsettled: ${error.message}`);
-  if ((count ?? 0) > 0) return false;
+  const open = () => db.from("assignments").select("id", { count: "exact", head: true }).eq("house_id", house.id).is("outcome", null);
+  const [inWeeks, dueIn] = await Promise.all([
+    open().in("week_id", [...weekIds]),
+    open().gte("due_at", startsAt.toISOString()).lt("due_at", endsAt.toISOString()),
+  ]);
+  for (const r of [inWeeks, dueIn]) if (r.error) throw new Error(`unsettled: ${r.error.message}`);
+  if ((inWeeks.count ?? 0) > 0 || (dueIn.count ?? 0) > 0) return false;
   const fees = must(await db.rpc("house_ledger_fees", { p_house: house.id }), "fees");
   if (!fees.some((f) => f.month === month && !f.let_off)) return true;
   const closed = must(await db.from("month_closes").select("month").eq("house_id", house.id).eq("month", month), "month closes");
