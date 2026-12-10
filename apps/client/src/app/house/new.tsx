@@ -4,7 +4,6 @@ import {
   dayChoices,
   DOOR,
   FAMILY_OPEN,
-  foundChoices,
   type FoundAnswer,
   houseDefaults,
   type HouseKind,
@@ -28,6 +27,7 @@ import { ChoiceCards } from '@/components/choice-cards';
 import { Field, FieldLabel } from '@/components/field';
 import { DefaultsLine } from '@/components/front-door/defaults-line';
 import { Door, DoorFoot, Sign, SignHeading } from '@/components/front-door/door';
+import { FoundChoice } from '@/components/front-door/found-choice';
 import { KindChoice } from '@/components/front-door/kind-choice';
 import { PageTitle } from '@/components/page-title';
 import { Select } from '@/components/select';
@@ -193,17 +193,7 @@ export default function NewHouse() {
             <Meta>{words('door.welcome.zoneNote', { zone: zonePlace(timezone, words) })}</Meta>
           </View>
         ) : null}
-        {copying ? null : (
-          <Select<FoundAnswer | ''>
-            label={words('door.newHouse.foundLabel')}
-            hint={words('door.newHouse.foundHint')}
-            placeholder={words('door.newHouse.foundPick')}
-            options={foundChoices(words)}
-            value={found}
-            onChange={setFound}
-            testID="house-found"
-          />
-        )}
+        {copying ? null : <FoundChoice value={found} onChange={setFound} />}
         {problem ? <Alert message={problem} /> : null}
         <Button
           label={sign.submit}
