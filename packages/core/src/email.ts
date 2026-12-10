@@ -5,6 +5,8 @@ import type { NoticeKind } from "./notices";
 import { refTag } from "./inbound-email";
 import { offerSmallPrint, promotionPrices, promotionSentence, promotionTitle, type PromotionTerms } from "./promotions";
 import { type ReportKind, reportGist } from "./reports";
+import { barsHtml, cardHtml, keyHtml, type EmailBarRow, type EmailCard, type EmailKey } from "./email-bars";
+import { C, DISPLAY, FONT } from "./email-look";
 import { escapeHtml } from "./share";
 import type { Language } from "./locales";
 import { wordsFor, type Words } from "./words-for";
@@ -44,36 +46,16 @@ export const EMAIL_ADDRESSES = {
   replyTo: "support@jonz.app",
 } as const;
 
-// Bin Night, as fixed values: an email can't read the app's theme. The dark
-// ones are for mail apps that follow the phone's dark mode (Apple Mail,
-// Outlook), through the one <style> block that those apps keep.
-const C = {
-  paper: "#ffffff",
-  ink: "#16181a",
-  muted: "#596066",
-  line: "#c5c9c3",
-  card: "#f7f8f5",
-  hivis: "#f6b800",
-  night: "#1a1d20",
-  nightInk: "#edefeb",
-  nightMuted: "#99a0a5",
-  hazard: "#c8410c",
-  darkPaper: "#16181a",
-  darkLine: "#33383d",
-  darkMuted: "#a3aaa6",
-} as const;
-
-const FONT = "Arial, Helvetica, sans-serif";
-/** The headline's face: Overpass where the mail app loads it (Apple Mail does), Arial Black elsewhere. */
-const DISPLAY = "Overpass, 'Arial Black', Arial, Helvetica, sans-serif";
-
 /** A block of an email's body, in order. */
 export type EmailBlock =
   | { type: "text"; text: string; strong?: boolean }
   | { type: "small"; text: string }
   | { type: "button"; label: string; url: string }
   | { type: "code"; code: string }
-  | { type: "rows"; rows: readonly (readonly [string, string])[] };
+  | { type: "rows"; rows: readonly (readonly [string, string])[] }
+  | { type: "bars"; rows: readonly EmailBarRow[] }
+  | ({ type: "key" } & EmailKey)
+  | ({ type: "card" } & EmailCard);
 
 /** A notice from the owner, shown as a Panel in its banner's colours. */
 export interface EmailPanel {
@@ -171,6 +153,12 @@ function blockHtml(block: EmailBlock): string {
             `<tr><td valign="top" class="jz-ink jz-rule" style="width:38%;padding:9px 10px 9px 0;border-bottom:1px solid ${C.line};font-family:${FONT};font-size:15px;line-height:1.45;font-weight:700;color:${C.ink};">${escapeHtml(k)}</td><td valign="top" class="jz-ink jz-rule" style="padding:9px 0;border-bottom:1px solid ${C.line};font-family:${FONT};font-size:15px;line-height:1.45;color:${C.ink};">${escapeHtml(v)}</td></tr>`,
         )
         .join("")}</table>`;
+    case "bars":
+      return barsHtml(block.rows);
+    case "key":
+      return keyHtml(block);
+    case "card":
+      return cardHtml(block);
   }
 }
 
@@ -185,6 +173,13 @@ function blockText(block: EmailBlock): string {
       return `${block.label}: ${block.url}`;
     case "rows":
       return block.rows.map(([k, v]) => `${k}: ${v}`).join("\n");
+    case "bars":
+      return block.rows.map((r) => `${r.title}: ${r.meta}${r.side ? ` ${r.side}.` : ""}`).join("\n");
+    case "key":
+      // The colours mean nothing in plain text.
+      return "";
+    case "card":
+      return [block.title, ...(block.text ? [block.text] : []), ...block.rows.map((r) => `${r.label}: ${r.value}`)].join("\n");
   }
 }
 
@@ -204,6 +199,15 @@ const STYLE = `<style>
 .jz-panel-news .jz-panel-title,.jz-panel-news .jz-panel-body{color:${C.nightInk}!important}
 .jz-light{display:none!important}
 .jz-dark{display:block!important}
+.jz-card{background:${C.night}!important;border-color:${C.darkLine}!important}
+.jz-owing{color:${C.nightHazard}!important}
+.jz-bar-good{background:${C.nightGood}!important}
+.jz-bar-hivis{background:${C.nightHivis}!important}
+.jz-bar-hazard{background:${C.nightHazard}!important}
+.jz-bar-ink{background:${C.nightInk}!important}
+.jz-bar-grey{background:${C.nightGrey}!important}
+.jz-bar-faint{background:${C.nightFaint}!important}
+.jz-bar-outline{border-color:${C.darkMuted}!important}
 }
 @media (max-width:620px){.jz-pad{padding-left:20px!important;padding-right:20px!important}}
 </style>`;
@@ -250,7 +254,10 @@ ${spec.blocks.map(blockHtml).join("\n")}
   const text = [
     ...head.filter(Boolean),
     "",
-    ...spec.blocks.map(blockText).flatMap((t) => [t, ""]),
+    ...spec.blocks
+      .map(blockText)
+      .filter(Boolean)
+      .flatMap((t) => [t, ""]),
     "--",
     spec.why,
     ...(spec.unsubscribe ? [`${spec.unsubscribe.label}: ${spec.unsubscribe.url}`] : []),

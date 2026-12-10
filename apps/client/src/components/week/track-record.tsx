@@ -1,4 +1,4 @@
-import { firstName, recordCounts, recordPct, type RecordCell, type RecordMark, type RecordRow, type StandingExtra, type Words } from '@app/core';
+import { firstName, keyWord, recordCounts, recordPct, type RecordCell, type RecordMark, type RecordRow, type StandingExtra } from '@app/core';
 import { useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
@@ -153,11 +153,6 @@ export function RecordKey({ about, marks, changed = false }: { about: string; ma
       </View>
     </GroupItem>
   );
-}
-
-/** A colour's word in the key: "Late", rather than "Something late", as the sentence above says a bar is its worst. */
-function keyWord(mark: RecordMark, words: Words): string {
-  return mark === 'open' || mark === 'none' ? words(`week.record.marks.${mark}` as const) : words(`week.record.parts.${mark}` as const);
 }
 
 const styles = StyleSheet.create({

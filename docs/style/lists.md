@@ -217,6 +217,10 @@ Built for very many rows from the start. (Admin lists, 31 Oct)
   week is outlined". (Fair shares, 28 Oct, #35; Glyn, older history, 5
   Dec; Glyn, bars that fill the row and "Doesn’t count", 5 Dec; Glyn,
   Year goes, 7 Dec)
+- The monthly report email draws its month the same way: each person's
+  line and streak over a bar a week that fills the row, in the same
+  colours, then the Track record's key; the money is a Settle up card.
+  (Glyn, Track record bars, 10 Dec)
 - **Track record is one view:** the Week or Month switch and its `Select`
   drive everything under them, in this order: everyone's bars, a closed
   month's money (one row opening the month's sheet), then that span's

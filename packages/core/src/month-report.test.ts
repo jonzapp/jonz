@@ -158,10 +158,33 @@ describe("monthReportEmail", () => {
     expect(text(facts(), "ben")).toContain("Ivy Moss: 5 Johns: all on time.");
   });
 
-  it("gives everyone's streak", () => {
+  it("gives everyone's streak beside their month", () => {
     const t = text(facts());
-    expect(t).toContain("You: 6-week streak");
-    expect(t).toContain("Ben: No streak yet");
+    expect(t).toContain("You: 5 Johns: all on time. Covered 1 John for someone else. 6-week streak.");
+    expect(t).toContain("Ben: 3 Johns: 1 on time, 1 late, 1 missed. No streak yet.");
+  });
+
+  it("draws a bar a week as the Track record does, the last week as it ended", () => {
+    // The week of 30 November ends in December: its bar is how it ended, not an outline.
+    const marks = Object.fromEntries(monthReport(facts())!.people.map((p) => [p.userId, p.cells.map((c) => c.mark)]));
+    expect(marks.ivy).toEqual(["clean", "clean", "covered", "clean", "clean"]);
+    expect(marks.ben).toEqual(["clean", "late", "missed", "none", "none"]);
+    expect(marks.sam).toEqual(["none", "none", "none", "clean", "none"]);
+  });
+
+  it("keys the colours it shows, in the Track record's words", () => {
+    const report = monthReport(facts())!;
+    const { html } = monthReportEmail(report, { userId: "ivy", name: "Ivy Moss" });
+    expect(html).toContain("Each bar is a week, coloured by its worst John.");
+    for (const word of ["On time", "Late", "Missed", "Covered for someone"]) expect(html).toContain(`>${word}</td>`);
+    expect(html).not.toContain(">Away</td>");
+    for (const tone of ["good", "hivis", "hazard", "ink", "faint"]) expect(html).toContain(`class="jz-bar-${tone}"`);
+  });
+
+  it("draws what the reader owes in hazard", () => {
+    const report = monthReport(facts())!;
+    expect(monthReportEmail(report, { userId: "ben", name: "Ben" }).html).toContain(`class="jz-owing`);
+    expect(monthReportEmail(report, { userId: "ivy", name: "Ivy Moss" }).html).not.toContain(`class="jz-owing`);
   });
 
   it("says what the month came to and who owes whom, from the reader's side", () => {
@@ -178,7 +201,7 @@ describe("monthReportEmail", () => {
   });
 
   it("has no money where the house doesn't play for it", () => {
-    expect(text(facts({ money: null }))).not.toContain("Money");
+    expect(text(facts({ money: null }))).not.toContain("Settle up");
   });
 
   it("gives a family's pocket money, in a family's words", () => {

@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 
 import {
   heldMark,
+  keyMarks,
+  keyWord,
   readSpan,
   yourWeeks,
   recordBreakdown,
@@ -10,6 +12,7 @@ import {
   trackRecord,
   type RecordInput,
   type RecordJohn,
+  type RecordMark,
   type RecordPoints,
   type RecordWeek,
 } from "./record";
@@ -111,6 +114,29 @@ describe("spanWeeks", () => {
   it("reads an old link's All or Year as this month", () => {
     expect(readSpan("all")).toBe("month");
     expect(readSpan("year")).toBe("month");
+  });
+});
+
+describe("the key", () => {
+  const rows = (...marks: RecordMark[][]) => marks.map((m) => ({ cells: m.map((mark, i) => ({ key: String(i), mark })) }));
+
+  it("names only the colours the rows show, in the key's order", () => {
+    expect(keyMarks(rows(["missed", "clean"], ["covered", "late"]), "month")).toEqual(["clean", "late", "missed", "covered"]);
+    expect(keyMarks(rows(["away", "letOff", "skipped"]), "month")).toEqual(["letOff", "skipped", "away"]);
+    expect(keyMarks([], "month")).toEqual([]);
+  });
+
+  it("names Not done yet only on Week, and never Nothing dealt", () => {
+    expect(keyMarks(rows(["open", "none"]), "month")).toEqual([]);
+    expect(keyMarks(rows(["open", "none"]), "week")).toEqual(["open"]);
+  });
+
+  it("says each colour in a word or two", () => {
+    expect(keyWord("clean", words)).toBe("On time");
+    expect(keyWord("late", words)).toBe("Late");
+    expect(keyWord("letOff", words)).toBe("Doesn’t count");
+    expect(keyWord("open", words)).toBe("Not done yet");
+    expect(keyWord("none", words)).toBe("Nothing dealt");
   });
 });
 

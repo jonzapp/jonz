@@ -33,8 +33,12 @@ https://claude.ai/artifact/85XFzmVpq1J99RY2YdxA4C. Glyn picked look B,
 ## Inputs and outputs
 
 - `@app/core` `email.ts`: `renderEmail(spec)` draws a subject, preheader,
-  HTML and plain text from blocks (text, small print, button, code, rows) and
-  an optional panel. Every word is escaped and every link must be https (or a
+  HTML and plain text from blocks (text, small print, button, code, rows,
+  and the monthly report's bars, key and card) and an optional panel. Bars
+  are table cells in the app's WeekStrip colours, fixed values with their
+  dark ones in the one style block (a grey is mixed with the paper, as some
+  mail apps can't draw a colour see-through); a key's words sit side by
+  side where they fit. Every word is escaped and every link must be https (or a
   Supabase template placeholder). `accountDeletedEmail` and `noticeEmail`
   are the first two emails; `monthReportEmail` (`month-report.ts`) is the
   House Pass's monthly report (docs/specs/month-report.md).
