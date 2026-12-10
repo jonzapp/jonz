@@ -41,6 +41,9 @@ import { deviceCurrency, deviceTimeZone } from '@/locale';
 import { SPACE } from '@/theme';
 import { useWords } from '@/hooks/use-words';
 
+/** What the heading says comes with the house, by the tool the chores came from. */
+const FROM_WORDS = { split: 'door.newHouse.fromSplit', rules: 'door.newHouse.fromRules' } as const;
+
 /**
  * Starting a house: its name, then, for housemates, "Play for money?" as a
  * plain yes or no, the stake and fines said in the house's own currency.
@@ -56,9 +59,10 @@ import { useWords } from '@/hooks/use-words';
  * asks for a family.
  *
  * From the Moving on screen (`?from=` the house you left) it's your new
- * place, and the old house's John list comes with it. From the chore
- * split's "Start this house", its chores come with it as the house's
- * Johns, said under the heading with "Leave them out".
+ * place, and the old house's John list comes with it. From a free tool's
+ * "Start this house" (the chore split, the house rules maker), its chores
+ * come with it as the house's Johns, said under the heading with "Leave
+ * them out".
  *
  * Last, "How did you find Jonz?", optional, and not asked of a move, which
  * came from Jonz. The answer and where this visit came from go with the new
@@ -86,7 +90,7 @@ export default function NewHouse() {
   const [weekStarts, setWeekStarts] = useState<IsoDow>(1);
   const [found, setFound] = useState<FoundAnswer | ''>('');
   const [split, setSplit] = useState(() => carriedSplit(new Date()));
-  // A move brings the old house's list, so the split's chores wait.
+  // A move brings the old house's list, so a tool's chores wait.
   const bringing = copying ? null : split;
   const [changing, setChanging] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -106,7 +110,7 @@ export default function NewHouse() {
       const houseId = await (copying ? startHouseFrom(copying.fromHouse, input) : createHouse({ ...input, kind, ...(askMoney ? { money } : {}), ...told }));
       try {
         if (bringing) {
-          await keepSplit({ houseId, timezone, currency, weekStarts, now: new Date() }, bringing, words);
+          await keepSplit({ houseId, timezone, currency, weekStarts, now: new Date() }, bringing.chores, words);
           dropSplit();
         }
       } finally {
@@ -130,7 +134,7 @@ export default function NewHouse() {
         )}
         {bringing ? (
           <View style={styles.bringing} testID="house-from-split">
-            <Body>{words('door.newHouse.fromSplit', { n: bringing.length })}</Body>
+            <Body>{words(FROM_WORDS[bringing.from], { n: bringing.chores.length })}</Body>
             <TextButton
               label={words('door.newHouse.leaveSplit')}
               onPress={() => {

@@ -106,7 +106,7 @@ it('starts the house through sign-in for someone signed out, carrying the chores
   // The page's one amber button.
   expect(start).toHaveStyle({ backgroundColor: BIN_NIGHT.light.hivis });
   await fireEvent.press(start);
-  expect(carriedSplit(NOW)).toEqual(sample.chores);
+  expect(carriedSplit(NOW)).toEqual({ chores: sample.chores, from: 'split' });
   expect(router.push).toHaveBeenCalledWith('/signin?next=%2Fhouse%2Fnew');
 });
 

@@ -47,6 +47,7 @@ export * from "./house-draft";
 export * from "./house-lower";
 export * from "./house-page";
 export * from "./house-person";
+export * from "./house-rules-maker";
 export * from "./house-source";
 export * from "./standings";
 export * from "./how-it-works";
