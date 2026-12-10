@@ -49,6 +49,7 @@ interface HouseRow {
   currency: string;
   timezone: string;
   stake_minor: number;
+  splits_pass: boolean;
   pass_plan: string;
   pass_ends_at: string | null;
   pass_bought_by: string | null;
@@ -83,7 +84,7 @@ export async function sendMonthReports(
 async function dueHouses(db: AdminClient, now: Date): Promise<Due[]> {
   const { data: houses, error } = await db
     .from("houses")
-    .select("id, name, kind, currency, timezone, stake_minor, pass_plan, pass_ends_at, pass_bought_by")
+    .select("id, name, kind, currency, timezone, stake_minor, splits_pass, pass_plan, pass_ends_at, pass_bought_by")
     .or(`pass_plan.eq.founding,pass_ends_at.gt.${now.toISOString()}`);
   if (error) throw new Error(`Couldn't read the houses: ${error.message}`);
   const due = (houses ?? [])
@@ -139,7 +140,8 @@ async function monthWeeks(db: AdminClient, { house, month }: Due): Promise<strin
  * Whether the month can't change any more: every John in a week that started
  * in it settled (the Track record's month, so its last week can run on into
  * the next), every John due in it settled (its money), and, if any of them
- * cost money, the month split (closeMonths, engine/close.ts).
+ * cost money or the house split the House Pass's cost in it, the month split
+ * (closeMonths, engine/close.ts).
  */
 async function settled(db: AdminClient, { house, month }: Due, weekIds: readonly string[]): Promise<boolean> {
   const { startsAt, endsAt } = monthWindow(month, house.timezone);
@@ -150,8 +152,9 @@ async function settled(db: AdminClient, { house, month }: Due, weekIds: readonly
   ]);
   for (const r of [inWeeks, dueIn]) if (r.error) throw new Error(`unsettled: ${r.error.message}`);
   if ((inWeeks.count ?? 0) > 0 || (dueIn.count ?? 0) > 0) return false;
-  const fees = must(await db.rpc("house_ledger_fees", { p_house: house.id }), "fees");
-  if (!fees.some((f) => f.month === month && !f.let_off)) return true;
+  const [fees, pass] = await Promise.all([db.rpc("house_ledger_fees", { p_house: house.id }), db.rpc("house_ledger_pass", { p_house: house.id })]);
+  const costs = must(fees, "fees").some((f) => f.month === month && !f.let_off) || must(pass, "pass").some((p) => p.month === month);
+  if (!costs) return true;
   const closed = must(await db.from("month_closes").select("month").eq("house_id", house.id).eq("month", month), "month closes");
   return closed.length > 0;
 }
@@ -167,7 +170,7 @@ async function readFacts(db: AdminClient, { house, month }: Due): Promise<Report
       .eq("house_id", house.id),
     db.from("crew_members").select("job_id, assignment_id, user_id, is_helper, points").eq("house_id", house.id),
     db.from("members").select("user_id, role, streak, joined_at").eq("house_id", house.id).order("joined_at"),
-    kind === "family" || house.stake_minor <= 0 ? null : db.rpc("house_ledger_money", { p_house: house.id }),
+    kind === "family" || !playsForMoney(house) ? null : db.rpc("house_ledger_money", { p_house: house.id }),
     kind === "family" ? db.rpc("house_pocket_earnings", { p_house: house.id }) : null,
   ]);
   const living = must(members, "members");
@@ -187,6 +190,11 @@ async function readFacts(db: AdminClient, { house, month }: Due): Promise<Report
     },
     pocket: pocket ? sumByPerson(must(pocket, "pocket money").filter((p) => p.month === month)) : null,
   };
+}
+
+/** A house with money in its months: a Stake, or the House Pass's cost split (Split the Pass). */
+function playsForMoney(house: HouseRow): boolean {
+  return house.stake_minor > 0 || house.splits_pass;
 }
 
 /** Everyone's name, living here or moved out; an account deleted has none. */

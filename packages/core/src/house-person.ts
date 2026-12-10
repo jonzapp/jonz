@@ -137,7 +137,7 @@ export interface HistoryRow extends LedgerRow {
   john: { name: string; outcome: string | null; due_at?: string | null } | null;
 }
 
-/** A line of a month's money besides what each person lost and got: a payment. */
+/** A line of a month's money besides what each person lost and got: a payment, or how the House Pass was split. */
 export interface MoneyLine {
   id: number;
   /** Who paid whom. */
@@ -198,23 +198,29 @@ export interface MonthMoney {
   /** "November 2026". */
   label: string;
   people: MonthPerson[];
-  /** Payments, newest first: each once, from your side if you're in it, otherwise the payer's. */
+  /** The House Pass's split, then payments, newest first: each once, from your side if you're in it, otherwise the payer's. */
   others: MoneyLine[];
 }
 
-/** What a month's rows come to for one person: forfeits (less any returned over the stake) and shares of the others'. */
+/**
+ * What a month's rows come to for one person: forfeits (less any returned
+ * over the stake), shares of the others', and their part of the House Pass
+ * (Split the Pass: minus for everyone who owes the buyer, plus for the buyer).
+ */
 interface Tally {
   late: number;
   missed: number;
   lost: number;
   got: number;
+  pass: number;
 }
 
 function tallies(rows: readonly HistoryRow[]): Map<string, Tally> {
   const out = new Map<string, Tally>();
-  const of = (userId: string) => out.get(userId) ?? out.set(userId, { late: 0, missed: 0, lost: 0, got: 0 }).get(userId)!;
+  const of = (userId: string) => out.get(userId) ?? out.set(userId, { late: 0, missed: 0, lost: 0, got: 0, pass: 0 }).get(userId)!;
   for (const row of rows) {
-    if (row.kind === "forfeit") {
+    if (row.kind === "pass") of(row.user_id).pass += row.amount_minor;
+    else if (row.kind === "forfeit") {
       const t = of(row.user_id);
       t.lost += row.amount_minor;
       if (row.john?.outcome === "late") t.late += 1;
@@ -227,9 +233,11 @@ function tallies(rows: readonly HistoryRow[]): Map<string, Tally> {
 
 function monthPerson([userId, t]: [string, Tally], input: MoneyInput, words: Words): MonthPerson {
   const money = (minor: number) => formatMoney(Math.abs(minor), input.currency, words);
-  const net = t.lost + t.got;
+  const net = t.lost + t.got + t.pass;
   const amounts = t.lost < 0 && t.got > 0 ? words('house.stake.lostGot', { lost: money(t.lost), got: money(t.got) }) : "";
-  const meta = [lateMissedLine(t.late, t.missed, words), amounts].filter(Boolean).join(COMMA) || words('house.stake.gotShare');
+  const stake = [lateMissedLine(t.late, t.missed, words), amounts].filter(Boolean).join(COMMA) || (t.got > 0 || !t.pass ? words('house.stake.gotShare') : "");
+  const pass = t.pass ? words('house.stake.passPart', { amount: formatSigned(t.pass, input.currency, words) }) : "";
+  const meta = [stake, pass].filter(Boolean).join(COMMA);
   return {
     userId,
     name: called(input.members, userId, input.me, words),
@@ -242,10 +250,32 @@ function monthPerson([userId, t]: [string, Tally], input: MoneyInput, words: Wor
 }
 
 /**
+ * The House Pass's split in a month, once per buyer: who bought it and how
+ * it was split. Each person's part is on their own row.
+ */
+function passLines(rows: readonly HistoryRow[], input: MoneyInput, words: Words): MoneyLine[] {
+  const parts = rows.filter((r) => r.kind === "pass");
+  return parts
+    .filter((r) => r.amount_minor > 0)
+    .map((buyer) => {
+      const owing = parts.filter((r) => r.counterparty_user_id === buyer.user_id && r.amount_minor < 0);
+      const each = formatMoney(Math.abs(owing[0]?.amount_minor ?? 0), input.currency, words);
+      return {
+        id: buyer.id,
+        title: words('house.stake.passPaid', { me: String(buyer.user_id === input.me), name: firstNameIn(input.members, buyer.user_id, words) }),
+        meta: words('house.stake.passSplit', { n: owing.length + 1, each }),
+        amount: null,
+        losing: false,
+      };
+    });
+}
+
+/**
  * One month of the whole house's ledger, as Track record's month sheet
  * shows it once the month has closed (Glyn, 7 Dec 2026): each person once,
- * with what they lost to late and missed Johns and what they got of the
- * others', the most lost first; then the month's payments. The month is
+ * with what they lost to late and missed Johns, what they got of the
+ * others' and their part of the House Pass, the most lost first; then how
+ * the Pass was split and the month's payments. The month is
  * worked out again on every read (one ledger, part 2), so an admin's change
  * after it was split shows in its numbers, not as a line of its own.
  */
@@ -253,14 +283,14 @@ export function monthMoney(input: MoneyInput, month: string, words: Words): Mont
   const { me } = input;
   const rows = input.ledger.filter((r) => r.month === month);
   const people = [...tallies(rows).entries()]
-    .sort(([, a], [, b]) => a.lost + a.got - (b.lost + b.got))
+    .sort(([, a], [, b]) => a.lost + a.got + a.pass - (b.lost + b.got + b.pass))
     .map((entry) => monthPerson(entry, input, words));
   const yours = (r: HistoryRow) => r.user_id === me || r.counterparty_user_id === me;
   const others = rows
     .filter((r) => r.kind === "payment" && (yours(r) ? r.user_id === me : r.amount_minor > 0))
     .sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at) || b.id - a.id)
     .map((r) => paymentLine(r, input, words));
-  return { month, label: monthLabel(month, words), people, others };
+  return { month, label: monthLabel(month, words), people, others: [...passLines(rows, input, words), ...others] };
 }
 
 /** Who lost what in a month, in a line: "Lost: Sam −£11, You −£5", or that nothing was late or missed. */

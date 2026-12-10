@@ -100,10 +100,19 @@ export async function closeWeeks(db: Db, house: HouseRow, members: readonly Memb
 export async function closeMonths(db: Db, house: HouseRow, now: Date) {
   const rules = rulesOf(house);
   const current = monthOf(now, rules.timezone);
-  // Every month something cost money in, from the ledger (house_ledger_fees):
-  // a month let off has nothing to split, and stays open.
-  const fees = must(await db.rpc("house_ledger_fees", { p_house: house.id }), "fees");
-  const charged = new Set(fees.filter((f) => !f.let_off && f.month < current).map((f) => f.month));
+  // Every month something cost money in, from the ledger: a John's fee
+  // (house_ledger_fees; a month let off has nothing to split, and stays
+  // open) or the House Pass's split (house_ledger_pass).
+  const [fees, pass] = await Promise.all([
+    db.rpc("house_ledger_fees", { p_house: house.id }),
+    db.rpc("house_ledger_pass", { p_house: house.id }),
+  ]);
+  const charged = new Set(
+    [
+      ...must(fees, "fees").filter((f) => !f.let_off).map((f) => f.month),
+      ...must(pass, "pass").map((p) => p.month),
+    ].filter((month) => month < current),
+  );
   if (charged.size === 0) return [];
   const done = new Set(
     must(await db.from("month_closes").select("month").eq("house_id", house.id), "month closes").map(

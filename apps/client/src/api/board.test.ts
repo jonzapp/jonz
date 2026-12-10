@@ -15,6 +15,7 @@ const HOUSE = {
   passPlan: 'trial',
   passEndsAt: '2026-11-01T09:00:00Z',
   passBoughtBy: null,
+  splitsPass: false,
   timezone: 'Europe/London',
   currency: 'GBP',
   weekStarts: 1,
@@ -71,6 +72,7 @@ it('reads the house, its people and this week in one go on /v1', async () => {
     pocketCapMinor: 0,
     nextKind: null,
     pass: { plan: 'trial', until: new Date('2026-11-01T09:00:00Z'), buyerId: null },
+    splitsPass: false,
   });
   expect(snapshot.rules).toMatchObject({ timezone: 'Europe/London', currency: 'GBP', weekStarts: 1, disputeHours: 24, stakeMinor: 2000 });
   expect(snapshot.members).toEqual([

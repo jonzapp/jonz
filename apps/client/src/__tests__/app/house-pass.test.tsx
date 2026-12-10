@@ -1,10 +1,10 @@
-import { BIN_NIGHT, LEGAL, wordsFor } from '@app/core';
+import { BIN_NIGHT, LEGAL, passSplitOffer, wordsFor } from '@app/core';
 import { fireEvent, screen, waitFor, within } from 'expo-router/testing-library';
 
 import { loadHouse } from '@/api/board';
 import { catchUp } from '@/api/house';
 import { ApiRequestError } from '@/api/base';
-import { leaveFor, passBillingUrl, passCheckoutOpen, passCheckoutUrl } from '@/api/pass';
+import { leaveFor, passBillingUrl, passCheckoutOpen, passCheckoutUrl, setPassSplit } from '@/api/pass';
 import PassScreen from '@/app/(house)/house/pass';
 import { ToastProvider } from '@/components/toast';
 import { snapshot } from '@/testing/house';
@@ -21,6 +21,7 @@ jest.mock('@/api/pass', () => ({
   passCheckoutUrl: jest.fn(),
   passBillingUrl: jest.fn(),
   leaveFor: jest.fn(),
+  setPassSplit: jest.fn(),
 }));
 jest.mock('@/api/supabase', () => ({ supabase: {} }));
 jest.mock('@/locale', () => ({ deviceTimeZone: () => 'Europe/London' }));
@@ -30,9 +31,9 @@ jest.mock('@/hooks/use-membership', () => ({
 
 const DAY = 86_400_000;
 
-function withPass(pass: ReturnType<typeof snapshot>['house']['pass']) {
+function withPass(pass: ReturnType<typeof snapshot>['house']['pass'], splitsPass = false) {
   const base = snapshot();
-  (loadHouse as jest.Mock).mockResolvedValue({ ...base, house: { ...base.house, pass } });
+  (loadHouse as jest.Mock).mockResolvedValue({ ...base, house: { ...base.house, pass, splitsPass } });
 }
 
 function Page() {
@@ -173,3 +174,49 @@ describe('selling on the web', () => {
   });
 });
 
+
+describe('Split the Pass', () => {
+  const paid = { plan: 'yearly' as const, until: new Date(NOW.getTime() + 200 * DAY) };
+
+  it('says what the Pass would come to each before buying', async () => {
+    withPass({ plan: 'trial', until: new Date(NOW.getTime() + 12 * DAY), buyerId: null });
+    await open();
+    expect(screen.getByTestId('pass-split-offer')).toHaveTextContent(passSplitOffer({ currency: 'GBP', kind: 'housemates', people: 2 }, words)!);
+  });
+
+  it('gives the buyer a switch, off to start, that saves at once', async () => {
+    withPass({ ...paid, buyerId: 'priya' });
+    (setPassSplit as jest.Mock).mockResolvedValue(undefined);
+    await open();
+    const toggle = screen.getByRole('switch', { name: words('house.pass.split.title') });
+    expect(toggle).not.toBeChecked();
+    expect(screen.getByTestId('pass-split-row')).toHaveTextContent(words('house.pass.split.off', { each: '£1.25' }), { exact: false });
+    withPass({ ...paid, buyerId: 'priya' }, true);
+    await fireEvent.press(toggle);
+    await waitFor(() => expect(setPassSplit).toHaveBeenCalledWith('h1', true));
+    await waitFor(() => expect(screen.getByRole('switch', { name: words('house.pass.split.title') })).toBeChecked());
+    expect(screen.getByTestId('pass-split-row')).toHaveTextContent(words('house.pass.split.on', { each: '£1.25' }), { exact: false });
+  });
+
+  it('puts the switch back and says so when it can’t save', async () => {
+    withPass({ ...paid, buyerId: 'priya' });
+    (setPassSplit as jest.Mock).mockRejectedValue(new Error('offline'));
+    await open();
+    await fireEvent.press(screen.getByRole('switch', { name: words('house.pass.split.title') }));
+    expect(await screen.findByText(words('house.pass.split.failed'))).toBeOnTheScreen();
+    expect(screen.getByRole('switch', { name: words('house.pass.split.title') })).not.toBeChecked();
+  });
+
+  it('tells everyone else what they owe the buyer, only while it is split', async () => {
+    withPass({ ...paid, buyerId: 'sam' }, true);
+    await open();
+    expect(screen.getByTestId('pass-split-yours')).toHaveTextContent(words('house.pass.split.yours', { each: '£1.25', name: 'Sam' }));
+    expect(screen.queryByTestId('pass-split-row')).toBeNull();
+  });
+
+  it('says nothing of it to anyone else while the buyer has it off', async () => {
+    withPass({ ...paid, buyerId: 'sam' });
+    await open();
+    expect(screen.queryByTestId('pass-split-yours')).toBeNull();
+  });
+});

@@ -317,6 +317,25 @@ owing. And one gap: what someone who moved out owed, or was owed, stayed on
 Settle up for good, since only a payment between two people living here
 could be marked. Glyn: "Do what Splitwise does" (below).
 
+### Split the Pass
+
+The House Pass's cost is a fact too ([house-pass.md](house-pass.md), "Split
+the Pass"): `pass_payments` keeps what its buyer paid, and
+`house_rule_changes.splits_pass` whether the buyer splits it.
+`house_pass_costs(house)` spreads each payment over the months it pays for
+(a year in twelve parts, a month in one, in the house's currency, up to this
+month), and `house_ledger_pass(house)` splits each month's part between the
+month's sharers (`house_month_sharers`, the same people as its forfeits'):
+each owes the buyer the part divided by how many share, rounded down, and
+the buyer is owed what they all owe. Only in a housemates house that splits
+it at the month's end, with the buyer among the sharers and someone else to
+share it. `house_ledger_money` adds those lines to each month's net, so
+Settle up, `confirm_payment` and leaving read them; `house_ledger_rows`
+gives one line a person a closed month (kind `pass`, id
+`pass:<month>:<buyer>`), and `house_stake` a `pass` row each, the buyer as
+counterparty. The clock closes a month with a Pass part in it as it closes
+one with a fee.
+
 ### Settling up with someone who moved out
 
 As in Splitwise, a balance with someone stays theirs until it's settled,

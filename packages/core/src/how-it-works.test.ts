@@ -74,6 +74,12 @@ describe("howItWorks", () => {
     }
   });
 
+  it("says the buyer can split the Pass with the house, but not in a family", () => {
+    expect(howItWorks("house_pass", facts, words)).toContain(words("door.guide.page.pass.split"));
+    const family = wordsFor("en", "family");
+    expect(howItWorks("house_pass", { ...facts, family: true }, family)).not.toContain(family("door.guide.page.pass.split"));
+  });
+
   it("says how time away is made up, as the house has it", () => {
     expect(howItWorks("time_away", { ...facts, awayMakeup: 0 }, words)).toContain(
       "not at all",

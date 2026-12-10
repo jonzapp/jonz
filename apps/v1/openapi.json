@@ -4800,6 +4800,9 @@
                               "type": "null"
                             }
                           ]
+                        },
+                        "splitsPass": {
+                          "type": "boolean"
                         }
                       },
                       "required": [
@@ -4830,7 +4833,8 @@
                         "pocketCapMinor",
                         "nextKind",
                         "nextKindOn",
-                        "nextWeekStarts"
+                        "nextWeekStarts",
+                        "splitsPass"
                       ],
                       "additionalProperties": false
                     },
@@ -7636,6 +7640,7 @@
                               "month_let_off",
                               "cap_back",
                               "split",
+                              "pass",
                               "payment"
                             ]
                           },
@@ -10468,6 +10473,7 @@
                                   "cast_vote",
                                   "confirm_payment",
                                   "pass_checkout",
+                                  "set_pass_split",
                                   "react",
                                   "unreact",
                                   "save_kind",
@@ -11010,6 +11016,74 @@
           },
           "default": {
             "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/v1/houses/{houseId}/pass/split": {
+      "patch": {
+        "operationId": "set_pass_split",
+        "summary": "Split the House Pass you bought with the house in the month's money, or stop splitting it",
+        "tags": [
+          "house"
+        ],
+        "parameters": [
+          {
+            "name": "houseId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          },
+          {
+            "$ref": "#/components/parameters/JonzClient"
+          }
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-jonz-effect": "write",
+        "x-jonz-permission": "billing:write_own",
+        "responses": {
+          "201": {
+            "description": "Done.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "null"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "splits": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "splits"
+                ],
+                "additionalProperties": false
+              }
+            }
           }
         }
       }

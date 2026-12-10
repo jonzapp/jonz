@@ -29,3 +29,12 @@ export async function passBillingUrl(houseId: string): Promise<string> {
   const { url } = await callV1('pass_billing', PassManageRequest.parse({ houseId }));
   return url;
 }
+
+/**
+ * Split the House Pass with the house, or stop: each month, everyone here
+ * owes its buyer a part of what it cost, in Settle up (Split the Pass,
+ * docs/specs/house-pass.md). Only the buyer can (set_pass_split checks).
+ */
+export async function setPassSplit(houseId: string, splits: boolean): Promise<void> {
+  await callV1('set_pass_split', { houseId, splits });
+}

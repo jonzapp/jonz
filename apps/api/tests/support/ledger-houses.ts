@@ -129,7 +129,7 @@ export async function standingsOf(houseId: string): Promise<Map<string, { share:
 export async function rulesFrom(
   houseId: string,
   startsAt: string,
-  rules: { late?: number; missed?: number; stake?: number; timezone?: string; passEndsAt?: string | null; pocketCap?: number; kind?: "family" | "housemates" },
+  rules: { late?: number; missed?: number; stake?: number; timezone?: string; passEndsAt?: string | null; pocketCap?: number; kind?: "family" | "housemates"; splitsPass?: boolean },
 ) {
   const db = adminClient();
   const { data: house } = await db.from("houses").select("*").eq("id", houseId).single();
@@ -144,6 +144,7 @@ export async function rulesFrom(
     missed_forfeit_minor: rules.missed ?? house!.missed_forfeit_minor,
     pass_plan: rules.passEndsAt === undefined ? ("founding" as const) : ("yearly" as const),
     pass_ends_at: rules.passEndsAt ?? null,
+    splits_pass: rules.splitsPass ?? house!.splits_pass,
   };
   expectOk(await db.from("house_rule_changes").insert(row));
 }

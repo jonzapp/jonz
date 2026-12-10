@@ -184,6 +184,7 @@ export const TABLE_ROWS = {
     nextKind: text.nullable(),
     nextKindOn: day.nullable(),
     nextWeekStarts: int.nullable(),
+    splitsPass: bool,
   }),
   john_kinds: z.object({
     id,

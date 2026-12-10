@@ -25,7 +25,7 @@ import {
 } from './johns';
 import { saveMyPrefs } from './my-prefs';
 import { takeOffer } from './offer';
-import { leaveFor, passCheckoutUrl } from './pass';
+import { leaveFor, passCheckoutUrl, setPassSplit } from './pass';
 import { payPocketMoney } from './pocket';
 import {
   dealThisWeek,
@@ -82,6 +82,7 @@ const CARD_OPERATIONS: { [N in AskCardOperation]: (input: Input<N>, ctx: Operati
       : confirmPayment(i.houseId, i.fromId, i.amount, i.via === 'splitwise' ? 'splitwise' : undefined),
   // Checkout is Stripe's page: the card leaves for it, as the Pass page's button does.
   pass_checkout: async (i) => leaveFor(i.offer ? await takeOffer(i.houseId, i.plan, i.offer) : await passCheckoutUrl(i.houseId, i.plan)),
+  set_pass_split: (i) => setPassSplit(i.houseId, i.splits),
   react: (i, ctx) => setReaction(i.eventId, ctx.userId, i.kind, true),
   unreact: (i, ctx) => setReaction(i.eventId, ctx.userId, i.kind, false),
   save_house_rules: ({ houseId, ...settings }, ctx) => updateHouse(houseId, settings, ctx.words),

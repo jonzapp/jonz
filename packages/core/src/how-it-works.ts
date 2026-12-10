@@ -187,6 +187,8 @@ const TOPICS: Record<HowTopic, (at: Telling) => string> = {
         monthly: money(prices.monthly),
         days: PASS_TRIAL_DAYS,
       }),
+      // Split the Pass: in a family the parents pay.
+      family ? "" : words("door.guide.page.pass.split"),
       words("house.pass.money"),
       words("house.pass.hardship"),
     ),

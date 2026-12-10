@@ -42,6 +42,8 @@ const MONEY_RULES: readonly string[] = ["stake_minor", "late_forfeit_minor", "mi
 export function ruleChanges(data: Record<string, unknown>, currency: Currency, words: Words): string {
   const changes = (data.changes ?? {}) as Record<string, [number, number]>;
   const said = Object.entries(changes).flatMap(([rule, [from, to]]) => {
+    // Split the Pass: its buyer turned it on or off (set_pass_split).
+    if (rule === "splits_pass") return [words("wall.tell.rule.splitPass", { to: String(to) })];
     if (!(rule in RULE_IDS)) return [];
     const say = (n: number) => (MONEY_RULES.includes(rule) ? formatMoney(n, currency, words) : Number(n));
     return [words(RULE_IDS[rule as keyof typeof RULE_IDS], { from: say(Number(from)), to: say(Number(to)) })];

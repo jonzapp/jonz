@@ -234,6 +234,7 @@ export const OPERATIONS = {
   ask_house: op({ about: "Ask Jonz about the house, or ask it to change something", scope: "house", effect: "write", guard: perm("house:read"), server: true, firstParty: true }),
   pass_checkout: op({ about: "Buy the House Pass", scope: "house", effect: "write", guard: perm("billing:write_own"), server: true , firstParty: true }),
   pass_billing: op({ about: "Open billing for a House Pass you bought", scope: "house", effect: "read", guard: perm("billing:write_own"), server: true , firstParty: true }),
+  set_pass_split: op({ about: "Split the House Pass you bought with the house in the month's money, or stop splitting it", scope: "house", effect: "write", guard: perm("billing:write_own"), rpc: { name: "set_pass_split" }, firstParty: true }),
 
   react: op({ about: "React to something on the Wall", scope: "house", effect: "write", guard: perm("wall:write_own"), rpc: { name: "react" }, tables: ["reactions"], additive: true }),
   unreact: op({ about: "Take back your reaction", scope: "house", effect: "write", guard: perm("wall:write_own"), rpc: { name: "unreact" }, tables: ["reactions"] }),

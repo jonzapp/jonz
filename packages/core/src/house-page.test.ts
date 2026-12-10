@@ -419,4 +419,35 @@ describe("monthMoney", () => {
     expect(monthLostLine(october, words)).toBe(words("house.stake.lostLine", { people: "Tom −£4, Priya −£3, You −£1" }));
     expect(monthLostLine(monthMoney({ ...input, me: "sam" }, "2026-09", words), words)).toBe(words("house.stake.cleanMonth"));
   });
+
+  it("puts each person's part of the House Pass in their month, and says once who bought it and how it was split", () => {
+    // Split the Pass: Megan bought it; 250p between four is 62p each, and she keeps the 2p over.
+    const pass = [
+      ...ledger,
+      h(entry("megan", "pass", 186, "2026-10", { id: 20 })),
+      ...["sam", "priya", "tom"].map((id, i) => h(entry(id, "pass", -62, "2026-10", { id: 21 + i, counterparty_user_id: "megan" }))),
+    ];
+    const month = monthMoney({ ...input, ledger: pass, me: "sam" }, "2026-10", words);
+    const part = (amount: string) => words("house.stake.passPart", { amount });
+    expect(month.people.map((p) => [p.name, p.meta, p.net, p.lost])).toEqual([
+      ["Tom", `1 late, 1 missed, ${part("−£0.62")}`, "−£4.62", "−£4"],
+      ["Priya", `1 missed, ${part("−£0.62")}`, "−£3.62", "−£3"],
+      ["You", `1 late, ${words("house.stake.lostGot", { lost: "£1", got: "£3.50" })}, ${part("−£0.62")}`, "+£1.88", "−£1"],
+      ["Megan", `${words("house.stake.gotShare")}, ${part("+£1.86")}`, "+£6.36", null],
+    ]);
+    expect(month.others.map((l) => [l.title, l.meta, l.amount])).toEqual([
+      ["Megan paid for the House Pass", "Split between 4, £0.62 each", null],
+      ["Tom paid Megan", words("house.stake.received", { day: "Mon 12 Oct" }), null],
+    ]);
+    expect(monthMoney({ ...input, ledger: pass, me: "megan" }, "2026-10", words).others[0].title).toBe("You paid for the House Pass");
+    // Nothing late or missed but the Pass: only their part, the buyer last, and the line still says the month was clean.
+    const only = monthMoney({ ...input, ledger: pass.filter((r) => r.kind === "pass"), me: "sam" }, "2026-10", words);
+    expect(only.people.map((p) => [p.name, p.meta])).toEqual([
+      ["You", part("−£0.62")],
+      ["Priya", part("−£0.62")],
+      ["Tom", part("−£0.62")],
+      ["Megan", part("+£1.86")],
+    ]);
+    expect(monthLostLine(only, words)).toBe(words("house.stake.cleanMonth"));
+  });
 });
