@@ -16,11 +16,12 @@ import { getDate, getHours } from "date-fns";
 
 import type { Currency, HouseKind } from "./domain";
 import { hi, renderEmail, type EmailBlock, type EmailMessage } from "./email";
+import type { EmailBarTone } from "./email-bars";
 import { monthLabel, monthNameOf } from "./format";
 import { LEGAL } from "./legal";
 import type { Language } from "./locales";
 import { formatMoney, formatSigned } from "./money";
-import { recordRows, spanWeeks, type RecordCounts, type RecordInput } from "./record";
+import { keyMarks, keyWord, recordRows, spanWeeks, type RecordCell, type RecordCounts, type RecordInput, type RecordMark } from "./record";
 import { settleUp, type Transfer } from "./stake";
 import { monthOf, monthWindow, previousMonth } from "./week";
 import { wordsFor, type Words } from "./words-for";
@@ -66,10 +67,11 @@ export interface ReportFacts {
   pocket: ReadonlyMap<string, number> | null;
 }
 
-/** One person's line: who they are and how their month went. */
+/** One person's line: who they are and how their month went, with a mark a week as the Track record draws it. */
 export interface ReportPerson {
   userId: string;
   counts: RecordCounts;
+  cells: RecordCell[];
 }
 
 /** The report, before it's put into anyone's words. */
@@ -91,8 +93,10 @@ export function monthReport(facts: ReportFacts): MonthReport | null {
   const input: RecordInput = { ...facts.record, now: new Date(monthWindow(facts.month, zone).endsAt.getTime() - 1), zone };
   const weeks = spanWeeks(input.weeks, "month", input.now, zone);
   if (weeks.length === 0) return null;
-  const people = recordRows(input, weeks, "month")
-    .map(({ userId, counts }) => ({ userId, counts }))
+  // Each week's bar as it ended, the month's last week too (it may end in the next month), as the app draws it now.
+  const ended = new Date(Math.max(input.now.getTime(), ...weeks.map((w) => Date.parse(w.ends_at))));
+  const people = recordRows({ ...input, now: ended }, weeks, "month")
+    .map(({ userId, counts, cells }) => ({ userId, counts, cells }))
     // A parent holds no Johns: a family's report is its kids'.
     .filter((p) => !(facts.parents.has(p.userId) && heldNothing(p.counts)));
   const done = people.reduce((n, p) => n + p.counts.onTime + p.counts.late + p.counts.covered, 0);
@@ -156,14 +160,46 @@ function nameFor(userId: string, { report, reader, words }: Telling): string {
   return report.facts.names.get(userId) ?? words("common.shell.formerHousemate");
 }
 
-function streakRows(t: Telling): [string, string][] {
+/** Someone's streak as it stands, as their page says it; none for someone who has left. */
+function streakOf(userId: string, { report, words }: Telling): string | undefined {
+  if (!report.facts.streaks.has(userId)) return undefined;
+  const weeks = report.facts.streaks.get(userId) ?? 0;
+  return weeks > 0 ? words("people.person.streak", { weeks }) : words("people.person.noStreak");
+}
+
+/** Each mark's colour, as the app's WeekStrip draws it (week-strip.tsx). */
+const TONE_OF: Record<RecordMark, EmailBarTone> = {
+  clean: "good",
+  late: "hivis",
+  missed: "hazard",
+  covered: "ink",
+  letOff: "grey",
+  skipped: "grey",
+  away: "grey",
+  open: "outline",
+  none: "faint",
+};
+
+/** Who did what, as the Track record's Month draws it: a bar a week each, then the key. */
+function recordBlocks(t: Telling): EmailBlock[] {
   const { report, words } = t;
-  return report.people
-    .filter((p) => report.facts.streaks.has(p.userId))
-    .map((p) => {
-      const weeks = report.facts.streaks.get(p.userId) ?? 0;
-      return [nameFor(p.userId, t), weeks > 0 ? words("people.person.streak", { weeks }) : words("people.person.noStreak")];
-    });
+  return [
+    { type: "text", text: words("email.month.whoHead"), strong: true },
+    {
+      type: "bars",
+      rows: report.people.map((p) => ({
+        title: nameFor(p.userId, t),
+        meta: didLine(p.counts, words),
+        side: streakOf(p.userId, t),
+        bars: p.cells.map((c) => TONE_OF[c.mark]),
+      })),
+    },
+    {
+      type: "key",
+      about: words("week.record.introPast"),
+      items: keyMarks(report.people, "month").map((mark) => ({ tone: TONE_OF[mark], label: keyWord(mark, words) })),
+    },
+  ];
 }
 
 /** "You owe Ivy", "Ben owes you", "Ben owes Ivy". */
@@ -176,9 +212,9 @@ function owesLabel(transfer: Transfer, { report, reader, words }: Telling): stri
   return words("email.month.owes", { from: name(transfer.from, true), to: name(transfer.to, false) });
 }
 
-/** The money: what the month came to for each person, then who still owes whom. */
+/** The money, as a Settle up card: what the month came to for each person, then who still owes whom. */
 function moneyBlocks(t: Telling): EmailBlock[] {
-  const { report, words } = t;
+  const { report, reader, words } = t;
   const { money, house, month } = report.facts;
   if (!money) return [];
   const monthName = nameOfMonth(month, words);
@@ -186,15 +222,13 @@ function moneyBlocks(t: Telling): EmailBlock[] {
     .filter(([, amount]) => amount !== 0)
     .sort(([, a], [, b]) => b - a)
     .map(([id, amount]) => `${nameFor(id, t)} ${formatSigned(amount, house.currency, words)}`);
-  const settle = report.settle.map((transfer) => [owesLabel(transfer, t), formatMoney(transfer.amount, house.currency, words)] as [string, string]);
-  return [
-    { type: "text", text: words("house.stake.moneyLabel"), strong: true },
-    {
-      type: "text",
-      text: cameTo.length > 0 ? words("email.month.cameTo", { month: monthName, people: cameTo.join(", ") }) : words("email.month.clean", { month: monthName }),
-    },
-    settle.length > 0 ? { type: "rows", rows: settle } : { type: "text", text: words("email.month.even") },
-  ];
+  const rows = report.settle.map((transfer) => ({
+    label: owesLabel(transfer, t),
+    value: formatMoney(transfer.amount, house.currency, words),
+    owing: transfer.from === reader.userId,
+  }));
+  const came = cameTo.length > 0 ? words("email.month.cameTo", { month: monthName, people: cameTo.join(", ") }) : words("email.month.clean", { month: monthName });
+  return [{ type: "card", title: words("house.page.settleUp"), text: rows.length > 0 ? came : `${came} ${words("email.month.even")}`, rows }];
 }
 
 /** A family's pocket money: what each kid earned in the month. */
@@ -205,11 +239,8 @@ function pocketBlocks(t: Telling): EmailBlock[] {
   const monthName = nameOfMonth(month, words);
   const rows = [...pocket]
     .filter(([, amount]) => amount > 0)
-    .map(([id, amount]) => [nameFor(id, t), formatMoney(amount, house.currency, words)] as [string, string]);
-  return [
-    { type: "text", text: words("email.month.pocketHead", { month: monthName }), strong: true },
-    rows.length > 0 ? { type: "rows", rows } : { type: "text", text: words("email.month.noPocket") },
-  ];
+    .map(([id, amount]) => ({ label: nameFor(id, t), value: formatMoney(amount, house.currency, words) }));
+  return [{ type: "card", title: words("email.month.pocketHead", { month: monthName }), text: rows.length > 0 ? undefined : words("email.month.noPocket"), rows }];
 }
 
 /** The report as one person's email, in their language. */
@@ -219,7 +250,6 @@ export function monthReportEmail(report: MonthReport, reader: ReportReader): Ema
   const monthName = nameOfMonth(month, words);
   const tally = words("email.month.tally", { done: report.done, onTime: report.onTime });
   const telling: Telling = { report, reader, words };
-  const streaks = streakRows(telling);
   return renderEmail({
     language: reader.language,
     subject: words("email.month.subject", { month: monthName, house: house.name }),
@@ -229,9 +259,7 @@ export function monthReportEmail(report: MonthReport, reader: ReportReader): Ema
     blocks: [
       { type: "text", text: hi(reader.name, words) },
       { type: "text", text: words("email.month.intro", { house: house.name, month: monthLabel(month, words) }) },
-      { type: "text", text: words("email.month.whoHead"), strong: true },
-      { type: "rows", rows: report.people.map((p) => [nameFor(p.userId, telling), didLine(p.counts, words)]) },
-      ...(streaks.length > 0 ? [{ type: "text" as const, text: words("email.month.streaksHead"), strong: true }, { type: "rows" as const, rows: streaks }] : []),
+      ...recordBlocks(telling),
       ...moneyBlocks(telling),
       ...pocketBlocks(telling),
       { type: "button", label: words("email.month.open", { month: monthName }), url: monthReportUrl(month) },
