@@ -58,9 +58,12 @@ function gaps(elements: MessageFormatElement[], out = new Map<string, MessageFor
 }
 
 /** The ways a line can be read, in English or French: every select's options and a few counts, with names in the other gaps. */
+/** Every French line by id, put together once: merging the files again for every line, in every language, made the test too slow to finish in time. */
+const FRENCH = Object.assign({}, ...Object.values(FR_FILES)) as Record<string, string>;
+
 function readings(id: WordId): WordValues[] {
   let all: WordValues[] = [{}];
-  const french: string | undefined = (Object.assign({}, ...Object.values(FR_FILES)) as Record<string, string>)[id];
+  const french: string | undefined = FRENCH[id];
   for (const [name, e] of gaps(parse(EN[id]), french ? gaps(parse(french)) : undefined)) {
     if (name === "kind") continue;
     const values: (string | number)[] =
