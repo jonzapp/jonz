@@ -90,8 +90,9 @@ test("the buyer splits the House Pass with the house, and everyone owes them the
   await toggle.click();
   await expect(toggle).toHaveAttribute("aria-checked", "true");
   await expect(avaPage.getByTestId("pass-split-row")).toContainText(words("house.pass.split.on", { each }));
-  const { data: house } = await admin().from("houses").select("splits_pass").eq("id", houseId).single();
-  expect(house!.splits_pass).toBe(true);
+  // The switch shows the new state while it saves, so wait for the save.
+  const saved = async () => (await admin().from("houses").select("splits_pass").eq("id", houseId).single()).data?.splits_pass;
+  await expect.poll(saved).toBe(true);
 
   // Ben has no switch; he's told what he owes Ava.
   const benPage = await benContext.newPage();
