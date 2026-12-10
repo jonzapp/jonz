@@ -17,7 +17,8 @@ Jonz.
   ever sent. A house's report waits until that month can't change any more:
   every John in a week that started in it settled (the Track record's month,
   so a last week that starts on the 30th runs on into the next month), every
-  John due in it settled, and, if any of them cost money, the month split
+  John due in it settled, and, if any of them cost money or the house split
+  the House Pass's cost in it (Split the Pass), the month split
   (`month_closes`). So a month with a tick still being checked, or a last
   week still going, goes a few days later, never wrong.
 - Who: everyone living in the house who signs in and hasn't turned it off
@@ -56,7 +57,8 @@ Jonz.
   not yet settled waits and is then not sent.
 - No `RESEND_API_KEY` (local, CI): the email is logged as skipped, and the
   month still counts as sent.
-- A housemate house without a Stake has no money section.
+- A housemate house without a Stake has no money section, unless it splits
+  the House Pass's cost: then the money is that split.
 
 ## Platforms
 

@@ -146,6 +146,34 @@ describe("the monthly house report", () => {
     expect(await reportRows(quiet)).toEqual([]);
   });
 
+  it("tells a house that splits the House Pass, with no Stake, who owes its buyer once March is split", async () => {
+    const { house, ava, ben, cal, johns } = await march();
+    expectOk(await db.from("houses").update({ stake_minor: 0, late_forfeit_minor: 0, missed_forfeit_minor: 0, splits_pass: true }).eq("id", house.id));
+    await rulesFrom(house.id, "2020-01-01T00:00:00Z", { stake: 0, late: 0, missed: 0, passEndsAt: "2099-01-01T00:00:00Z", splitsPass: true });
+    await play([johns.Bins, johns.Hob, johns.Mop], [[ben, "done"], [cal, "done"], [ava, "done"]]);
+    // Ava's monthly Pass for March, £3.99: £1.33 each.
+    expectOk(
+      await db.from("pass_payments").insert({
+        house_id: house.id,
+        paid_by: ava.userId,
+        amount_minor: 399,
+        currency: "GBP",
+        paid_at: "2025-03-05T09:00:00Z",
+        starts_at: "2025-03-05T09:00:00Z",
+        ends_at: "2025-04-05T09:00:00Z",
+        stripe_invoice_id: `in_report_${house.id}`,
+      }),
+    );
+    expect((await clock(MORNING)).sentTo(house)).toEqual([]);
+
+    await split(house.id, MONTH);
+    const toBen = (await clock(MORNING)).sentTo(house).find((s) => s.to === ben.email)!.message.text;
+    expect(toBen).toContain("What March came to:");
+    expect(toBen).toContain("Ava +£2.66");
+    expect(toBen).toContain("You owe Ava");
+    expect(toBen).toContain("£1.33");
+  });
+
   it("goes to a family's parents, with the pocket money each kid earned", async () => {
     const house = await makeHouse(["Sam", "Leo"], "family");
     const [sam, leo] = house.everyone;

@@ -61,7 +61,7 @@ export interface HouseSnapshot {
     nextKind?: { kind: HouseKind; on: string } | null;
     /** The House Pass: who has the extras, and until when. */
     pass: HousePass;
-    /** Whether its cost is split in the month's money (houses.splits_pass): on unless its buyer turned it off. */
+    /** Whether its cost is split in the month's money (houses.splits_pass): off until its buyer turns it on. */
     splitsPass: boolean;
   };
   rules: HouseRules;
