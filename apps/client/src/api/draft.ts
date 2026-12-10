@@ -1,15 +1,20 @@
 import {
   AskUsage,
   ChatResponse,
+  DEFAULT_RULES,
   draftChanges,
   groupChanges,
   draftPlan,
   offlineTurn,
+  splitDraft,
   type ChatMessage,
+  type Currency,
   type DraftKind,
   type GroupDef,
   type HouseDraft,
   type HouseRules,
+  type IsoDow,
+  type SplitChore,
   type Words,
 } from '@app/core';
 
@@ -19,7 +24,7 @@ import { callV1 } from './v1';
 
 // Ask Jonz and Describe your house: one turn of the chat with apps/api
 // (Claude, or a starter list when Claude isn't there), then apply the changes
-// an admin kept.
+// an admin kept; and the chore split's chores, kept as a new house's list.
 // Keeping goes through the John list's own grants and save_group, exactly as
 // adding Johns and groups by hand does; the draft itself is never stored.
 
@@ -53,6 +58,21 @@ export async function sendChat(
 export async function keepDraft(house: { houseId: string; rules: HouseRules; groups: readonly GroupDef[]; now: Date }, draft: HouseDraft, keep: readonly number[]): Promise<number> {
   const { groups, ...rest } = house;
   return applyDraft({ ...rest, list: { johns: [], groups: [...groups] } }, { base: null, draft, keys: keep.map((i) => `add:${i}`) });
+}
+
+/**
+ * The chore split's chores as a new house's first Johns ("Start this house"):
+ * every one kept, in its starting kind, each counted from the house's first
+ * week as a John added by hand is. Returns how many were added.
+ */
+export async function keepSplit(
+  house: { houseId: string; timezone: string; currency: Currency; weekStarts: IsoDow; now: Date },
+  chores: readonly SplitChore[],
+  words: Words,
+): Promise<number> {
+  const { houseId, timezone, currency, weekStarts, now } = house;
+  const draft = splitDraft(chores, words);
+  return keepDraft({ houseId, rules: { ...DEFAULT_RULES, timezone, currency, weekStarts }, groups: [], now }, draft, draft.johns.map((_, i) => i));
 }
 
 /**
