@@ -31,7 +31,7 @@ export default function ChoreSplit() {
         <SplitPeople list={list} onChange={(people) => setList((was) => ({ ...was, people }))} />
         <SplitChores chores={list.chores} onChange={(chores) => setList((was) => ({ ...was, chores }))} />
         <SplitResult list={list} />
-        <SplitStart chores={list.chores} />
+        <SplitStart chores={list.chores} from="split" />
       </View>
       <DoorSmallPrint />
     </Door>

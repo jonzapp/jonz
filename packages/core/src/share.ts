@@ -112,10 +112,14 @@ const PAGES: [RegExp, string][] = [
   [/^\/help$/, words('common.title.help')],
   [/^\/welcome$/, words('common.title.welcome')],
   [/^\/tools\/chore-split$/, words('door.split.title')],
+  [/^\/tools\/house-rules$/, words('door.rules.title')],
 ];
 
 /** A page whose card says what it does in its own line, rather than the brand's: one open to anyone. */
-const LINES: [RegExp, string][] = [[/^\/tools\/chore-split$/, words('door.split.about')]];
+const LINES: [RegExp, string][] = [
+  [/^\/tools\/chore-split$/, words('door.split.about')],
+  [/^\/tools\/house-rules$/, words('door.rules.about')],
+];
 
 /** The join code in a join link's path, as typed (the API checks it), or null. */
 export function joinCodeIn(path: string): string | null {

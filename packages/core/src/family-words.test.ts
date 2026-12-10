@@ -44,6 +44,8 @@ const HOUSEMATES_ONLY: Partial<Record<WordId, string>> = {
   "house.kindSwitch.wall.housemates": "Rules' switch between the two kinds names both on purpose",
   "door.guide.page.family.not": "the guide's family page as a housemates house reads it",
   "house.pass.free": "a family reads house.familyPass.free through passWords",
+  "door.rules.intro": "the house rules maker is a public page for people about to share a place, named as they search for it",
+  "door.rules.about": "the house rules maker is a public page for people about to share a place, named as they search for it",
 };
 
 /** Every gap a line has, by name, and what kind of gap it is. */

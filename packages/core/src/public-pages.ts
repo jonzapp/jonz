@@ -5,6 +5,7 @@ import { signInPath, SIGN_IN } from "./auth-paths";
 import { splitMarkdown } from "./chore-split-page";
 import { DOOR } from "./front-door";
 import { frontDoorWords } from "./family";
+import { houseRulesMarkdown } from "./house-rules-maker";
 import { guideMarkdown, guideSections, guideTopic, howItWorks, type HowFacts, type HowTopic } from "./how-it-works";
 import { LEGAL } from "./legal";
 import { listPages, newHouseFacts, READING_PAGES, readingMarkdown } from "./pages";
@@ -131,6 +132,19 @@ function choreSplit(words: Words): PublicPage {
   };
 }
 
+/** Where the free house rules maker lives (app/tools/house-rules.tsx). */
+export const HOUSE_RULES_PATH = "/tools/house-rules";
+
+/** The free house rules maker, as the screen opens: its example house's rules. */
+function houseRules(words: Words): PublicPage {
+  return {
+    path: HOUSE_RULES_PATH,
+    title: pageTitle(words("door.rules.title")),
+    description: words("door.rules.about"),
+    markdown: houseRulesMarkdown(words),
+  };
+}
+
 /** Every public page, the front door first. */
 export function publicPages(words: Words): PublicPage[] {
   const topics = openGuideSections(words).flatMap((s) => s.topics);
@@ -138,6 +152,7 @@ export function publicPages(words: Words): PublicPage[] {
     frontDoor(words),
     ...readingPages(words),
     choreSplit(words),
+    houseRules(words),
     guideList(words),
     ...topics.map((topic) => guidePage(topic, words)),
   ];
@@ -172,12 +187,13 @@ export const TEMPLATE_MARKS = {
 // Words only: any HTML typed into a page's Markdown shows as the characters typed.
 const markdown = new Marked({ gfm: true, renderer: { html: ({ text }) => escapeHtml(text) } });
 
-/** Each page's way on to the others, at its foot: the front door, the guide, the chore split, Help and the two policies. */
+/** Each page's way on to the others, at its foot: the front door, the guide, the two free tools, Help and the two policies. */
 function footLinks(words: Words): string {
   const links: [string, string][] = [
     [pageTitle(), "/"],
     [words("door.guide.helpLabel"), OPEN_GUIDE_PATH],
     [words("door.split.title"), CHORE_SPLIT_PATH],
+    [words("door.rules.title"), HOUSE_RULES_PATH],
     [words("common.title.help"), LEGAL.helpPath],
     [words("door.signIn.privacy"), LEGAL.privacyPath],
     [words("door.signIn.termsLink"), LEGAL.termsPath],
