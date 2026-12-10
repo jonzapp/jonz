@@ -93,7 +93,6 @@
   "email.month.covered": "A remplacé quelqu’un sur {n, plural, one {# John} other {# Johns}}.",
   "email.month.helped": "A aidé sur {n, plural, one {# John} other {# Johns}}.",
   "email.month.none": "Aucun John.",
-  "email.month.streaksHead": "Séries",
   "email.month.cameTo": "Le bilan de {month} : {people}.",
   "email.month.clean": "Rien en retard ni oublié en {month}.",
   "email.month.even": "Personne ne doit rien à personne.",

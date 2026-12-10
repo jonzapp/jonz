@@ -1,4 +1,4 @@
-import { RECORD_SPANS, recordBreakdown, signedPoints, type BreakdownLine, type RecordInput, type RecordMark, type RecordRow, type RecordSpan, type Words } from '@app/core';
+import { RECORD_SPANS, recordBreakdown, signedPoints, type BreakdownLine, type RecordInput, type RecordSpan, type Words } from '@app/core';
 import { router } from 'expo-router';
 
 import { Row } from '@/components/row';
@@ -92,16 +92,9 @@ export function RecordSpanPicker({ span }: { span: RecordSpan }) {
   );
 }
 
-/** The key's marks, in the order they read. */
-const KEY: readonly RecordMark[] = ['clean', 'late', 'missed', 'covered', 'letOff', 'skipped', 'away', 'open'];
-
 /** The key's sentence for a span: on Month, whether this week is in it, outlined. */
 export function keyAbout(span: RecordSpan, past: boolean): 'week.record.introWeek' | 'week.record.introPast' | 'week.record.intro' {
   if (span === 'week') return 'week.record.introWeek';
   return past ? 'week.record.introPast' : 'week.record.intro';
 }
 
-/** The marks a grid's rows show, for its key: "Not done yet" only on Week, whose sentence doesn't say it. */
-export function keyMarks(rows: readonly RecordRow[], span: RecordSpan): RecordMark[] {
-  return KEY.filter((mark) => (span === 'week' || mark !== 'open') && rows.some((r) => r.cells.some((c) => c.mark === mark)));
-}

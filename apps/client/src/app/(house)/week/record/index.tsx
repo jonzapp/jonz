@@ -1,4 +1,4 @@
-import { periodChoices, readSpan, recordMonth, trackRecord, type RecordInput, type RecordSpan } from '@app/core';
+import { keyMarks, periodChoices, readSpan, recordMonth, trackRecord, type RecordInput, type RecordSpan } from '@app/core';
 import { router, useLocalSearchParams } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
@@ -9,7 +9,7 @@ import { Section } from '@/components/section';
 import { TitleBar } from '@/components/title-bar';
 import { TourSpot } from '@/components/tour/tour-spot';
 import { MonthMoneySection, useMonthMoney } from '@/components/week/month-money';
-import { keyAbout, keyMarks, personRecord, PersonSections, RecordSpanPicker } from '@/components/week/person-record';
+import { keyAbout, personRecord, PersonSections, RecordSpanPicker } from '@/components/week/person-record';
 import { RecordJohns } from '@/components/week/record-johns';
 import { recordInput, RecordPeriodSelect, recordThen } from '@/components/week/record-period';
 import { changedOther, RecordGrid, RecordKey } from '@/components/week/track-record';

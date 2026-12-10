@@ -173,6 +173,19 @@ export interface RecordRow {
   onTimePct: number | null;
 }
 
+/** The key's marks, in the order they read. */
+const KEY: readonly RecordMark[] = ["clean", "late", "missed", "covered", "letOff", "skipped", "away", "open"];
+
+/** The marks a grid's rows show, for its key: "Not done yet" only on Week, whose sentence doesn't say it. */
+export function keyMarks(rows: readonly Pick<RecordRow, "cells">[], span: RecordSpan): RecordMark[] {
+  return KEY.filter((mark) => (span === "week" || mark !== "open") && rows.some((r) => r.cells.some((c) => c.mark === mark)));
+}
+
+/** A colour's word in the key: "Late", rather than "Something late", as the sentence above says a bar is its worst. */
+export function keyWord(mark: RecordMark, words: Words): string {
+  return mark === "open" || mark === "none" ? words(`week.record.marks.${mark}` as const) : words(`week.record.parts.${mark}` as const);
+}
+
 export interface TrackRecord {
   span: RecordSpan;
   /** "19–25 Oct", "October 2026". */

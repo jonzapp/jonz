@@ -93,7 +93,6 @@
   "email.month.covered": "Covered {n, plural, one {# John} other {# Johns}} for someone else.",
   "email.month.helped": "Helped with {n, plural, one {# John} other {# Johns}}.",
   "email.month.none": "No Johns.",
-  "email.month.streaksHead": "Streaks",
   "email.month.cameTo": "What {month} came to: {people}.",
   "email.month.clean": "Nothing late or missed in {month}.",
   "email.month.even": "Nobody owes anyone anything.",
