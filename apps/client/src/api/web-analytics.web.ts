@@ -9,14 +9,24 @@ import { inject } from '@vercel/analytics';
 /** Where views are counted: the site and staging, never a laptop's own build. */
 const COUNTED_HOSTS = ['jonz.app', 'staging.jonz.app'];
 
-/** Start counting page views, once, from the root layout. */
+/**
+ * Start counting page views, once, from the root layout. The counter's own
+ * addresses come from Vercel at build time (scripts/build-web.mjs), so ad
+ * blockers that know only /_vercel/insights don't stop it; a build without
+ * them uses that.
+ */
 export function startWebAnalytics(): void {
   if (__DEV__ || !COUNTED_HOSTS.includes(window.location.hostname)) return;
-  inject({
-    mode: 'production',
-    beforeSend: (view) => {
-      const url = analyticsUrl(view.url);
-      return url ? { ...view, url } : null;
+  const basePath = process.env.EXPO_PUBLIC_VERCEL_OBSERVABILITY_BASEPATH;
+  inject(
+    {
+      mode: 'production',
+      ...(basePath ? { basePath } : {}),
+      beforeSend: (view) => {
+        const url = analyticsUrl(view.url);
+        return url ? { ...view, url } : null;
+      },
     },
-  });
+    process.env.EXPO_PUBLIC_VERCEL_OBSERVABILITY_CLIENT_CONFIG,
+  );
 }

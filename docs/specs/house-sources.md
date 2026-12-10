@@ -43,7 +43,12 @@ cookies.
   only `ref` and `utm_*`, has codes and ids taken out (`analyticsUrl`), and
   the owner's `/admin` pages aren't counted. It must be switched on in the
   `jonz-web` project's Analytics tab (DEPLOYMENT.md); until it is, the
-  script's address answers 404 and nothing is counted.
+  script's address answers 404 and nothing is counted. When on, Vercel gives
+  each build the counter's own addresses for this site (a path ad blockers
+  don't know) as `*_VERCEL_OBSERVABILITY_*` variables;
+  `apps/client/scripts/build-web.mjs` passes them to Expo as
+  `EXPO_PUBLIC_VERCEL_OBSERVABILITY_*` and says in the build log which it
+  found. A build without them uses `/_vercel/insights`, which blockers stop.
 
 ## Edge cases
 
