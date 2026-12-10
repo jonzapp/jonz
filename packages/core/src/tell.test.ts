@@ -70,4 +70,9 @@ describe("ruleChanges", () => {
     expect(ruleChanges({ changes: { late_forfeit_minor: [100, 200] } }, "GBP", words)).toBe("the late forfeit from £1 to £2");
     expect(ruleChanges({}, "GBP", words)).toBe("the house rules");
   });
+
+  it("says the House Pass's buyer turned splitting it on or off", () => {
+    expect(ruleChanges({ changes: { splits_pass: [false, true] } }, "GBP", words)).toBe("the House Pass, so everyone here pays a part");
+    expect(ruleChanges({ changes: { splits_pass: [true, false] } }, "GBP", words)).toBe("the House Pass, so it isn’t split any more");
+  });
 });

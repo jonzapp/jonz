@@ -128,3 +128,9 @@ POST /v1/houses/{houseId}/resets added the new 'crew' enum value to the 'preview
 # 2026-12-08, standing rule (Glyn, 2026-11-11): Ask Jonz's house moves can add the times an on-call John was done that nobody marked.
 POST /v1/houses/{houseId}/ask added the new `add_on_call_times` enum value to the `moves/items/oneOf[subschema #3]/operation` response property for the response status `201`
 POST /v1/houses/{houseId}/ask added the new 'add_on_call_times' enum value to the 'moves/items/oneOf[subschema #3]/operation' response property for the response status '201'
+# 2026-12-10, standing rule (Glyn, 2026-11-11): Ask Jonz's house moves can turn Split the Pass on or off (the House Pass's buyer only).
+POST /v1/houses/{houseId}/ask added the new `set_pass_split` enum value to the `moves/items/oneOf[subschema #3]/operation` response property for the response status `201`
+POST /v1/houses/{houseId}/ask added the new 'set_pass_split' enum value to the 'moves/items/oneOf[subschema #3]/operation' response property for the response status '201'
+# 2026-12-10, Glyn ("Sure that works", to "Yes, add both"): the ledger's lines may be a new kind, as `pass` (a month's split of the House Pass's cost) is; a caller shows a kind it doesn’t know by its money.
+GET /v1/houses/{houseId}/ledger added the new `pass` enum value to the `lines/items/kind` response property for the response status `200`
+GET /v1/houses/{houseId}/ledger added the new 'pass' enum value to the 'lines/items/kind' response property for the response status '200'

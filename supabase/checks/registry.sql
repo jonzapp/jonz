@@ -153,6 +153,7 @@ insert into callable values
   ('set_my_language'),
   ('set_my_name'),
   ('set_my_photo'),
+  ('set_pass_split'),
   ('shares_house'),
   ('start_house_from'),
   ('time_zones'),

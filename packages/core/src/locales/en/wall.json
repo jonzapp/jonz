@@ -131,6 +131,7 @@
   "wall.tell.rule.checkHours": "the time to check a tick from {from, plural, one {# hour} other {# hours}} to {to, plural, one {# hour} other {# hours}}",
   "wall.tell.rule.lateHours": "the time to do a John late from {from, plural, one {# hour} other {# hours}} to {to, plural, one {# hour} other {# hours}}",
   "wall.tell.rule.coverWait": "the wait before covering from {from, plural, one {# hour} other {# hours}} to {to, plural, one {# hour} other {# hours}}",
+  "wall.tell.rule.splitPass": "{to, select, true {the House Pass, so everyone here pays a part} other {the House Pass, so it isn’t split any more}}",
   "wall.tell.rule.none": "the house rules",
   "wall.feed.okayed": "{who} OK’d {whose} {john}",
   "wall.feed.okUnanswered": "No answer in {days, plural, one {# day} other {# days}}, so it counts as OK",

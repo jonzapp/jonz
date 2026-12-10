@@ -105,7 +105,7 @@ function HouseSections({
   ) : (
     // Locked, the tour still lights where Standings would be.
     <TourSpot id="house.table">
-      <PassLocked label={words('house.page.table')} feature={words('house.pass.table')} testID="table-locked" />
+      <PassLocked label={words('house.page.table')} feature={words('house.pass.table')} view={view} testID="table-locked" />
     </TourSpot>
   );
   return (

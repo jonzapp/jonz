@@ -262,7 +262,7 @@ describe('from the chore split', () => {
   const keep = keepSplit as jest.Mock;
 
   beforeEach(() => {
-    carrySplit(chores, NOW);
+    carrySplit(chores, NOW, 'split');
     create.mockResolvedValue('h1');
   });
 
@@ -300,5 +300,11 @@ describe('from the chore split', () => {
     mockFrom = 'h0';
     await render(<NewHouse />);
     expect(screen.queryByTestId('house-from-split')).not.toBeOnTheScreen();
+  });
+
+  it('says they come from the house rules when the house rules maker sent them', async () => {
+    carrySplit(chores, NOW, 'rules');
+    await render(<NewHouse />);
+    expect(screen.getByText(words('door.newHouse.fromRules', { n: chores.length }))).toBeOnTheScreen();
   });
 });

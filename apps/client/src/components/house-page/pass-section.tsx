@@ -1,4 +1,4 @@
-import { freeGroups, passWords, type PassGroup } from '@app/core';
+import { freeGroups, passUnlockLine, passWords, type PassGroup } from '@app/core';
 import { CheckIcon, LockIcon, MinusIcon } from 'lucide-react-native';
 import { StyleSheet, Text, View } from 'react-native';
 
@@ -64,9 +64,13 @@ export function PassSection({ view }: { view: HouseView }) {
   );
 }
 
-/** Where an extra was, for a house without the Pass: one row to the Pass page. */
-export function PassLocked({ label, feature, testID }: { label: string; feature: string; testID?: string }) {
+/**
+ * Where an extra was, for a house without the Pass: one row to the Pass
+ * page, saying what it comes to each where the house would split it.
+ */
+export function PassLocked({ label, feature, view, testID }: { label: string; feature: string; view: HouseView; testID?: string }) {
   const words = useWords();
+  const { house, rules, members } = view.snapshot;
   return (
     <Section label={label} testID={testID}>
       <Row
@@ -74,7 +78,8 @@ export function PassLocked({ label, feature, testID }: { label: string; feature:
         title={words('house.pass.locked', { feature })}
         // A sentence, so two lines: on a phone the House Pass, its point, would be cut off one.
         titleLines={2}
-        meta={words('house.pass.unlock')}
+        meta={passUnlockLine({ currency: rules.currency, kind: house.kind, people: members.length }, words)}
+        metaLines={2}
         href="/house/pass"
         chevron
       />

@@ -41,6 +41,7 @@ async function missedLastMonth(houseId: string, who: string): Promise<string> {
     missed_forfeit_minor: 400,
     pass_plan: "founding" as const,
     pass_ends_at: null,
+    splits_pass: false,
   };
   expect((await db.from("house_rule_changes").insert(rules)).error).toBeNull();
   const { data: past, error } = await db

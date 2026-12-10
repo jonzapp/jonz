@@ -1,3 +1,4 @@
+import { hasPass } from '@app/core';
 import { ExternalLinkIcon, FileTextIcon } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { Linking, StyleSheet, View } from 'react-native';
@@ -10,6 +11,7 @@ import { GroupItem } from '@/components/group';
 import { PassLocked } from '@/components/house-page/pass-section';
 import { Section } from '@/components/section';
 import { Body, Meta } from '@/components/text';
+import type { HouseView } from '@/hooks/use-house';
 import { useWords } from '@/hooks/use-words';
 import { SPACE } from '@/theme';
 
@@ -25,9 +27,11 @@ export const RECORD_OFFER_MS = 55 * 60_000;
  * every photo taken as proof. A House Pass extra, so without the Pass it's the
  * Pass's own locked row.
  */
-export function MoveOutSection({ houseId, unlocked }: { houseId: string; unlocked: boolean }) {
+export function MoveOutSection({ houseId, view }: { houseId: string; view: HouseView }) {
   const words = useWords();
-  if (!unlocked) return <PassLocked label={words('house.moveOut.title')} feature={words('house.moveOut.feature')} testID="move-out-locked" />;
+  if (!hasPass(view.snapshot.house.pass, view.now)) {
+    return <PassLocked label={words('house.moveOut.title')} feature={words('house.moveOut.feature')} view={view} testID="move-out-locked" />;
+  }
   return <MoveOutMaker houseId={houseId} />;
 }
 

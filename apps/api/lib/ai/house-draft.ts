@@ -216,7 +216,7 @@ function listTools(t: JonzTools): ToolSet {
     }),
     ledger: tool({
       description:
-        "Where one person's points and money come from in a month: their lines of the house's ledger (each week's share, each John's work and fee, a month's split, payments), oldest first, and their totals. The numbers balances and stake give are sums of these.",
+        "Where one person's points and money come from in a month: their lines of the house's ledger (each week's share, each John's work and fee, a month's split, their part of the House Pass if its buyer splits it, payments), oldest first, and their totals. The numbers balances and stake give are sums of these.",
       inputSchema: z.object({
         who: z.string().nullable().describe("Whose, by first name or “me”; null for the person asking."),
         month: z.string().regex(/^\d{4}-\d{2}$/).nullable().describe("The month, yyyy-MM; null for this month."),

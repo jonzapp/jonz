@@ -88,6 +88,10 @@ when the executor's check is taken away.
     Jonz's Resets card can gain a value, as `crew` (an admin changing who
     did a John) did. A caller shows a kind it doesn't know as a reset
     (Glyn, 2026-12-07).
+  - A ledger line may be a new kind: `kind` in `house_ledger`'s lines can
+    gain a value, as `pass` (a month's split of the House Pass's cost, Split
+    the Pass) did. A caller shows a kind it doesn't know by its money
+    (Glyn, 2026-12-10).
 - **The OpenAPI document.** It is OpenAPI 3.1, built from the operations
   themselves and served at `/v1/openapi.json`.
 - **Retiring an operation.** It gets `Deprecation` (RFC 9745) and `Sunset`

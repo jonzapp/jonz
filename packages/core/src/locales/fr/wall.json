@@ -131,6 +131,7 @@
   "wall.tell.rule.checkHours": "le temps pour vérifier une coche de {from, plural, one {# heure} other {# heures}} à {to, plural, one {# heure} other {# heures}}",
   "wall.tell.rule.lateHours": "le temps pour faire un John en retard de {from, plural, one {# heure} other {# heures}} à {to, plural, one {# heure} other {# heures}}",
   "wall.tell.rule.coverWait": "l’attente avant de remplacer de {from, plural, one {# heure} other {# heures}} à {to, plural, one {# heure} other {# heures}}",
+  "wall.tell.rule.splitPass": "{to, select, true {le House Pass, pour que chacun ici en paie une part} other {le House Pass, pour qu’il ne soit plus réparti}}",
   "wall.tell.rule.none": "les règles de la maison",
   "wall.feed.okayed": "{you, select, true {Tu as validé {john} {whose}} other {{who} a validé {john} {whose}}}",
   "wall.feed.okUnanswered": "Sans réponse en {days, plural, one {# jour} other {# jours}}, il est donc validé",

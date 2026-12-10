@@ -1,4 +1,4 @@
-import { dateRange, hasPass, localDate, type IsoDow } from '@app/core';
+import { dateRange, localDate, type IsoDow } from '@app/core';
 import { CalendarXIcon } from 'lucide-react-native';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -16,7 +16,7 @@ import { Pair, useSideBySide } from '@/components/page-columns';
 import { Section } from '@/components/section';
 import { Body, Meta } from '@/components/text';
 import { TextButton } from '@/components/text-button';
-import { useHouse } from '@/hooks/use-house';
+import { useHouse, type HouseView } from '@/hooks/use-house';
 import { useMembership } from '@/hooks/use-membership';
 import { useMove } from '@/hooks/use-move';
 import { usePull } from '@/hooks/use-refresh';
@@ -47,7 +47,6 @@ function MovingFor({ houseId, userId }: { houseId: string; userId: string }) {
   const saved = me?.movingOutOn ?? null;
   const weekStarts = view?.snapshot.rules.weekStarts;
   const clock = view ? { zone: view.snapshot.rules.timezone, now: view.now } : null;
-  const unlocked = view ? hasPass(view.snapshot.house.pass, view.now) : false;
   return (
     <HousePage
       title={words('common.title.moving')}
@@ -62,7 +61,7 @@ function MovingFor({ houseId, userId }: { houseId: string; userId: string }) {
       onRefresh={pull}
     >
       {/* Whole values only: the React Compiler can hoist a field read out of this callback, before it's ready. */}
-      {() => <MovingForm houseId={houseId} saved={saved} today={today!} weekStarts={weekStarts!} clock={clock!} unlocked={unlocked} />}
+      {() => <MovingForm houseId={houseId} saved={saved} today={today!} weekStarts={weekStarts!} clock={clock!} view={view!} />}
     </HousePage>
   );
 }
@@ -73,7 +72,7 @@ function MovingForm({
   today,
   weekStarts,
   clock,
-  unlocked,
+  view,
 }: {
   houseId: string;
   saved: string | null;
@@ -81,8 +80,8 @@ function MovingForm({
   weekStarts: IsoDow;
   /** The house's zone and the time now: the day is on the house's calendar. */
   clock: HouseClock;
-  /** Whether the house has the Pass: the move-out record is one of its extras. */
-  unlocked: boolean;
+  /** The house as read: the move-out record is a Pass extra, and its locked row says what the Pass comes to. */
+  view: HouseView;
 }) {
   const words = useWords();
   const move = useMove(houseId);
@@ -122,7 +121,7 @@ function MovingForm({
               </GroupItem>
             </Section>
           ) : null}
-          {saved ? <MoveOutSection houseId={houseId} unlocked={unlocked} /> : null}
+          {saved ? <MoveOutSection houseId={houseId} view={view} /> : null}
           <Section label={saved ? words('house.moving.change') : words('house.moving.pick')}>
             <GroupItem>
               <Calendar today={today} weekStarts={weekStarts} value={{ from: picked, to: picked }} onChange={(next) => setPicked(next.from)} single />
