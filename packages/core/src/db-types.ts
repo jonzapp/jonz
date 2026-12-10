@@ -993,6 +993,7 @@ export type Database = {
           pass_ends_at: string | null
           pass_plan: string
           pocket_cap_minor: number
+          splits_pass: boolean
           stake_minor: number
           starts_at: string
           timezone: string
@@ -1007,6 +1008,7 @@ export type Database = {
           pass_ends_at?: string | null
           pass_plan: string
           pocket_cap_minor: number
+          splits_pass: boolean
           stake_minor: number
           starts_at: string
           timezone: string
@@ -1021,6 +1023,7 @@ export type Database = {
           pass_ends_at?: string | null
           pass_plan?: string
           pocket_cap_minor?: number
+          splits_pass?: boolean
           stake_minor?: number
           starts_at?: string
           timezone?: string
@@ -1105,6 +1108,7 @@ export type Database = {
           pass_plan: string
           pocket_cap_minor: number
           settle_in: string
+          splits_pass: boolean
           stake_minor: number
           ticked_at: string | null
           timezone: string
@@ -1135,6 +1139,7 @@ export type Database = {
           pass_plan?: string
           pocket_cap_minor?: number
           settle_in?: string
+          splits_pass?: boolean
           stake_minor?: number
           ticked_at?: string | null
           timezone?: string
@@ -1165,6 +1170,7 @@ export type Database = {
           pass_plan?: string
           pocket_cap_minor?: number
           settle_in?: string
+          splits_pass?: boolean
           stake_minor?: number
           ticked_at?: string | null
           timezone?: string
@@ -2053,6 +2059,60 @@ export type Database = {
           },
         ]
       }
+      pass_payments: {
+        Row: {
+          amount_minor: number
+          created_at: string
+          currency: string
+          ends_at: string
+          house_id: string
+          id: string
+          paid_at: string
+          paid_by: string | null
+          starts_at: string
+          stripe_invoice_id: string
+        }
+        Insert: {
+          amount_minor: number
+          created_at?: string
+          currency: string
+          ends_at: string
+          house_id: string
+          id?: string
+          paid_at: string
+          paid_by?: string | null
+          starts_at: string
+          stripe_invoice_id: string
+        }
+        Update: {
+          amount_minor?: number
+          created_at?: string
+          currency?: string
+          ends_at?: string
+          house_id?: string
+          id?: string
+          paid_at?: string
+          paid_by?: string | null
+          starts_at?: string
+          stripe_invoice_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pass_payments_house_id_fkey"
+            columns: ["house_id"]
+            isOneToOne: false
+            referencedRelation: "houses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pass_payments_paid_by_fkey"
+            columns: ["paid_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       past_members: {
         Row: {
           created_at: string
@@ -2926,6 +2986,17 @@ export type Database = {
           user_id: string
         }[]
       }
+      house_ledger_pass: {
+        Args: { p_house: string }
+        Returns: {
+          amount_minor: number
+          closed_at: string
+          cost_minor: number
+          month: string
+          paid_by: string
+          user_id: string
+        }[]
+      }
       house_ledger_people: {
         Args: { p_before: string; p_house: string }
         Returns: {
@@ -2975,6 +3046,22 @@ export type Database = {
           standing: number | null
           start_balance: number | null
           user_id: string
+        }[]
+      }
+      house_month_ends_at: {
+        Args: { p_house: string; p_month: string }
+        Returns: string
+      }
+      house_month_sharers: {
+        Args: { p_closed_at: string; p_house: string; p_month: string }
+        Returns: string[]
+      }
+      house_pass_costs: {
+        Args: { p_house: string }
+        Returns: {
+          cost_minor: number
+          month: string
+          paid_by: string
         }[]
       }
       house_rule_at: {
@@ -3688,6 +3775,10 @@ export type Database = {
           p_wall: boolean
         }
         Returns: Json
+      }
+      set_pass_split: {
+        Args: { p_house: string; p_splits: boolean }
+        Returns: undefined
       }
       take_message_outbox: {
         Args: { p_limit?: number; p_message?: string }

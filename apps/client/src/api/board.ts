@@ -61,6 +61,8 @@ export interface HouseSnapshot {
     nextKind?: { kind: HouseKind; on: string } | null;
     /** The House Pass: who has the extras, and until when. */
     pass: HousePass;
+    /** Whether its cost is split in the month's money (houses.splits_pass): on unless its buyer turned it off. */
+    splitsPass: boolean;
   };
   rules: HouseRules;
   members: Housemate[];
@@ -99,6 +101,7 @@ export async function loadHouse(houseId: string, _now: Date): Promise<HouseSnaps
       pocketCapMinor: today.house.pocketCapMinor ?? 0,
       nextKind: today.house.nextKind && today.house.nextKindOn ? { kind: houseKind(today.house.nextKind), on: today.house.nextKindOn } : null,
       pass: passOf(house),
+      splitsPass: today.house.splitsPass,
     },
     rules: rulesOf(house),
     members: today.members.map((m) => ({

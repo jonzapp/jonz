@@ -70,6 +70,7 @@ const CODES = [
   "moving_in_past",
   "moving_too_far",
   "no_pass_to_leave",
+  "not_buyer",
   "not_yours",
   "cannot_undo",
   "disputed",

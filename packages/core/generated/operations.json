@@ -4305,6 +4305,9 @@
                     "type": "null"
                   }
                 ]
+              },
+              "splitsPass": {
+                "type": "boolean"
               }
             },
             "required": [
@@ -4335,7 +4338,8 @@
               "pocketCapMinor",
               "nextKind",
               "nextKindOn",
-              "nextWeekStarts"
+              "nextWeekStarts",
+              "splitsPass"
             ]
           },
           "members": {
@@ -6840,6 +6844,7 @@
                     "month_let_off",
                     "cap_back",
                     "split",
+                    "pass",
                     "payment"
                   ]
                 },
@@ -9427,6 +9432,7 @@
                         "cast_vote",
                         "confirm_payment",
                         "pass_checkout",
+                        "set_pass_split",
                         "react",
                         "unreact",
                         "save_kind",
@@ -9716,6 +9722,53 @@
         "required": [
           "url"
         ]
+      }
+    },
+    {
+      "name": "set_pass_split",
+      "about": "Split the House Pass you bought with the house in the month's money, or stop splitting it",
+      "scope": "house",
+      "effect": "write",
+      "guard": {
+        "by": "permission",
+        "permission": "billing:write_own"
+      },
+      "entitlement": null,
+      "entitlementWhen": null,
+      "destructive": false,
+      "method": "PATCH",
+      "path": "/v1/houses/{houseId}/pass/split",
+      "pathKeys": [
+        "houseId"
+      ],
+      "rpc": {
+        "name": "set_pass_split",
+        "server": false,
+        "args": {
+          "houseId": "p_house",
+          "splits": "p_splits"
+        }
+      },
+      "tables": [],
+      "page": null,
+      "input": {
+        "type": "object",
+        "properties": {
+          "houseId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "splits": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "houseId",
+          "splits"
+        ]
+      },
+      "output": {
+        "type": "null"
       }
     },
     {

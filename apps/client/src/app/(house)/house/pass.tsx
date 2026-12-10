@@ -1,4 +1,4 @@
-import { hasPass, LEGAL, PASS_TRIAL_DAYS, passDaysLeft, passWords, type Words, passFirstChargeNote, passLine, passOffers, passPurchaseRefusal, type PassPurchase } from '@app/core';
+import { hasPass, LEGAL, PASS_TRIAL_DAYS, passDaysLeft, passWords, type Words, passFirstChargeNote, passLine, passOffers, passPurchaseRefusal, passSplitOffer, passSplitView, type PassPurchase } from '@app/core';
 import { useLocalSearchParams } from 'expo-router';
 import { CreditCardIcon } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
@@ -7,6 +7,7 @@ import { StyleSheet, View } from 'react-native';
 import { ApiRequestError } from '@/api/base';
 import { leaveFor, passBillingUrl, passCheckoutOpen, passCheckoutUrl } from '@/api/pass';
 import { PassSection } from '@/components/house-page/pass-section';
+import { PassSplitRow } from '@/components/house-page/pass-split-row';
 import { HousePage } from '@/components/house/house-page';
 import { Pair } from '@/components/page-columns';
 import { nearlyUsed, Progress } from '@/components/progress';
@@ -93,6 +94,7 @@ function PassFor({ houseId, userId }: { houseId: string; userId: string }) {
           leaving={leaving}
           onBuy={(plan) => void go(() => passCheckoutUrl(houseId, plan))}
           onManage={() => void go(() => passBillingUrl(houseId))}
+          onSplitSaved={refetch}
         />
       )}
     </HousePage>
@@ -111,6 +113,7 @@ function PassReadOut({
   leaving,
   onBuy,
   onManage,
+  onSplitSaved,
 }: {
   view: HouseView;
   userId: string;
@@ -120,6 +123,8 @@ function PassReadOut({
   leaving: boolean;
   onBuy: (plan: PassPurchase) => void;
   onManage: () => void;
+  /** Reads the house again once the buyer has turned splitting it on or off. */
+  onSplitSaved: () => Promise<unknown>;
 }) {
   const words = useWords();
   const { house, rules, members } = view.snapshot;
@@ -140,6 +145,12 @@ function PassReadOut({
   // its first day, emptying as it goes (never "30 days left" over an empty bar).
   const left = pass.plan === 'trial' ? passDaysLeft(pass, now) : null;
   const trialLeft = left !== null && left > 0 && left <= PASS_TRIAL_DAYS ? left : null;
+  // Split the Pass: before buying, what it comes to each; once bought, the buyer's switch or what you owe them.
+  const paid = pass.plan === 'yearly' || pass.plan === 'monthly';
+  const splitOffer = !paid && offers.length > 0 ? passSplitOffer(rules.currency, house.kind, members.length, words) : null;
+  const splitOf = (on: boolean) =>
+    passSplitView({ pass, splitsPass: on, kind: house.kind, currency: rules.currency, members, me: userId }, words);
+  const split = splitOf(house.splitsPass);
   return (
     <>
       <View style={styles.words}>
@@ -148,6 +159,7 @@ function PassReadOut({
         <Meta testID="pass-line">
           {buyer ? words('common.join.comma', { first: passLine(pass, now, rules.timezone, words), second: words('house.pass.boughtBy', { name: buyer }) }) : passLine(pass, now, rules.timezone, words)}
         </Meta>
+        {split && !split.buyer ? <Meta testID="pass-split-yours">{split.line}</Meta> : null}
         {trialLeft !== null ? (
           <Progress
             value={trialLeft}
@@ -165,7 +177,7 @@ function PassReadOut({
         start={<PassSection view={view} />}
         end={
           // Nothing to buy or manage (given the Pass for good, or someone else's paid plan): no Plans at all.
-          founding || (!canManage && offers.length === 0) ? null : (
+          founding || (!canManage && offers.length === 0 && !split?.buyer) ? null : (
             <Section label={words('house.pass.plans')} testID="pass-plans">
               {canManage ? (
                 <Row
@@ -176,6 +188,14 @@ function PassReadOut({
                   disabled={leaving}
                   chevron
                   testID="pass-manage"
+                />
+              ) : null}
+              {split?.buyer ? (
+                <PassSplitRow
+                  houseId={house.id}
+                  splits={house.splitsPass}
+                  lineOf={(on) => splitOf(on)?.line ?? split.line}
+                  onSaved={onSplitSaved}
                 />
               ) : null}
               {offers.map((offer) => (
@@ -196,6 +216,7 @@ function PassReadOut({
 
       <View style={styles.words}>
         {firstCharge ? <Meta testID="pass-first-charge">{firstCharge}</Meta> : null}
+        {splitOffer ? <Meta testID="pass-split-offer">{splitOffer}</Meta> : null}
         {founding || selling ? null : (
           <Meta testID="pass-soon">{words('house.pass.buyingSoon')}</Meta>
         )}

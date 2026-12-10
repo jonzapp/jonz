@@ -28,6 +28,10 @@ import type { HouseRules, Outcome } from "./domain";
  *               to zero. Stored only: the Stake's read (house_stake) now
  *               works every month out again from the ledger, so it never
  *               gives one (one ledger, part 2)
+ *   pass        a closed month's part of the House Pass, when its buyer
+ *               splits it with the house (Split the Pass): −each sharer's
+ *               part, + the buyer what they're owed. Worked out by the
+ *               ledger (house_ledger_pass), never stored
  */
 
 export type LedgerKind = "forfeit" | "cap_refund" | "share" | "payment" | "correction";

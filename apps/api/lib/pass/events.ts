@@ -7,6 +7,7 @@ import type { Stage } from "@/lib/env";
 import { recordOfferUse } from "@/lib/moves/promotions";
 import type { AdminClient } from "@/lib/supabase/admin";
 
+import { passPaymentOf, recordPassPayment } from "./payments";
 import type { PassStripe, SubscriptionView } from "./stripe";
 
 /**
@@ -21,6 +22,10 @@ import type { PassStripe, SubscriptionView } from "./stripe";
  * made on (lib/moves/pass.ts) and only that stage acts on it; one from
  * before stages were tagged belongs to whichever copy has its house.
  *
+ * A paid invoice is kept as what the buyer paid, so the house splits the
+ * Pass's cost (lib/pass/payments.ts). The webhook only hears it once
+ * Stripe's endpoint sends invoice.paid (DEPLOYMENT.md).
+ *
  * Returns what it did, for the logs and the tests.
  */
 export async function applyPassEvent(
@@ -29,7 +34,7 @@ export async function applyPassEvent(
   event: Stripe.Event,
   now: Date,
   stage: Stage,
-): Promise<"founding" | "subscription" | "carried" | "ignored"> {
+): Promise<"founding" | "subscription" | "carried" | "payment" | "ignored"> {
   const ours = (metadata: Record<string, string> | null | undefined) => !metadata?.stage || metadata.stage === stage;
   switch (event.type) {
     case "checkout.session.completed":
@@ -52,6 +57,11 @@ export async function applyPassEvent(
     case "customer.subscription.paused":
     case "customer.subscription.resumed":
       return syncSubscription(db, stripe, event.data.object.id, now, ours);
+    case "invoice.paid": {
+      const payment = passPaymentOf(event.data.object);
+      if (!payment || !ours(payment.metadata)) return "ignored";
+      return recordPassPayment(db, payment);
+    }
     default:
       return "ignored";
   }

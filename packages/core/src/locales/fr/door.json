@@ -256,6 +256,7 @@
   "door.guide.page.pass.adds": "Ce qu’il ajoute : {extras}",
   "door.guide.page.pass.extra": "{title} : {meta}",
   "door.guide.page.pass.prices": "Prix : {yearly} par an (environ {perMonth} par mois), ou {monthly} par mois. Chaque nouvelle maison a d’abord un mois gratuit ({days} jours).",
+  "door.guide.page.pass.split": "Qui l’achète peut en répartir le coût avec la maison, depuis la page House Pass : la part de chaque mois va dans l’argent du mois, et chacun ici lui doit une part égale, dans Faire les comptes. C’est désactivé au départ.",
   "door.guide.page.away.book": "Enregistre tes absences dans la page Absences. Les jours d’absence, on te laisse de côté dans la distribution, donc rien ne t’est donné.",
   "door.guide.page.away.makeup": "Ta part pour ces jours est rattrapée {makeup} ({kind, select, family {un parent} other {un admin}} règle ça dans les règles de la maison).",
   "door.guide.page.onCall.what": "Les Johns de garde se font quand il le faut (la poubelle quand elle est pleine) plutôt qu’un jour précis. Chaque semaine, une personne est de garde pour chacun.",

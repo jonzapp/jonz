@@ -114,6 +114,51 @@ The Pass belongs to whoever paid for it, and covers the house they live in
   renewing once it's left with the old house, or has waited 30 days for a
   house ('lapsed'; it can still go on a house while what was paid lasts).
 
+## Split the Pass
+
+Glyn's pick on 10 December 2026 (the tuned House Pass, money model doc
+https://claude.ai/artifact/CgaQ2VR7Z8kDvPJTxYU4uw): the Pass's cost can go
+into the house's month-end money, so each housemate owes the buyer a part
+instead of one person paying for all. Jonz still moves no money. The buyer
+turns it on and off; it starts off (Glyn: "the buyer should be able to turn
+that off and it should default to off").
+
+- What the buyer paid is kept from Stripe's `invoice.paid` event
+  (`apps/api/lib/pass/payments.ts`) in `pass_payments` (service role only):
+  the amount Stripe took, after any promotion, the time its plan's line paid
+  for, and who paid. A free month's invoice (nothing taken), another stage's
+  and a Pass its buyer is carrying to their next house aren't kept; the same
+  invoice twice is kept once. The webhook endpoint must send `invoice.paid`
+  (DEPLOYMENT.md).
+- `houses.splits_pass` (default off), kept over time in
+  `house_rule_changes`, so a month splits by the rule at its end. Only the
+  buyer changes it (`set_pass_split`, `PATCH /v1/houses/{houseId}/pass/split`;
+  anyone else is refused `not_buyer`), and the house is told
+  (`wall.tell.rule.splitPass`).
+- The ledger works the split out on every read
+  ([one-ledger.md](one-ledger.md), "Split the Pass"): a yearly payment in
+  twelve parts from the month it starts (the odd pennies in the first
+  months), a monthly one in its month, only in the house's currency. A
+  month's part is split between everyone who shares that month's money (as
+  its forfeits): each owes the buyer an equal part, rounded down, and the
+  buyer keeps the odd pennies. It is owed once the month closes, so it
+  shows in Settle up with the month's forfeits; the clock closes a month
+  with nothing but the Pass in it too.
+- Nothing is split in a family (the parents pay), in a house of one, while
+  the buyer doesn't live here, or in a month that ends with it off.
+- On screen: the Pass page says what it would come to each before buying
+  ("Whoever buys it can split it with the house: about $0.83 each a month
+  for the 4 of you"); once bought, the buyer has the switch in Plans ("Split
+  it with the house") and everyone else a line saying what they owe the
+  buyer while it's on. Where Standings is locked, the row to the Pass page
+  says what it comes to each if split. A closed month's sheet gives each
+  person's part ("House Pass −$0.83", the buyer's "+$2.49") with their
+  month, and one line for who paid for it and how it was split. Amounts
+  before buying are "about", at the list price; the month's money is what
+  was paid.
+- Not handled: a refund. Stripe refunds are rare; the split stays as paid
+  (tell support, who can let the month off).
+
 ## What happens without the Pass
 
 - The Stake: settled Johns forfeit nothing (the engine's `settleDue`).
@@ -162,3 +207,5 @@ phones, Stripe on the web) and waits for the store release.
 - [x] With the switch on, a house without the Pass forfeits nothing and earns no perks.
 - [x] Buying works on the web (Stripe), behind `EXPO_PUBLIC_PASS_CHECKOUT`.
 - [ ] Buying works on iOS and Android.
+- [x] The buyer can split the Pass's cost with the house in the month's money (off to start).
+- [ ] Stripe's webhook endpoint sends `invoice.paid` (sandbox and live), so payments are kept.

@@ -140,8 +140,10 @@ password is a Resend key, pasted in the dashboard (Email, below).
   Sessions, Customer portal and Subscriptions, read on Prices),
   `STRIPE_WEBHOOK_SECRET` and `APP_URL=https://jonz.app`. The webhook
   endpoint is `https://api.jonz.app/api/stripe/webhook`, listening for
-  `checkout.session.completed`, `checkout.session.async_payment_succeeded`
-  and `customer.subscription.*`. The billing page uses the account's default
+  `checkout.session.completed`, `checkout.session.async_payment_succeeded`,
+  `customer.subscription.*` and `invoice.paid` (what the buyer paid, for
+  Split the Pass: `apps/api/lib/pass/payments.ts`; the amount comes in the
+  event, so the key needs nothing more). The billing page uses the account's default
   Customer portal configuration, "House Pass": cancel at the end of the
   period, change card, and switch between Yearly and Monthly (the sandbox's
   is `bpc_1UVt3gRwTZ2GsMbUO4o3mD4i`; live needs the same one). Then `EXPO_PUBLIC_PASS_CHECKOUT=on` on

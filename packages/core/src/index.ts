@@ -75,6 +75,7 @@ export * from "./owner-moves";
 export * from "./owner-promotions";
 export * from "./pages";
 export * from "./pass";
+export * from "./pass-split";
 export * from "./permission-matrix";
 export * from "./permissions";
 export * from "./pocket";

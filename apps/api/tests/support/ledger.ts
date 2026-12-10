@@ -62,6 +62,7 @@ export async function missedFee(houseId: string, userId: string, fee: number, mo
     missed_forfeit_minor: fee,
     pass_plan: "founding" as const,
     pass_ends_at: null,
+    splits_pass: false,
   };
   const week = { house_id: houseId, starts_on: day, starts_at: due.toISOString(), ends_at: new Date(due.getTime() + 86_400_000).toISOString() };
   expect((await db.from("house_rule_changes").insert(rules)).error).toBeNull();
