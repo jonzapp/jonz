@@ -30,6 +30,14 @@ describe("a pasted link's card", () => {
     expect(pagePreview("/today").description).toBe(pagePreview("/").description);
   });
 
+  it("says what the free house rules maker does, as it's open to anyone", () => {
+    expect(pagePreview("/tools/house-rules")).toMatchObject({
+      title: "House rules maker · Jonz",
+      description: expect.stringContaining("housemate or roommate agreement"),
+      url: "https://jonz.app/tools/house-rules",
+    });
+  });
+
   it("finds a join link's code, and nothing in any other path", () => {
     expect(joinCodeIn("/join/TRC4QX7M")).toBe("TRC4QX7M");
     expect(joinCodeIn("/join/trc4qx7m/")).toBe("trc4qx7m");
