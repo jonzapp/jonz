@@ -188,14 +188,18 @@ The money model research (10 Dec 2026,
 https://claude.ai/artifact/CgaQ2VR7Z8kDvPJTxYU4uw) found that people buy
 when they meet what the Pass would have given them, in place, rather than
 from a list. Glyn picked the "Tuned House Pass" (same price, the free month,
-no caps on free) with three new extras: the monthly report (built), Split
-the Pass and the move-out record. The places the Pass is offered today:
+no caps on free) with three new extras: the monthly report and Split the
+Pass (built) and the move-out record. The places the Pass is offered today:
 
 - House's Free and House Pass card, and its row to the Pass page.
 - A locked extra's own row, where the extra would be, with a lock: the
-  Table on House ("Standings and perks comes with the House Pass") and the
+  Table on House ("Standings and perks comes with the House Pass"; in a
+  house of housemates its link says "See the House Pass: about £0.62 each a
+  month if split 4 ways") and the
   Monthly report on Settings ("Comes with the House Pass"). Each opens the
   Pass page.
+- The Pass page, before buying, in a house of housemates: what each would
+  pay if the buyer splits it (Split the Pass).
 
 The research's five moments, for later (each a new prompt, so Glyn picks
 how it looks first, principle 5): the free month ending, a tick questioned
