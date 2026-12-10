@@ -172,10 +172,10 @@ function fill(html: string, mark: string, by: string): string {
 }
 
 /** A tag in the template with its content swapped: `<meta name="description" content="…" />`. */
-function retag(html: string, attr: string, key: string, value: string): string {
-  const pattern = new RegExp(`<meta ${attr}="${key}" content="[^"]*" />`);
-  if (!pattern.test(html)) throw new Error(`The page template should have <meta ${attr}="${key}">`);
-  return html.replace(pattern, `<meta ${attr}="${key}" content="${escapeHtml(value)}" />`);
+function retag(html: string, meta: string, value: string): string {
+  const pattern = new RegExp(`<meta ${meta} content="[^"]*" />`);
+  if (!pattern.test(html)) throw new Error(`The page template should have <meta ${meta}>`);
+  return html.replace(pattern, `<meta ${meta} content="${escapeHtml(value)}" />`);
 }
 
 /**
@@ -187,9 +187,9 @@ function retag(html: string, attr: string, key: string, value: string): string {
 export function publicPageHtml(template: string, page: PublicPage, words: Words): string {
   const url = publicUrl(page.path);
   let html = template.replace(/<title>[^<]*<\/title>/, `<title>${escapeHtml(page.title)}</title>`);
-  html = retag(html, "name", "description", page.description);
-  html = retag(html, "property", "og:title", page.title);
-  html = retag(html, "property", "og:description", page.description);
+  html = retag(html, 'name="description"', page.description);
+  html = retag(html, 'property="og:title"', page.title);
+  html = retag(html, 'property="og:description"', page.description);
   html = fill(
     html,
     '<meta property="og:site_name"',
