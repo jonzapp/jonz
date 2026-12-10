@@ -28,11 +28,18 @@ Jonz.
   the Track record reads (`recordRows`, a week belonging to the month it
   starts in), and `monthReportEmail(report, reader)` draws it in look B
   (docs/specs/email.md): the tally as the bold line ("12 Johns done, 10 on
-  time."), Who did what (one line each, the reader first as "You"), Streaks,
-  then the money from the reader's side ("What November came to: You +£4,
-  Ben −£4.50." and each transfer Settle up would ask, "Ben owes you: £4"),
-  or Pocket money earned in a family, and See November in Jonz
-  (`/week/record?span=month&at=yyyy-MM`). The foot says why they got it and
+  time."), then Who did what as the Track record's Month draws it (Glyn's
+  pick, 10 Dec 2026): each person (the reader as "You") with how their
+  month went under their name, their streak on the right, and a bar a week
+  in the Track record's colours, each week's bar as it ended (the month's
+  last week too, though it ends in the next month); then the Track record's
+  key, its sentence and a word for each colour shown. Then the money from
+  the reader's side in a Settle up card ("What November came to: You +£4,
+  Ben −£4.50." and each transfer Settle up would ask, "Ben owes you £4",
+  what the reader owes in hazard), or Pocket money earned in a family's
+  card, and See November in Jonz (`/week/record?span=month&at=yyyy-MM`).
+  The bars, the key and the card are `renderEmail`'s `bars`, `key` and
+  `card` blocks; the plain-text copy says the same in words. The foot says why they got it and
   links to Settings to turn it off.
 - Once: `apps/api/lib/pass/report.ts` writes the house's `month_reports`
   row (unique on house and month, server only) before it sends, so a second
