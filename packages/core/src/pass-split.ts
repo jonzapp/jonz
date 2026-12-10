@@ -25,17 +25,24 @@ export function passEach(currency: Currency, plan: PassOnSale, people: number): 
   return Math.floor(month / Math.max(1, people));
 }
 
+/** The house as splitting the Pass reads it: its currency, its kind and how many live here. */
+export interface SplitHouse {
+  currency: Currency;
+  kind: HouseKind;
+  people: number;
+}
+
 /**
  * Before buying, on the Pass page and where an extra is locked: what the
  * Pass comes to each, split, at the yearly price. Null where it isn't split.
  */
-export function passSplitOffer(currency: Currency, kind: HouseKind, people: number, words: Words): string | null {
+export function passSplitOffer({ currency, kind, people }: SplitHouse, words: Words): string | null {
   if (!passSplits(kind, people)) return null;
   return words('house.pass.split.offer', { each: formatMoney(passEach(currency, "yearly", people), currency, words), n: people });
 }
 
 /** Where an extra is locked, the way to the Pass page: with what it comes to each, where it's split. */
-export function passUnlockLine(currency: Currency, kind: HouseKind, people: number, words: Words): string {
+export function passUnlockLine({ currency, kind, people }: SplitHouse, words: Words): string {
   if (!passSplits(kind, people)) return words('house.pass.unlock');
   return words('house.pass.split.unlock', { each: formatMoney(passEach(currency, "yearly", people), currency, words), n: people });
 }

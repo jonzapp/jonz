@@ -76,7 +76,7 @@ export function PassLocked({ label, feature, view, testID }: { label: string; fe
       <Row
         leading={<RowIcon icon={LockIcon} />}
         title={words('house.pass.locked', { feature })}
-        meta={passUnlockLine(rules.currency, house.kind, members.length, words)}
+        meta={passUnlockLine({ currency: rules.currency, kind: house.kind, people: members.length }, words)}
         metaLines={2}
         href="/house/pass"
         chevron

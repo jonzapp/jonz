@@ -147,7 +147,7 @@ function PassReadOut({
   const trialLeft = left !== null && left > 0 && left <= PASS_TRIAL_DAYS ? left : null;
   // Split the Pass: before buying, what it comes to each; once bought, the buyer's switch or what you owe them.
   const paid = pass.plan === 'yearly' || pass.plan === 'monthly';
-  const splitOffer = !paid && offers.length > 0 ? passSplitOffer(rules.currency, house.kind, members.length, words) : null;
+  const splitOffer = !paid && offers.length > 0 ? passSplitOffer({ currency: rules.currency, kind: house.kind, people: members.length }, words) : null;
   const splitOf = (on: boolean) =>
     passSplitView({ pass, splitsPass: on, kind: house.kind, currency: rules.currency, members, me: userId }, words);
   const split = splitOf(house.splitsPass);

@@ -181,7 +181,7 @@ describe('Split the Pass', () => {
   it('says what the Pass would come to each before buying', async () => {
     withPass({ plan: 'trial', until: new Date(NOW.getTime() + 12 * DAY), buyerId: null });
     await open();
-    expect(screen.getByTestId('pass-split-offer')).toHaveTextContent(passSplitOffer('GBP', 'housemates', 2, words)!);
+    expect(screen.getByTestId('pass-split-offer')).toHaveTextContent(passSplitOffer({ currency: 'GBP', kind: 'housemates', people: 2 }, words)!);
   });
 
   it('gives the buyer a switch, off to start, that saves at once', async () => {

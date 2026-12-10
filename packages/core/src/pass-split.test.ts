@@ -34,14 +34,14 @@ describe("passEach", () => {
 
 describe("passSplitOffer and passUnlockLine", () => {
   it("say what the Pass comes to each in a house that would split it", () => {
-    expect(passSplitOffer("USD", "housemates", 4, words)).toBe("Whoever buys it can split it with the house: about $0.83 each a month for the 4 of you.");
-    expect(passUnlockLine("USD", "housemates", 4, words)).toBe("See the House Pass: about $0.83 each a month if split 4 ways");
+    expect(passSplitOffer({ currency: "USD", kind: "housemates", people: 4 }, words)).toBe("Whoever buys it can split it with the house: about $0.83 each a month for the 4 of you.");
+    expect(passUnlockLine({ currency: "USD", kind: "housemates", people: 4 }, words)).toBe("See the House Pass: about $0.83 each a month if split 4 ways");
   });
 
   it("say nothing of splitting in a family or a house of one", () => {
-    expect(passSplitOffer("GBP", "family", 4, words)).toBeNull();
-    expect(passSplitOffer("GBP", "housemates", 1, words)).toBeNull();
-    expect(passUnlockLine("GBP", "housemates", 1, words)).toBe(words("house.pass.unlock"));
+    expect(passSplitOffer({ currency: "GBP", kind: "family", people: 4 }, words)).toBeNull();
+    expect(passSplitOffer({ currency: "GBP", kind: "housemates", people: 1 }, words)).toBeNull();
+    expect(passUnlockLine({ currency: "GBP", kind: "housemates", people: 1 }, words)).toBe(words("house.pass.unlock"));
   });
 });
 
