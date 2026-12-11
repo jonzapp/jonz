@@ -221,8 +221,8 @@
   the same way on any screen. (••• menu A, 13 Nov; Select A, 15 Nov)
 - **A number or a rule explained opens a `Popover`:** on a laptop a small
   card floats beside what you tapped, its right edge on its opener's, with
-  its title, a line on what it is and the detail (Week's fair shares; the
-  Table's How points and the stake work). A tap anywhere else or Escape
+  its title, a line on what it is and the detail (Week's fair shares;
+  Standings' Points and the stake). A tap anywhere else or Escape
   puts it away. On a phone the same opens as a sheet. (Kit plan, Popover,
   15 Nov) *Backed by* WAI-ARIA's dialog pattern (non-modal) and shadcn's
   Popover. A John's "Why?" stays a section of its own sheet.
