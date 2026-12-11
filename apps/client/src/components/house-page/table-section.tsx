@@ -122,9 +122,8 @@ export function TableSection({
             opener={(open) => (
               <Row
                 leading={<RowIcon icon={InfoIcon} />}
-                title={family ? words('house.pocket.howItWorks') : words('house.page.rules')}
-                // Whole on the narrowest phone, rather than cut at "How points and the…".
-                titleLines={2}
+                // Named as the popover it opens, which fits one line on a phone, so the rows are one height.
+                title={family ? words('house.pocket.howItWorks') : words('house.page.rulesTitle')}
                 onPress={open}
                 chevron
                 testID="how-it-works"

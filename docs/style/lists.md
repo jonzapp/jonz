@@ -18,6 +18,18 @@
   meta line as far as they need (up to six lines each), never "…", and a
   Track record row's meta line takes three. (Screen review, easy to use,
   5 Dec)
+- **One list, one height.** The rows of a list that lead to a page, open a
+  sheet or offer a choice (History on House, Standings' rows under the
+  weeks, Who lives here, the guide's topics, Settings) keep their title and
+  their meta line to one line each on any phone 360 wide or more and on a
+  laptop, so each row is 56 tall, or 64 with a meta line, and none grows
+  taller than the rest: say it in fewer words rather than let one row
+  wrap. A row that opens something is named as what it opens (Points and
+  the stake). On a 320 phone the words still wrap rather than being cut
+  short. Rows whose words are the house's own (a John, a Wall post, a
+  name, an amount) wrap as they need, as above.
+  `e2e/client-row-heights.spec.ts` checks House, Rules and the guide.
+  (Glyn, rows one height, 11 Dec: "Row size inconsistent")
 - **A chip never squeezes the words beside it.** Where a row's trailing chip
   (Due soon, Overdue) would leave its words narrower than 152 (a small
   phone, a thin column), the chip moves under the meta line, starting where
@@ -239,7 +251,7 @@ Built for very many rows from the start. (Admin lists, 31 Oct)
   show; tapping them again, or Everyone in the Johns' Select, shows
   everyone. Nobody has a record page of their own: a housemate's page and
   Today's Your weeks open the Track record with them picked. House's
-  History leads to it ("Every week since July 2025, and its Johns").
+  History leads to it ("Every week since July 2025").
   (Glyn, Track record as one view, 7 Dec; was a page for one person, and
   Money by month on its own page. The undealt fold: Glyn, 7 Dec, in place
   of an "Add a John you did" button, so the move stays on the John sheet.

@@ -4,7 +4,6 @@ import { Text } from 'react-native';
 
 import { loadHouse } from '@/api/board';
 import { loadRecord } from '@/api/record';
-import type { StakeRead } from '@/api/stake';
 import { useHouse } from '@/hooks/use-house';
 import { hoursFromNow as at } from '@/testing/clock';
 import { snapshot } from '@/testing/house';
@@ -19,14 +18,11 @@ jest.mock('@/api/house', () => ({ catchUp: jest.fn() }));
 jest.mock('@/api/record', () => ({ loadRecord: jest.fn() }));
 jest.mock('@/api/supabase', () => ({ supabase: {} }));
 
-/** The Stake as History reads it: there is one, so the Track record has each month's money. */
-const STAKE = { closedMonths: ['2026-08', '2026-10', '2026-09'] } as unknown as StakeRead;
-
 /** History on its own, once the house is read, with the pages it leads to standing in as their names. */
-async function open(stake: StakeRead | null = STAKE) {
+async function open() {
   function Host() {
     const { view } = useHouse('h1', 'priya');
-    return view ? <HistorySection houseId="h1" view={view} stake={stake} /> : null;
+    return view ? <HistorySection houseId="h1" view={view} /> : null;
   }
   await renderPages(
     {
@@ -66,12 +62,14 @@ it("leads only to other pages: everyone's last weeks are Standings', not drawn a
   expect(await section.findByTestId('to-record')).toBeOnTheScreen();
   expect(section.queryByTestId('record-grid')).toBeNull();
   expect(section.queryByText(words('house.history.lastWeeks', { weeks: 8 }))).toBeNull();
+  // A month's money is on the Track record: no row of its own.
+  expect(section.queryByTestId('to-stake')).toBeNull();
 });
 
-it('leads to the whole Track record, saying how far back it goes and that each month’s money is there', async () => {
+it('leads to the whole Track record, saying how far back it goes', async () => {
   await open();
   expect(await screen.findByTestId('to-record')).toHaveTextContent(
-    `${words('house.history.record')}${words('house.history.recordMetaMoney', { month: 'September 2026' })}`,
+    `${words('house.history.record')}${words('house.history.recordMeta', { month: 'September 2026' })}`,
   );
   await fireEvent.press(within(screen.getByTestId('to-record')).getByRole('link'));
   expect(screen).toHavePathname('/week/record');
@@ -90,13 +88,4 @@ it('leads to the Wall', async () => {
   expect(screen.getByTestId('to-wall')).toHaveTextContent(`${words('wall.page.title')}${words('house.history.wallMeta')}`);
   await fireEvent.press(within(screen.getByTestId('to-wall')).getByRole('link'));
   expect(screen).toHavePathname('/house/wall');
-});
-
-it('has two rows, Track record and the Wall, and says nothing of money without a Stake to show', async () => {
-  await open(null);
-  expect(await screen.findByTestId('to-record')).toHaveTextContent(
-    `${words('house.history.record')}${words('house.history.recordMeta', { month: 'September 2026' })}`,
-  );
-  expect(screen.queryByTestId('to-stake')).toBeNull();
-  expect(screen.getByTestId('to-wall')).toBeOnTheScreen();
 });

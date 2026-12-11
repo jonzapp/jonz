@@ -91,7 +91,6 @@ function HouseSections({
   const noStake = familyHides(view.snapshot.house.kind).stake;
   // A kid in a family: their parents run it, so its setup is theirs to read and the Pass isn't theirs to buy.
   const kid = view.snapshot.house.kind === 'family' && view.me?.role !== 'admin';
-  const money = noStake || !unlocked ? null : stake.data ?? null;
   const top = noStake ? (
     <PocketSection houseId={houseId} userId={userId} view={view} pocket={pocket} />
   ) : unlocked ? (
@@ -113,7 +112,7 @@ function HouseSections({
       testID="house-columns"
       columns={[
         [top, standings],
-        [<HistorySection key="history" houseId={houseId} view={view} stake={money} />],
+        [<HistorySection key="history" houseId={houseId} view={view} />],
         [<SetupSection key="house" houseId={houseId} userId={userId} view={view} kid={kid} />],
       ]}
     />
