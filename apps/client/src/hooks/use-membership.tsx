@@ -6,6 +6,7 @@ import { deletionStatus } from '@/api/account';
 import { setApiReader } from '@/api/base';
 import { getMyHouse, type MyHouse } from '@/api/house';
 import { myLanguage, setMyLanguage } from '@/api/language';
+import { useFollowSettings } from '@/hooks/follow-settings';
 import { HouseKindContext, LanguageContext } from '@/hooks/use-words';
 import { useSession } from '@/hooks/use-session';
 import { deviceLanguage } from '@/locale';
@@ -55,6 +56,8 @@ export function MembershipProvider({ children }: { children: ReactNode }) {
   const { session, loading: sessionLoading, ended } = useSession();
   const userId = session?.user.id;
   const [known, setKnown] = useState<Known | null>(null);
+  // Your settings follow you: the same on every device you sign in on.
+  useFollowSettings(userId);
 
   useEffect(() => {
     if (!userId) return;

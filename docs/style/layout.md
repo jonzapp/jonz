@@ -57,7 +57,8 @@ still look right stretched (content capped, nothing pinned to far edges).
   tab's pages under it in small words, and its foot is Back to my house's
   arrow. The same button, now over the icons, or Ctrl B again, unfolds it.
   Its edge slides over `SLIDE` and the page follows, as a docked panel's
-  does; it stays as it was left on that laptop, one setting for both rails,
+  does; it stays as it was left, on every computer you sign in on (your
+  settings, 11 Dec), one setting for both rails,
   and the room it gives back is the page's: on a 1280 laptop Today keeps
   its two columns beside the chat folded. Never hidden altogether: the way
   back in would sit where back is. (Glyn: "should we make a collapsable left

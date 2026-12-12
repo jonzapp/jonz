@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  closeNotice,
   isLive,
   noticeFromRow,
   noticeState,
@@ -75,9 +76,14 @@ describe("which notice shows", () => {
   });
 });
 
-describe("the device's record of closed notices", () => {
+describe("the record of closed notices", () => {
   it("forgets notices that are no longer sent", () => {
     expect(pruneClosed({ a: "x", b: "y" }, [notice({ id: "b" })])).toEqual({ b: "y" });
+  });
+
+  it("notes when one is closed, forgetting any no longer sent", () => {
+    const sent = [notice({ id: "b" }), notice({ id: "c" })];
+    expect(closeNotice({ closed: { a: "x", b: "y" }, id: "c", notices: sent, now: NOW })).toEqual({ b: "y", c: NOW.toISOString() });
   });
 });
 

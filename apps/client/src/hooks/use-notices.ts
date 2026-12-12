@@ -1,9 +1,12 @@
-import { noticeToShow, type ClosedNotices, type Notice } from '@app/core';
+import { closeNotice, noticeToShow, type ClosedNotices, type Notice } from '@app/core';
 import { useQuery } from '@tanstack/react-query';
-import { useCallback, useState } from 'react';
+import { useCallback } from 'react';
 
-import { closedNotices, closeNotice, fetchNotices, lastNotices } from '@/api/notices';
+import { fetchNotices, lastNotices } from '@/api/notices';
+import { changeSettings, currentSettings, useSettings } from '@/hooks/account-settings';
 import { useNow } from '@/hooks/use-now';
+
+const NONE_CLOSED: ClosedNotices = {};
 
 /** Every five minutes, and when the app comes back to the front. */
 const EVERY = 5 * 60_000;
@@ -25,12 +28,15 @@ export function useNotices(): {
     refetchInterval: EVERY,
     retry: 2,
   });
-  const [closed, setClosed] = useState<ClosedNotices>(closedNotices);
+  const closed = useSettings().closedNotices ?? NONE_CLOSED;
   const now = useNow();
   const notices = query.data ?? lastNotices();
   const notice = noticeToShow(notices, closed, now);
 
-  const close = useCallback((id: string) => setClosed(closeNotice(id, notices, new Date())), [notices]);
+  const close = useCallback(
+    (id: string) => changeSettings({ closedNotices: closeNotice({ closed: currentSettings().closedNotices ?? NONE_CLOSED, id, notices, now: new Date() }) }),
+    [notices],
+  );
   const { refetch } = query;
   const retry = useCallback(() => void refetch(), [refetch]);
 

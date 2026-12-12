@@ -70,9 +70,6 @@ async function clientSession(
   const { error } = await client.auth.signInWithPassword({ email, password: PASSWORD });
   if (error) throw error;
   await first?.(client, id);
-  // Today offers reminders once on each device: these tests say it's been answered, as the tour's offer
-  // is (createHousemate); client-web.spec.ts takes it away to see the offer.
-  store.set("jonz.reminderOffer", "1");
 
   await context.addInitScript(
     ({ origin, entries }: { origin: string; entries: [string, string][] }) => {
@@ -295,11 +292,16 @@ async function createHousemate(name: string, newToTours = false): Promise<{ emai
     email,
     password: PASSWORD,
     email_confirm: true,
-    // Everyone here is new, so Today would offer its tour: these tests say they've had the offer, unless
-    // client-tours.spec.ts asks for someone who hasn't (newToTours).
-    user_metadata: { display_name: name, tours: { seen: [], offerDone: !newToTours } },
+    user_metadata: { display_name: name },
   });
   if (error) throw error;
+  // Everyone here is new, so Today would offer its tour and reminders: their settings say they've
+  // answered both, unless client-tours.spec.ts asks for someone who hasn't had the tour's (newToTours);
+  // client-web.spec.ts takes the reminders' away to see it.
+  const { error: settingsError } = await admin()
+    .from("account_settings")
+    .insert({ user_id: data.user.id, settings: { tourOfferAnswered: !newToTours, reminderOfferAnswered: true } });
+  if (settingsError) throw settingsError;
   return { email, id: data.user.id };
 }
 
@@ -308,4 +310,10 @@ export async function cleanUp(userIds: string[]) {
   const db = admin();
   await db.from("houses").delete().in("created_by", userIds);
   for (const id of userIds) await db.auth.admin.deleteUser(id);
+}
+
+/** Someone's settings, as their account keeps them (account_settings). */
+export async function settingsOf(userId: string): Promise<Record<string, unknown> | null> {
+  const { data } = await admin().from("account_settings").select("settings").eq("user_id", userId).maybeSingle();
+  return (data?.settings as Record<string, unknown> | undefined) ?? null;
 }

@@ -154,6 +154,12 @@ test("installable: the manifest, its icons and the service worker are served", a
   expect(await worker.text()).toContain("showNotification");
 });
 
+/** Someone who hasn't answered Today's offer of reminders on any device: their account's settings say so. */
+async function notAnsweredReminders(userId: string) {
+  const { error } = await admin().from("account_settings").update({ settings: { tourOfferAnswered: true } }).eq("user_id", userId);
+  if (error) throw error;
+}
+
 /**
  * The browser's push service stood in for: subscribing hands back a made-up
  * endpoint, as a real one would, and the app saves it as the user's own.
@@ -248,10 +254,9 @@ test("Today offers reminders once, and a new house has them as a setup step", as
   const { userId } = await dealtHouseInClient(context, "Ava Offer", "Flat 81", [{ name: "Bins out", preset: "bins" }]);
   made.push(userId);
   const page = await context.newPage();
-  // Someone who hasn't answered it on this device yet (the sign-in says they have).
+  // Someone who hasn't answered it yet (the sign-in says they have).
+  await notAnsweredReminders(userId);
   await page.goto("/today");
-  await page.evaluate(() => localStorage.removeItem("jonz.reminderOffer"));
-  await page.reload();
   const offer = page.getByTestId("reminder-offer");
   await expect(offer).toContainText(words('house.reminders.offerTitle'));
   await offer.getByTestId("reminder-offer-yes").click();
@@ -271,9 +276,8 @@ test("Today offers reminders once, and a new house has them as a setup step", as
   const { userId: newId } = await undealtHouseInClient(fresh, "Fin Setup", "Flat 82", ["Bins out"]);
   made.push(newId);
   const setup = await fresh.newPage();
+  await notAnsweredReminders(newId);
   await setup.goto("/today");
-  await setup.evaluate(() => localStorage.removeItem("jonz.reminderOffer"));
-  await setup.reload();
   const step = setup.getByTestId("setup-reminders");
   await expect(step).toContainText(words('today.nextUp.remindersMeta'));
   await expect(setup.getByTestId("reminder-offer")).toHaveCount(0);

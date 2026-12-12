@@ -76,7 +76,7 @@ const PRIORITY: Record<NoticeKind, number> = { status: 0, offer: 1, news: 2 };
  */
 export const STATUS_RETURNS_AFTER_MS = 24 * 60 * 60 * 1000;
 
-/** When this device closed each notice: notice id → ISO time. */
+/** When each notice was closed (your settings' closedNotices): notice id → ISO time. */
 export type ClosedNotices = Record<string, string>;
 
 /**
@@ -95,6 +95,11 @@ export function noticeToShow(notices: readonly Notice[], closed: ClosedNotices, 
     (a, b) => PRIORITY[a.kind] - PRIORITY[b.kind] || Date.parse(b.startsAt) - Date.parse(a.startsAt) || a.id.localeCompare(b.id),
   );
   return showing[0] ?? null;
+}
+
+/** The notices closed once this one is too, at `now`, forgetting any no longer sent. */
+export function closeNotice({ closed, id, notices, now }: { closed: ClosedNotices; id: string; notices: readonly Notice[]; now: Date }): ClosedNotices {
+  return { ...pruneClosed(closed, notices), [id]: now.toISOString() };
 }
 
 /** Closed notices worth remembering: ones still in the list. Keeps the device's record from growing forever. */

@@ -367,7 +367,10 @@ housemate's share of it) → `assignments` (a snapshot of the John as dealt,
 stamped once final); `away` (local first and last dates, inclusive) →
 `disputes` + `dispute_votes`; `ledger` + `month_closes`; `events` +
 `reactions`; `push_subscriptions` + `notification_prefs` (each person's
-kinds of push on or off, and quiet hours; no row is everything on). On-call Johns add `johns.kind`, `respond_hours` and
+kinds of push on or off, and quiet hours; no row is everything on);
+`account_settings` (each person's settings by name in one document, the
+same on every device: `docs/specs/account-settings.md`; a new setting needs
+no migration). On-call Johns add `johns.kind`, `respond_hours` and
 `per_week`, `on_call` (who holds each one each week), and
 `assignments.flagged_at` and `flagged_by`. Shared Jonz add `johns.crew_count`,
 `assignments.job_id` and `absent_at`, `crew` (who did a John and each share)

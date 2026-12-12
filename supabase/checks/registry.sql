@@ -76,6 +76,7 @@ insert into callable values
   ('my_permissions'),
   ('my_report'),
   ('my_reports'),
+  ('my_settings'),
   ('offer_swap'),
   ('order_kinds'),
   ('owner_ask_chat'),
@@ -142,6 +143,7 @@ insert into callable values
   ('save_notice'),
   ('save_notifications'),
   ('save_prefs'),
+  ('save_settings'),
   ('see_report'),
   ('send_report'),
   ('set_app_access'),
@@ -171,6 +173,9 @@ insert into callable values
 -- What signed-in (and signed-out) people may do to each table directly.
 create temp table table_grants (tbl text, grantee text, privilege text, primary key (tbl, grantee, privilege));
 insert into table_grants values
+  ('account_settings', 'authenticated', 'select'),
+  ('account_settings', 'authenticated', 'insert'),
+  ('account_settings', 'authenticated', 'update'),
   ('admin_audit', 'authenticated', 'select'),
   ('app_role_permissions', 'authenticated', 'select'),
   ('ask_chats', 'authenticated', 'select'),

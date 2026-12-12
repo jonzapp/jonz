@@ -55,7 +55,7 @@ describe('the notice band', () => {
     expect(fetchMock).toHaveBeenCalledWith('http://localhost:3205/api/notices');
   });
 
-  it('closes a notice on this device, and remembers it', async () => {
+  it('closes a notice, and remembers it with your settings', async () => {
     fetchMock.mockResolvedValue(reply({ notices: [on({})] }));
     await render(
       <NoticeBand>
@@ -65,7 +65,7 @@ describe('the notice band', () => {
     );
     await fireEvent.press(await screen.findByRole('button', { name: 'Close notice' }));
     expect(screen.queryByTestId('notice-offer')).toBeNull();
-    expect(JSON.parse(authStorage!.getItem('jonz.closed-notices')!)).toHaveProperty('n1');
+    expect(JSON.parse(authStorage!.getItem('jonz.settings')!).settings.closedNotices).toHaveProperty('n1');
   });
 
   it('leaves the screen under it alone when it comes up (a half-typed sheet stays open)', async () => {

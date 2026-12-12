@@ -25,8 +25,8 @@ once, on Today; Not now puts it away for good.
   page, waits for the spot, skips a step whose spot never shows (2.5s), and
   places the card with `placeTourCard` (pure, tested in core).
 - Which tours you've seen, and whether you've been offered Today's, are
-  saved on your account (`user_metadata.tours = { seen, offerDone }`). No
-  table and no migration.
+  saved with your settings on your account (`toursSeen` and
+  `tourOfferAnswered`, docs/specs/account-settings.md).
 - The tours: Today, Week, House, Track record (its span, everyone's bars,
   and on a laptop the breakdown open beside them), and Setting up your
   house (for admins, across the John list, the rules, Week and Today).

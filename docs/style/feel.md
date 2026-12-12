@@ -113,7 +113,8 @@ kind of John. Calm by default, loud only for the moments that count.
 ## Day and Night
 
 Both ship and follow the phone's setting unless you pick Day or Night under
-Settings. Every screen is checked in both. (AGENTS.md)
+Settings, and that pick follows you to every phone and computer you sign
+in on (your settings, 11 Dec). Every screen is checked in both. (AGENTS.md)
 
 ## Drafts and options
 

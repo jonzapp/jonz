@@ -4,10 +4,11 @@ import { act, fireEvent, render, screen, within } from '@testing-library/react-n
 import { router } from 'expo-router';
 import { Text } from 'react-native';
 
-import { saveToursSaved } from '@/api/tours';
+import { authStorage } from '@/api/storage';
 import { useTour } from '@/components/tour/tour-context';
 import { TourProvider } from '@/components/tour/tour-provider';
 import { TourSpot } from '@/components/tour/tour-spot';
+import { signedInWithSettings } from '@/testing/account-settings';
 import { testQueryClient } from '@/testing/query';
 
 const words = wordsFor('en', 'housemates');
@@ -23,12 +24,10 @@ jest.mock('expo-router', () => ({
   usePathname: () => mockPath,
   router: { navigate: jest.fn(), push: jest.fn() },
 }));
-jest.mock('@/api/tours', () => ({ saveToursSaved: jest.fn(async () => undefined) }));
 jest.mock('@/api/reports', () => ({ myReports: jest.fn(async () => []), sendReport: jest.fn(), pickScreenshot: jest.fn() }));
-let mockMeta: Record<string, unknown> = {};
 jest.mock('@/hooks/use-membership', () => ({
   useMembership: () => ({
-    session: { user: { id: 'ava', user_metadata: mockMeta, created_at: '2026-10-30T09:00:00Z' } },
+    session: { user: { id: 'ava', created_at: '2026-10-30T09:00:00Z' } },
     house: { id: 'h1', name: 'Bin Street' },
   }),
 }));
@@ -71,13 +70,18 @@ async function settle() {
   });
 }
 
-beforeEach(() => {
+/** Ava's account's settings: what reached it, and the way to sign out. */
+let account: Awaited<ReturnType<typeof signedInWithSettings>>;
+
+beforeEach(async () => {
+  authStorage!.clear();
+  account = await signedInWithSettings({}, 'ava');
   jest.useFakeTimers();
   mockPath = '/today';
-  mockMeta = {};
   measureInWindow.mockImplementation((place: (x: number, y: number, w: number, h: number) => void) => place(16, 120, 358, 140));
 });
 afterEach(() => {
+  account.signOut();
   measureInWindow.mockReset();
   jest.useRealTimers();
   jest.clearAllMocks();
@@ -111,7 +115,7 @@ it('walks a tour a step at a time: the count, Back, and Done on the last', async
   expect(screen.queryByTestId('tour-skip')).toBeNull();
   await fireEvent.press(screen.getByTestId('tour-next'));
   expect(screen.queryByTestId('tour')).toBeNull();
-  expect(saveToursSaved).toHaveBeenCalledWith({ seen: ['today'], offerDone: true });
+  expect(account.save).toHaveBeenCalledWith({ toursSeen: ['today'], tourOfferAnswered: true });
 });
 
 it('leaves out the steps the facts rule out, so the count is what you see', async () => {
@@ -154,7 +158,7 @@ it('Skip ends it and saves it as seen', async () => {
   await settle();
   await fireEvent.press(screen.getByTestId('tour-skip'));
   expect(screen.queryByTestId('tour')).toBeNull();
-  expect(saveToursSaved).toHaveBeenCalledWith({ seen: ['today'], offerDone: true });
+  expect(account.save).toHaveBeenCalledWith({ toursSeen: ['today'], tourOfferAnswered: true });
 });
 
 it("opens the step's page first when it isn't the one showing", async () => {
@@ -175,7 +179,8 @@ it('lights the spot with the card under it on a phone', async () => {
 
 describe('the Help sheet', () => {
   it("leads with asking Jonz and the guide, then the page's tour first, the others, and the ways to report", async () => {
-    mockMeta = { tours: { seen: ['week'], offerDone: true } };
+    account.signOut();
+    account = await signedInWithSettings({ toursSeen: ['week'], tourOfferAnswered: true }, 'ava');
     await show(undefined, facts, true);
     await fireEvent.press(screen.getByText('help'));
     expect(screen.getByTestId('help-ask')).toHaveTextContent(new RegExp(words('door.tour.ask')));

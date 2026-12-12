@@ -28,7 +28,6 @@ jest.mock('@/api/johns', () => ({ markDone: jest.fn(), undoDone: jest.fn(), spen
 jest.mock('@/api/photos', () => ({ pickPhoto: jest.fn(), uploadProof: jest.fn() }));
 jest.mock('@/api/resets', () => ({ previewReset: jest.fn(), applyReset: jest.fn() }));
 jest.mock('@/api/reports', () => ({ myReports: jest.fn(async () => []), sendReport: jest.fn(), pickScreenshot: jest.fn() }));
-jest.mock('@/api/tours', () => ({ saveToursSaved: jest.fn(async () => undefined) }));
 jest.mock('@/api/supabase', () => ({ supabase: { auth: { getSession: jest.fn(() => Promise.resolve({ data: { session: null } })) } } }));
 jest.mock('@/api/live-stream', () => ({ openLiveStream: jest.fn(() => jest.fn()) }));
 jest.mock('@/hooks/use-membership', () => ({

@@ -1,7 +1,7 @@
 import { TOURS, tourName, tourStepWords, tourSteps, type TourFacts, type TourId, wordsFor } from "@app/core";
 import { expect, test, type Page } from "@playwright/test";
 
-import { admin, CLIENT_URL, cleanUp, dealtHouseInClient } from "./auth";
+import { CLIENT_URL, cleanUp, dealtHouseInClient, settingsOf } from "./auth";
 
 const words = wordsFor("en", "housemates");
 
@@ -158,7 +158,7 @@ test("every tour plays through, each step lit on screen", async ({ context, page
 
   // Each is saved as seen on the account, and Help says so.
   await expect
-    .poll(async () => (await admin().auth.admin.getUserById(userId)).data.user?.user_metadata.tours.seen)
+    .poll(async () => (await settingsOf(userId))?.toursSeen)
     .toEqual(expect.arrayContaining(["today", "week", "record", "house", "setUp"]));
   await helpButton(page, "today-screen").click();
   await expect(page.getByTestId("help-sheet").getByTestId("help-tour-week")).toContainText(words('door.tour.seen'));
@@ -191,8 +191,8 @@ test("Today offers its tour once to someone new; Skip and Escape end it", async 
 
   // It stays gone after a reload: it's saved on the account.
   await expect
-    .poll(async () => (await admin().auth.admin.getUserById(userId)).data.user?.user_metadata.tours)
-    .toEqual({ seen: ["today"], offerDone: true });
+    .poll(async () => await settingsOf(userId))
+    .toMatchObject({ toursSeen: ["today"], tourOfferAnswered: true });
   await page.reload();
   await expect(page.getByTestId("today-screen").getByTestId("next-up")).toBeVisible();
   await expect(page.getByTestId("tour-offer")).toHaveCount(0);
@@ -208,8 +208,8 @@ test("Not now puts the offer away for good", async ({ context, page }) => {
   await page.getByTestId("tour-offer-no").click();
   await expect(page.getByTestId("tour-offer")).toHaveCount(0);
   await expect
-    .poll(async () => (await admin().auth.admin.getUserById(userId)).data.user?.user_metadata.tours)
-    .toEqual({ seen: [], offerDone: true });
+    .poll(async () => await settingsOf(userId))
+    .toMatchObject({ tourOfferAnswered: true });
   // The You page's Help has the tours too.
   await page.goto("/you");
   await page.getByTestId("you-screen").getByTestId("to-guides").click();

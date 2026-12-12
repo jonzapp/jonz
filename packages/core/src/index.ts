@@ -7,6 +7,7 @@
 // and the front door.
 export type * from "./db-types";
 export * from "./account-deletion";
+export * from "./account-settings";
 export * from "./admin-list";
 export * from "./app";
 export * from "./app-access";

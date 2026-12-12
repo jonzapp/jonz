@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { AccountSettings } from "./account-settings";
 import { AUDIT_WHAT, AUDIT_WHO } from "./admin-list";
 import { APP_ACCESS } from "./app-access";
 import { CHAT_SAVED_TURNS, SavedTurn } from "./ask-chats";
@@ -497,6 +498,8 @@ export const OPERATION_IO = {
   my_language: io(none, z.string().describe("A language tag, such as en or fr").nullable(), "GET /v1/me/language"),
   set_my_language: io(z.object({ language: z.enum(LANGUAGES) }), nothing, "PATCH /v1/me/language"),
   time_zones: io(none, z.array(z.string().describe("An IANA time zone, such as Europe/London")), "GET /v1/time-zones"),
+  my_settings: io(none, AccountSettings.nullable(), "GET /v1/me/settings", { asIs: true }),
+  save_settings: io(z.object({ settings: AccountSettings }), nothing, "PATCH /v1/me/settings"),
   my_notifications: io(
     none,
     T.notification_prefs.pick({ wantsReminders: true, wantsChecks: true, wantsFlags: true, wantsDeal: true, quietFrom: true, quietUntil: true, timezone: true, wantsMonthReport: true }).nullable(),

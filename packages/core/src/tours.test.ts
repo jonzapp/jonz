@@ -5,7 +5,6 @@ import {
   markTourSeen,
   placeTourCard,
   offersTour,
-  readToursSaved,
   stepCount,
   TOUR_BODY_MAX,
   TOUR_IDS,
@@ -16,6 +15,8 @@ import {
   tourLength,
   TOURS,
   toursFor,
+  toursSaved,
+  toursSettings,
   tourStepWords,
   tourSteps,
   type Tour,
@@ -124,13 +125,18 @@ describe("words", () => {
 });
 
 describe("what's saved", () => {
-  it("reads only what it knows", () => {
-    expect(readToursSaved(null)).toEqual({ seen: [], offerDone: false });
-    expect(readToursSaved({ name: "Sam" })).toEqual({ seen: [], offerDone: false });
-    expect(readToursSaved({ tours: { seen: ["today", "gone", 3, "today"], offerDone: true } })).toEqual({
+  it("reads what the account keeps about tours, ignoring anything it doesn't know", () => {
+    expect(toursSaved({})).toEqual({ seen: [], offerDone: false });
+    expect(toursSaved({ look: "dark" })).toEqual({ seen: [], offerDone: false });
+    expect(toursSaved({ toursSeen: ["today", "gone", "today"], tourOfferAnswered: true })).toEqual({
       seen: ["today"],
       offerDone: true,
     });
+  });
+
+  it("keeps what's saved about tours as the account's settings", () => {
+    expect(toursSettings({ seen: ["week"], offerDone: true })).toEqual({ toursSeen: ["week"], tourOfferAnswered: true });
+    expect(toursSaved(toursSettings({ seen: ["today", "week"], offerDone: false }))).toEqual({ seen: ["today", "week"], offerDone: false });
   });
 
   it("marks a tour seen once, and the offer done", () => {

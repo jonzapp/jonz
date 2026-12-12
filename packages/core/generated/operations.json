@@ -2641,6 +2641,176 @@
       }
     },
     {
+      "name": "my_settings",
+      "about": "Your settings, the same on every device: Day or Night, the side bar, tours seen, offers answered and notices closed",
+      "scope": "account",
+      "effect": "read",
+      "guard": {
+        "by": "permission",
+        "permission": "account:read"
+      },
+      "entitlement": null,
+      "entitlementWhen": null,
+      "destructive": false,
+      "method": "GET",
+      "path": "/v1/me/settings",
+      "pathKeys": [],
+      "rpc": {
+        "name": "my_settings",
+        "server": false,
+        "args": {}
+      },
+      "tables": [
+        "account_settings"
+      ],
+      "page": null,
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "look": {
+                "type": "string",
+                "enum": [
+                  "light",
+                  "dark",
+                  "system"
+                ],
+                "description": "Day (light), Night (dark), or the same as the phone or computer (system)"
+              },
+              "railFolded": {
+                "type": "boolean",
+                "description": "Whether the side bar on a laptop is folded to its slim width"
+              },
+              "toursSeen": {
+                "maxItems": 50,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 40
+                },
+                "description": "The help tours taken or skipped"
+              },
+              "tourOfferAnswered": {
+                "type": "boolean",
+                "description": "Whether Today's offer of its tour has been answered"
+              },
+              "reminderOfferAnswered": {
+                "type": "boolean",
+                "description": "Whether Today's offer of reminders has been answered"
+              },
+              "closedNotices": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string",
+                  "maxLength": 64
+                },
+                "additionalProperties": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                },
+                "description": "The notices at the top of the app that were closed: each notice's id, and when"
+              }
+            }
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "name": "save_settings",
+      "about": "Change the settings named, the same on every device; the rest stay as they are",
+      "scope": "account",
+      "effect": "write",
+      "guard": {
+        "by": "permission",
+        "permission": "account:write_own"
+      },
+      "entitlement": null,
+      "entitlementWhen": null,
+      "destructive": false,
+      "method": "PATCH",
+      "path": "/v1/me/settings",
+      "pathKeys": [],
+      "rpc": {
+        "name": "save_settings",
+        "server": false,
+        "args": {
+          "settings": "p_settings"
+        }
+      },
+      "tables": [
+        "account_settings"
+      ],
+      "page": null,
+      "input": {
+        "type": "object",
+        "properties": {
+          "settings": {
+            "type": "object",
+            "properties": {
+              "look": {
+                "type": "string",
+                "enum": [
+                  "light",
+                  "dark",
+                  "system"
+                ],
+                "description": "Day (light), Night (dark), or the same as the phone or computer (system)"
+              },
+              "railFolded": {
+                "type": "boolean",
+                "description": "Whether the side bar on a laptop is folded to its slim width"
+              },
+              "toursSeen": {
+                "maxItems": 50,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 40
+                },
+                "description": "The help tours taken or skipped"
+              },
+              "tourOfferAnswered": {
+                "type": "boolean",
+                "description": "Whether Today's offer of its tour has been answered"
+              },
+              "reminderOfferAnswered": {
+                "type": "boolean",
+                "description": "Whether Today's offer of reminders has been answered"
+              },
+              "closedNotices": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string",
+                  "maxLength": 64
+                },
+                "additionalProperties": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                },
+                "description": "The notices at the top of the app that were closed: each notice's id, and when"
+              }
+            }
+          }
+        },
+        "required": [
+          "settings"
+        ]
+      },
+      "output": {
+        "type": "null"
+      }
+    },
+    {
       "name": "my_notifications",
       "about": "Which notifications you get, and your quiet hours",
       "scope": "account",

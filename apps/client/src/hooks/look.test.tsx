@@ -38,7 +38,7 @@ it("follows the device's scheme until a look is chosen", async () => {
   expect(screen.getByTestId('probe')).toHaveTextContent('system dark');
 });
 
-it('remembers a chosen look on this device, under the key the old site used', async () => {
+it('remembers a chosen look on this device, with your other settings', async () => {
   await render(
     <LookProvider>
       <Probe />
@@ -46,12 +46,12 @@ it('remembers a chosen look on this device, under the key the old site used', as
   );
   await choose('dark');
   expect(screen.getByTestId('probe')).toHaveTextContent('dark dark');
-  expect(authStorage!.getItem('theme')).toBe('dark');
+  expect(JSON.parse(authStorage!.getItem('jonz.settings')!).settings).toEqual({ look: 'dark' });
   await choose('system');
   expect(screen.getByTestId('probe')).toHaveTextContent('system light');
 });
 
-it('starts from the look saved before, and ignores anything it does not know', async () => {
+it('starts from the look saved before settings followed you, under the key the old site used, and ignores anything it does not know', async () => {
   authStorage!.setItem('theme', 'dark');
   const { unmount } = await render(
     <LookProvider>
