@@ -92,3 +92,38 @@ test("a notice starts later and ends on a date, each a day and a time picked, no
   expect(clock).toEqual(["14:30", "18:00"]);
   expect(Date.parse(data!.ends_at) - Date.parse(data!.starts_at)).toBe(7 * 86_400_000 + 3.5 * 3_600_000);
 });
+
+test("a notice for the site says where it shows, in the editor and the list, and the app never shows it", async ({ browser }) => {
+  const context = await browser.newContext();
+  const owner = await ownerInClient(context, "Glyn Owner");
+  made.push(owner.id);
+  const title = `New: chore charts ${randomUUID().slice(0, 4)}`;
+  titles.push(title);
+
+  const page = await context.newPage();
+  await page.goto("/admin/notices");
+  await page.getByTestId("notice-new").click();
+  const editor = page.getByTestId("notice-editor");
+  await editor.getByRole("radio", { name: "News" }).click();
+  await editor.getByTestId("notice-title").fill(title);
+  // App to start with, and a line saying where each choice shows it.
+  const place = editor.getByTestId("notice-shows-on");
+  await expect(place.getByRole("radio", { name: words("admin.notices.place.app") })).toHaveAttribute("aria-checked", "true");
+  await expect(editor.getByText(words("admin.notices.placeHint.app"))).toBeVisible();
+  await place.getByRole("radio", { name: words("admin.notices.place.site") }).click();
+  await expect(editor.getByText(words("admin.notices.placeHint.site"))).toBeVisible();
+  await shoot(page, "notice-shows-on");
+
+  await editor.getByTestId("notice-save").click();
+  await expect.poll(async () => (await admin().from("notices").select("shows_on").eq("title", title)).data?.[0]?.shows_on).toBe("site");
+  const { data: saved } = await admin().from("notices").select("id").eq("title", title).single();
+  // A Shows on column on a laptop, its meta line on a phone.
+  await expect(page.getByTestId(`notice-row-${saved!.id}`)).toContainText(new RegExp(`${words("admin.notices.place.site")}|${words("admin.notices.on.site")}`));
+  await shoot(page, "notice-list-site");
+
+  // The app's own read leaves it out; the site's has it.
+  const app = await (await page.request.get("/api/notices")).json();
+  const site = await (await page.request.get("/api/notices?on=site")).json();
+  expect(app.notices.map((n: { title: string }) => n.title)).not.toContain(title);
+  expect(site.notices.map((n: { title: string }) => n.title)).toContain(title);
+});

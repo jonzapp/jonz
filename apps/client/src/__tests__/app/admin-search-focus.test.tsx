@@ -98,6 +98,7 @@ const NOTICE: Notice = {
   linkUrl: null,
   startsAt: '2026-10-01T09:00:00Z',
   endsAt: '2026-10-08T09:00:00Z',
+  showsOn: 'app',
 };
 const PERSON = {
   userId: 'sam',

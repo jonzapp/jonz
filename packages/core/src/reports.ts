@@ -18,8 +18,8 @@ export type ReportState = (typeof REPORT_STATES)[number];
 
 export const SUPPORT_EMAIL = "support@jonz.app";
 
-/** Where a report came from: the app's sheet, or an email to support@jonz.app. */
-export const REPORT_SOURCES = ["app", "email"] as const;
+/** Where a report came from: the app's sheet, an email to support@jonz.app, or the site's /report page. */
+export const REPORT_SOURCES = ["app", "email", "site"] as const;
 export type ReportSource = (typeof REPORT_SOURCES)[number];
 
 /** How much one report may carry, and how many a day each person may send. */
@@ -53,6 +53,20 @@ export const ReportRequest = z.object({
 export type ReportRequest = z.infer<typeof ReportRequest>;
 
 export const ReportResponse = z.object({ ok: z.literal(true), id: z.string() });
+
+/**
+ * The site's /report page (POST /api/site/report, as a form): no account,
+ * so an address to reply to, and Cloudflare's bot check's token. The page
+ * and browser it came from go in its details; screenshots go as files.
+ */
+export const SiteReportRequest = z.object({
+  kind: z.enum(REPORT_KINDS),
+  words: z.string().trim().min(1).max(REPORT_LIMITS.words),
+  email: z.email().max(320),
+  token: z.string().max(2048),
+  page: z.string().max(300).optional(),
+});
+export type SiteReportRequest = z.infer<typeof SiteReportRequest>;
 
 /** write_back on /v1 (its sender writes back) and owner_reply_report on /v1 (the owner replies). */
 export const ReportMessageRequest = z.object({ body: z.string().trim().min(1).max(REPORT_LIMITS.words) });
@@ -88,6 +102,7 @@ export const REPORT_PUSH = {
     words("admin.inbox.push.sent", { name: name ?? words("admin.inbox.push.someone"), what: kind }),
   wroteBack: (name: string | null, words: Words) => words("admin.inbox.push.wroteBack", { name: name ?? words("admin.inbox.push.someone") }),
   emailed: (name: string | null, words: Words) => words("admin.inbox.push.emailed", { name: name ?? words("admin.inbox.push.someone") }),
+  fromSite: (kind: ReportKind, email: string, words: Words) => words("admin.inbox.push.fromSite", { name: email, what: kind }),
   /** To its sender. */
   replied: (signed: string | null, words: Words) =>
     signed ? words("common.report.push.repliedBy", { signed }) : words("common.report.push.replied"),
@@ -111,9 +126,10 @@ export const REPORT_FACETS: readonly ListFacet[] = [
     key: "source",
     label: "From",
     options: [
-      { value: "any", label: "App or email" },
+      { value: "any", label: "Anywhere" },
       { value: "app", label: "The app", words: ["app", "in-app"] },
       { value: "email", label: "Email", words: ["email", "mail", "emailed"] },
+      { value: "site", label: "The site", words: ["site", "website", "web"] },
     ],
   },
   {

@@ -2,7 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { WebView, type WebViewMessageEvent } from 'react-native-webview';
 
-import { TURNSTILE_HOME, turnstileKey, turnstilePage } from '@/api/turnstile';
+import { turnstileKey } from '@app/core';
+
+import { TURNSTILE_HOME, turnstilePage } from '@/api/turnstile';
 import { useTheme } from '@/theme';
 
 /** Turnstile's widget, at its own size, while it wants a tap. */

@@ -1,4 +1,4 @@
-import { noticeFromRow, NoticesResponse, type Database, type Notice } from "@app/core";
+import { noticeFromRow, noticesFor, NoticesResponse, type Database, type Notice } from "@app/core";
 import { createClient } from "@supabase/supabase-js";
 
 import { visitorDbFromPool } from "@/lib/db/scope";
@@ -8,7 +8,8 @@ import { json, preflight } from "@/lib/respond";
 
 /**
  * GET /api/notices: the notices that are on, for the banner at the top of
- * the app (packages/core/src/notices.ts decides which one shows). Anyone may
+ * the app, or with ?on=site at the top of the site (each with the ones for
+ * both; packages/core/src/notices.ts decides which one shows). Anyone may
  * ask, signed in or not. When the database doesn't answer, the copy kept in
  * Vercel Global Config answers instead, so a status notice about the outage
  * still shows; when neither does, the app shows its own "We can't reach
@@ -16,7 +17,8 @@ import { json, preflight } from "@/lib/respond";
  */
 export async function GET(request: Request) {
   const fromDatabase = await readDatabase();
-  const notices = fromDatabase ?? (await readCopy()) ?? [];
+  const place = new URL(request.url).searchParams.get("on") === "site" ? "site" : "app";
+  const notices = noticesFor(fromDatabase ?? (await readCopy()) ?? [], place);
   const response = json(request, NoticesResponse.parse({ notices }));
   // A minute at the edge at most: a new status notice shows quickly, and a
   // burst of app opens during an outage doesn't all reach the database.
@@ -35,7 +37,7 @@ async function readDatabase(): Promise<Notice[] | null> {
     const db = visitorDbFromPool(services) ?? services();
     const read = db
       .from("notices")
-      .select("id, kind, title, body, link_label, link_url, starts_at, ends_at")
+      .select("id, kind, title, body, link_label, link_url, starts_at, ends_at, shows_on")
       .order("starts_at", { ascending: false })
       .limit(20);
     // Three seconds at most, then the kept copy answers instead.

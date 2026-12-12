@@ -3828,6 +3828,15 @@
                 "string",
                 "null"
               ]
+            },
+            "showsOn": {
+              "default": "app",
+              "type": "string",
+              "enum": [
+                "app",
+                "site",
+                "both"
+              ]
             }
           },
           "required": [
@@ -17372,7 +17381,8 @@
           "linkLabel": "p_link_label",
           "linkUrl": "p_link_url",
           "startsAt": "p_starts_at",
-          "endsAt": "p_ends_at"
+          "endsAt": "p_ends_at",
+          "showsOn": "p_shows_on"
         }
       },
       "tables": [],
@@ -17435,6 +17445,21 @@
                 "type": "string",
                 "format": "date-time",
                 "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "showsOn": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "app",
+                  "site",
+                  "both"
+                ]
               },
               {
                 "type": "null"
@@ -18519,14 +18544,26 @@
                       "headline": {
                         "type": "string",
                         "minLength": 1,
-                        "maxLength": 60,
+                        "maxLength": 40,
                         "description": "The big words at the top, for a shared house"
+                      },
+                      "lead": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 160,
+                        "description": "The words under the headline, for a shared house"
                       },
                       "familyHeadline": {
                         "type": "string",
                         "minLength": 1,
-                        "maxLength": 60,
+                        "maxLength": 40,
                         "description": "The big words at the top, for a family"
+                      },
+                      "familyLead": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 160,
+                        "description": "The words under the headline, for a family"
                       },
                       "closing": {
                         "type": "string",
@@ -18542,14 +18579,26 @@
                       "headline": {
                         "type": "string",
                         "minLength": 1,
-                        "maxLength": 60,
+                        "maxLength": 40,
                         "description": "The big words at the top, for a shared house"
+                      },
+                      "lead": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 160,
+                        "description": "The words under the headline, for a shared house"
                       },
                       "familyHeadline": {
                         "type": "string",
                         "minLength": 1,
-                        "maxLength": 60,
+                        "maxLength": 40,
                         "description": "The big words at the top, for a family"
+                      },
+                      "familyLead": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 160,
+                        "description": "The words under the headline, for a family"
                       },
                       "closing": {
                         "type": "string",
@@ -18565,11 +18614,15 @@
               "doorPictures": {
                 "type": "object",
                 "properties": {
-                  "today": {
+                  "hero": {
                     "type": "string",
                     "format": "uuid"
                   },
                   "ask": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "fair": {
                     "type": "string",
                     "format": "uuid"
                   },
@@ -19183,6 +19236,15 @@
                   "type": [
                     "string",
                     "null"
+                  ]
+                },
+                "showsOn": {
+                  "default": "app",
+                  "type": "string",
+                  "enum": [
+                    "app",
+                    "site",
+                    "both"
                   ]
                 }
               },

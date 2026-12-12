@@ -131,6 +131,7 @@ const notice = (over: Partial<Notice>): Notice => ({
   linkUrl: null,
   startsAt: '2026-10-30T16:05:00Z',
   endsAt: null,
+  showsOn: 'app',
   ...over,
 });
 const SLOW = notice({});

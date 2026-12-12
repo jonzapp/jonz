@@ -11,6 +11,7 @@ import {
   LEGAL,
   OPEN_GUIDE_PATH,
   SIGN_IN,
+  SITE_REPORT_PATH,
   signInPath,
   siteDoorArticles,
   wordsFor,
@@ -167,6 +168,7 @@ export function siteFoot(lang: SiteLanguage, all: readonly ArticleSummary[], set
           { label: words("door.front.signIn"), href: SIGN_IN },
           { label: words("site.how.title"), href: OPEN_GUIDE_PATH },
           { label: words("common.title.help"), href: LEGAL.helpPath },
+          { label: words("common.report.report"), href: SITE_REPORT_PATH },
         ],
       },
       {

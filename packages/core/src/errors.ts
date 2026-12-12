@@ -132,6 +132,7 @@ const CODES = [
   "report_limit",
   "report_state",
   "report_same",
+  "report_email",
   "message_audience",
   "message_who",
   "message_wall_person",

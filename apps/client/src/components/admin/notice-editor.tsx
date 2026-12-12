@@ -1,4 +1,4 @@
-import { atLocalTime, localDayTime, NOTICE_ENDS, NOTICE_ENDS_LABEL, NOTICE_KINDS, NOTICE_PRESETS, noticeEndsAt, noticeLaterStart, noticeProblems, noticeTimes, type Notice, type NoticeDraft, type NoticeEnds, type NoticeKind } from '@app/core';
+import { atLocalTime, localDayTime, NOTICE_ENDS, NOTICE_ENDS_LABEL, NOTICE_KINDS, NOTICE_PLACES, NOTICE_PRESETS, noticeEndsAt, noticeLaterStart, noticeProblems, noticeTimes, type Notice, type NoticeDraft, type NoticeEnds, type NoticeKind, type NoticePlace } from '@app/core';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
@@ -18,6 +18,7 @@ type Starts = 'now' | 'later';
 
 interface Form {
   kind: NoticeKind;
+  showsOn: NoticePlace;
   title: string;
   body: string;
   linkLabel: string;
@@ -34,13 +35,14 @@ interface Form {
 
 function formFor(notice: Notice | null, kind: NoticeKind, now: Date): Form {
   if (!notice) {
-    return { kind, title: '', body: '', linkLabel: '', linkUrl: '', starts: 'now', startsOn: '', startsTime: '', ends: 'never', endsOn: '', endsTime: '' };
+    return { kind, showsOn: 'app', title: '', body: '', linkLabel: '', linkUrl: '', starts: 'now', startsOn: '', startsTime: '', ends: 'never', endsOn: '', endsTime: '' };
   }
   const later = Date.parse(notice.startsAt) > now.getTime();
   const start = later ? localDayTime(new Date(notice.startsAt)) : { day: '', time: '' };
   const end = notice.endsAt ? localDayTime(new Date(notice.endsAt)) : { day: '', time: '' };
   return {
     kind: notice.kind,
+    showsOn: notice.showsOn,
     title: notice.title,
     body: notice.body,
     linkLabel: notice.linkLabel ?? '',
@@ -105,6 +107,7 @@ export function NoticeEditor({
       linkUrl: form.linkUrl.trim() || null,
       startsAt,
       endsAt,
+      showsOn: form.showsOn,
     });
   };
 
@@ -138,6 +141,18 @@ export function NoticeEditor({
           equal
         />
         <Meta>{words(`common.notice.kindHints.${form.kind}` as const)}</Meta>
+      </View>
+      <View style={styles.group}>
+        <FieldLabel>{words('admin.notices.showsOn')}</FieldLabel>
+        <Segmented
+          label={words('admin.notices.showsOn')}
+          options={NOTICE_PLACES.map((place) => ({ value: place, label: words(`admin.notices.place.${place}` as const) }))}
+          value={form.showsOn}
+          onChange={(showsOn) => set({ showsOn })}
+          equal
+          testID="notice-shows-on"
+        />
+        <Meta>{words(`admin.notices.placeHint.${form.showsOn}` as const)}</Meta>
       </View>
       <Field label={words('admin.shell.title')} value={form.title} onChangeText={(title) => set({ title })} problem={shown('title')} maxLength={80} testID="notice-title" />
       <Field label={words('admin.shell.more')} value={form.body} onChangeText={(body) => set({ body })} problem={shown('body')} multiline maxLength={240} testID="notice-body" />

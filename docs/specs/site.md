@@ -18,8 +18,8 @@ Night.
   `jonz-web` (the app, the default) and `jonz-site`. Which project serves an
   address is decided by `apps/client/microfrontends.json`, read from the
   app's live deployment, within the same request (no extra hop). The site
-  claims `/`, the articles (`/articles` and everything under it),
-  `sitemap.xml`, `robots.txt` and its own files under `/site-assets` (its
+  claims `/`, `/report`, the articles (`/articles` and everything under
+  it), `sitemap.xml`, `robots.txt` and its own files under `/site-assets` (its
   Next.js files and `public/site-assets`); every other address is the
   app's, as before.
   `apps/site/tests/unit/routing.test.ts` holds both lists.
@@ -77,6 +77,41 @@ An article's pictures come with it (`GET /api/articles/[slug]` answers
 the ones its words name), drawn at their own shape so the words don't
 jump, and a tap shows one full screen.
 
+## Notices
+
+A notice the owner sends (`docs/specs/owner-admin.md`, "Notices") says
+where it shows: the app, the site, or both. The site asks the API for its
+own and both (`GET /api/notices?on=site`, kept 30 seconds) and draws them
+as a band at the very top of every page, the front door, the articles and
+Report a problem alike, the one first in turn showing (a status, then an
+offer, then news). Closing one is kept on that browser
+(`jonz.site.closedNotices`) and the next in turn shows; one that has ended
+by the time the page is read hides itself. The band is chosen by a small
+script before the page is first drawn, so a cached page never flashes a
+closed one. The app asks for its own and both, so a site-only notice
+never shows in it.
+
+## Report a problem
+
+`/report` (in the foot, English and French by the browser's language, as
+the front door): Problem, Idea or Question, the words, an email address
+(required: "We reply here") and up to three screenshots, shrunk in the
+browser to JPEGs no longer than 1,600 on a side, as the app's are. It posts
+to the same address's `/api/site/report` (the API's, past the app's
+`/api/*`), which checks the words and pictures, asks Cloudflare Turnstile
+whether it was a person (unseen unless it needs a tap; the same widget
+and key as signing up), keeps the pictures in `report-shots/site/` and
+puts the report in the owner's Inbox through the service-role-only
+`receive_site_report`, from "the site", with the page it came from and the
+browser. The owner replies by email, as to an emailed report
+(`docs/specs/report-a-problem.md`). At most 5 a day from one address and
+200 a day from the whole site. The aside sends someone with a house to
+Help in the app, where a report carries what they see.
+
+Production needs `TURNSTILE_SECRET` in jonz-api's environment. Without it
+the API refuses every site report there (it fails closed); on a laptop,
+CI and staging it lets them through.
+
 ## Shared with the app
 
 - Where a visit came from: noted on the site's first page under the same
@@ -113,4 +148,4 @@ Web only. The phone apps keep their own front door.
       `docs/specs/articles.md`).
 - [x] The owner's Site page and article editor (part 3).
 - [x] Site settings and pictures (part 3).
-- [ ] Notices on the site and Report a problem (part 3).
+- [x] Notices on the site and Report a problem (part 3).

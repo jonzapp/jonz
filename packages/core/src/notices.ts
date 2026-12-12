@@ -8,6 +8,10 @@ import { z } from "zod";
 export const NOTICE_KINDS = ["status", "offer", "news"] as const;
 export type NoticeKind = (typeof NOTICE_KINDS)[number];
 
+/** Where a notice shows: the app, the site (jonz.app's front door and articles), or both. */
+export const NOTICE_PLACES = ["app", "site", "both"] as const;
+export type NoticePlace = (typeof NOTICE_PLACES)[number];
+
 /** A notice as the app shows it. Times are ISO strings, as the database sends them. */
 export const Notice = z.object({
   id: z.string(),
@@ -18,6 +22,8 @@ export const Notice = z.object({
   linkUrl: z.string().nullable(),
   startsAt: z.string(),
   endsAt: z.string().nullable(),
+  /** A copy kept before notices showed on the site has none: those were all the app's. */
+  showsOn: z.enum(NOTICE_PLACES).default("app"),
 });
 export type Notice = z.infer<typeof Notice>;
 
@@ -35,6 +41,7 @@ export interface NoticeRow {
   link_url: string | null;
   starts_at: string;
   ends_at: string | null;
+  shows_on?: string;
 }
 
 /** A row as a Notice; null for a kind this build doesn't know (a newer app wrote it). */
@@ -49,7 +56,13 @@ export function noticeFromRow(row: NoticeRow): Notice | null {
     linkUrl: row.link_url,
     startsAt: row.starts_at,
     endsAt: row.ends_at,
+    showsOn: (NOTICE_PLACES as readonly string[]).includes(row.shows_on ?? "") ? (row.shows_on as NoticePlace) : "app",
   };
+}
+
+/** The notices for one place: the app's, or the site's (each with those for both). */
+export function noticesFor(notices: readonly Notice[], place: "app" | "site"): Notice[] {
+  return notices.filter((notice) => notice.showsOn === place || notice.showsOn === "both");
 }
 
 /** Whether a notice is on at `now`: started, and not yet ended. */
@@ -85,16 +98,24 @@ export type ClosedNotices = Record<string, string>;
  * a status that has stayed on a day since.
  */
 export function noticeToShow(notices: readonly Notice[], closed: ClosedNotices, now: Date): Notice | null {
+  return noticesInTurn(notices, closed, now)[0] ?? null;
+}
+
+/**
+ * Every notice that could show at `now`, the one to show first: the site
+ * draws them all and shows the first this browser hasn't closed, as the
+ * page is written ahead of the visit (apps/site, SiteNotice).
+ */
+export function noticesInTurn(notices: readonly Notice[], closed: ClosedNotices, now: Date): Notice[] {
   const showing = notices.filter((notice) => {
     if (!isLive(notice, now)) return false;
     const closedAt = closed[notice.id];
     if (closedAt === undefined) return true;
     return notice.kind === "status" && now.getTime() - Date.parse(closedAt) >= STATUS_RETURNS_AFTER_MS;
   });
-  showing.sort(
+  return showing.sort(
     (a, b) => PRIORITY[a.kind] - PRIORITY[b.kind] || Date.parse(b.startsAt) - Date.parse(a.startsAt) || a.id.localeCompare(b.id),
   );
-  return showing[0] ?? null;
 }
 
 /** The notices closed once this one is too, at `now`, forgetting any no longer sent. */

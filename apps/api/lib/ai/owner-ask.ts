@@ -9,6 +9,7 @@ import {
   ASK_RESET_AUDIENCES,
   MESSAGE_LIMITS,
   NOTICE_KINDS,
+  NOTICE_PLACES,
   OWNER_ASK_COVERAGE,
   ownerToolAbout,
   OWNER_PERMISSIONS,
@@ -144,6 +145,10 @@ const NoticeInput = z.object({
   linkUrl: z.string().nullable().describe("Where it goes: an app path starting / or an https:// address; null with no button."),
   startsAt: When.describe("When it starts showing (ISO with offset), or null for now."),
   endsAt: When.describe("When it stops (ISO with offset), or null to show until ended."),
+  showsOn: z
+    .enum(NOTICE_PLACES)
+    .nullable()
+    .describe("Where it shows: app, site (jonz.app's front door and articles) or both; null puts a new one in the app and leaves a changed one where it is."),
 });
 type NoticeInput = z.infer<typeof NoticeInput>;
 

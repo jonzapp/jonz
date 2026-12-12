@@ -129,6 +129,7 @@ export * from "./table-rows";
 export * from "./tell";
 export * from "./today";
 export * from "./tours";
+export * from "./turnstile";
 export * from "./viewing";
 export * from "./wall";
 export * from "./wall-sentence";

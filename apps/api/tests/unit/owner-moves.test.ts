@@ -148,13 +148,14 @@ describe("ownerWrites", () => {
     const moves: Move[] = [];
     const { caller: c } = caller({}, { id: NOTICE, title: "Down for a bit", ends_at: null });
     const w = ownerWrites(c, "owner", NOW, moves);
-    const notice = { id: null, kind: "status" as const, title: "Back up", body: "Sorry about that.", linkLabel: null, linkUrl: null, startsAt: null, endsAt: null };
+    const notice = { id: null, kind: "status" as const, title: "Back up", body: "Sorry about that.", linkLabel: null, linkUrl: null, startsAt: null, endsAt: null, showsOn: "both" as const };
     expect(await w.saveNotice({ ...notice, title: "x".repeat(81) })).toMatchObject({ ok: false });
     expect(await w.saveNotice({ ...notice, endsAt: "2026-11-01T00:00:00Z" })).toMatchObject({ ok: false, said: "It ends before it starts." });
     expect(await w.saveNotice({ ...notice, linkLabel: "Read more" })).toMatchObject({ ok: false });
     expect(await w.saveNotice(notice)).toMatchObject({ ok: true });
     expect(await w.endNotice(NOTICE)).toMatchObject({ ok: true });
     expect(moves.map((m) => m.kind)).toEqual(["notice_save", "notice_end"]);
+    expect(moves[0]).toMatchObject({ showsOn: "both" });
   });
 
   it("sends a message only to a person or house a read found, by at least one way", async () => {

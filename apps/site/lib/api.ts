@@ -1,4 +1,4 @@
-import { ArticleResponse, ArticlesResponse, SiteResponse, type ArticleMatch, type ArticleResponse as ArticleAnswer } from "@app/core";
+import { ArticleResponse, ArticlesResponse, NoticesResponse, SiteResponse, type ArticleMatch, type ArticleResponse as ArticleAnswer, type Notice } from "@app/core";
 
 /**
  * The site reads the articles through Jonz's API, never the database
@@ -78,5 +78,19 @@ export async function readSite({ fresh = false }: { fresh?: boolean } = {}): Pro
     return SiteResponse.parse(await response.json());
   } catch {
     return SITE_AS_CODED;
+  }
+}
+
+/** How long the site keeps the notices before it asks again, in seconds: a status about an outage shows quickly. */
+const NOTICES_FRESH = 30;
+
+/** The notices for the site (GET /api/notices?on=site), or none when the API can't answer. */
+export async function readNotices(): Promise<Notice[]> {
+  try {
+    const response = await fetch(`${apiUrl()}/api/notices?on=site`, { next: { revalidate: NOTICES_FRESH, tags: ["notices"] } });
+    if (!response.ok) return [];
+    return NoticesResponse.parse(await response.json()).notices;
+  } catch {
+    return [];
   }
 }

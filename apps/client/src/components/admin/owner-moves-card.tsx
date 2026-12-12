@@ -74,6 +74,7 @@ function noticeOf(m: Extract<OwnerMove, { kind: 'notice_save' }>) {
     linkUrl: m.linkUrl,
     startsAt: m.startsAt ? new Date(m.startsAt) : null,
     endsAt: m.endsAt ? new Date(m.endsAt) : null,
+    showsOn: m.showsOn,
   };
 }
 

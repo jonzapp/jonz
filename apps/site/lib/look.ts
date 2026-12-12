@@ -27,4 +27,10 @@ export const SITE_COLOURS: Record<string, string> = {
   "--mark": withAlpha(DAY.hivis, 0.45),
   "--chip": withAlpha(DAY.card, 0.08),
   "--chip-line": withAlpha(DAY.card, 0.18),
+  // A status notice, as the app draws it by day and night alike: night's card, ink and hazard, under hazard tape.
+  "--hazard": DAY.hazard,
+  "--status": NIGHT.card,
+  "--status-text": NIGHT.foreground,
+  "--status-icon": NIGHT.hazard,
+  "--status-link": NIGHT.primary,
 };

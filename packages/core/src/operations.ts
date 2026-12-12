@@ -381,6 +381,7 @@ export const SYSTEM_ROUTES = {
   "GET /api/articles/[slug]": "Anyone: a published article, or where an old address moved to",
   "GET /api/articles/preview/[id]": "Anyone with its id: an article as the editor had it, kept an hour, for the site to draw",
   "GET /api/site": "Anyone: the site's settings and the pictures they name, for the site",
+  "POST /api/site/report": "Anyone, past the bot check: a report from the site's /report page, into the Inbox",
 } as const;
 
 /** A table signed-in people reach directly, and what they may do to it. */

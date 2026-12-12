@@ -71,7 +71,7 @@ export async function copyNotices(db: SupabaseClient<Database>, now: Date): Prom
   if (!canWriteCopy()) return "closed";
   const { data, error } = await db
     .from("notices")
-    .select("id, kind, title, body, link_label, link_url, starts_at, ends_at")
+    .select("id, kind, title, body, link_label, link_url, starts_at, ends_at, shows_on")
     .order("starts_at", { ascending: false })
     .limit(50);
   if (error || !data) throw new Error("The notices couldn't be read. Try again.");

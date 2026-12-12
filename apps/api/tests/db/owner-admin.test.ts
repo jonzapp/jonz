@@ -23,7 +23,7 @@ import { scanQr } from "@/tests/support/qr-scan";
 const db = adminClient();
 const LATER = "2099-01-01T00:00:00Z";
 
-function notice(over: Partial<{ p_kind: string; p_title: string; p_starts_at: string | null; p_ends_at: string | null }> = {}) {
+function notice(over: Partial<{ p_kind: string; p_title: string; p_starts_at: string | null; p_ends_at: string | null; p_shows_on: string | null }> = {}) {
   return {
     p_id: null,
     p_kind: "status",
@@ -153,6 +153,29 @@ describe("reading notices", () => {
       expect(ids).not.toContain(later);
     } finally {
       expectOk(await owner.db.rpc("end_notice", { p_id: now }));
+    }
+  });
+
+  it("shows each notice where it says: the app, the site or both, and a change left without a place keeps its own", async () => {
+    const on = { p_kind: "news", p_starts_at: null };
+    const app = (await owner.db.rpc("save_notice", notice({ ...on, p_title: "App only" }))).data!;
+    const site = (await owner.db.rpc("save_notice", notice({ ...on, p_title: "Site only", p_shows_on: "site" }))).data!;
+    const both = (await owner.db.rpc("save_notice", notice({ ...on, p_title: "Both", p_shows_on: "both" }))).data!;
+    try {
+      const shown = async (query: string) =>
+        ((await (await noticesRoute(new Request(`http://localhost:3205/api/notices${query}`))).json()) as { notices: { id: string; showsOn: string }[] }).notices
+          .map((n) => n.id)
+          .filter((id) => [app, site, both].includes(id));
+      expect((await shown("")).sort()).toEqual([app, both].sort());
+      expect((await shown("?on=site")).sort()).toEqual([site, both].sort());
+
+      // Changed with no place given (Ask Jonz, an assistant): it stays on the site.
+      expectOk(await owner.db.rpc("save_notice", { ...notice({ ...on, p_title: "Site, renamed" }), p_id: site }));
+      const { data } = await owner.db.from("notices").select("shows_on, title").eq("id", site).single();
+      expect(data).toEqual({ shows_on: "site", title: "Site, renamed" });
+      expect((await owner.db.rpc("save_notice", notice({ p_shows_on: "moon" }))).error).not.toBeNull();
+    } finally {
+      for (const id of [app, site, both]) expectOk(await owner.db.rpc("end_notice", { p_id: id }));
     }
   });
 });

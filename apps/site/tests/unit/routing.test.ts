@@ -4,7 +4,7 @@ import { validateRouting } from "@vercel/microfrontends/next/testing";
 import { describe, expect, it } from "vitest";
 
 // jonz.app is two apps on one address (apps/client/microfrontends.json): the
-// site serves the front door, the articles, the sitemap and robots.txt, and
+// site serves the front door, Report a problem, the articles, the sitemap and robots.txt, and
 // its own files; everything else stays the app's.
 const CONFIG = fileURLToPath(new URL("../../../client/microfrontends.json", import.meta.url));
 
@@ -12,8 +12,8 @@ describe("who serves each address on jonz.app", () => {
   it("sends the front door and the articles to the site, and every app page to the app", () => {
     expect(() =>
       validateRouting(CONFIG, {
-        "jonz-site": ["/", "/site-assets/_next/static/chunks/a.js", "/site-assets/phones/today.webp", "/articles", "/articles/chore-chart-for-4-housemates", "/articles/feed.xml", "/sitemap.xml", "/robots.txt"],
-        "jonz-web": ["/today", "/signin", "/house/new", "/join/AB3D5F7H", "/guide", "/tools/chore-split", "/help", "/api/og/join/AB3D5F7H", "/api/og/article/who-takes-the-bins-out", "/api/articles", "/v1/me", "/favicon.ico", "/manifest.webmanifest", "/articlesx"],
+        "jonz-site": ["/", "/report", "/site-assets/_next/static/chunks/a.js", "/site-assets/phones/today.webp", "/articles", "/articles/chore-chart-for-4-housemates", "/articles/feed.xml", "/sitemap.xml", "/robots.txt"],
+        "jonz-web": ["/today", "/signin", "/house/new", "/join/AB3D5F7H", "/guide", "/tools/chore-split", "/help", "/api/og/join/AB3D5F7H", "/api/og/article/who-takes-the-bins-out", "/api/articles", "/api/site/report", "/v1/me", "/house/reports", "/you/reports", "/favicon.ico", "/manifest.webmanifest", "/articlesx"],
       }),
     ).not.toThrow();
   });

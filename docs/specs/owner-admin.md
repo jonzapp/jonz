@@ -55,12 +55,20 @@ the owner admin viewer (https://claude.ai/artifact/97GEyJDGnrWxB8HTbbrXmo).
   - the body is at most 240 letters;
   - the button is at most 30 letters, and its link is a page or an https URL;
   - the end comes after the start.
+- **Where it shows.** Each notice says where: App (the default, and every
+  notice from before there was a choice), Site (the front door, the articles
+  and Report a problem, `docs/specs/site.md`, "Notices") or Both, a choice
+  under its words in the editor with a line saying where that is. The list
+  says where too (a Shows on column on a laptop, its meta on a phone), and
+  Ask Jonz's notice card carries it.
 - **Reading.** Everyone, signed in or not, reads the notices that are on now.
   `GET /api/notices` reads them as anon with a 3 s timeout. When the database
   doesn't answer, it falls back to the copy in Vercel Global Config.
   `write_notice_copy on /v1` (owner only) rewrites that copy after each save.
   Without `GLOBAL_CONFIG`, `EDGE_CONFIG_ID` and `VERCEL_API_TOKEN` there is no
   copy, and the owner is told the copy didn't update.
+  `GET /api/notices` answers the app's (App and Both); `?on=site` answers
+  the site's (Site and Both).
 - **In the app.**
   - One band at a time: status first, then offers, then news (`noticeToShow`).
   - Closing an offer or news hides it for good. Closing a status hides it for

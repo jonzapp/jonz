@@ -11,6 +11,7 @@ import {
   type ListAsk,
   type Notice,
   type NoticeKind,
+  type NoticePlace,
   type OwnerAskResponse,
   type OwnerPermission,
   type PendingDeletion,
@@ -131,6 +132,8 @@ export interface SavedNotice {
   linkUrl: string | null;
   startsAt: Date | null;
   endsAt: Date | null;
+  /** Null leaves a changed notice where it shows (a new one shows in the app). */
+  showsOn: NoticePlace | null;
 }
 
 /** Saves a notice (new when id is null), then updates the copy kept for outages. Says whether the copy kept up. */
@@ -144,6 +147,7 @@ export async function saveNotice(notice: SavedNotice): Promise<{ id: string; cop
     linkUrl: notice.linkUrl,
     startsAt: notice.startsAt?.toISOString() ?? null,
     endsAt: notice.endsAt?.toISOString() ?? null,
+    showsOn: notice.showsOn,
   });
   return { id, copied: await refreshCopy() };
 }

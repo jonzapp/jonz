@@ -130,6 +130,7 @@
   "errors.report_limit": "Ça fait beaucoup pour une journée. Réessaie demain, ou écris à support@jonz.app.",
   "errors.report_state": "Un signalement peut être marqué réglé, ou rouvert.",
   "errors.report_same": "Un signalement ne peut pas être identique à lui-même.",
+  "errors.report_email": "Donne une adresse e-mail où te répondre.",
   "errors.message_audience": "Envoie-le à une personne, une maison ou tout le monde.",
   "errors.message_who": "Choisis à qui il est destiné.",
   "errors.message_wall_person": "Un Mur appartient à toute la maison, donc un message pour une seule personne ne peut pas y aller.",

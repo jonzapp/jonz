@@ -1,6 +1,6 @@
 import { createElement, useEffect, useRef, useState } from 'react';
 
-import { TURNSTILE_SCRIPT, turnstileKey } from '@/api/turnstile';
+import { TURNSTILE_SCRIPT, turnstileKey } from '@app/core';
 import { useTheme } from '@/theme';
 
 type Turnstile = {

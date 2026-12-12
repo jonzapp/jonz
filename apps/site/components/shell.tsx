@@ -1,3 +1,4 @@
+import type { SiteLanguage } from "@app/core";
 import localFont from "next/font/local";
 import type { CSSProperties, ReactNode } from "react";
 
@@ -5,6 +6,7 @@ import { SITE_COLOURS } from "@/lib/look";
 
 import { FirstTouch } from "./first-touch";
 import { PageViews } from "./page-views";
+import { SiteNotice } from "./site-notice";
 
 import "../app/site.css";
 
@@ -21,15 +23,17 @@ const overpass = localFont({
 });
 
 /**
- * Every page's html and body: the site's colours and font, and what each
- * visit notes (where it came from, and the page view). The front door and
+ * Every page's html and body: the site's colours and font, the owner's
+ * notices at the very top, and what each visit notes (where it came from,
+ * and the page view). The front door and
  * the articles are each a root layout of their own (one per language, and
  * English), and both draw this.
  */
-export function Shell({ lang, children }: { lang: string; children: ReactNode }) {
+export function Shell({ lang, children }: { lang: SiteLanguage; children: ReactNode }) {
   return (
     <html lang={lang} className={overpass.variable} style={SITE_COLOURS as CSSProperties}>
       <body>
+        <SiteNotice lang={lang} />
         {children}
         <FirstTouch />
         <PageViews />

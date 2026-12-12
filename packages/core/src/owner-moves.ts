@@ -2,7 +2,7 @@ import { z } from "zod";
 
 import { articlePath, ArticleDraft } from "./articles";
 import { MESSAGE_LIMITS } from "./owner-messages";
-import { NOTICE_KINDS } from "./notices";
+import { NOTICE_KINDS, NOTICE_PLACES } from "./notices";
 import { PromotionRequest } from "./promotions";
 import { REPORT_LIMITS } from "./reports";
 import type { Words } from "./words-for";
@@ -87,6 +87,8 @@ export const OwnerMove = z.discriminatedUnion("kind", [
       .nullable(),
     startsAt: z.iso.datetime({ offset: true }).nullable(),
     endsAt: z.iso.datetime({ offset: true }).nullable(),
+    /** Null: a new one shows in the app, a changed one stays where it was. A card from before notices had a place has none. */
+    showsOn: z.enum(NOTICE_PLACES).nullable().default(null),
   }),
   z.object({ kind: z.literal("notice_end"), id: z.uuid(), title: Label }),
   z.object({

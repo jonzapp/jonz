@@ -1890,6 +1890,7 @@ export type Database = {
           kind: string
           link_label: string | null
           link_url: string | null
+          shows_on: string
           starts_at: string
           title: string
           updated_at: string
@@ -1903,6 +1904,7 @@ export type Database = {
           kind: string
           link_label?: string | null
           link_url?: string | null
+          shows_on?: string
           starts_at?: string
           title: string
           updated_at?: string
@@ -1916,6 +1918,7 @@ export type Database = {
           kind?: string
           link_label?: string | null
           link_url?: string | null
+          shows_on?: string
           starts_at?: string
           title?: string
           updated_at?: string
@@ -4269,6 +4272,16 @@ export type Database = {
         }
         Returns: Json
       }
+      receive_site_report: {
+        Args: {
+          p_details?: Json
+          p_email: string
+          p_kind: string
+          p_shots?: string[]
+          p_words: string
+        }
+        Returns: string
+      }
       recording: { Args: never; Returns: boolean }
       recount_streaks: { Args: { p_house: string }; Returns: undefined }
       remove_member: {
@@ -4333,6 +4346,7 @@ export type Database = {
           p_kind: string
           p_link_label: string | null
           p_link_url: string | null
+          p_shows_on?: string | null
           p_starts_at: string | null
           p_title: string
         }

@@ -31,6 +31,16 @@ distinct from the app", "look at Prefect and how their site differs").
   In this article beside the words on a laptop, kept in view and marking
   where you are, and under the lead on a phone; Start beside it; three more
   from the same topic first.
+- **A notice** is a band above the ink top, the app's band in the site's
+  look: a status ink with hazard tape along its top and the hazard icon,
+  an offer or news on the pavement; its icon, its title in bold, its words
+  and its link on one line where they fit, and a close button at the end.
+- **Report a problem** is a form on the light body under the ink top, the
+  app's words: what it is as one segmented choice, the words, the email
+  ("We reply here"), screenshots as small tiles with Add a screenshot, one
+  amber button that says what it sends. Beside it on a laptop (under it on
+  a phone) a card sending someone with a house to Help in the app. Sent
+  says where the reply will come, with Send another.
 - **Colours from Bin Night.** Every colour is a variable `apps/site/lib/look.ts`
   takes from `packages/core/src/bin-night.ts`.
 - **Say it once, as the app does.** A card leaves out a line its title

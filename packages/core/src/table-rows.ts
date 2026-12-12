@@ -311,6 +311,7 @@ export const TABLE_ROWS = {
     createdBy: id.nullable(),
     createdAt: at,
     updatedAt: at,
+    showsOn: text,
   }),
   notification_prefs: z.object({
     userId: id,

@@ -13,7 +13,7 @@ import { ChatRequest, ChatResponse } from "./house-draft";
 import { PAGE_IDS } from "./pages";
 import { AddKid, AddKidResponse } from "./kids";
 import { LANGUAGES } from "./locales";
-import { Notice, NOTICE_KINDS } from "./notices";
+import { Notice, NOTICE_KINDS, NOTICE_PLACES } from "./notices";
 import { NotificationPrefsDraft } from "./notify";
 import type { OperationName } from "./operations";
 import { OwnerAskRequest, OwnerAskResponse } from "./owner-ask";
@@ -859,6 +859,8 @@ export const OPERATION_IO = {
       linkUrl: text.nullable(),
       startsAt: at.nullable(),
       endsAt: at.nullable(),
+      /** Left out: a new notice shows in the app, and a changed one stays where it was. */
+      showsOn: z.enum(NOTICE_PLACES).nullable().optional(),
     }),
     id,
     "POST /v1/admin/notices",

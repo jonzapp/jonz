@@ -130,6 +130,7 @@
   "errors.report_limit": "That’s a lot for one day. Try again tomorrow, or email support@jonz.app.",
   "errors.report_state": "A report can be marked fixed, or opened again.",
   "errors.report_same": "A report can’t be the same as itself.",
+  "errors.report_email": "Give an email address we can reply to.",
   "errors.message_audience": "Send it to a person, a house or everyone.",
   "errors.message_who": "Pick who it goes to.",
   "errors.message_wall_person": "A Wall is the whole house’s, so a message to one person can’t go on it.",
