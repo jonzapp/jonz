@@ -15,6 +15,9 @@ import { steadyRun } from "./steady-run";
 import type { RunJohn } from "./steady-run-types";
 import type { Words } from "./words-for";
 
+/** Where the free chore split lives (app/tools/chore-split.tsx). */
+export const CHORE_SPLIT_PATH = "/tools/chore-split";
+
 /** Weeks the split runs ahead: a month, so a John every 4 weeks still comes round once. */
 export const SPLIT_WEEKS = 4;
 /** The fewest people there's anything to split between, and the most the tool takes. */

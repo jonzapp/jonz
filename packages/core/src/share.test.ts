@@ -38,6 +38,17 @@ describe("a pasted link's card", () => {
     });
   });
 
+  it("gives the articles and each article their own title and line, as they're open to anyone", () => {
+    expect(pagePreview("/articles")).toMatchObject({ title: "Articles · Jonz", description: expect.stringContaining("Plain answers") });
+    expect(pagePreview("/articles/split-chores-fairly-with-housemates/")).toMatchObject({
+      title: "How to split chores fairly with housemates · Jonz",
+      description: expect.stringContaining("weigh them"),
+      url: "https://jonz.app/articles/split-chores-fairly-with-housemates",
+    });
+    expect(pagePreview("/articles/no-such-article").title).toBe("Jonz");
+    expect(pagePreview("/articles/no-such-article").description).toBe(pagePreview("/").description);
+  });
+
   it("finds a join link's code, and nothing in any other path", () => {
     expect(joinCodeIn("/join/TRC4QX7M")).toBe("TRC4QX7M");
     expect(joinCodeIn("/join/trc4qx7m/")).toBe("trc4qx7m");

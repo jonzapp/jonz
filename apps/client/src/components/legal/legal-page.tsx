@@ -47,7 +47,7 @@ function Sections({ sections }: { sections: readonly LegalSection[] }) {
   const scroll = useContext(TourScrollContext);
   const parts = useRef(new Map<string, HostInstance | null>());
   const words = sections.map((section) => (
-    <Part key={section.heading} section={section} spot={(view) => parts.current.set(section.heading, view)} />
+    <ReadingSection key={section.heading} section={section} spot={(view) => parts.current.set(section.heading, view)} />
   ));
   if (!beside) return <>{words}</>;
   return (
@@ -66,8 +66,12 @@ function Sections({ sections }: { sections: readonly LegalSection[] }) {
   );
 }
 
-/** One section: its heading, its paragraphs in a card, and its links under them. */
-function Part({ section: { heading, body, links }, spot }: { section: LegalSection; spot: (view: HostInstance | null) => void }) {
+/**
+ * One section of a page to read: its heading, its paragraphs in a card, and
+ * its links under them (an article's too). `spot` is told where it is, for
+ * On this page to jump to.
+ */
+export function ReadingSection({ section: { heading, body, links }, spot }: { section: LegalSection; spot?: (view: HostInstance | null) => void }) {
   return (
     <View ref={spot} collapsable={false}>
       <Section label={heading}>

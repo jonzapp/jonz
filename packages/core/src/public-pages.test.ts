@@ -2,21 +2,21 @@ import { describe, expect, it } from "vitest";
 
 import { pageTitle, TAGLINE } from "./app";
 import { signInPath, SIGN_IN } from "./auth-paths";
+import { articleListMarkdown, articles } from "./article-list";
+import { ARTICLES_PATH, articlePath } from "./articles";
+import { CHORE_SPLIT_PATH } from "./chore-split";
 import { splitMarkdown } from "./chore-split-page";
-import { houseRulesMarkdown } from "./house-rules-maker";
+import { HOUSE_RULES_PATH, houseRulesMarkdown } from "./house-rules-maker";
 import { frontDoorWords } from "./family";
 import { DOOR } from "./front-door";
-import { guideSections, guideTopic, HOW_TOPICS } from "./how-it-works";
+import { guideSections, guideTopic, HOW_TOPICS, openGuidePath } from "./how-it-works";
 import { LEGAL } from "./legal";
-import { READING_PAGES } from "./pages";
+import { READING_PAGES, readingMarkdown } from "./pages";
 import {
   APP_SHELL_FILE,
   appShellHtml,
-  CHORE_SPLIT_PATH,
-  HOUSE_RULES_PATH,
   isOpenGuideTopic,
   OPEN_GUIDE_FACTS,
-  openGuidePath,
   publicFile,
   publicPageHtml,
   publicPages,
@@ -52,7 +52,7 @@ const TEMPLATE = `<!doctype html>
 </html>`;
 
 describe("the public pages", () => {
-  it("are the front door, Help, Privacy, Terms, the two free tools, the open guide and each of its topics, once each", () => {
+  it("are the front door, Help, Privacy, Terms, the two free tools, the open guide, the articles and each of their pages, once each", () => {
     const topics = guideSections(false, words).flatMap((s) => s.topics);
     expect(pages.map((p) => p.path)).toEqual([
       "/",
@@ -63,6 +63,8 @@ describe("the public pages", () => {
       HOUSE_RULES_PATH,
       "/guide",
       ...topics.map((t) => `/guide/${t}`),
+      ARTICLES_PATH,
+      ...articles(words).map((a) => articlePath(a.slug)),
     ]);
     expect(new Set(pages.map((p) => p.path)).size).toBe(pages.length);
   });
@@ -120,6 +122,19 @@ describe("the public pages", () => {
     }
   });
 
+  it("list the articles, and read each one as its page does, with its own line for search results", () => {
+    const list = page(ARTICLES_PATH);
+    expect(list.title).toBe(pageTitle(words("door.articles.title")));
+    expect(list.description).toBe(words("door.articles.lead"));
+    expect(list.markdown).toBe(articleListMarkdown(words));
+    for (const a of articles(words)) {
+      const p = page(articlePath(a.slug));
+      expect(p.title).toBe(pageTitle(a.title));
+      expect(p.description).toBe(a.about);
+      expect(p.markdown).toBe(readingMarkdown(a));
+    }
+  });
+
   it("tell each guide topic with a new house's numbers, in dollars", () => {
     expect(OPEN_GUIDE_FACTS).toMatchObject({ family: false, awayMakeup: 100, rules: { currency: "USD", stakeMinor: 2000 } });
     expect(page("/guide/stake").markdown).toContain("$20");
@@ -169,7 +184,7 @@ describe("a public page's file", () => {
     expect(root).toContain("<h1>Help</h1>");
     for (const { heading } of READING_PAGES.help.sections) expect(root).toContain(`<h2>${heading}</h2>`);
     expect(root).toContain('<a href="mailto:support@jonz.app">');
-    for (const href of ["/", "/guide", CHORE_SPLIT_PATH, HOUSE_RULES_PATH, "/help", "/privacy", "/terms"]) expect(root).toContain(`<a href="${href}">`);
+    for (const href of ["/", "/guide", CHORE_SPLIT_PATH, HOUSE_RULES_PATH, ARTICLES_PATH, "/help", "/privacy", "/terms"]) expect(root).toContain(`<a href="${href}">`);
     expect(help).not.toContain(TEMPLATE_MARKS.words);
   });
 
@@ -210,8 +225,15 @@ describe("sitemap.xml and robots.txt", () => {
   it("list every public page by its full address", () => {
     const xml = sitemapXml(pages);
     expect(xml.startsWith('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">')).toBe(true);
-    for (const p of pages) expect(xml).toContain(`<url><loc>${publicUrl(p.path)}</loc></url>`);
+    for (const p of pages) expect(xml).toContain(`<url><loc>${publicUrl(p.path)}</loc>`);
     expect(xml.match(/<url>/g)).toHaveLength(pages.length);
+  });
+
+  it("say when an article was last written or checked, and nothing for a page that doesn't know", () => {
+    const xml = sitemapXml(pages);
+    for (const a of articles(words)) expect(xml).toContain(`<url><loc>${publicUrl(articlePath(a.slug))}</loc><lastmod>${a.on}</lastmod></url>`);
+    expect(xml).toContain(`<url><loc>${publicUrl("/help")}</loc></url>`);
+    expect(xml.match(/<lastmod>/g)).toHaveLength(articles(words).length);
   });
 
   it("let every crawler read everything, and say where the sitemap is", () => {

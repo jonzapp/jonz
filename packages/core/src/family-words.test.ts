@@ -46,6 +46,8 @@ const HOUSEMATES_ONLY: Partial<Record<WordId, string>> = {
   "house.pass.free": "a family reads house.familyPass.free through passWords",
   "door.rules.intro": "the house rules maker is a public page for people about to share a place, named as they search for it",
   "door.rules.about": "the house rules maker is a public page for people about to share a place, named as they search for it",
+  "door.articles.lead": "the articles are public pages for people who share a house, named as they search for them",
+  "door.articles.group.sharing": "the articles are public pages for people who share a house, named as they search for them",
 };
 
 /** Every gap a line has, by name, and what kind of gap it is. */
@@ -98,6 +100,12 @@ const FILE_REASONS: Record<string, RegExp[]> = {
   "staging.ts": [/./],
   // The deal's test houses, never shown.
   "steady-houses.ts": [/./],
+  // The articles are public pages for people who share a house, in the words they search with (English only, as the legal pages are).
+  "articles.ts": [/./],
+  "article-charts.ts": [/./],
+  "article-compare.ts": [/./],
+  "article-sharing.ts": [/./],
+  "article-trouble.ts": [/./],
 };
 
 describe("wordsFor", () => {
