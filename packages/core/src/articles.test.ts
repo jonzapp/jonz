@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { chartHouse, chartSpread, CHART_SIZES } from "./article-charts";
 import { articleGroups, articleListMarkdown, articles, findArticle } from "./article-list";
-import { ARTICLE_GROUPS, ARTICLE_SLUGS, articleFacts, articlePath, ARTICLES_PATH, chartSlug, writtenOn } from "./articles";
+import { ARTICLE_GROUPS, ARTICLE_SLUGS, articleFacts, articlePath, ARTICLES_PATH, chartSlug, longDay, writtenOn } from "./articles";
 import { SIGN_IN } from "./auth-paths";
 import { CHORE_SPLIT_PATH, splitChores } from "./chore-split";
 import { HOUSE_RULES_PATH } from "./house-rules-maker";
@@ -34,7 +34,12 @@ describe("the articles", () => {
 
   it("each say when they were written, or when their facts were checked", () => {
     for (const a of all) expect(a.updated, a.slug).toMatch(/^(Written|Checked) \d{1,2} [A-Z][a-z]+ \d{4}$/);
-    expect(writtenOn("12 December 2026")).toBe("Written 12 December 2026");
+    expect(writtenOn("2026-12-12")).toBe("Written 12 December 2026");
+    expect(longDay("2027-01-05")).toBe("5 January 2027");
+    for (const a of all) {
+      expect(a.on, a.slug).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(a.updated, a.slug).toContain(longDay(a.on));
+    }
     expect(findArticle(ARTICLE_SLUGS.compare, words)?.updated).toMatch(/^Checked /);
   });
 

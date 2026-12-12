@@ -11,7 +11,9 @@ import { DOOR } from "./front-door";
 import { HOUSE_RULES_PATH } from "./house-rules-maker";
 import { openGuidePath } from "./how-it-works";
 
-const WRITTEN = writtenOn("12 December 2026");
+/** The day these were written. */
+const WRITTEN_ON = "2026-12-12";
+const WRITTEN = writtenOn(WRITTEN_ON);
 
 /** The way into a new house, as the front door's Start your house. */
 export const START_HOUSE = { label: "Start a house in Jonz, free", href: signInPath(DOOR.start) };
@@ -28,6 +30,7 @@ function splitFairly(): Article {
     about: "Five steps for any shared house or roommates: list the jobs, weigh them, share them by effort, check them and adjust.",
     name: "Split chores fairly",
     meta: "Five steps for any shared house",
+    on: WRITTEN_ON,
     updated: WRITTEN,
     lead: "To split chores fairly with housemates or roommates, list every job, give each one points for how much effort it takes, and share them out so that everyone does about the same number of points, not the same number of jobs. Then make it easy to see what's done, and look at it again after a month. It works on a whiteboard as well as in an app.",
     sections: [
@@ -95,6 +98,7 @@ function checklist(): Article {
     about: "What needs doing in a shared house, room by room, how often, and how much effort each job is.",
     name: "Cleaning checklist",
     meta: "Each room's jobs, and how often",
+    on: WRITTEN_ON,
     updated: WRITTEN,
     lead: `Most shared houses need the same dozen or so jobs. Here they are by room, with how often each usually needs doing and its effort in points (${POINTS_SCALE}), so you can share them out fairly. A house of five or more usually needs the kitchen wiped twice a week.`,
     sections: [
@@ -160,6 +164,7 @@ function bins(): Article {
     about: "The kitchen bin, the recycling and other jobs with no set day, and a fair way to share them between housemates.",
     name: "Who takes the bins out",
     meta: "Jobs with no set day",
+    on: WRITTEN_ON,
     updated: WRITTEN,
     lead: "Put one person on call for the kitchen bin each week, and count being on call as a job like any other. Jobs with no set day, like a bin that fills twice one week and not at all the next, cause more arguments than the big jobs, because \"whoever notices\" always ends up being the same person.",
     sections: [
@@ -202,6 +207,7 @@ function away(): Article {
     about: "Holidays, night shifts and exams: how to keep a chore split fair when people aren't always home.",
     name: "When someone is away",
     meta: "Holidays, night shifts and exams",
+    on: WRITTEN_ON,
     updated: WRITTEN,
     lead: "When a housemate is away, leave them out of that week's jobs, and have them make up their share a little at a time once they're back. The house still needed cleaning while they were gone, but nobody wants a pile of jobs on their first day home.",
     sections: [

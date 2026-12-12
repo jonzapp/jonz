@@ -6,12 +6,13 @@
  * choice. Check it again each month, and change the date when anything in it
  * changes.
  */
-import { ARTICLE_SLUGS, type Article, type ArticleFacts } from "./articles";
+import { ARTICLE_SLUGS, longDay, type Article, type ArticleFacts } from "./articles";
 import { START_HOUSE } from "./article-sharing";
 import { openGuidePath } from "./how-it-works";
 
-/** When the other apps' listings were last read. */
-const CHECKED = "12 December 2026";
+/** When the other apps' listings were last read: change it when you check them again. */
+const CHECKED_ON = "2026-12-12";
+const CHECKED = longDay(CHECKED_ON);
 
 const SOURCES = {
   flatasticStore: "https://apps.apple.com/us/app/id840810742",
@@ -31,6 +32,7 @@ export function compareArticle(facts: ArticleFacts): Article {
     about: `Four apps for sharing housework side by side: what each is best for, what it costs and where it runs. Checked ${CHECKED}.`,
     name: "Compared with other apps",
     meta: "Flatastic, Sweepy and Tody",
+    on: CHECKED_ON,
     updated: `Checked ${CHECKED}`,
     lead: "Flatastic suits a flat share that wants chores, a shopping list and shared costs in one app. Sweepy and Tody suit a home that wants a cleaning schedule room by room. Jonz suits housemates who want the chores dealt out fairly each week and checked by each other. We make Jonz, so read this knowing that; we've tried to say plainly where each of the others is the better choice.",
     sections: [

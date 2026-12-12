@@ -31,6 +31,8 @@ export interface Article extends LegalPage {
   name: string;
   meta: string;
   group: ArticleGroup;
+  /** The day it was written, or its facts last checked, as 2026-12-12: the sitemap's lastmod. Its `updated` line says the same in words. */
+  on: string;
 }
 
 /** The list of articles, at jonz.app/articles. */
@@ -58,9 +60,17 @@ export function chartSlug(people: number): string {
   return `chore-chart-for-${people}-housemates`;
 }
 
-/** The line under an article's title: when it was written, or when the facts in it were checked. */
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+
+/** A day (2026-12-12) as the articles write it: 12 December 2026. */
+export function longDay(day: string): string {
+  const [year, month, date] = day.split("-").map(Number);
+  return `${date} ${MONTHS[(month ?? 1) - 1]} ${year}`;
+}
+
+/** The line under an article's title: when it was written (2026-12-12). */
 export function writtenOn(day: string): string {
-  return `Written ${day}`;
+  return `Written ${longDay(day)}`;
 }
 
 /**

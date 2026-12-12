@@ -29,7 +29,9 @@ out by the same deal as the free chore split).
   so a change to the deal changes the charts with it.
 - Public pages: `/articles` and each `/articles/<slug>` are in
   `publicPages`, so the web build writes their words into the HTML, they
-  are in sitemap.xml, and every public page's foot links to the list.
+  are in sitemap.xml (each with its `lastmod`, the day in `on`; pages that
+  don't know when they changed have none), and every public page's foot
+  links to the list.
   `share.ts` gives each its own card when a link is pasted.
 - Screens: `app/articles/index.tsx` and `app/articles/[slug].tsx`, drawn
   by `components/articles/`. On a phone the list pushes each article. On a

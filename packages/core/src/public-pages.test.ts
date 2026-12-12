@@ -225,8 +225,15 @@ describe("sitemap.xml and robots.txt", () => {
   it("list every public page by its full address", () => {
     const xml = sitemapXml(pages);
     expect(xml.startsWith('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">')).toBe(true);
-    for (const p of pages) expect(xml).toContain(`<url><loc>${publicUrl(p.path)}</loc></url>`);
+    for (const p of pages) expect(xml).toContain(`<url><loc>${publicUrl(p.path)}</loc>`);
     expect(xml.match(/<url>/g)).toHaveLength(pages.length);
+  });
+
+  it("say when an article was last written or checked, and nothing for a page that doesn't know", () => {
+    const xml = sitemapXml(pages);
+    for (const a of articles(words)) expect(xml).toContain(`<url><loc>${publicUrl(articlePath(a.slug))}</loc><lastmod>${a.on}</lastmod></url>`);
+    expect(xml).toContain(`<url><loc>${publicUrl("/help")}</loc></url>`);
+    expect(xml.match(/<lastmod>/g)).toHaveLength(articles(words).length);
   });
 
   it("let every crawler read everything, and say where the sitemap is", () => {

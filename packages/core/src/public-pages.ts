@@ -36,6 +36,8 @@ export interface PublicPage {
   description: string;
   /** Its words, in Markdown. */
   markdown: string;
+  /** The day its words last changed (2026-12-12), where a page says so (an article): the sitemap's lastmod. */
+  lastmod?: string;
 }
 
 /**
@@ -146,7 +148,7 @@ function articleList(words: Words): PublicPage {
 
 /** One article, as its page reads: its title, its date, its lead and its sections. */
 function articlePage(article: Article): PublicPage {
-  return { path: articlePath(article.slug), title: pageTitle(article.title), description: article.about, markdown: readingMarkdown(article) };
+  return { path: articlePath(article.slug), title: pageTitle(article.title), description: article.about, markdown: readingMarkdown(article), lastmod: article.on };
 }
 
 /** Every public page, the front door first. */
@@ -252,7 +254,8 @@ export function appShellHtml(template: string): string {
 
 /** sitemap.xml: every public page, for search engines to find. */
 export function sitemapXml(pages: readonly PublicPage[]): string {
-  const urls = pages.map((p) => `  <url><loc>${escapeHtml(publicUrl(p.path))}</loc></url>`);
+  // A lastmod only where the page knows when its words changed: Google uses it only when it's always right.
+  const urls = pages.map((p) => `  <url><loc>${escapeHtml(publicUrl(p.path))}</loc>${p.lastmod ? `<lastmod>${p.lastmod}</lastmod>` : ""}</url>`);
   return ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">', ...urls, "</urlset>", ""].join("\n");
 }
 

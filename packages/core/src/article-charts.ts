@@ -11,7 +11,9 @@ import { CHORE_SPLIT_PATH, splitChores, SPLIT_WEEKS, type SplitChore, type Split
 import type { Category, IsoDow } from "./domain";
 import type { Words } from "./words-for";
 
-const WRITTEN = writtenOn("12 December 2026");
+/** The day these were written. */
+const WRITTEN_ON = "2026-12-12";
+const WRITTEN = writtenOn(WRITTEN_ON);
 
 /** The house sizes with a chart of their own. */
 export const CHART_SIZES = [2, 3, 4, 5, 6] as const;
@@ -102,6 +104,7 @@ function chartArticle(size: ChartSize, words: Words): Article {
     about: `A ready-made month of chores for ${size} housemates or roommates, shared out evenly by how much work each job is.`,
     name: `For ${size} housemates`,
     meta: `${house.chores.length} jobs over four weeks`,
+    on: WRITTEN_ON,
     updated: WRITTEN,
     lead: `Here's a month of chores for a house of ${size}, shared out so everyone does about the same amount of work. ${evenly} It was worked out by the deal Jonz uses: each week every job goes to whoever has done the least so far, counted in points for effort. Copy it, print it, or put in your own names and chores in the free chore split.`,
     sections: [

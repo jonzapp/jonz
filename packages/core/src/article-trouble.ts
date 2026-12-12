@@ -10,7 +10,9 @@ import { CHORE_SPLIT_PATH } from "./chore-split";
 import { HOUSE_RULES_PATH } from "./house-rules-maker";
 import { openGuidePath } from "./how-it-works";
 
-const WRITTEN = writtenOn("12 December 2026");
+/** The day these were written. */
+const WRITTEN_ON = "2026-12-12";
+const WRITTEN = writtenOn(WRITTEN_ON);
 
 /** The survey the first article quotes. */
 const ICKS_SURVEY = "https://www.yorkshirepost.co.uk/read-this/brits-biggest-houseshare-icks-revealed-9330182";
@@ -23,6 +25,7 @@ function notDoing(): Article {
     about: "How to raise it without a fight, what to change about the list, and when a consequence helps.",
     name: "Someone not doing theirs",
     meta: "Talk early, then fix the split",
+    on: WRITTEN_ON,
     updated: WRITTEN,
     lead: "When a housemate keeps skipping chores, start with the list, not the person: make sure each job was clearly theirs, make it easy to do and easy to see, and raise it early, about the job. Only then agree a consequence, together. You're not alone: in a 2026 poll of 2,000 people who had shared a house, 22% named housemates not doing chores as one of their biggest annoyances.",
     sections: [
@@ -76,6 +79,7 @@ function money(facts: ArticleFacts): Article {
     about: "How a small cost for late or missed chores works, when it helps, and how to keep it fair: small, agreed and capped.",
     name: "Putting money on it",
     meta: "A small stake, and how it's split",
+    on: WRITTEN_ON,
     updated: WRITTEN,
     lead: "A little money on chores can work: not as a fine to punish someone, but as a small, agreed cost for a late or missed job, paid to the housemates who did the work. It works when it's small, when everyone agreed it before the first week, and when nobody can lose more than a set amount in a month.",
     sections: [
@@ -126,6 +130,7 @@ function agreement(): Article {
     about: "The six things to agree before you sign a lease together: chores, guests, bills, quiet hours, shared supplies and what happens when it goes wrong.",
     name: "Housemate agreement",
     meta: "Chores, guests, bills, quiet hours",
+    on: WRITTEN_ON,
     updated: WRITTEN,
     lead: "A housemate (or roommate) agreement is a short list of how you'll live together, written before you move in: who does which chores, how long guests can stay, how bills are split and paid, quiet hours, shared supplies, and what you'll do when something goes wrong. It's not a legal contract; it's what you agree between you, so no one has to guess later.",
     sections: [
