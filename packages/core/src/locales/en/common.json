@@ -42,6 +42,7 @@
   "common.shell.more": "More",
   "common.shell.fold": "Fold the side bar",
   "common.shell.unfold": "Unfold the side bar",
+  "common.shell.foldShort": "Fold",
   "common.shell.places": "Places",
   "common.shell.tab": "{toVote, plural, =0 {{label}} other {{label}, {kind, select, family {{toVote} waiting for your OK} other {{toVote} waiting for your vote}}}}",
   "common.shell.done": "Done ({count})",
