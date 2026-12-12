@@ -42,6 +42,7 @@
   "common.shell.more": "Plus",
   "common.shell.fold": "Replier la barre latérale",
   "common.shell.unfold": "Déplier la barre latérale",
+  "common.shell.foldShort": "Replier",
   "common.shell.places": "Rubriques",
   "common.shell.tab": "{toVote, plural, =0 {{label}} other {{label}, {kind, select, family {{toVote} attendent ta validation} other {{toVote} attendent ton vote}}}}",
   "common.shell.done": "Faits ({count})",
