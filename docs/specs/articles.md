@@ -50,6 +50,12 @@ load fast and can be written on the owner's admin pages without a release.
   chosen, never the most read), the RSS feed at `/articles/feed.xml`, and
   every article in `sitemap.xml` with its day. Each page is written again
   at most once a minute (Next's revalidate), so a change shows within two.
+- **Written on the admin pages.** The owner's Site page lists every
+  article, drafts too, and writes them: Write, Sharing and Settings, the
+  real page beside the editor, publish or save a draft, take one off the
+  site, delete one that isn't published (`docs/specs/owner-admin.md`,
+  "Site"). `save_article` and `delete_article` need `articles:write`; an
+  unsaved article is previewed at `/articles/preview/<id>` for an hour.
 - **Link cards.** `share.ts`: an article's own sign (its `name`, its `meta`
   on the plate) drawn by the API at `/api/og/article/<slug>?v=<its day>`;
   the list's and a topic's (`/api/og/articles?topic=&n=`).
@@ -62,7 +68,7 @@ load fast and can be written on the owner's admin pages without a release.
   the last one.
 - Every table keeps to three short columns and every heading to one line at
   320 (`articleProblems`, which the db test runs on every published article
-  and the admin pages will run before publishing).
+  and the admin pages run before publishing).
 - Copy follows the house's words: never "chore app" or "rota", no
   exclamation marks, no emoji (`articleProblems`). Articles say housemates,
   as people search.
@@ -83,4 +89,6 @@ Web only, on the site. The phone apps link to it.
 - [x] Each article reads on a 320 phone and beside its contents on a
       laptop, with its own link card.
 - [x] sitemap.xml lists the app's public pages and every article.
-- [ ] The owner writes and publishes articles on the admin pages (part 3).
+- [x] The owner writes and publishes articles on the admin pages, and sees
+      one as it will read before it's published.
+- [ ] Pictures in an article are uploaded on the admin pages (part 3).

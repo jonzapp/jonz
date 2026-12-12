@@ -16105,6 +16105,128 @@
                   "properties": {
                     "kind": {
                       "type": "string",
+                      "const": "article_save"
+                    },
+                    "article": {
+                      "type": "object",
+                      "properties": {
+                        "articleId": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "format": "uuid"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "slug": {
+                          "type": "string",
+                          "maxLength": 80,
+                          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+                        },
+                        "title": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 90
+                        },
+                        "name": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 28
+                        },
+                        "meta": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 37
+                        },
+                        "about": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 160
+                        },
+                        "topic": {
+                          "type": "string",
+                          "maxLength": 40,
+                          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+                        },
+                        "body": {
+                          "type": "string",
+                          "maxLength": 100000
+                        },
+                        "state": {
+                          "type": "string",
+                          "enum": [
+                            "draft",
+                            "published",
+                            "archived"
+                          ]
+                        },
+                        "writtenOn": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "format": "date",
+                              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "showsUpdated": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "articleId",
+                        "slug",
+                        "title",
+                        "name",
+                        "meta",
+                        "about",
+                        "topic",
+                        "body",
+                        "state",
+                        "writtenOn",
+                        "showsUpdated"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "article"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "const": "article_delete"
+                    },
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "title": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 120
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "id",
+                    "title"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
                       "const": "deletion_now"
                     },
                     "userId": {
@@ -17902,6 +18024,262 @@
       }
     },
     {
+      "name": "save_article",
+      "about": "Save one of the site's articles, or start a new one: its words, address, topic and state. Publishing puts it on jonz.app for everyone",
+      "scope": "app",
+      "effect": "write",
+      "guard": {
+        "by": "permission",
+        "permission": "articles:write"
+      },
+      "entitlement": null,
+      "entitlementWhen": null,
+      "destructive": true,
+      "method": "POST",
+      "path": "/v1/admin/articles",
+      "pathKeys": [],
+      "rpc": {
+        "name": "save_article",
+        "server": false,
+        "args": {
+          "articleId": "p_id",
+          "slug": "p_slug",
+          "title": "p_title",
+          "name": "p_name",
+          "meta": "p_meta",
+          "about": "p_about",
+          "topic": "p_topic",
+          "body": "p_body",
+          "state": "p_state",
+          "writtenOn": "p_written_on",
+          "showsUpdated": "p_shows_updated"
+        }
+      },
+      "tables": [],
+      "page": null,
+      "input": {
+        "type": "object",
+        "properties": {
+          "articleId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "slug": {
+            "type": "string",
+            "maxLength": 80,
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 90
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 28
+          },
+          "meta": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 37
+          },
+          "about": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "topic": {
+            "type": "string",
+            "maxLength": 40,
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+          },
+          "body": {
+            "type": "string",
+            "maxLength": 100000
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "published",
+              "archived"
+            ]
+          },
+          "writtenOn": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "showsUpdated": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "articleId",
+          "slug",
+          "title",
+          "name",
+          "meta",
+          "about",
+          "topic",
+          "body",
+          "state",
+          "writtenOn",
+          "showsUpdated"
+        ]
+      },
+      "output": {
+        "type": "string",
+        "format": "uuid"
+      }
+    },
+    {
+      "name": "delete_article",
+      "about": "Delete one of the site's articles that isn't published (archive it first)",
+      "scope": "app",
+      "effect": "write",
+      "guard": {
+        "by": "permission",
+        "permission": "articles:write"
+      },
+      "entitlement": null,
+      "entitlementWhen": null,
+      "destructive": true,
+      "method": "DELETE",
+      "path": "/v1/admin/articles/{articleId}",
+      "pathKeys": [
+        "articleId"
+      ],
+      "rpc": {
+        "name": "delete_article",
+        "server": false,
+        "args": {
+          "articleId": "p_id"
+        }
+      },
+      "tables": [],
+      "page": null,
+      "input": {
+        "type": "object",
+        "properties": {
+          "articleId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "articleId"
+        ]
+      },
+      "output": {
+        "type": "null"
+      }
+    },
+    {
+      "name": "save_article_preview",
+      "about": "Keep an article as the editor has it for an hour, for the site to draw at its own address",
+      "scope": "app",
+      "effect": "write",
+      "guard": {
+        "by": "permission",
+        "permission": "articles:write"
+      },
+      "entitlement": null,
+      "entitlementWhen": null,
+      "destructive": false,
+      "method": "POST",
+      "path": "/v1/admin/articles/previews",
+      "pathKeys": [],
+      "rpc": {
+        "name": "save_article_preview",
+        "server": false,
+        "args": {
+          "article": "p_article"
+        }
+      },
+      "tables": [],
+      "page": null,
+      "input": {
+        "type": "object",
+        "properties": {
+          "article": {
+            "type": "object",
+            "properties": {
+              "slug": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "meta": {
+                "type": "string"
+              },
+              "about": {
+                "type": "string"
+              },
+              "topic": {
+                "type": "string"
+              },
+              "writtenOn": {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              },
+              "updatedOn": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "body": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "slug",
+              "title",
+              "name",
+              "meta",
+              "about",
+              "topic",
+              "writtenOn",
+              "updatedOn",
+              "body"
+            ]
+          }
+        },
+        "required": [
+          "article"
+        ]
+      },
+      "output": {
+        "type": "string",
+        "format": "uuid"
+      }
+    },
+    {
       "name": "owner_delete_now",
       "about": "Delete an account now",
       "scope": "app",
@@ -18546,6 +18924,338 @@
         "type": "integer",
         "minimum": 0,
         "maximum": 9007199254740991
+      }
+    },
+    {
+      "name": "owner_articles_page",
+      "about": "Every article on the site, drafts too, the last changed first, a page at a time",
+      "scope": "app",
+      "effect": "read",
+      "guard": {
+        "by": "permission",
+        "permission": "admin:read"
+      },
+      "entitlement": null,
+      "entitlementWhen": null,
+      "destructive": false,
+      "method": "GET",
+      "path": "/v1/admin/articles",
+      "pathKeys": [],
+      "rpc": {
+        "name": "owner_articles_page",
+        "server": false,
+        "args": {
+          "q": "p_q",
+          "topic": "p_topic",
+          "state": "p_state"
+        }
+      },
+      "tables": [
+        "articles"
+      ],
+      "page": {
+        "at": "updatedAt",
+        "id": "id",
+        "atArg": "p_cursor_at",
+        "idArg": "p_cursor_id"
+      },
+      "input": {
+        "type": "object",
+        "properties": {
+          "q": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "topic": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 40
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "state": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "draft",
+                  "published",
+                  "archived"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "startingAfter": {
+            "type": "string",
+            "maxLength": 200
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "slug": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "meta": {
+                  "type": "string"
+                },
+                "topic": {
+                  "type": "string"
+                },
+                "state": {
+                  "type": "string"
+                },
+                "writtenOn": {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                },
+                "updatedAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                }
+              },
+              "required": [
+                "id",
+                "slug",
+                "title",
+                "name",
+                "meta",
+                "topic",
+                "state",
+                "writtenOn",
+                "updatedAt"
+              ]
+            }
+          },
+          "hasMore": {
+            "type": "boolean"
+          },
+          "startingAfter": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "data",
+          "hasMore",
+          "startingAfter"
+        ]
+      }
+    },
+    {
+      "name": "owner_articles_count",
+      "about": "How many articles match",
+      "scope": "app",
+      "effect": "read",
+      "guard": {
+        "by": "permission",
+        "permission": "admin:read"
+      },
+      "entitlement": null,
+      "entitlementWhen": null,
+      "destructive": false,
+      "method": "GET",
+      "path": "/v1/admin/articles/count",
+      "pathKeys": [],
+      "rpc": {
+        "name": "owner_articles_count",
+        "server": false,
+        "args": {
+          "q": "p_q",
+          "topic": "p_topic",
+          "state": "p_state"
+        }
+      },
+      "tables": [
+        "articles"
+      ],
+      "page": null,
+      "input": {
+        "type": "object",
+        "properties": {
+          "q": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "topic": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 40
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "state": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "draft",
+                  "published",
+                  "archived"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "output": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 9007199254740991
+      }
+    },
+    {
+      "name": "owner_article",
+      "about": "One article as the editor opens it: its words in MDX, address, old addresses, topic and state",
+      "scope": "app",
+      "effect": "read",
+      "guard": {
+        "by": "permission",
+        "permission": "admin:read"
+      },
+      "entitlement": null,
+      "entitlementWhen": null,
+      "destructive": false,
+      "method": "GET",
+      "path": "/v1/admin/articles/{articleId}",
+      "pathKeys": [
+        "articleId"
+      ],
+      "rpc": {
+        "name": "owner_article",
+        "server": false,
+        "args": {
+          "articleId": "p_id"
+        }
+      },
+      "tables": [
+        "articles"
+      ],
+      "page": null,
+      "input": {
+        "type": "object",
+        "properties": {
+          "articleId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "articleId"
+        ]
+      },
+      "output": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "slug": {
+                "type": "string"
+              },
+              "oldSlugs": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "title": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "meta": {
+                "type": "string"
+              },
+              "about": {
+                "type": "string"
+              },
+              "topic": {
+                "type": "string"
+              },
+              "body": {
+                "type": "string"
+              },
+              "state": {
+                "type": "string"
+              },
+              "writtenOn": {
+                "type": "string",
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+              },
+              "showsUpdated": {
+                "type": "boolean"
+              },
+              "updatedAt": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+              }
+            },
+            "required": [
+              "id",
+              "slug",
+              "oldSlugs",
+              "title",
+              "name",
+              "meta",
+              "about",
+              "topic",
+              "body",
+              "state",
+              "writtenOn",
+              "showsUpdated",
+              "updatedAt"
+            ]
+          },
+          {
+            "type": "null"
+          }
+        ]
       }
     },
     {

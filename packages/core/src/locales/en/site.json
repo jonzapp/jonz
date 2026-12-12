@@ -50,5 +50,6 @@
   "site.articles.dealTitle": "Let Jonz deal your chores",
   "site.articles.dealBody": "It deals them out fairly each week. Running a house is free.",
   "site.articles.trouble": "Articles can’t be read right now.",
-  "site.articles.troubleLead": "Try again in a minute."
+  "site.articles.troubleLead": "Try again in a minute.",
+  "site.articles.preview": "Preview. It isn’t published, and it’s gone in an hour."
 }

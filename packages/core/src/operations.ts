@@ -308,6 +308,9 @@ export const OPERATIONS = {
   retry_promotion: op({ about: "Try a promotion's Stripe set-up again", scope: "app", effect: "write", guard: perm("promotions:write"), server: true }),
   owner_stop_promotion: op({ about: "Stop a promotion", scope: "app", effect: "write", guard: perm("promotions:write"), rpc: { name: "owner_stop_promotion" }, server: true, destructive: true }),
   owner_promotion_emails: op({ about: "Email the people a promotion names", scope: "app", effect: "write", guard: perm("promotions:write"), rpc: { name: "owner_promotion_emails" }, server: true, destructive: true }),
+  save_article: op({ about: "Save one of the site's articles, or start a new one: its words, address, topic and state. Publishing puts it on jonz.app for everyone", scope: "app", effect: "write", guard: perm("articles:write"), rpc: { name: "save_article" }, destructive: true }),
+  delete_article: op({ about: "Delete one of the site's articles that isn't published (archive it first)", scope: "app", effect: "write", guard: perm("articles:write"), rpc: { name: "delete_article" }, destructive: true }),
+  save_article_preview: op({ about: "Keep an article as the editor has it for an hour, for the site to draw at its own address", scope: "app", effect: "write", guard: perm("articles:write"), rpc: { name: "save_article_preview" } }),
   owner_delete_now: op({ about: "Delete an account now", scope: "app", effect: "write", guard: perm("deletions:write"), rpc: { name: "owner_delete_now" }, destructive: true }),
   owner_request_deletion: op({ about: "Start deleting an account for someone who asked by email", scope: "app", effect: "write", guard: perm("deletions:write"), rpc: { name: "owner_request_deletion" }, destructive: true }),
   owner_stop_deletion: op({ about: "Stop an account being deleted", scope: "app", effect: "write", guard: perm("deletions:write"), rpc: { name: "owner_stop_deletion" } }),
@@ -316,6 +319,9 @@ export const OPERATIONS = {
   owner_reset_ask_usage: op({ about: "Reset Ask Jonz use for one house, some people (in any house) or everyone: their turns so far stop counting toward the house's week, each person's share, the daily turns and the account's 7 days. Nothing is deleted, and nobody is told", scope: "app", effect: "write", guard: perm("ask_usage:write"), rpc: { name: "owner_reset_ask_usage" } }),
   owner_notices_page: op({ about: "Every notice, a page at a time", scope: "app", effect: "read", guard: perm("admin:read"), rpc: { name: "owner_notices_page" }, tables: ["notices"] }),
   owner_notices_count: op({ about: "How many notices match", scope: "app", effect: "read", guard: perm("admin:read"), rpc: { name: "owner_notices_count" }, tables: ["notices"] }),
+  owner_articles_page: op({ about: "Every article on the site, drafts too, the last changed first, a page at a time", scope: "app", effect: "read", guard: perm("admin:read"), rpc: { name: "owner_articles_page" }, tables: ["articles"] }),
+  owner_articles_count: op({ about: "How many articles match", scope: "app", effect: "read", guard: perm("admin:read"), rpc: { name: "owner_articles_count" }, tables: ["articles"] }),
+  owner_article: op({ about: "One article as the editor opens it: its words in MDX, address, old addresses, topic and state", scope: "app", effect: "read", guard: perm("admin:read"), rpc: { name: "owner_article" }, tables: ["articles"] }),
   owner_audit_page: op({ about: "The audit log, a page at a time", scope: "app", effect: "read", guard: perm("admin:read"), rpc: { name: "owner_audit_page" }, tables: ["admin_audit"] }),
   owner_audit_count: op({ about: "About how many audit log entries match", scope: "app", effect: "read", guard: perm("admin:read"), rpc: { name: "owner_audit_count" }, tables: ["admin_audit"] }),
   owner_audit_entry: op({ about: "One audit log entry in full, with what it changed", scope: "app", effect: "read", guard: perm("admin:read"), rpc: { name: "owner_audit_entry" }, tables: ["admin_audit"] }),
@@ -366,6 +372,7 @@ export const SYSTEM_ROUTES = {
   "GET /api/share/[[...path]]": "Anyone: the link preview for an invite or an offer",
   "GET /api/articles": "Anyone: the published articles, for the site (or those a search matches)",
   "GET /api/articles/[slug]": "Anyone: a published article, or where an old address moved to",
+  "GET /api/articles/preview/[id]": "Anyone with its id: an article as the editor had it, kept an hour, for the site to draw",
 } as const;
 
 /** A table signed-in people reach directly, and what they may do to it. */

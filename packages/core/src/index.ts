@@ -78,6 +78,7 @@ export * from "./owner-ask-operations";
 export * from "./owner-houses";
 export * from "./owner-messages";
 export * from "./owner-moves";
+export * from "./owner-articles";
 export * from "./owner-promotions";
 export * from "./pages";
 export * from "./pass";

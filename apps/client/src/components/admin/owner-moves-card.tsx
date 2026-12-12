@@ -5,6 +5,8 @@ import {
   HouseIcon,
   CheckIcon,
   CircleCheckIcon,
+  FilePenIcon,
+  FileXIcon,
   Link2Icon,
   MailIcon,
   MegaphoneIcon,
@@ -23,6 +25,7 @@ import {
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { deleteArticle, saveArticle } from '@/api/articles';
 import { deleteHouse, ownerResetAsk, ownerResetHouse } from '@/api/houses';
 import { deleteByEmail, deleteNow, endNotice, saveNotice, stopDeletion } from '@/api/owner';
 import { emailPromotion, makePromotion, retryPromotion, stopPromotion } from '@/api/promotions';
@@ -49,6 +52,8 @@ const ICON: Record<OwnerMoveKind, LucideIcon> = {
   promotion_stop: BanIcon,
   promotion_email: MailIcon,
   promotion_retry: RefreshCwIcon,
+  article_save: FilePenIcon,
+  article_delete: FileXIcon,
   deletion_now: Trash2Icon,
   deletion_stop: RotateCcwIcon,
   deletion_start: UserXIcon,
@@ -58,6 +63,20 @@ const ICON: Record<OwnerMoveKind, LucideIcon> = {
 };
 
 /** Does one move through the admin page's own call, as the owner: the database checks it and the audit log keeps it. */
+/** A notice move as the Notices page saves it. */
+function noticeOf(m: Extract<OwnerMove, { kind: 'notice_save' }>) {
+  return {
+    id: m.id,
+    kind: m.notice,
+    title: m.title,
+    body: m.body,
+    linkLabel: m.linkLabel,
+    linkUrl: m.linkUrl,
+    startsAt: m.startsAt ? new Date(m.startsAt) : null,
+    endsAt: m.endsAt ? new Date(m.endsAt) : null,
+  };
+}
+
 async function doOwnerMove(m: OwnerMove): Promise<void> {
   switch (m.kind) {
     case 'report_reply':
@@ -70,16 +89,7 @@ async function doOwnerMove(m: OwnerMove): Promise<void> {
     case 'report_same_as':
       return setSameAs(m.reportId, m.mainId);
     case 'notice_save':
-      await saveNotice({
-        id: m.id,
-        kind: m.notice,
-        title: m.title,
-        body: m.body,
-        linkLabel: m.linkLabel,
-        linkUrl: m.linkUrl,
-        startsAt: m.startsAt ? new Date(m.startsAt) : null,
-        endsAt: m.endsAt ? new Date(m.endsAt) : null,
-      });
+      await saveNotice(noticeOf(m));
       return;
     case 'notice_end':
       await endNotice(m.id);
@@ -98,6 +108,13 @@ async function doOwnerMove(m: OwnerMove): Promise<void> {
     case 'promotion_retry':
       await retryPromotion(m.id);
       return;
+    case 'article_save': {
+      const { articleId, ...fields } = m.article;
+      await saveArticle(articleId, fields);
+      return;
+    }
+    case 'article_delete':
+      return deleteArticle(m.id);
     case 'deletion_now':
       return deleteNow(m.userId, m.reason);
     case 'deletion_stop':

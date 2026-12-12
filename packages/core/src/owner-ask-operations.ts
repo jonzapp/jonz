@@ -23,6 +23,7 @@ export const OWNER_ASK_NOT_MOVES = {
   finish_support_draft: "The support agent saves its own draft.",
   owner_set_support_draft: "A draft is used or set aside on the report's sheet; Jonz puts its own reply on the card instead.",
   write_notice_copy: "Saving or ending a notice writes the copy itself.",
+  save_article_preview: "The article editor keeps its own preview while the owner writes.",
 } as const satisfies Partial<Record<AppWrite, string>>;
 
 type OwnerCardOperation = Exclude<AppWrite, keyof typeof OWNER_ASK_NOT_MOVES>;
@@ -40,6 +41,8 @@ export const OWNER_ASK_OPERATIONS = {
   owner_stop_promotion: { tool: "stop_promotion", move: "promotion_stop" },
   owner_promotion_emails: { tool: "email_promotion", move: "promotion_email" },
   retry_promotion: { tool: "retry_promotion", move: "promotion_retry" },
+  save_article: { tool: "save_article", move: "article_save" },
+  delete_article: { tool: "delete_article", move: "article_delete" },
   owner_delete_now: { tool: "delete_account_now", move: "deletion_now" },
   owner_stop_deletion: { tool: "stop_deletion", move: "deletion_stop" },
   owner_request_deletion: { tool: "start_deletion", move: "deletion_start" },

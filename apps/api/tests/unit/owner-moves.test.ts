@@ -25,7 +25,7 @@ import { ownerWrites } from "@/lib/moves/owner-ask";
  */
 
 const reads = new Proxy({}, { get: () => async () => "" }) as OwnerReads;
-const READS = ["audit", "deletions", "find_houses", "find_people", "house", "inbox", "messages", "notices", "promotions", "read_page"];
+const READS = ["article", "articles", "audit", "deletions", "find_houses", "find_people", "house", "inbox", "messages", "notices", "promotions", "read_page"];
 const ok = async () => ({ ok: true, said: "ok" });
 const writes = (may: Partial<Record<OwnerPermission, boolean>>): OwnerWrites => ({
   replyToReport: ok,
@@ -42,6 +42,8 @@ const writes = (may: Partial<Record<OwnerPermission, boolean>>): OwnerWrites => 
   startDeletion: ok,
   deleteHouse: ok,
   resetHouse: ok,
+  saveArticle: ok,
+  deleteArticle: ok,
   may: { ...(Object.fromEntries(OWNER_PERMISSION_NAMES.map((p) => [p, false])) as Record<OwnerPermission, boolean>), ...may },
 });
 const everything = Object.fromEntries(OWNER_PERMISSION_NAMES.map((p) => [p, true]));

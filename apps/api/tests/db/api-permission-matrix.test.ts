@@ -252,6 +252,8 @@ function sample(schema: Json, key: string, rows: Rows, caller: string): unknown 
         if (/\\d\{4\}-/.test(p)) return WEEK_START;
         if (p.startsWith("^[A-Z0-9]")) return "TEST1234";
         if (p.startsWith("^#")) return "#4f9a2e";
+        // An article's address, or its topic: a new address each time, so none is taken.
+        if (p.startsWith("^[a-z0-9]+")) return key === "topic" ? "sharing" : `test-${randomUUID().slice(0, 8)}`;
         throw new Error(`No sample for pattern ${p} at ${key}`);
       }
       // A code is upper-cased before its pattern, so the pattern isn't in the input schema.

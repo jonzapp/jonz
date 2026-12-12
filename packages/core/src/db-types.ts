@@ -270,6 +270,41 @@ export type Database = {
           },
         ]
       }
+      article_previews: {
+        Row: {
+          article: Json
+          created_at: string
+          created_by: string | null
+          expires_at: string
+          id: string
+          updated_at: string
+        }
+        Insert: {
+          article: Json
+          created_at?: string
+          created_by?: string | null
+          expires_at?: string
+          id?: string
+          updated_at?: string
+        }
+        Update: {
+          article?: Json
+          created_at?: string
+          created_by?: string | null
+          expires_at?: string
+          id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "article_previews_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       articles: {
         Row: {
           about: string
@@ -3066,6 +3101,7 @@ export type Database = {
       api_approval: { Args: { p_id: string }; Returns: Json }
       api_pre_request: { Args: never; Returns: undefined }
       apply_next_kind: { Args: { p_house: string; p_now: string }; Returns: boolean }
+      delete_article: { Args: { p_id: string }; Returns: undefined }
       house_ledger: {
         Args: { p_from?: string; p_house: string; p_to?: string; p_user?: string }
         Returns: Json
@@ -3206,6 +3242,57 @@ export type Database = {
         }[]
       }
       my_settings: { Args: never; Returns: Json }
+      owner_article: { Args: { p_id: string }; Returns: Json }
+      owner_articles_count: {
+        Args: { p_q?: string; p_state?: string; p_topic?: string }
+        Returns: number
+      }
+      owner_articles_matching: {
+        Args: { p_q: string; p_state: string; p_topic: string }
+        Returns: {
+          about: string
+          body: string
+          created_at: string
+          id: string
+          meta: string
+          name: string
+          old_slugs: string[]
+          shows_updated: boolean
+          slug: string
+          state: string
+          title: string
+          topic: string
+          updated_at: string
+          written_on: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "articles"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
+      owner_articles_page: {
+        Args: {
+          p_cursor_at?: string
+          p_cursor_id?: string
+          p_limit?: number
+          p_q?: string
+          p_state?: string
+          p_topic?: string
+        }
+        Returns: {
+          id: string
+          meta: string
+          name: string
+          slug: string
+          state: string
+          title: string
+          topic: string
+          updated_at: string
+          written_on: string
+        }[]
+      }
       role_at: {
         Args: { p_at: string; p_house: string; p_user: string }
         Returns: string
@@ -3223,6 +3310,23 @@ export type Database = {
         Args: { a: Database["public"]["Tables"]["assignments"]["Row"] }
         Returns: number
       }
+      save_article: {
+        Args: {
+          p_about: string
+          p_body: string
+          p_id: string | null
+          p_meta: string
+          p_name: string
+          p_shows_updated: boolean
+          p_slug: string
+          p_state: string
+          p_title: string
+          p_topic: string
+          p_written_on: string | null
+        }
+        Returns: string
+      }
+      save_article_preview: { Args: { p_article: Json }; Returns: string }
       save_settings: { Args: { p_settings: Json }; Returns: undefined }
       set_house_kind: {
         Args: { p_house: string; p_kind: string }

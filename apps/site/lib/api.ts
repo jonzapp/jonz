@@ -1,4 +1,4 @@
-import { ArticleResponse, ArticlesResponse, type ArticleMatch, type ArticleResponse as ArticleAnswer } from "@app/core";
+import { ArticleResponse, ArticlesResponse, type ArticleMatch, type ArticlePage, type ArticleResponse as ArticleAnswer } from "@app/core";
 
 /**
  * The site reads the articles through Jonz's API, never the database
@@ -47,4 +47,15 @@ export async function readArticlesOrNone(): Promise<ArticleMatch[]> {
 /** One article, or where its old address moved to. Throws when the API can't answer. */
 export async function readArticle(slug: string): Promise<ArticleAnswer> {
   return ArticleResponse.parse(await read(`/api/articles/${encodeURIComponent(slug)}`));
+}
+
+/**
+ * An article as the owner's editor had it, kept an hour for this page to
+ * draw (GET /api/articles/preview/[id]); null once it's gone. Never kept:
+ * each save in the editor makes a new one.
+ */
+export async function readArticlePreview(id: string): Promise<ArticlePage | null> {
+  const response = await fetch(`${apiUrl()}/api/articles/preview/${encodeURIComponent(id)}`, { cache: "no-store" });
+  if (!response.ok) throw new Error(`the preview answered ${response.status}`);
+  return ArticleResponse.parse(await response.json()).article;
 }

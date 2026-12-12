@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import { AccountSettings } from "./account-settings";
 import { AUDIT_WHAT, AUDIT_WHO } from "./admin-list";
+import { ARTICLE_STATES, ArticleDraft, ArticlePage } from "./articles";
 import { APP_ACCESS } from "./app-access";
 import { CHAT_SAVED_TURNS, SavedTurn } from "./ask-chats";
 import { BEST_TIMES, CURRENCIES, DEAL_MODES, FOUND_BY, HOUSE_KINDS, LEDGER_LINE_KINDS } from "./domain";
@@ -334,6 +335,9 @@ const chatSummary = z.object({ id, title: text, updatedAt: at });
 const savedChat = z.object({ id, title: text, turns: z.array(SavedTurn) });
 const turns = z.array(SavedTurn).max(CHAT_SAVED_TURNS);
 const noticeFilter = { q, kind: z.enum(NOTICE_KINDS).nullable().optional(), state: z.enum(["live", "scheduled", "ended"]).nullable().optional(), ...span };
+const articleFilter = { q, topic: text.max(40).nullable().optional(), state: z.enum(ARTICLE_STATES).nullable().optional() };
+const articleRow = T.articles.pick({ id: true, slug: true, title: true, name: true, meta: true, topic: true, state: true, writtenOn: true, updatedAt: true });
+const ownerArticle = T.articles.omit({ createdAt: true });
 const auditFilter = { q, who: z.enum(AUDIT_WHO).optional(), what: z.enum(AUDIT_WHAT).optional(), ...span };
 const auditEntry = T.admin_audit.pick({ id: true, createdAt: true, actor: true, action: true, targetKind: true, targetId: true, reason: true, before: true, after: true });
 const today = z.object({
@@ -850,6 +854,9 @@ export const OPERATION_IO = {
   retry_promotion: io(z.object({ promotionId: id }), z.object({ ok: z.literal(true), ready: bool }), "POST /v1/admin/promotions/{promotionId}/retry"),
   owner_stop_promotion: io(z.object({ promotionId: id }), MoveResponse, "POST /v1/admin/promotions/{promotionId}/stop", { args: { promotionId: "p_id" } }),
   owner_promotion_emails: io(z.object({ promotionId: id }), PromotionEmailed, "POST /v1/admin/promotions/{promotionId}/email", { args: { promotionId: "p_id" } }),
+  save_article: io(ArticleDraft, id, "POST /v1/admin/articles", { args: { articleId: "p_id" } }),
+  delete_article: io(z.object({ articleId: id }), nothing, "DELETE /v1/admin/articles/{articleId}", { args: { articleId: "p_id" } }),
+  save_article_preview: io(z.object({ article: ArticlePage }), id, "POST /v1/admin/articles/previews"),
   owner_delete_now: io(z.object({ userId: id, reason: text.optional() }), nothing, "DELETE /v1/admin/people/{userId}"),
   owner_request_deletion: io(z.object({ email: z.email(), reason: text.optional() }), id, "POST /v1/admin/deletions"),
   owner_stop_deletion: io(z.object({ userId: id, reason: text.optional() }), nothing, "DELETE /v1/admin/deletions/{userId}"),
@@ -858,6 +865,9 @@ export const OPERATION_IO = {
   owner_reset_house_data: io(z.object({ houseId: id, everything: bool.optional(), reason: text.optional() }), houseReset, "POST /v1/admin/houses/{houseId}/reset"),
   owner_notices_page: io(z.object({ ...noticeFilter, ...pageInput }), pageOutput(Notice), "GET /v1/admin/notices", { page: pageOf("startsAt") }),
   owner_notices_count: io(z.object(noticeFilter), count, "GET /v1/admin/notices/count"),
+  owner_articles_page: io(z.object({ ...articleFilter, ...pageInput }), pageOutput(articleRow), "GET /v1/admin/articles", { page: pageOf("updatedAt") }),
+  owner_articles_count: io(z.object(articleFilter), count, "GET /v1/admin/articles/count"),
+  owner_article: io(z.object({ articleId: id }), ownerArticle.nullable(), "GET /v1/admin/articles/{articleId}", { args: { articleId: "p_id" } }),
   owner_audit_page: io(z.object({ ...auditFilter, ...pageInput }), pageOutput(auditEntry), "GET /v1/admin/audit", { page: pageOf("createdAt") }),
   owner_audit_count: io(z.object(auditFilter), count, "GET /v1/admin/audit/count"),
   owner_audit_entry: io(z.object({ entryId: z.int().min(1) }), auditEntry.nullable(), "GET /v1/admin/audit/{entryId}"),

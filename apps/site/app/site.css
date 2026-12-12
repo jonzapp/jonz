@@ -219,6 +219,7 @@ mark{background:var(--mark);color:inherit;border-radius:3px;padding:0 2px}
 .ahead{display:flex;flex-direction:column;gap:20px;padding-top:24px;padding-bottom:48px}
 .back{display:inline-flex;align-self:flex-start;align-items:center;gap:8px;min-height:44px;font-weight:700;font-size:16px;padding-top:3px}
 .back svg{margin-top:-3px}
+.preview{margin:0;padding:12px 20px 10px;background:var(--amber);color:var(--on-amber);font-weight:700;font-size:15px;line-height:1.4;text-align:center}
 .tag{display:inline-flex;align-self:flex-start;height:32px;align-items:center;padding:3px 12px 0;border-radius:999px;font-weight:700;font-size:14px;background:var(--amber);color:var(--on-amber)}
 .atitle{font-weight:900;font-size:40px;line-height:42px;letter-spacing:-.8px;max-width:900px;padding-top:4px}
 .ahead .updated::before{content:", "}

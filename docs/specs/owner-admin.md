@@ -134,7 +134,7 @@ last:
   house is still gone, and the owner is told to stop the Pass there.
 - **Four tabs by job.** The pages sit in four groups (`ADMIN_GROUPS`):
   Overview (with the Audit log), Inbox (with Deletions), Houses, and Send
-  (Messages, Notices, Promotions). On a phone each group is a tab; a tab
+  (Messages, Notices, Promotions, Site). On a phone each group is a tab; a tab
   with more than one page opens its first, with a switch at the top for the
   rest. On a laptop the side list shows the four tabs, and the open one
   unfolds its pages beneath it. A new page joins a group, so there are
@@ -178,6 +178,49 @@ One message, to the right people, safely
   a sent one opens there in the form's place; on a phone New message is
   `/admin/messages/new`, with Preview as a sheet, and a sent one opens in
   a sheet. `/admin/messages/sent` lands on the list.
+
+## Site
+
+The site's articles (`docs/specs/articles.md`) are written here, so a new
+one goes up without a release (migration `20270220090000_article_admin.sql`,
+`apps/client/src/app/admin/site/`).
+
+- **Who.** Writing, publishing and deleting need `articles:write`, which
+  only the `owner` role holds; `support` reads the list. Every save and
+  delete is in the audit log (`article.save` without the words,
+  `article.delete` with the whole article).
+- **The page.** Site, the last page under Send. New article over the list;
+  The site, with Open the articles (jonz.app/articles as everyone sees it);
+  then Every article as a busy list (`owner_articles_page` and
+  `owner_articles_count`): it finds a title, address, short name or line,
+  with Topic and State (Draft, Published, Archived), the last changed
+  first. Laptop columns Title, Topic, State, Changed; on a phone, rows with
+  Draft or Archived beside the title.
+- **An article.** Its own page (`/admin/site/articles/[id]`, new at
+  `/admin/site/articles/new`), with three tabs:
+  - **Write:** the title and the words in Markdown, with buttons that add a
+    heading, a picture, a callout, a chore chart, a fact or a link where the
+    cursor is.
+  - **Sharing:** the short name (28), its one line (37) and what search and
+    sharing show (160), with its share sign once it's published and how it
+    looks in search results.
+  - **Settings:** its address (a new one's follows the title until it's
+    typed; a changed one keeps the old leading here, listed under Old
+    addresses), the topic, the day it was written, and Show it as updated.
+- **How it reads.** On a laptop the real site page sits beside the editor,
+  remade a moment after typing stops; on a phone Preview opens it.
+  `save_article_preview` keeps the unsaved article for an hour
+  (`article_previews`, read only by the API as the server), and the site
+  shows it at `/articles/preview/<id>`, never indexed, framed only by Jonz
+  itself, with a band saying it isn't published.
+- **Saving.** A draft: Publish and Save draft. Published: Publish changes,
+  live within a minute. Archived: Publish again and Save. Publishing runs
+  `articleProblems` (tables, headings, the house's words) first and says
+  what to change, naming the tab. Take it off the site archives a published
+  article; Delete is only for one that isn't published, after a second tap.
+- **Ask Jonz.** The owner's Ask Jonz reads the articles and one whole
+  article, and puts a save (draft, publish, archive) or a delete on its card
+  like every other admin move.
 
 ## Deleting an account
 
@@ -287,8 +330,8 @@ The owner's own Ask Jonz, apart from every house's. Same model and loop
   this session (`owner_status`), and refuses anyone else with `owner_only`
   before Claude is asked.
 - **Its own tools: every read, and every move on a card.** Reads: Inbox,
-  Deletions, Audit log, Notices, Messages, Promotions, people, houses (and
-  one whole house) and how it works (`apps/api/lib/ai/owner-ask.ts`), each
+  Deletions, Audit log, Notices, Messages, Promotions, articles (and one
+  whole article), people, houses (and one whole house) and how it works (`apps/api/lib/ai/owner-ask.ts`), each
   through the owner's own session, so the database's owner check holds for
   every read. Nothing uses the service role.
 - **Who can do what, in one place.** `packages/core/src/owner-moves.ts`
@@ -305,7 +348,8 @@ The owner's own Ask Jonz, apart from every house's. Same model and loop
 - **Moves go on a card, as a house's do.** Jonz's write tools (reply to a
   report, mark it fixed and tell, open it again, same as; put up, change or
   end a notice; send a message; make, stop, email or set up again a
-  promotion; delete now, stop or start a deletion; delete a house) each look up what they
+  promotion; write, publish, archive or delete an article; delete now,
+  stop or start a deletion; delete a house) each look up what they
   name as the owner and put an `OwnerMove` on the card. Nothing happens
   until the owner taps Do it on the card
   (`components/admin/owner-moves-card.tsx`), which runs the admin page's

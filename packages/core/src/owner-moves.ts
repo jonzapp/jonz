@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { articlePath, ArticleDraft } from "./articles";
 import { MESSAGE_LIMITS } from "./owner-messages";
 import { NOTICE_KINDS } from "./notices";
 import { PromotionRequest } from "./promotions";
@@ -30,11 +31,12 @@ export const ASK_RESET_MAX = 500;
 
 /** Every app-scope permission on the admin pages, in plain words (Jonz reads these). */
 export const OWNER_PERMISSIONS = {
-  "admin:read": "See every admin page: Overview, Inbox, Houses, Messages, Notices, Promotions, Deletions and the audit log",
+  "admin:read": "See every admin page: Overview, Inbox, Houses, Messages, Notices, Promotions, Site, Deletions and the audit log",
   "reports:write": "Reply to a report (its sender gets a push and an email), mark it fixed or open it again, and fold it into one that says the same thing",
   "notices:write": "Put up a notice, change one, or end one",
   "messages:write": "Send a message to a person, a house or everyone, by push, the Wall or email",
   "promotions:write": "Make a promotion, stop one, email the people it names, or try its Stripe set-up again",
+  "articles:write": "Write the site's articles: save, publish, archive, change an address or delete one",
   "deletions:write": "Delete an account now, stop a deletion, or start one for someone who asked by email",
   "houses:write": "Reset or delete a whole house: everyone in it is told, and it can't be undone",
   "ask_usage:write": "Reset Ask Jonz use for a house, some people or everyone, so their limits start again",
@@ -103,6 +105,8 @@ export const OwnerMove = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("promotion_stop"), id: z.uuid(), code: Label }),
   z.object({ kind: z.literal("promotion_email"), id: z.uuid(), code: Label }),
   z.object({ kind: z.literal("promotion_retry"), id: z.uuid(), code: Label }),
+  z.object({ kind: z.literal("article_save"), article: ArticleDraft }),
+  z.object({ kind: z.literal("article_delete"), id: z.uuid(), title: Label }),
   z.object({ kind: z.literal("deletion_now"), userId: z.uuid(), who: Label, reason: Reason }),
   z.object({ kind: z.literal("deletion_stop"), userId: z.uuid(), who: Label, reason: Reason }),
   z.object({ kind: z.literal("deletion_start"), email: z.email(), reason: Reason }),
@@ -124,7 +128,7 @@ export type OwnerMoveKind = OwnerMove["kind"];
 export const OWNER_MOVES_MAX = 6;
 
 /** Moves that can’t be taken back: the card says so under each. */
-export const OWNER_MOVES_FINAL: readonly OwnerMoveKind[] = ["deletion_now", "message_send", "promotion_email", "report_reply", "promotion_stop", "house_delete", "house_reset"];
+export const OWNER_MOVES_FINAL: readonly OwnerMoveKind[] = ["article_delete", "deletion_now", "message_send", "promotion_email", "report_reply", "promotion_stop", "house_delete", "house_reset"];
 
 const ways = (m: { push: boolean; wall: boolean; email: boolean }) =>
   [m.push && "push", m.wall && "the Wall", m.email && "email"].filter(Boolean).join(", ");
@@ -191,6 +195,10 @@ export function ownerMoveTitle(m: OwnerMove, words: Words): string {
     case "promotion_email":
     case "promotion_retry":
       return words(`admin.moves.title.${m.kind}`, { code: m.code });
+    case "article_save":
+      return words("admin.moves.title.article_save", { change: Boolean(m.article.articleId), state: m.article.state, title: m.article.title });
+    case "article_delete":
+      return words("admin.moves.title.article_delete", { title: m.title });
     case "deletion_start":
       return words("admin.moves.title.deletion_start", { email: m.email });
     case "house_delete":
@@ -218,8 +226,11 @@ export function ownerMoveMeta(m: OwnerMove, words: Words): string {
       return words("admin.moves.meta.message_send", { ways: ways(m), body: clip(m.body, 100) });
     case "promotion_make":
       return clip([m.promotion.name, words("admin.moves.meta.promotion_for", { named: m.promotion.audience === "named", people: m.promotion.people.length })].join(", "));
+    case "article_save":
+      return clip(`jonz.app${articlePath(m.article.slug)}, ${m.article.meta}`);
     case "report_open":
     case "notice_end":
+    case "article_delete":
     case "promotion_stop":
     case "promotion_email":
     case "promotion_retry":
