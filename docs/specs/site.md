@@ -1,0 +1,81 @@
+# The site: jonz.app's front door
+
+## What it does
+
+jonz.app's front door is its own small Next.js site (`apps/site`), apart from
+the app (`apps/client`) but on the same address, so it loads fast, reads as
+the site rather than the app, and can grow articles and pages edited from
+the owner's admin pages without a release of the app. Someone signed in who
+opens jonz.app goes straight on to Today, as before. Every address the app
+had stays the app's. Plan and picks: the "Jonz site" plan doc and its
+mockups (12 December 2026); Glyn picked Vercel microfrontends over one
+project with Vercel Services, the "Bin night" look, and one look with no
+Night.
+
+## How the address is shared
+
+- **Vercel microfrontends.** Two projects in one microfrontends group:
+  `jonz-web` (the app, the default) and `jonz-site`. Which project serves an
+  address is decided by `apps/client/microfrontends.json`, read from the
+  app's live deployment, within the same request (no extra hop). The site
+  claims `/` and its own files under `/site-assets` (its Next.js files and
+  `public/site-assets`); every other address is the app's, as before.
+  `apps/site/tests/unit/routing.test.ts` holds both lists.
+- **Signed in.** The app keeps a cookie, `jonz-in` (`SIGNED_IN_COOKIE` in
+  `packages/core/src/site.ts`), while a session is kept on this browser. It
+  says only that: the session stays in the app's own storage. The site's
+  `proxy.ts` sends `/` with that cookie to `/today` (307). A cookie left
+  behind by a session that ran out lands on Today once; the app finds no
+  session, sends them to sign in, and clears it.
+- **Language.** The proxy serves `/` in the browser's first language when
+  the site has it (`siteLanguage`), English otherwise, without changing the
+  address. Each language's page is written out ahead of time
+  (`app/[lang]`, English and French).
+- **The app's own front door** stays for the phone apps and a laptop's own
+  build. On the web, reached from inside the app (a sign's J, Back to the
+  front door), it loads `/` afresh so the site serves it; an app opened at
+  `/` itself (no site in front) keeps its own, so it never loads round in a
+  circle (`apps/client/src/api/site-door.web.ts`).
+
+## What the front door shows
+
+The Bin night look (`docs/style/site.md`): the ink canvas with the
+Housemates / Family switch (kept under the app's key, so Start a house
+opens with it), the headline, the two ways in, the big J sign with a phone;
+How Jonz works (three phones), the free tools, three articles, Running a
+house is free, and the foot. The words are in `locales/*/site.json` beside
+the app's, and the lines the app's front door already says are the app's
+own (`frontDoorWords`).
+
+## Shared with the app
+
+- Where a visit came from: noted on the site's first page under the same
+  key and by the same rule (`FIRST_TOUCH_KEY`, `firstTouch`), so a house
+  started in the app still knows the link.
+- Page views: Vercel Web Analytics, as the app counts them (`analyticsUrl`,
+  `COUNTED_HOSTS`).
+- Security headers: the app's own (a test holds them equal); staging says
+  noindex.
+- Icons, the manifest, `/og.png`, `sitemap.xml` and `robots.txt` stay the
+  app's files on the same address. The front door's link card is
+  `pagePreview("/")`, as before.
+
+## Edge cases
+
+- JavaScript off: the page is written out whole, housemates' side.
+- A private window that can't keep the switch's choice: the switch still
+  works for that visit.
+- Before the microfrontends group exists, or on a laptop running only the
+  app: the app serves `/` as it always has.
+
+## Platforms
+
+Web only. The phone apps keep their own front door.
+
+## Done when
+
+- [x] jonz.app/ is served by the site, in English or French, with the switch.
+- [x] Someone signed in goes on to /today.
+- [x] Every other address is still the app's.
+- [ ] Articles move to the database and the site (part 2).
+- [ ] The owner's Site page, site settings, notices on the site and Report a problem (part 3).

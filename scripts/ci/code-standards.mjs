@@ -139,6 +139,7 @@ export function importsOf(path, text) {
 const ALIASES = [
   ["apps/client/", "apps/client/src/"],
   ["apps/api/", "apps/api/"],
+  ["apps/site/", "apps/site/"],
 ];
 
 /** The repo file an import names, or null for a package or something not ours. */

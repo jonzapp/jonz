@@ -1,0 +1,14 @@
+{
+  "$schema": "https://openapi.vercel.sh/microfrontends.json",
+  "applications": {
+    "jonz-web": {
+      "packageName": "client",
+      "development": { "fallback": "jonz.app" }
+    },
+    "jonz-site": {
+      "packageName": "site",
+      "assetPrefix": "site-assets",
+      "routing": [{ "group": "front door", "paths": ["/", "/site-assets/:path*"] }]
+    }
+  }
+}

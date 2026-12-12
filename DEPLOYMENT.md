@@ -1,8 +1,9 @@
 # Deploying Jonz
 
 The same arrangement as Pub Golf: Vercel's git integration builds the apps
-(the Next.js workspace in `apps/api` as the `jonz-api` project, and from the
-cutover below the Expo app's web build in `apps/client` as `jonz-web`;
+(the Next.js workspace in `apps/api` as the `jonz-api` project, from the
+cutover below the Expo app's web build in `apps/client` as `jonz-web`,
+and from December 2026 the site in `apps/site` as `jonz-site`;
 they were `johns` and `johns-web` until the move to jonz.app below),
 Supabase's GitHub integration applies the migrations, and CI only proves.
 `main` is production. Previews never get production's keys (a preview
@@ -279,6 +280,42 @@ Rolling back before step 3 is reverting the PR; the old names still answer.
 After it, take the forwards off in the Vercel dashboard. About three months
 on, remove the old names and their Supabase redirect URLs.
 
+## The site (December 2026)
+
+jonz.app's front door is its own Next.js site, `apps/site`, in a third
+Vercel project, `jonz-site`, sharing the address with `jonz-web` through a
+Vercel microfrontends group (`docs/specs/site.md`). `jonz-web` is the
+group's default; `apps/client/microfrontends.json` gives the site `/` and
+`/site-assets/*`, and every other path stays the app's. Vercel decides
+within the same request, before `jonz-web`'s own rewrites, so there's no
+extra hop. The site has no secrets and no environment variables.
+
+The steps, each asked for and checked before the next:
+
+1. **Make `jonz-site`**: import `jonzapp/jonz`, Root Directory `apps/site`,
+   framework Next.js, Node 24, the same team. `apps/site/vercel.json`
+   builds only `main` and `staging`, as the other two do. Check its own
+   `.vercel.app` URL: the front door in English, and in French with a French
+   browser.
+2. **Make the group**: in the team's Settings, Microfrontends, Create
+   Group, with `jonz-web` as the default application and `jonz-site` added
+   to it. Nothing changes on jonz.app yet: routing starts only once
+   `microfrontends.json` reaches `jonz-web`'s production deployment.
+3. **Merge the PR that adds `microfrontends.json`.** Both projects build;
+   then check production: jonz.app shows the site, `/site-assets/...`
+   files load, `/today`, `/guide`, `/help`, `/articles`, `/sitemap.xml`,
+   `/manifest.webmanifest` and `/api/cron/tick` (401 without the secret) are
+   the app's, and someone signed in who opens jonz.app lands on Today.
+
+On staging, staging.jonz.app is `jonz-web`'s `staging` branch domain, so it
+routes `/` to `jonz-site`'s latest `staging` build (or its production one if
+`staging` hasn't built), and sends noindex like the rest of staging.
+
+**Rolling back**: Instant Rollback `jonz-web` to its deployment before
+`microfrontends.json`, and jonz.app's `/` is the app's own front door again
+(it still has it). A broken site build never reaches production: Vercel
+keeps serving the last good one.
+
 ## Staging
 
 A copy of the whole stack for trying UI and the game's mechanics before
@@ -290,6 +327,7 @@ own with a demo house in it.
 | Database | Supabase project `Johns` | Its persistent branch `staging` (Micro, about $10 a month; branching compute isn't covered by the plan's credits) |
 | Code | git `main` | git `staging`: main, or main with one PR merged in |
 | Web | `jonz-web`, jonz.app | `jonz-web`'s `staging` branch, staging.jonz.app |
+| Site (`/`) | `jonz-site`, through the microfrontends group | `jonz-site`'s `staging` branch, on staging.jonz.app |
 | API | `jonz-api`, api.jonz.app | `jonz-api`'s `staging` branch, api.staging.jonz.app |
 | Vercel environment | Production | Preview |
 | Sign-in | Google, Apple, email and password | Google (same client), plus four demo housemates with a password |
@@ -302,8 +340,8 @@ own with a demo house in it.
 How it works:
 
 - **Vercel builds only `main` and `staging`, as Supabase does.**
-  `git.deploymentEnabled` in `apps/client/vercel.json` and
-  `apps/api/vercel.json` turns off every other branch, so pushing to a PR
+  `git.deploymentEnabled` in `apps/client/vercel.json`,
+  `apps/api/vercel.json` and `apps/site/vercel.json` turns off every other branch, so pushing to a PR
   builds nothing and costs no build minutes (they cost about $34 a month
   when every push built both projects). To try a PR live, put it on
   staging (below).

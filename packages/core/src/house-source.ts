@@ -12,6 +12,19 @@ export const PATH_MAX = 200;
 
 const tag = z.string().trim().min(1).max(TAG_MAX);
 
+/**
+ * Where a browser tab keeps where its visit came from (sessionStorage): the
+ * site notes it on the front door, the app on any other first page, and
+ * whichever saw the tab first wins.
+ */
+export const FIRST_TOUCH_KEY = "jonz.first-touch";
+
+/** Jonz's own hosts: one of these sending you on isn't where you came from. */
+export const OWN_HOSTS = ["jonz.app", "staging.jonz.app", "api.jonz.app", "localhost"] as const;
+
+/** Where page views are counted (Vercel Web Analytics): the site and staging, never a laptop's own build. */
+export const COUNTED_HOSTS: readonly string[] = ["jonz.app", "staging.jonz.app"];
+
 /** What the link said, as create_house takes it: each part only if there was one. */
 export const HouseSource = z.object({
   ref: tag.optional(),
