@@ -1,9 +1,6 @@
-import { kindParam, type HouseKind } from '@app/core';
+import { DOOR_KIND_KEY, kindParam, type HouseKind } from '@app/core';
 
 import { authStorage } from '@/api/storage';
-
-/** Where the front door's Housemates / Family choice is kept on this device. */
-const KEY = 'jonz.door-kind';
 
 /**
  * The front door's last choice on this device, so Start a house opens with
@@ -12,7 +9,7 @@ const KEY = 'jonz.door-kind';
  */
 export function rememberedKind(): HouseKind | null {
   try {
-    return kindParam(authStorage?.getItem(KEY));
+    return kindParam(authStorage?.getItem(DOOR_KIND_KEY));
   } catch {
     return null;
   }
@@ -21,7 +18,7 @@ export function rememberedKind(): HouseKind | null {
 /** Keep the front door's choice; a device that can't store it simply forgets. */
 export function rememberKind(kind: HouseKind): void {
   try {
-    authStorage?.setItem(KEY, kind);
+    authStorage?.setItem(DOOR_KIND_KEY, kind);
   } catch {
     // Nothing to do: the choice is a convenience.
   }

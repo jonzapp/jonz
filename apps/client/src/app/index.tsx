@@ -1,5 +1,5 @@
 import { DOOR, DOOR_POINTS, FAMILY_OPEN, frontDoorWords, type Words, HOUSE_KINDS, type HouseKind, SIGN_IN, signInPath } from '@app/core';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { CoinsIcon, ListTodoIcon, ShuffleIcon, type LucideIcon } from 'lucide-react-native';
 import { StyleSheet, View, useWindowDimensions } from 'react-native';
 
@@ -11,6 +11,8 @@ import { TextButton } from '@/components/text-button';
 import { ButtonRow } from '@/components/button-row';
 import { Segmented } from '@/components/segmented';
 import { rememberedKind, rememberKind } from '@/door-kind';
+import { openSiteDoor, siteDoorElsewhere } from '@/api/site-door';
+import { StartSign } from '@/components/start-sign';
 import { CONTENT_MAX, LEADING, ROW_GAP, SPACE, useTheme } from '@/theme';
 import { useWords } from '@/hooks/use-words';
 
@@ -36,8 +38,21 @@ const kindChoices = (words: Words) => HOUSE_KINDS.map((kind) => ({ value: kind, 
  * Once families are open (FAMILY_OPEN), a Housemates / Family switch sits
  * above the headline: it changes the words and which kind of house Start
  * makes, and this device remembers it for next time.
+ *
+ * On the web the front door is the site's (docs/specs/site.md): reached from
+ * inside the app, this loads the address afresh so the site serves it.
  */
 export default function FrontDoor() {
+  const [elsewhere] = useState(siteDoorElsewhere);
+  useEffect(() => {
+    if (elsewhere) openSiteDoor();
+  }, [elsewhere]);
+  if (elsewhere) return <StartSign />;
+  return <AppFrontDoor />;
+}
+
+/** The app's own front door: the phone apps', and a laptop's own build. */
+function AppFrontDoor() {
   const words = useWords();
   const { colors } = useTheme();
   const { width } = useWindowDimensions();

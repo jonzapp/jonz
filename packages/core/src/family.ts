@@ -10,6 +10,13 @@ import type { Words } from "./words-for";
  */
 export const FAMILY_OPEN = true;
 
+/**
+ * Where a browser keeps the front door's Housemates / Family choice: the
+ * site's front door and the app's both read and write it, so Start a house
+ * opens with the side last picked on this device.
+ */
+export const DOOR_KIND_KEY = "jonz.door-kind";
+
 /** A kind from a link or storage, or null when it names none. */
 export function kindParam(value: string | string[] | null | undefined): HouseKind | null {
   const one = Array.isArray(value) ? value[0] : value;

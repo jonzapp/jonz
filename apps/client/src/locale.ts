@@ -1,4 +1,4 @@
-import { BEING_CHECKED, currencyForPlace, languageOf, TEST_LANGUAGE, type Currency, type Language } from '@app/core';
+import { currencyForPlace, everydayLanguage, type Currency, type Language } from '@app/core';
 import { getCalendars, getLocales } from 'expo-localization';
 
 // Where this phone is, for a new house's defaults, as the web uses Vercel's
@@ -22,8 +22,7 @@ export function deviceCurrency(): Currency {
  */
 export function deviceLanguage(): Language {
   try {
-    const language = languageOf(getLocales()[0]?.languageTag);
-    return language === TEST_LANGUAGE || BEING_CHECKED.includes(language) ? 'en' : language;
+    return everydayLanguage(getLocales()[0]?.languageTag);
   } catch {
     return 'en';
   }

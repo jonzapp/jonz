@@ -60,6 +60,16 @@ export function chartSlug(people: number): string {
   return `chore-chart-for-${people}-housemates`;
 }
 
+/**
+ * The words on an article's sign, its picture in a list: its short name, or
+ * for a chore chart all of what it is ("Chore chart for 4 housemates"), as
+ * "For 4 housemates" alone says nothing on a sign. English, as the articles are.
+ */
+export function articleSign(article: Pick<Article, "group" | "slug" | "name">): string {
+  const people = article.group === "charts" ? /^chore-chart-for-(\d+)-housemates$/.exec(article.slug)?.[1] : undefined;
+  return people ? `Chore chart for ${people} housemates` : article.name;
+}
+
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
 /** A day (2026-12-12) as the articles write it: 12 December 2026. */

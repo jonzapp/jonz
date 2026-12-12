@@ -2,7 +2,8 @@
 
 Project-wide rules for any AI coding agent working in this repo. Each app also
 has its own AGENTS.md with its framework's rules: read the one in the folder
-you're working in (`apps/api/AGENTS.md` for the Next.js app).
+you're working in (`apps/api/AGENTS.md` for the API, `apps/site/AGENTS.md`
+for the site).
 
 ## About this app
 
@@ -36,6 +37,8 @@ apps/
                 (every other path 308s to jonz.app)  → Vercel "jonz-api"
   client/       Expo: iOS, Android and web from one codebase   → Vercel "jonz-web",
                 from the cutover (DEPLOYMENT.md)
+  site/         Next.js: jonz.app's front door, on the same address as the app
+                (Vercel microfrontends, docs/specs/site.md)       → Vercel "jonz-site"
 packages/
   core/         @app/core: the pure rules, the shared words, the database types
 supabase/       migrations/, config.toml (local development only), seeds/staging.sql

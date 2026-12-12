@@ -7,6 +7,7 @@ import errors from "./en/errors.json";
 import house from "./en/house.json";
 import john from "./en/john.json";
 import people from "./en/people.json";
+import site from "./en/site.json";
 import today from "./en/today.json";
 import wall from "./en/wall.json";
 import week from "./en/week.json";
@@ -18,6 +19,7 @@ import frErrors from "./fr/errors.json";
 import frHouse from "./fr/house.json";
 import frJohn from "./fr/john.json";
 import frPeople from "./fr/people.json";
+import frSite from "./fr/site.json";
 import frToday from "./fr/today.json";
 import frWall from "./fr/wall.json";
 import frWeek from "./fr/week.json";
@@ -29,7 +31,7 @@ import frWeek from "./fr/week.json";
  * Every id starts with its file's name. Another language is a folder beside
  * en/ with the same ids; a line it hasn't got yet is read in English.
  */
-export const EN_FILES = { admin, ask, common, door, email, errors, house, john, people, today, wall, week };
+export const EN_FILES = { admin, ask, common, door, email, errors, house, john, people, site, today, wall, week };
 
 export const EN = Object.assign({}, ...Object.values(EN_FILES)) as typeof admin &
   typeof ask &
@@ -40,6 +42,7 @@ export const EN = Object.assign({}, ...Object.values(EN_FILES)) as typeof admin 
   typeof house &
   typeof john &
   typeof people &
+  typeof site &
   typeof today &
   typeof wall &
   typeof week;
@@ -87,6 +90,7 @@ export const FR_FILES = {
   house: frHouse,
   john: frJohn,
   people: frPeople,
+  site: frSite,
   today: frToday,
   wall: frWall,
   week: frWeek,
