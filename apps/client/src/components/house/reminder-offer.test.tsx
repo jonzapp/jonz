@@ -2,8 +2,10 @@ import { wordsFor } from '@app/core';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 
 import { reminderSupport, remindersOn, turnRemindersOn } from '@/api/push';
+import { authStorage } from '@/api/storage';
 import { useTour } from '@/components/tour/tour-context';
 import { LookProvider } from '@/hooks/look';
+import { signedInWithSettings } from '@/testing/account-settings';
 
 import { ReminderOffer } from './reminder-offer';
 
@@ -14,14 +16,13 @@ jest.mock('@/components/tour/tour-context', () => ({ useTour: jest.fn() }));
 jest.mock('@/hooks/use-membership', () => ({ useMembership: () => ({ session: { user: { id: 'ava', created_at: '2026-12-01T09:00:00Z' } } }) }));
 
 const NOW = new Date('2026-12-05T12:00:00Z');
-const store = new Map<string, string>();
+let signOut: () => void = () => undefined;
+let save: jest.Mock;
 
-beforeEach(() => {
+beforeEach(async () => {
   jest.clearAllMocks();
-  store.clear();
-  Object.assign(globalThis, {
-    localStorage: { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v) },
-  });
+  authStorage!.clear();
+  ({ save, signOut } = await signedInWithSettings({}, 'ava'));
   (reminderSupport as jest.Mock).mockReturnValue('ready');
   (remindersOn as jest.Mock).mockResolvedValue(false);
   (turnRemindersOn as jest.Mock).mockResolvedValue('on');
@@ -29,9 +30,7 @@ beforeEach(() => {
   (useTour as jest.Mock).mockReturnValue({ running: false, saved: { seen: [], offerDone: true } });
 });
 
-afterAll(() => {
-  delete (globalThis as { localStorage?: unknown }).localStorage;
-});
+afterEach(() => signOut());
 
 const show = (props: Partial<Parameters<typeof ReminderOffer>[0]> = {}) =>
   render(
@@ -48,7 +47,23 @@ describe("Today's offer of reminders", () => {
     await fireEvent.press(screen.getByTestId('reminder-offer-yes'));
     expect(turnRemindersOn).toHaveBeenCalledWith('ava');
     await waitFor(() => expect(screen.queryByTestId('reminder-offer')).toBeNull());
-    expect(store.get('jonz.reminderOffer')).toBe('1');
+    // On the account, so it doesn't come back on another device either.
+    expect(save).toHaveBeenCalledWith({ reminderOfferAnswered: true });
+  });
+
+  it("isn't there once answered on another device", async () => {
+    signOut();
+    ({ signOut } = await signedInWithSettings({ reminderOfferAnswered: true }, 'ava'));
+    await show();
+    await waitFor(() => expect(remindersOn).toHaveBeenCalled());
+    expect(screen.queryByTestId('reminder-offer')).toBeNull();
+  });
+
+  it("waits until this device has the account's settings", async () => {
+    signOut();
+    await show();
+    await waitFor(() => expect(remindersOn).toHaveBeenCalled());
+    expect(screen.queryByTestId('reminder-offer')).toBeNull();
   });
 
   it('puts it away for good on Not now', async () => {

@@ -87,6 +87,35 @@ export type Database = {
           },
         ]
       }
+      account_settings: {
+        Row: {
+          created_at: string
+          settings: Json
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          settings?: Json
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          settings?: Json
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "account_settings_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       admin_audit: {
         Row: {
           action: string
@@ -3125,6 +3154,7 @@ export type Database = {
           user_id: string
         }[]
       }
+      my_settings: { Args: never; Returns: Json }
       role_at: {
         Args: { p_at: string; p_house: string; p_user: string }
         Returns: string
@@ -3142,6 +3172,7 @@ export type Database = {
         Args: { a: Database["public"]["Tables"]["assignments"]["Row"] }
         Returns: number
       }
+      save_settings: { Args: { p_settings: Json }; Returns: undefined }
       set_house_kind: {
         Args: { p_house: string; p_kind: string }
         Returns: string

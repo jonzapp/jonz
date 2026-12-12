@@ -12,6 +12,7 @@ import { deviceLanguage } from '@/locale';
 jest.mock('@/api/house', () => ({ getMyHouse: jest.fn() }));
 jest.mock('@/api/account', () => ({ deletionStatus: jest.fn().mockResolvedValue(null) }));
 jest.mock('@/api/language', () => ({ myLanguage: jest.fn().mockResolvedValue('en'), setMyLanguage: jest.fn().mockResolvedValue(undefined) }));
+jest.mock('@/api/account-settings', () => ({ mySettings: jest.fn().mockResolvedValue(null), saveSettings: jest.fn().mockResolvedValue(undefined) }));
 jest.mock('@/locale', () => ({ deviceLanguage: jest.fn(() => 'en') }));
 jest.mock('@/hooks/use-session', () => ({ useSession: jest.fn() }));
 

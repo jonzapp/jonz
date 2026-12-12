@@ -1,6 +1,7 @@
 import {
   markTourSeen,
-  readToursSaved,
+  toursSaved,
+  toursSettings,
   tourSpotInWindow,
   tourSteps,
   type TourFacts,
@@ -14,12 +15,11 @@ import { router, usePathname } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Dimensions, useWindowDimensions } from 'react-native';
 
-import { saveToursSaved } from '@/api/tours';
 import { HelpSheet } from '@/components/tour/help-sheet';
 import { TourOverlay } from '@/components/tour/tour-overlay';
 import { TourContext, type TourControls } from '@/components/tour/tour-context';
+import { changeSettings, useSettings, useSettingsCaughtUp } from '@/hooks/account-settings';
 import { SpotRegistryContext, type SpotHandle, type SpotRegistry } from '@/components/tour/tour-spot';
-import { useMembership } from '@/hooks/use-membership';
 import { useWords } from '@/hooks/use-words';
 
 /** How long a step waits for its spot to show (a page to open, a read to land) before it's passed over. */
@@ -173,16 +173,20 @@ function useSpotRegistry() {
   return { spots, registry };
 }
 
-/** Which tours this account has seen: what the account says, until this device changes it, then what it changed it to, saved behind. */
+/**
+ * Which tours you've seen, and whether Today's offer was answered: your
+ * settings (hooks/account-settings.ts), the same on every device. Until your
+ * account's are in, Today doesn't offer its tour, which may have been
+ * answered elsewhere.
+ */
 function useToursKept() {
-  const { session } = useMembership();
-  const [changed, setChanged] = useState<ToursSaved | null>(null);
-  const saved = changed ?? readToursSaved(session?.user.user_metadata);
-  const keep = useCallback((next: ToursSaved) => {
-    setChanged(next);
-    // A failed save costs nothing but seeing the offer again: no message for it.
-    saveToursSaved(next).catch(() => undefined);
-  }, []);
+  const settings = useSettings();
+  const caughtUp = useSettingsCaughtUp();
+  const saved = useMemo(() => {
+    const known = toursSaved(settings);
+    return caughtUp ? known : { ...known, offerDone: true };
+  }, [settings, caughtUp]);
+  const keep = useCallback((next: ToursSaved) => changeSettings(toursSettings(next)), []);
   return { saved, keep };
 }
 

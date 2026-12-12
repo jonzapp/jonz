@@ -27,7 +27,7 @@ beforeEach(() => {
   foldRail(false);
 });
 
-it('is open until someone folds it, then slim on every screen at once, and remembered on this device', async () => {
+it('is open until someone folds it, then slim on every screen at once, and remembered with your settings', async () => {
   authStorage!.clear();
   await render(
     <>
@@ -38,27 +38,17 @@ it('is open until someone folds it, then slim on every screen at once, and remem
   expect(screen.getAllByTestId('width').map((w) => w.props.children)).toEqual([String(RAIL), String(RAIL)]);
   await act(() => foldRail(true));
   expect(screen.getAllByTestId('width').map((w) => w.props.children)).toEqual([String(RAIL_SLIM), String(RAIL_SLIM)]);
-  expect(authStorage!.getItem('rail')).toBe('folded');
+  expect(JSON.parse(authStorage!.getItem('jonz.settings')!).settings.railFolded).toBe(true);
   await act(() => foldRail(false));
   expect(screen.getAllByTestId('width').map((w) => w.props.children)).toEqual([String(RAIL), String(RAIL)]);
-  expect(authStorage!.getItem('rail')).toBe('open');
+  expect(JSON.parse(authStorage!.getItem('jonz.settings')!).settings.railFolded).toBe(false);
 });
 
-it('comes up folded where it was left folded', async () => {
+it('comes up folded where it was left folded before settings followed you', async () => {
+  authStorage!.clear();
   authStorage!.setItem('rail', 'folded');
-  await jest.isolateModulesAsync(async () => {
-    // A fresh copy of the module, as a page load reads it (and of React with it, so the hook has its own).
-    const fresh: typeof import('./use-rail') = require('./use-rail');
-    const rntl: typeof import('@testing-library/react-native/pure') = require('@testing-library/react-native/pure');
-    const React: typeof import('react') = require('react');
-    const { Text: FreshText }: typeof import('react-native') = require('react-native');
-    function Fresh() {
-      return React.createElement(FreshText, { testID: 'width' }, String(fresh.useRailWidth()));
-    }
-    await rntl.render(React.createElement(Fresh));
-    expect(rntl.screen.getByTestId('width')).toHaveTextContent(String(RAIL_SLIM));
-    await rntl.cleanup();
-  });
+  await render(<Probe />);
+  expect(screen.getByTestId('width')).toHaveTextContent(String(RAIL_SLIM));
 });
 
 describe('Ctrl B, on the web', () => {

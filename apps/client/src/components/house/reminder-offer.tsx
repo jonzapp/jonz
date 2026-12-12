@@ -8,12 +8,10 @@ import { ButtonRow } from '@/components/button-row';
 import { Group } from '@/components/group';
 import { Body, RowTitle } from '@/components/text';
 import { useTour } from '@/components/tour/tour-context';
+import { changeSettings, useSettings, useSettingsCaughtUp } from '@/hooks/account-settings';
 import { useMembership } from '@/hooks/use-membership';
 import { INSET, SPACE } from '@/theme';
 import { useWords } from '@/hooks/use-words';
-
-/** Set once the offer is answered, either way: it never comes back on this device. */
-const SEEN = 'jonz.reminderOffer';
 
 /**
  * Reminders on this device, for Today's offer and a new house's setup step:
@@ -64,14 +62,14 @@ export function ReminderOffer({ userId, now, setup = false }: { userId: string; 
   const tours = useTour();
   const { session } = useMembership();
   const reminders = useReminderStep(userId);
-  const [seen, setSeen] = useState(() => globalThis.localStorage?.getItem(SEEN) != null);
+  // Answered either way, on any of your devices, it never comes back; until your account's settings are in, it waits.
+  const settings = useSettings();
+  const caughtUp = useSettingsCaughtUp();
+  const answered = settings.reminderOfferAnswered === true || !caughtUp;
   const signedUp = session?.user.created_at ? new Date(session.user.created_at) : null;
   const touring = tours != null && (tours.running || offersTour(tours.saved, signedUp, now));
-  if (seen || setup || touring || reminders.support !== 'ready' || reminders.on !== false) return null;
-  const done = () => {
-    globalThis.localStorage?.setItem(SEEN, '1');
-    setSeen(true);
-  };
+  if (answered || setup || touring || reminders.support !== 'ready' || reminders.on !== false) return null;
+  const done = () => changeSettings({ reminderOfferAnswered: true });
   return (
     <Group testID="reminder-offer">
       <View style={styles.offer}>

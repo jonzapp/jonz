@@ -17,6 +17,12 @@ const json = z.json();
 
 /** A row of each table in the registry (TABLES), camelCase, each column as the database has it. */
 export const TABLE_ROWS = {
+  account_settings: z.object({
+    userId: id,
+    settings: json,
+    createdAt: at,
+    updatedAt: at,
+  }),
   admin_audit: z.object({
     id: int,
     createdAt: at,

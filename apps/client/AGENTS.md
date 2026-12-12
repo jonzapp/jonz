@@ -126,9 +126,14 @@ permanent once a store has seen them.
 - `src/hooks/`: connect `@app/core` and `src/api/` to screens (e.g.
   `use-session.ts`). `use-membership.tsx` is the session and the house it's
   in, read behind the splash screen, with `refresh()` for after creating or
-  joining a house. `look.tsx` is the Day/Night/Auto choice for this device
-  (`LookProvider` in the root layout, `useLook()`), saved in storage under
-  `theme`, the key the web's next-themes uses.
+  joining a house. `account-settings.ts` is your settings
+  (`docs/specs/account-settings.md`), one store for every screen: a copy
+  on the device (`jonz.settings`), and on your account while you're signed
+  in (`follow-settings.ts`, from `use-membership.tsx`), which wins when you
+  sign in or come back to the app. A new setting is a name in core's
+  `AccountSettings`, read with `useSettings()` and changed with
+  `changeSettings()`. `look.tsx` is the Day/Night/Auto choice
+  (`LookProvider` in the root layout, `useLook()`), one of them.
 - `src/components/`: the pieces every house screen is built from, Focus's
   kit: `Screen` (a house screen's page; `spreads` for Today, Week and
   House in `Columns`, `fills` for House's other pages, whose sections sit
@@ -212,7 +217,7 @@ permanent once a store has seen them.
     the house's rail and the owner's share to fold (`RailFrame`,
     `FoldButton`, `SlimPlace`) and to mark the current place (`PlaceIcon`,
     its icon in the hi-vis pill); `hooks/use-rail.ts` keeps whether it's
-    folded on this device, gives a page the rail's width (`useRailWidth`)
+    folded (one of your settings), gives a page the rail's width (`useRailWidth`)
     and listens for Ctrl B.
 - **Sheets:** `Sheet` rises from the bottom on a phone and sits in the
   middle from `WIDE`, over a full scrim; it changes its own content rather

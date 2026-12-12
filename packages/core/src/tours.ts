@@ -4,6 +4,7 @@
 // Adding a tour is adding one entry to TOURS and tagging any new spots; the
 // app's tour player, Help sheet and tests pick it up from here.
 
+import type { AccountSettings } from "./account-settings";
 import type { WordId, Words } from "./words-for";
 
 /**
@@ -247,7 +248,7 @@ export function tourLength(steps: number, words: Words): string {
 }
 
 /**
- * What's saved on your account about tours, under `tours` in its metadata:
+ * What your account keeps about tours (its settings, account-settings.ts):
  * the tours you've finished or skipped (`seen`), and whether you've turned
  * down the first offer (`offerDone`).
  */
@@ -257,11 +258,14 @@ export interface ToursSaved {
 }
 
 /** Reads what's saved, ignoring anything it doesn't know (an old app, a tour since taken out). */
-export function readToursSaved(meta: unknown): ToursSaved {
-  const tours = meta && typeof meta === "object" ? (meta as { tours?: unknown }).tours : undefined;
-  const saved = tours && typeof tours === "object" ? (tours as { seen?: unknown; offerDone?: unknown }) : {};
-  const seen = Array.isArray(saved.seen) ? saved.seen.filter((s): s is TourId => typeof s === "string" && s in TOURS) : [];
-  return { seen: [...new Set(seen)], offerDone: saved.offerDone === true };
+export function toursSaved(settings: AccountSettings): ToursSaved {
+  const seen = (settings.toursSeen ?? []).filter((s): s is TourId => s in TOURS);
+  return { seen: [...new Set(seen)], offerDone: settings.tourOfferAnswered === true };
+}
+
+/** The settings that keep what's saved about tours. */
+export function toursSettings(saved: ToursSaved): AccountSettings {
+  return { toursSeen: saved.seen, tourOfferAnswered: saved.offerDone };
 }
 
 /** What's saved once a tour is finished or skipped: it's marked seen, and the first offer is done with. */
