@@ -460,5 +460,10 @@
   "door.rules.doc.supplies.turns": "Everyone takes turns buying house supplies, like cleaning things and toilet roll.",
   "door.rules.doc.supplies.own": "Everyone buys their own supplies, like cleaning things and toilet roll.",
   "door.rules.doc.quiet": "{nights}: quiet from {from} to {until}.",
-  "door.rules.doc.quietOff": "{nights}: no quiet hours."
+  "door.rules.doc.quietOff": "{nights}: no quiet hours.",
+  "door.articles.title": "Articles",
+  "door.articles.lead": "Plain answers on sharing a house: splitting chores fairly, chore charts for every size of house, house rules, and what to do when it goes wrong.",
+  "door.articles.group.sharing": "Sharing a house",
+  "door.articles.group.charts": "Chore charts",
+  "door.articles.group.compare": "Comparisons"
 }
