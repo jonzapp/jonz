@@ -1,31 +1,83 @@
+import { withAlpha } from '@app/core';
 import { PanelLeftCloseIcon, PanelLeftOpenIcon, type LucideIcon } from 'lucide-react-native';
-import { useEffect, useLayoutEffect, useState, type ReactNode } from 'react';
-import { Animated, Easing, Pressable, StyleSheet, Text, View, type PressableProps, type StyleProp, type ViewStyle } from 'react-native';
+import { createContext, useCallback, useContext, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import {
+  Animated,
+  Easing,
+  Platform,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+  type HostInstance,
+  type PressableProps,
+  type StyleProp,
+  type ViewStyle,
+} from 'react-native';
 
 import { CountBadge } from '@/components/badge';
-import { IconButton } from '@/components/icon-button';
-import { onMac } from '@/components/kbd';
+import { RING_EDGE } from '@/components/focus-rings';
+import { Kbd, onMac } from '@/components/kbd';
 import { roomChanged } from '@/components/slide-panel';
+import { useTooltip } from '@/components/tooltip';
 import { useReduceMotion } from '@/hooks/use-reduce-motion';
 import { foldRail } from '@/hooks/use-rail';
 import { useWords } from '@/hooks/use-words';
-import { FONT, GUTTER, ICON_ONLY, INSET, PILL_TALL, PLACE_PILL, PLACE_PILL_BESIDE, RAIL, RAIL_SLIM, SLIDE, SPACE, TAB, TAP, useTheme } from '@/theme';
+import {
+  FONT,
+  GUTTER,
+  ICON_ONLY,
+  ICON_PRESS_FADE,
+  INSET,
+  PILL_TALL,
+  PLACE_PILL,
+  PLACE_PILL_BESIDE,
+  pressTint,
+  RADIUS,
+  RAIL,
+  RAIL_SLIM,
+  SLIDE,
+  SPACE,
+  TAB,
+  TAP,
+  useTheme,
+} from '@/theme';
+
+/** A place's icon: lucide's 24 grid, in the J's heavier line unless a `stroke` says otherwise. */
+const PLACE_ICON = 24;
 
 /**
- * From the open rail's right edge to the fold button's square, so the
- * panel it draws (3 in on lucide's 24 grid) ends as far in as the house's
- * name starts from the left (GUTTER + INSET - SPACE.sm).
+ * From the rail's left edge to the fold button on the open rail, so its
+ * glyph sits right over the places' icons (PLACE_ICON wide, starting
+ * GUTTER + INSET - SPACE.sm in); it stops as far from the right edge, as
+ * wide as Search under it.
  */
-export const FOLD_IN = GUTTER + INSET - SPACE.sm - (TAP - ICON_ONLY) / 2 - Math.round((3 * ICON_ONLY) / 24);
+const FOLD_IN = GUTTER + INSET - SPACE.sm + PLACE_ICON / 2 - TAP / 2;
+
+/** The fold button's top left corner in one of the rail's two layouts, from the rail's own top left. */
+interface Spot {
+  x: number;
+  y: number;
+}
+
+/** Where the fold button goes in each layout, as their `FoldSpot`s said. */
+interface Spots {
+  open?: Spot;
+  folded?: Spot;
+}
+
+/** How a layout's `FoldSpot` tells the rail where the fold button goes in it. */
+const FoldSpotsContext = createContext<((folded: boolean, node: HostInstance | null) => void) | null>(null);
 
 /**
  * The side bar's frame on a laptop, the house's and the owner's: RAIL wide,
  * or RAIL_SLIM folded. Folding or unfolding, its edge slides over SLIDE ms
  * and the page beside it follows, as a docked panel's does (`SlidePanel`):
  * what it holds is drawn at the new width from the start, anchored to the
- * window's edge, and its edge uncovers or covers it. With reduced motion it
- * is simply the new width. It sits over the page, so an icon's tooltip can
- * run out past its edge.
+ * window's edge, and its edge uncovers or covers it, the new layout fading
+ * in as it goes. With reduced motion it is simply the new width. It sits over the page, so an icon's tooltip can
+ * run out past its edge. It draws the fold button itself, over the spot
+ * each layout gives it (`FoldSpot`), so the button can move between them.
  */
 export function RailFrame({
   folded,
@@ -44,7 +96,8 @@ export function RailFrame({
   // The width it last came to rest at: it slides only when it's folded or unfolded, not when it's first drawn.
   const [settled, setSettled] = useState(width);
   const moving = !reduce && settled !== width;
-  useEffect(() => {
+  // Before the browser paints, so the fold button is never drawn a frame at the old width.
+  useLayoutEffect(() => {
     if (!moving) {
       size.setValue(width);
       return;
@@ -61,34 +114,167 @@ export function RailFrame({
   useLayoutEffect(() => {
     if (reduce) roomChanged();
   }, [width, reduce]);
+  const inner = useRef<HostInstance>(null);
+  // Each layout's spot as it last drew it, and where that put the fold button.
+  const nodes = useRef<{ open?: HostInstance | null; folded?: HostInstance | null }>({});
+  const [spots, setSpots] = useState<Spots>({});
+  const measure = useCallback(() => {
+    for (const at of [false, true]) {
+      measureIn(at ? nodes.current.folded : nodes.current.open, inner.current, (spot) =>
+        setSpots((now) => {
+          const was = at ? now.folded : now.open;
+          if (was && was.x === spot.x && was.y === spot.y) return now;
+          return at ? { ...now, folded: spot } : { ...now, open: spot };
+        }),
+      );
+    }
+  }, []);
+  const place = useCallback(
+    (at: boolean, node: HostInstance | null) => {
+      if (at) nodes.current.folded = node;
+      else nodes.current.open = node;
+      measure();
+    },
+    [measure],
+  );
+  // A layout's spot reports before this frame's own box is ready the first time; measured again once it is.
+  useLayoutEffect(measure);
+  // The new layout fades in as the edge slides, so the fold button passes over it on its way.
+  const shown = useMemo(
+    () => size.interpolate({ inputRange: [RAIL_SLIM, RAIL], outputRange: folded ? [1, 0] : [0, 1], extrapolate: 'clamp' }),
+    [size, folded],
+  );
   return (
     <Animated.View testID={testID} style={[style, styles.frame, { width: reduce ? width : size }, moving && styles.moving]}>
-      <View style={[styles.inner, { width }]}>{children}</View>
+      <View ref={inner} style={[styles.inner, { width }]}>
+        {/* First, so the keyboard comes to it before the places, as it sits above them. */}
+        <FoldButton folded={folded} size={size} spots={spots} />
+        <Animated.View style={[styles.inner, { opacity: shown }]}>
+          <FoldSpotsContext.Provider value={place}>{children}</FoldSpotsContext.Provider>
+        </Animated.View>
+      </View>
     </Animated.View>
   );
 }
 
 /**
- * Folds the side bar to its icons, or unfolds it to their names: at the top
- * of the rail, beside the house's name (or the Owner chip), and over the
- * icons once folded. Ctrl B (⌘B on a Mac) does the same, said in its tooltip.
+ * Where the fold button goes in a layout of the rail. Open (`folded`
+ * false), on a line of its own under the header, on the left, its glyph
+ * right over the places' icons, so it stays in the icons' column open or
+ * folded (Material 3's rail keeps its menu button there); `from` is how far
+ * in from the rail's edge the line's parent already sits. Folded, wherever
+ * the layout puts it, over the icons. It only holds the button's room: the
+ * one button (`FoldButton`) is drawn over it, so it can move from one
+ * layout's spot to the other's as the rail folds.
  */
-export function FoldButton({ folded }: { folded: boolean }) {
+export function FoldSpot({ folded, from = 0 }: { folded: boolean; from?: number }) {
+  const place = useContext(FoldSpotsContext);
+  const box = useRef<HostInstance>(null);
+  // After every change, before the browser paints: a house name on two lines moves it down.
+  useLayoutEffect(() => {
+    place?.(folded, box.current);
+    // Gone with its layout: the rail keeps where it was, and measures it no more.
+    return () => place?.(folded, null);
+  });
+  const spot = <View ref={box} style={styles.spot} onLayout={Platform.OS === 'web' ? undefined : () => place?.(folded, box.current)} />;
+  return folded ? spot : <View style={[styles.foldLine, { paddingLeft: FOLD_IN - from }]}>{spot}</View>;
+}
+
+/**
+ * Where `node` sits inside `frame`, handed to `then`: on the web straight
+ * away, from the boxes' own offsets (which a slide's transform doesn't
+ * move); elsewhere once its layout has been worked out.
+ */
+function measureIn(node: HostInstance | null | undefined, frame: HostInstance | null, then: (spot: Spot) => void) {
+  if (!node || !frame) return;
+  if (Platform.OS === 'web') {
+    const target = frame as unknown as HTMLElement;
+    let el = node as unknown as HTMLElement | null;
+    let x = 0;
+    let y = 0;
+    while (el && el !== target) {
+      x += el.offsetLeft;
+      y += el.offsetTop;
+      el = el.offsetParent as HTMLElement | null;
+    }
+    if (el === target) then({ x, y });
+    return;
+  }
+  node.measureLayout(frame, (x, y) => then({ x, y }));
+}
+
+/**
+ * Folds the side bar to its icons, or unfolds it to their names; Ctrl B
+ * (⌘B on a Mac) does the same. One button for both layouts, drawn over the
+ * spot each gives it (`FoldSpot`). Open, it's as wide as Search under it:
+ * its icon over the places' icons, then "Fold" and its keys at its end, as
+ * Search shows Ctrl K, in Search's quieter ink. Folded, it's the icon
+ * alone, its name and keys in its tooltip, as the rail's other icon buttons
+ * are. As the rail's edge slides it moves from one spot to the other and
+ * shrinks or grows with it, its words fading out over the first half of a
+ * fold and back in over the last half of an unfold; with reduced motion
+ * it's simply where the rail now has it. Being one button, the keyboard
+ * stays on it.
+ */
+function FoldButton({ folded, size, spots }: { folded: boolean; size: Animated.Value; spots: Spots }) {
   const words = useWords();
+  const { colors, type } = useTheme();
+  const [hovered, setHovered] = useState(false);
+  const [pressed, setPressed] = useState(false);
+  const box = useRef<HostInstance>(null);
+  const keys = words('common.keys.ctrlB', { mac: onMac() ? 'yes' : 'no' });
+  const label = words(folded ? 'common.shell.unfold' : 'common.shell.fold');
+  const tooltip = useTooltip(label, { on: folded, box, hovered: setHovered, pressed: setPressed, keys });
+  const motion = useMemo(() => foldMotion(size, spots), [size, spots]);
+  const lit = hovered || pressed;
+  // Folded, an icon alone with no fill fades its glyph under the mouse; open, with its words, it washes as a ghost button does.
+  const ink = folded ? (lit ? withAlpha(colors.foreground, ICON_PRESS_FADE) : colors.foreground) : colors.mutedForeground;
+  const Icon = folded ? PanelLeftOpenIcon : PanelLeftCloseIcon;
   return (
-    <IconButton
-      icon={folded ? PanelLeftOpenIcon : PanelLeftCloseIcon}
-      label={words(folded ? 'common.shell.unfold' : 'common.shell.fold')}
-      keys={words('common.keys.ctrlB', { mac: onMac() ? 'yes' : 'no' })}
-      expanded={!folded}
-      onPress={() => foldRail(!folded)}
-      testID="rail-fold"
-    />
+    <Animated.View style={[styles.foldAt, motion.place, !motion.known && styles.unplaced]}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={label}
+        aria-expanded={!folded}
+        onPress={() => foldRail(!folded)}
+        {...tooltip.handlers}
+        {...(Platform.OS === 'web' ? ({ dataSet: RING_EDGE } as object) : {})}
+        ref={box}
+        testID="rail-fold"
+        style={StyleSheet.flatten([styles.fold, { backgroundColor: lit && !folded ? pressTint(colors) : 'transparent' }])}
+      >
+        <View style={styles.foldIcon}>
+          <Icon size={ICON_ONLY} color={ink} aria-hidden />
+        </View>
+        <Animated.View aria-hidden style={[styles.foldWords, { opacity: motion.words }]}>
+          <Text numberOfLines={1} style={[type.body, styles.foldLabel, { color: colors.mutedForeground }]}>
+            {words('common.shell.foldShort')}
+          </Text>
+          <Kbd>{keys}</Kbd>
+        </Animated.View>
+        {tooltip.tip}
+      </Pressable>
+    </Animated.View>
   );
 }
 
-/** A place's icon: lucide's 24 grid, in the J's heavier line unless a `stroke` says otherwise. */
-const PLACE_ICON = 24;
+/**
+ * The fold button's place, width and words at each width the rail passes
+ * through: at RAIL_SLIM where the folded layout has it, a TAP square; at
+ * RAIL where the open layout has it, as wide as Search. Not `known` until a
+ * layout has said where it goes (before the first paint on the web).
+ */
+function foldMotion(size: Animated.Value, spots: Spots) {
+  const corner = { x: 0, y: 0 };
+  const open = spots.open ?? spots.folded ?? corner;
+  const shut = spots.folded ?? spots.open ?? corner;
+  const between = (from: number, to: number) => size.interpolate({ inputRange: [RAIL_SLIM, RAIL], outputRange: [from, to], extrapolate: 'clamp' });
+  return {
+    known: open !== corner,
+    place: { left: between(shut.x, open.x), top: between(shut.y, open.y), width: between(TAP, RAIL - 2 * FOLD_IN) },
+    words: size.interpolate({ inputRange: [RAIL_SLIM, (RAIL_SLIM + RAIL) / 2, RAIL], outputRange: [0, 0, 1], extrapolate: 'clamp' }),
+  };
+}
 
 /**
  * A place's icon on the tabs and the rail, in the hi-vis pill when it's the
@@ -170,6 +356,17 @@ export function SlimPlace({
 const styles = StyleSheet.create({
   // Over the page beside it, so a tooltip can run past its edge; its edge cuts off what it holds only while it slides.
   frame: { zIndex: 1 },
+  // The open line: the button's square reaches above and below it, so the room either side of its glyph is the rail's usual gap.
+  foldLine: { alignItems: 'flex-start', marginVertical: -SPACE.md },
+  spot: { width: TAP, height: TAP },
+  // Over the layout under it, whose own boxes would otherwise take the mouse.
+  foldAt: { position: 'absolute', height: TAP, zIndex: 1 },
+  unplaced: { opacity: 0 },
+  fold: { flex: 1, flexDirection: 'row', alignItems: 'center', borderRadius: RADIUS },
+  foldIcon: { width: TAP, alignItems: 'center' },
+  // Its words cut off at its edge as it shrinks, its keys last.
+  foldWords: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: SPACE.md, overflow: 'hidden', paddingRight: SPACE.md },
+  foldLabel: { flex: 1, minWidth: 0, fontFamily: FONT.bold },
   moving: { overflow: 'hidden' },
   inner: { flexGrow: 1 },
   // A phone's tab is TAB tall: the folded rail's places are the same.

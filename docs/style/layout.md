@@ -47,24 +47,31 @@ still look right stretched (content capped, nothing pinned to far edges).
   house's name, opens it too, its keys at its end (`Kbd`). A phone keeps
   its tabs and has no Search. (Kit plan, laptop extras, 15 Nov) *Backed by*
   shadcn's Command and WAI-ARIA's combobox with a listbox.
-- **The side bar folds on a laptop.** The button at the top of the rail,
-  beside the house's name (beside the Owner chip on the owner's), or Ctrl
-  B (⌘B on a Mac), folds it from `RAIL` (232) to `RAIL_SLIM` (88): each
+- **The side bar folds on a laptop.** The Fold button on its own line under
+  the rail's header (the house's name, or the sign and the Owner chip on the
+  owner's), as wide as Search under it, its icon over the places' icons and
+  Ctrl B at its end as Search shows Ctrl K, or Ctrl B (⌘B on a Mac), folds it from `RAIL` (232) to `RAIL_SLIM` (88): each
   place's icon with its name under it, as the phone's tabs show them, the
   current one's icon in the hi-vis pill and Today's count over its icon, and
   Search as its magnifier (its name and Ctrl K in the tooltip). The house's
   name goes; the owner's rail keeps the sign over the Owner chip, lists each
   tab's pages under it in small words, and its foot is Back to my house's
-  arrow. The same button, now over the icons, or Ctrl B again, unfolds it.
+  arrow. The same button, shrunk to its icon over the others (its name and
+  keys in its tooltip), or Ctrl B again, unfolds it. It's one button: as the
+  edge slides it moves between its two places, shrinking or growing, its
+  word fading, and the new layout fades in round it. Nothing sits beside the
+  header's name.
   Its edge slides over `SLIDE` and the page follows, as a docked panel's
   does; it stays as it was left, on every computer you sign in on (your
   settings, 11 Dec), one setting for both rails,
   and the room it gives back is the page's: on a 1280 laptop Today keeps
   its two columns beside the chat folded. Never hidden altogether: the way
   back in would sit where back is. (Glyn: "should we make a collapsable left
-  navbar for the laptop mode"; picked folds to slim, 6 Dec) *Backed by*
-  shadcn's Sidebar (`collapsible="icon"`, Ctrl B) and Material 3's
-  collapsed and expanded navigation rail.
+  navbar for the laptop mode"; picked folds to slim, 6 Dec; "a separate
+  button below the header", as Dagster's side bar has it, "a wider button
+  that transitions to the little one", 12 Dec) *Backed by* shadcn's Sidebar
+  (`collapsible="icon"`, Ctrl B) and Material 3's collapsed and expanded
+  navigation rail, whose menu button sits over the icons in both.
 - **The owner's pages have four tabs too:** Overview (with the Audit log),
   Inbox (with Deletions), Houses and Send (Messages, Notices, Promotions).
   A tab with more than one page has a switch at the top on a phone; on a

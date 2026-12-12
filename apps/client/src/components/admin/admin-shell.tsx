@@ -14,7 +14,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { IconButton } from '@/components/icon-button';
 import { Segmented } from '@/components/segmented';
-import { FOLD_IN, FoldButton, PlaceIcon, RailFrame, SlimPlace } from '@/components/shell/rail';
+import { FoldSpot, PlaceIcon, RailFrame, SlimPlace } from '@/components/shell/rail';
 import { SignMark, Wordmark } from '@/components/wordmark';
 import { Chip } from '@/components/status-mark';
 import { Meta } from '@/components/text';
@@ -92,9 +92,9 @@ function OpenAdminRail({ page }: { page: AdminPage }) {
       <View style={styles.brand}>
         <Wordmark size={20} />
         <Chip label={words('admin.shell.owner')} />
-        <View style={styles.fold}>
-          <FoldButton folded={false} />
-        </View>
+      </View>
+      <View style={styles.foldLine}>
+        <FoldSpot folded={false} from={SPACE.md} />
       </View>
       <View role="tablist" style={styles.items}>
         {ADMIN_GROUPS.map((group) => {
@@ -147,7 +147,7 @@ function SlimAdminRail({ page }: { page: AdminPage }) {
         <SignMark size={28} />
         <Chip label={words('admin.shell.owner')} />
       </View>
-      <FoldButton folded />
+      <FoldSpot folded />
       <View role="tablist" style={styles.slimItems}>
         {ADMIN_GROUPS.map((group) => {
           const { self, pages } = groupPages(group);
@@ -241,8 +241,8 @@ const styles = StyleSheet.create({
   rail: { borderRightWidth: StyleSheet.hairlineWidth, paddingBottom: SPACE.lg },
   open: { flex: 1, paddingHorizontal: SPACE.md },
   brand: { flexDirection: 'row', alignItems: 'center', gap: SPACE.sm, paddingHorizontal: SPACE.md, marginBottom: SPACE.xl },
-  // The fold button at the end of the brand's line, as far in from the edge as the house rail's (past both paddings).
-  fold: { marginLeft: 'auto', marginRight: FOLD_IN - 2 * SPACE.md, marginVertical: -SPACE.md },
+  // The fold button's line under the brand: as far from the first tab's pill as the brand is from the button.
+  foldLine: { marginBottom: SPACE.lg },
   slim: { flex: 1, alignItems: 'center', gap: SPACE.lg },
   slimBrand: { alignItems: 'center', gap: SPACE.sm },
   slimItems: { gap: SPACE.xs, alignSelf: 'stretch' },

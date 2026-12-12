@@ -41,6 +41,18 @@ test("four tabs, each with its pages inside", async ({ browser }) => {
     // Every page shows under its tab, open or not; a tab named as a page is that page, not repeated.
     for (const key of ["audit", "deletions", "messages", "notices", "promotions"]) await expect(page.getByTestId(`admin-nav-${key}`)).toBeVisible();
     for (const key of ["overview", "inbox"]) await expect(page.getByTestId(`admin-nav-${key}`)).toHaveCount(0);
+    // The fold button on its own line between the sign and the first tab, with its word, from the first frame.
+    const rail = page.getByTestId("admin-rail");
+    const fold = rail.getByRole("button", { name: "Fold the side bar" });
+    await expect(fold).toBeVisible();
+    // Drawn once the rail knows where it goes (its holder is clear until then).
+    expect(await fold.evaluate((el) => getComputedStyle(el.parentElement!).opacity)).toBe("1");
+    await expect(fold).toContainText("Fold");
+    const brand = (await rail.getByText("Owner", { exact: true }).boundingBox())!;
+    const first = (await page.getByTestId("admin-group-overview").boundingBox())!;
+    const box = (await fold.boundingBox())!;
+    expect(box.y).toBeGreaterThan(brand.y + brand.height - 1);
+    expect(box.y + box.height).toBeLessThanOrEqual(first.y + 1);
   } else {
     for (const key of ["overview", "inbox", "houses", "send"]) await expect(page.getByTestId(`admin-tab-${key}`)).toBeVisible();
     await expect(page.getByTestId("admin-tab-records")).toHaveCount(0);
