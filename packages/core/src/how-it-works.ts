@@ -223,6 +223,14 @@ export function howItWorks(topic: HowTopic, facts: HowFacts, words: Words): stri
   });
 }
 
+/** The guide anyone can read, at jonz.app/guide. In a house, the guide is the house's own (/house/guide). */
+export const OPEN_GUIDE_PATH = "/guide";
+
+/** A topic of the open guide, or its list: jonz.app/guide/deal. */
+export function openGuidePath(topic?: HowTopic): string {
+  return topic ? `${OPEN_GUIDE_PATH}/${topic}` : OPEN_GUIDE_PATH;
+}
+
 /**
  * The guide: the same pieces as Ask Jonz reads, for people to read, with
  * the house's own numbers. Each topic's title and a line on what it covers;

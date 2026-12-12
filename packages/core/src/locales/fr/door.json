@@ -460,5 +460,10 @@
   "door.rules.doc.supplies.turns": "Chacun achète à son tour les produits de la maison, comme les produits ménagers et le papier toilette.",
   "door.rules.doc.supplies.own": "Chacun achète ses propres produits, comme les produits ménagers et le papier toilette.",
   "door.rules.doc.quiet": "{nights} : calme de {from} à {until}.",
-  "door.rules.doc.quietOff": "{nights} : pas d’heures calmes."
+  "door.rules.doc.quietOff": "{nights} : pas d’heures calmes.",
+  "door.articles.title": "Articles",
+  "door.articles.lead": "Des réponses simples sur la vie en colocation : partager les tâches équitablement, des tableaux de tâches pour chaque taille de maison, les règles de la maison, et que faire quand ça se passe mal. Les articles sont en anglais.",
+  "door.articles.group.sharing": "Vivre en colocation",
+  "door.articles.group.charts": "Tableaux de tâches",
+  "door.articles.group.compare": "Comparaisons"
 }

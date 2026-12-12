@@ -9,6 +9,9 @@
 import { sampleSplit, splitName, type SplitChore, type SplitList, type SplitPerson } from "./chore-split";
 import type { Words } from "./words-for";
 
+/** Where the free house rules maker lives (app/tools/house-rules.tsx). */
+export const HOUSE_RULES_PATH = "/tools/house-rules";
+
 /** How many nights a week a guest can stay: 0 is ask everyone first, 7 any night. */
 export const GUEST_NIGHTS = [0, 1, 2, 3, 7] as const;
 export type GuestNights = (typeof GUEST_NIGHTS)[number];

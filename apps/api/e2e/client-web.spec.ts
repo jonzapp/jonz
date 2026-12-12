@@ -45,7 +45,7 @@ test("the public pages read without JavaScript, each its own page with its words
   const reader = await browser.newContext({ baseURL: CLIENT_URL, javaScriptEnabled: false });
   const page = await reader.newPage();
   const pages = publicPages(words);
-  for (const path of ["/", "/help", "/guide", "/guide/deal"]) {
+  for (const path of ["/", "/help", "/guide", "/guide/deal", "/articles", "/articles/split-chores-fairly-with-housemates"]) {
     const { title, markdown } = pages.find((p) => p.path === path)!;
     await page.goto(path);
     await expect(page).toHaveTitle(title);
