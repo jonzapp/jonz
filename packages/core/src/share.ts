@@ -1,6 +1,5 @@
 import { APP_NAME, pageTitle } from "./app";
-import { findArticle } from "./article-list";
-import { ARTICLES_PATH } from "./articles";
+import { articlePath, ARTICLES_PATH, type ArticleSummary } from "./articles";
 import type { HouseKind } from "./domain";
 import { wordsFor } from "./words-for";
 
@@ -64,6 +63,54 @@ export function offerSign(offer: OfferCard | null): ShareSign {
   return { legend: offer.legend, plate: offer.plate };
 }
 
+/**
+ * An article's sign (its own card, drawn by apps/api's /api/og/article): its
+ * short name on the amber plate, its one line under it. English, as the
+ * articles are.
+ */
+export function articleSign(article: Pick<ArticleSummary, "name" | "meta"> | null): ShareSign {
+  if (!article) return { legend: words("door.articles.title"), plate: ARTICLES_PLATE };
+  return { legend: article.name, plate: `${article.meta.replace(/[.!?]$/, "")}.` };
+}
+
+/** The line under the Articles page's sign. */
+const ARTICLES_PLATE = "Plain answers on sharing a house.";
+
+/** The Articles page's sign, or a topic's: its name and how many articles it has. */
+export function articlesSign(topic: { label: string; count: number } | null): ShareSign {
+  if (!topic) return { legend: words("door.articles.title"), plate: ARTICLES_PLATE };
+  return { legend: topic.label, plate: `${topic.count} ${topic.count === 1 ? "article" : "articles"} on ${APP_NAME}.` };
+}
+
+/** Where an article's sign is drawn: the API's picture, named for its last change so a chat fetches a new one. */
+export function articleImage(slug: string, version: string): string {
+  return `${SHARE_SITE}/api/og/article/${encodeURIComponent(slug)}?v=${encodeURIComponent(version)}`;
+}
+
+/** An article's link card: its title, its line and its sign. */
+export function articlePreview(article: ArticleSummary, version: string): SharePreview {
+  return {
+    title: pageTitle(article.title),
+    description: article.about,
+    url: `${SHARE_SITE}${articlePath(article.slug)}`,
+    image: articleImage(article.slug, version),
+    imageAlt: `${article.name}: ${article.meta}`,
+  };
+}
+
+/** The Articles page's link card, or a topic's. */
+export function articlesPreview(topic: { id: string; label: string; count: number } | null): SharePreview {
+  const query = topic ? `?topic=${encodeURIComponent(topic.id)}` : "";
+  const sign = articlesSign(topic);
+  return {
+    title: pageTitle(topic ? `${topic.label}, ${words("door.articles.title")}` : words("door.articles.title")),
+    description: topic ? `${sign.plate} ${words("door.articles.lead")}` : words("door.articles.lead"),
+    url: `${SHARE_SITE}${ARTICLES_PATH}${query}`,
+    image: `${SHARE_SITE}/api/og/articles${topic ? `?topic=${encodeURIComponent(topic.id)}&n=${topic.count}` : ""}`,
+    imageAlt: `${sign.legend}: ${sign.plate}`,
+  };
+}
+
 /** A promotion as its link's card shows it: what anyone with the link sees, never who it's for. */
 export interface OfferCard {
   live: boolean;
@@ -123,14 +170,6 @@ const LINES: [RegExp, string][] = [
   [/^\/tools\/house-rules$/, words('door.rules.about')],
 ];
 
-/** The list of articles' or one article's name and line, which its card shows as an open page's: null for any other page. */
-function articleCard(at: string): [string, string] | null {
-  if (at === ARTICLES_PATH) return [words('door.articles.title'), words('door.articles.lead')];
-  const slug = at.startsWith(`${ARTICLES_PATH}/`) ? at.slice(ARTICLES_PATH.length + 1) : null;
-  const article = slug && !slug.includes("/") ? findArticle(slug, words) : null;
-  return article ? [article.title, article.about] : null;
-}
-
 /** The join code in a join link's path, as typed (the API checks it), or null. */
 export function joinCodeIn(path: string): string | null {
   const match = /^\/join\/([^/?#]+)\/?$/.exec(path);
@@ -147,9 +186,8 @@ function route(path: string): string {
 /** The brand card, named for the page (or just "Jonz" for the front door and anything unknown). */
 export function pagePreview(path: string): SharePreview {
   const at = route(path);
-  const article = articleCard(at);
-  const page = article?.[0] ?? PAGES.find(([pattern]) => pattern.test(at))?.[1];
-  const line = article?.[1] ?? LINES.find(([pattern]) => pattern.test(at))?.[1];
+  const page = PAGES.find(([pattern]) => pattern.test(at))?.[1];
+  const line = LINES.find(([pattern]) => pattern.test(at))?.[1];
   return {
     title: pageTitle(page),
     description: line ?? words('common.share.description'),

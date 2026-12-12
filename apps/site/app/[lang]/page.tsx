@@ -5,6 +5,7 @@ import { ForKind } from "@/components/door-kind";
 import { Foot } from "@/components/foot";
 import { Hero } from "@/components/hero";
 import { Articles, Cta, How, Tools } from "@/components/sections";
+import { readArticlesOrNone } from "@/lib/api";
 import { frontDoor, siteFoot, siteNav } from "@/lib/front-door";
 import { SITE_VIEWPORT, siteHead } from "@/lib/head";
 
@@ -12,10 +13,14 @@ export const metadata: Metadata = siteHead({ ...pagePreview("/"), description: T
 
 export const viewport: Viewport = SITE_VIEWPORT;
 
+/** Written out ahead of time, then again at most once a minute, so a newly published article reaches the front door. */
+export const revalidate = 60;
+
 /** jonz.app's front door: what Jonz is, the ways in, the free tools and three articles. */
 export default async function FrontDoor({ params }: { params: Promise<{ lang: string }> }) {
   const lang = (await params).lang as SiteLanguage;
-  const door = frontDoor(lang);
+  const all = await readArticlesOrNone();
+  const door = frontDoor(lang, all);
   const start = (
     <ForKind
       housemates={<a className="btn amber" href={door.sides.housemates.start.href}>{door.sides.housemates.start.label}</a>}
@@ -28,10 +33,10 @@ export default async function FrontDoor({ params }: { params: Promise<{ lang: st
       <main>
         <How how={door.how} />
         <Tools tools={door.tools} />
-        <Articles articles={door.articles} />
+        {door.articles.cards.length ? <Articles articles={door.articles} /> : null}
       </main>
       <Cta free={door.free} start={start} />
-      <Foot foot={siteFoot(lang)} />
+      <Foot foot={siteFoot(lang, all)} />
     </>
   );
 }

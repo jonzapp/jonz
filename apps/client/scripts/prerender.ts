@@ -2,11 +2,12 @@
 // into dist as its own file, with its words in it, so search engines and AI
 // assistants that don't run JavaScript read what the page says. Then the
 // app's own file for every other address (APP_SHELL_FILE, vercel.json's last
-// rewrite), sitemap.xml and robots.txt. `npm run export:web` runs it, so
-// Vercel's build and the e2e's both do.
+// rewrite). sitemap.xml and robots.txt are the site's (apps/site), as the
+// articles are. `npm run export:web` runs it, so Vercel's build and the
+// e2e's both do.
 //
 //   tsx scripts/prerender.ts [dist]
-import { appShellHtml, APP_SHELL_FILE, publicFile, publicPageHtml, publicPages, robotsTxt, sitemapXml, TEMPLATE_MARKS, wordsFor } from '@app/core';
+import { appShellHtml, APP_SHELL_FILE, publicFile, publicPageHtml, publicPages, TEMPLATE_MARKS, wordsFor } from '@app/core';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 
@@ -26,6 +27,4 @@ function write(file: string, text: string) {
 
 write(APP_SHELL_FILE, appShellHtml(template));
 for (const page of pages) write(publicFile(page.path), publicPageHtml(template, page, words));
-write('sitemap.xml', sitemapXml(pages));
-write('robots.txt', robotsTxt());
-console.log(`Wrote ${pages.length} public pages, ${APP_SHELL_FILE}, sitemap.xml and robots.txt into ${dist}`);
+console.log(`Wrote ${pages.length} public pages and ${APP_SHELL_FILE} into ${dist}`);

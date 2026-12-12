@@ -270,6 +270,57 @@ export type Database = {
           },
         ]
       }
+      articles: {
+        Row: {
+          about: string
+          body: string
+          created_at: string
+          id: string
+          meta: string
+          name: string
+          old_slugs: string[]
+          shows_updated: boolean
+          slug: string
+          state: string
+          title: string
+          topic: string
+          updated_at: string
+          written_on: string
+        }
+        Insert: {
+          about: string
+          body: string
+          created_at?: string
+          id?: string
+          meta: string
+          name: string
+          old_slugs?: string[]
+          shows_updated?: boolean
+          slug: string
+          state?: string
+          title: string
+          topic: string
+          updated_at?: string
+          written_on?: string
+        }
+        Update: {
+          about?: string
+          body?: string
+          created_at?: string
+          id?: string
+          meta?: string
+          name?: string
+          old_slugs?: string[]
+          shows_updated?: boolean
+          slug?: string
+          state?: string
+          title?: string
+          topic?: string
+          updated_at?: string
+          written_on?: string
+        }
+        Relationships: []
+      }
       ask_chats: {
         Row: {
           created_at: string

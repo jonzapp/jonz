@@ -4,7 +4,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { ReactNode } from "react";
 
-import { BIN_NIGHT, PLATE, SHARE_IMAGE, SHIELD, signLegendSize, signSvg, signWidth, type ShareSign } from "@app/core";
+import { BIN_NIGHT, PLATE, SHARE_IMAGE, SHIELD, signLegendSize, signLines, signSvg, signWidth, type ShareSign } from "@app/core";
 
 /**
  * A join link's card, drawn by `next/og` (Satori) at 1200×630, the way
@@ -74,6 +74,8 @@ export function Card({ sign }: { sign: ShareSign }) {
           <img src={SHIELD_IMAGE} width={168} height={168} alt="" style={{ flexShrink: 0 }} />
           <div
             style={{
+              display: "flex",
+              flexDirection: "column",
               marginLeft: 40,
               paddingTop: 10,
               fontSize: signLegendSize(sign.legend),
@@ -83,7 +85,11 @@ export function Card({ sign }: { sign: ShareSign }) {
               textTransform: "uppercase",
             }}
           >
-            {sign.legend}
+            {signLines(sign.legend).map((line, i) => (
+              <div key={`${i}:${line}`} style={{ display: "flex" }}>
+                {line}
+              </div>
+            ))}
           </div>
         </Plate>
         <div style={{ display: "flex", height: PLATE.gap }} />

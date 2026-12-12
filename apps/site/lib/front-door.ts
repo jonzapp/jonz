@@ -2,8 +2,6 @@ import {
   APP_NAME,
   ARTICLES_PATH,
   articlePath,
-  articles,
-  articleSign,
   CHORE_SPLIT_PATH,
   DOOR,
   FRONT_DOOR_ARTICLES,
@@ -15,6 +13,7 @@ import {
   SIGN_IN,
   signInPath,
   wordsFor,
+  type ArticleSummary,
   type HouseKind,
   type SiteLanguage,
 } from "@app/core";
@@ -63,22 +62,36 @@ function doorSide(lang: SiteLanguage, kind: HouseKind): DoorSide {
   };
 }
 
-/** The three articles the front door shows, in English as every article is. */
-export function doorArticles(): ArticleCard[] {
-  const all = articles(wordsFor("en", "housemates"));
-  return FRONT_DOOR_ARTICLES.flatMap((slug) => {
-    const article = all.find((a) => a.slug === slug);
-    if (!article) return [];
-    // A line the title already says (the comparison's names) isn't said twice.
-    const meta = article.title.includes(article.meta) ? "" : article.meta;
-    return [{ title: article.title, meta, sign: articleSign(article), href: articlePath(article.slug) }];
-  });
+/** An article as its card shows it: its sign is its short name, and a line its title already says isn't said twice. */
+export function articleCard(article: ArticleSummary): ArticleCard {
+  const meta = article.title.includes(article.meta) ? "" : article.meta;
+  return { title: article.title, meta, sign: article.name, href: articlePath(article.slug) };
 }
 
-/** Everything the front door says, in this language. */
-export function frontDoor(lang: SiteLanguage) {
+/** The chosen articles (front door, good places to start) that are published, in their order. */
+export function chosenArticles<T extends ArticleSummary>(all: readonly T[], slugs: readonly string[]): T[] {
+  return slugs.flatMap((slug) => all.filter((a) => a.slug === slug));
+}
+
+/** The three articles the front door shows, in English as every article is. */
+export function doorArticles(all: readonly ArticleSummary[]): ArticleCard[] {
+  return chosenArticles(all, FRONT_DOOR_ARTICLES).map(articleCard);
+}
+
+/** "All 13 articles", or just "All articles" while the count isn't known. */
+function allArticles(lang: SiteLanguage, count: number): Way {
   const words = wordsFor(lang, "housemates");
-  const count = articles(wordsFor("en", "housemates")).length;
+  return { label: count ? words("site.articles.all", { count }) : words("site.articles.listAll"), href: ARTICLES_PATH };
+}
+
+/** Start, for each side of the switch. */
+export function startWays(lang: SiteLanguage): Record<HouseKind, Way> {
+  return { housemates: doorSide(lang, "housemates").start, family: doorSide(lang, "family").start };
+}
+
+/** Everything the front door says, in this language, with the published articles. */
+export function frontDoor(lang: SiteLanguage, all: readonly ArticleSummary[]) {
+  const words = wordsFor(lang, "housemates");
   return {
     sides: { housemates: doorSide(lang, "housemates"), family: doorSide(lang, "family") },
     switchLabel: words("house.family.switchLabel"),
@@ -102,7 +115,7 @@ export function frontDoor(lang: SiteLanguage) {
         { icon: "rules", title: words("door.rules.title"), body: words("site.tools.rules.body"), go: { label: words("site.tools.rules.go"), href: HOUSE_RULES_PATH } },
       ] as const,
     },
-    articles: { title: words("door.articles.title"), all: { label: words("site.articles.all", { count }), href: ARTICLES_PATH }, cards: doorArticles() },
+    articles: { title: words("door.articles.title"), all: allArticles(lang, all.length), cards: doorArticles(all) },
   };
 }
 
@@ -122,9 +135,9 @@ export function siteNav(lang: SiteLanguage) {
 }
 
 /** The foot: what Jonz is in a line, and every page worth finding, in columns. */
-export function siteFoot(lang: SiteLanguage) {
+export function siteFoot(lang: SiteLanguage, all: readonly ArticleSummary[]) {
   const words = wordsFor(lang, "housemates");
-  const chosen = doorArticles();
+  const chosen = doorArticles(all);
   return {
     name: APP_NAME,
     line: words("site.foot.line"),
@@ -145,7 +158,7 @@ export function siteFoot(lang: SiteLanguage) {
           { label: words("door.rules.title"), href: HOUSE_RULES_PATH },
         ],
       },
-      { title: words("door.articles.title"), links: [...chosen.map((a) => ({ label: a.sign, href: a.href })), { label: words("site.articles.all", { count: articles(wordsFor("en", "housemates")).length }), href: ARTICLES_PATH }] },
+      { title: words("door.articles.title"), links: [...chosen.map((a) => ({ label: a.sign, href: a.href })), allArticles(lang, all.length)] },
     ],
     small: [
       { label: words("door.signIn.privacy"), href: LEGAL.privacyPath },

@@ -104,10 +104,8 @@ const FILE_REASONS: Record<string, RegExp[]> = {
   "steady-houses.ts": [/./],
   // The articles are public pages for people who share a house, in the words they search with (English only, as the legal pages are).
   "articles.ts": [/./],
-  "article-charts.ts": [/./],
-  "article-compare.ts": [/./],
-  "article-sharing.ts": [/./],
-  "article-trouble.ts": [/./],
+  // The chore charts drawn in the site's articles name each housemate's column.
+  "chore-charts.ts": [/./],
 };
 
 describe("wordsFor", () => {

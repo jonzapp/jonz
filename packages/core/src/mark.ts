@@ -115,16 +115,49 @@ export function signLegendSize(legend: string): number {
 /** How much larger the sign draws as a sign's route shield, so its frame meets the box's edge (signSvg's `safe`). */
 export const SHIELD = 1.5;
 
+/** The room on a card's sign: the plates' borders and padding, and the J beside the words. */
+const SIGN_FRAME = 2 * (PLATE.inset + PLATE.stroke + 44);
+const SIGN_BESIDE = 168 + 40 + 24;
+/** The widest a card's sign is. */
+const SIGN_MOST = 1056;
+
+/** How wide a line of a legend draws, estimated from Overpass Black caps' average letter (about 0.65 em). */
+const legendWidth = (line: string, size: number) => line.length * 0.65 * size;
+
+/**
+ * A card's legend in as few lines as fit the widest sign, its words shared
+ * between them as evenly as they go ("Chore chart for / 4 housemates", not
+ * "Chore chart for 4 / housemates"), since Satori can't balance lines itself.
+ */
+export function signLines(legend: string): string[] {
+  const size = signLegendSize(legend);
+  const words = legend.split(" ");
+  const count = Math.min(words.length, Math.ceil(legendWidth(legend, size) / (SIGN_MOST - SIGN_FRAME - SIGN_BESIDE)));
+  if (count <= 1) return [legend];
+  let best = [legend];
+  const longest = (lines: string[]) => Math.max(...lines.map((l) => l.length));
+  const walk = (start: number, left: number, lines: string[]) => {
+    if (left === 1) {
+      const done = [...lines, words.slice(start).join(" ")];
+      if (best.length === 1 || longest(done) < longest(best)) best = done;
+      return;
+    }
+    for (let end = start + 1; end <= words.length - left + 1; end += 1) walk(end, left - 1, [...lines, words.slice(start, end).join(" ")]);
+  };
+  walk(0, count, []);
+  return best;
+}
+
 /**
  * How wide a card's sign is for its words, for a renderer that can't size a
  * box to its text (Satori). Estimated from Overpass's average letter widths
  * (Black caps about 0.65 em, Bold about 0.5 em, with a little to spare),
- * plus the plates' borders and padding and the J; between 640 and 1056, and
- * a legend too long for one line takes the widest and wraps.
+ * plus the plates' borders and padding and the J; between 640 and 1056, as
+ * wide as the legend's longest line (signLines) or the plate's words.
  */
 export function signWidth(legend: string, plate: string): number {
-  const frame = 2 * (PLATE.inset + PLATE.stroke + 44);
-  const words = frame + 168 + 40 + 24 + legend.length * 0.65 * signLegendSize(legend);
-  const under = frame + plate.length * 0.5 * 44;
-  return Math.round(Math.min(1056, Math.max(640, words, under)));
+  const size = signLegendSize(legend);
+  const words = SIGN_FRAME + SIGN_BESIDE + Math.max(...signLines(legend).map((line) => legendWidth(line, size)));
+  const under = SIGN_FRAME + plate.length * 0.5 * 44;
+  return Math.round(Math.min(SIGN_MOST, Math.max(640, words, under)));
 }

@@ -23,6 +23,8 @@ export const SITE_COLOURS: Record<string, string> = {
   "--canvas-muted": NIGHT.mutedForeground,
   "--canvas-line": NIGHT.border,
   "--glow": withAlpha(DAY.hivis, 0.3),
+  // What a search found, marked in amber in the list.
+  "--mark": withAlpha(DAY.hivis, 0.45),
   "--chip": withAlpha(DAY.card, 0.08),
   "--chip-line": withAlpha(DAY.card, 0.18),
 };

@@ -1,4 +1,4 @@
-import { ARTICLE_SLUGS, chartSlug } from "./articles";
+import { ARTICLE_SLUGS } from "./articles";
 import { BEING_CHECKED, languageOf, TEST_LANGUAGE, type Language } from "./locales";
 
 // The site (apps/site): jonz.app's front door, served apart from the app on
@@ -42,4 +42,11 @@ export function siteLanguage(acceptLanguage: string | null | undefined): SiteLan
 }
 
 /** The three articles the front door shows: a how-to, a chore chart and the comparison. */
-export const FRONT_DOOR_ARTICLES = [ARTICLE_SLUGS.splitFairly, chartSlug(4), ARTICLE_SLUGS.compare] as const;
+export const FRONT_DOOR_ARTICLES = [ARTICLE_SLUGS.splitFairly, ARTICLE_SLUGS.chartFor4, ARTICLE_SLUGS.compare] as const;
+
+/**
+ * The articles a search that finds nothing, and an address with no article,
+ * offer instead ("Good places to start"): chosen, never the most read, as
+ * the site counts no one's reading.
+ */
+export const START_ARTICLES = [ARTICLE_SLUGS.splitFairly, ARTICLE_SLUGS.checklist, ARTICLE_SLUGS.chartFor4, ARTICLE_SLUGS.compare] as const;

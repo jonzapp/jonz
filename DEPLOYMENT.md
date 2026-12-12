@@ -285,10 +285,13 @@ on, remove the old names and their Supabase redirect URLs.
 jonz.app's front door is its own Next.js site, `apps/site`, in a third
 Vercel project, `jonz-site`, sharing the address with `jonz-web` through a
 Vercel microfrontends group (`docs/specs/site.md`). `jonz-web` is the
-group's default; `apps/client/microfrontends.json` gives the site `/` and
-`/site-assets/*`, and every other path stays the app's. Vercel decides
-within the same request, before `jonz-web`'s own rewrites, so there's no
-extra hop. The site has no secrets and no environment variables.
+group's default; `apps/client/microfrontends.json` gives the site `/`,
+`/site-assets/*` and, from part 2, `/articles`, `/articles/*`,
+`/sitemap.xml` and `/robots.txt`; every other path stays the app's. Vercel
+decides within the same request, before `jonz-web`'s own rewrites, so
+there's no extra hop. The site has no secrets and no environment
+variables: it reads the articles from api.jonz.app (api.staging.jonz.app
+on staging).
 
 The steps, each asked for and checked before the next:
 
@@ -306,6 +309,14 @@ The steps, each asked for and checked before the next:
    files load, `/today`, `/guide`, `/help`, `/articles`, `/sitemap.xml`,
    `/manifest.webmanifest` and `/api/cron/tick` (401 without the secret) are
    the app's, and someone signed in who opens jonz.app lands on Today.
+
+4. **Merge part 2 (the articles) only after step 3 is live.** It takes
+   the articles, `sitemap.xml` and `robots.txt` out of the app's build, so
+   without the group they'd be the app's not-found page. Its migration adds
+   the `articles` table with the 13 articles. Then check: `/articles`,
+   an article, `/articles/feed.xml`, `/sitemap.xml` (the app's pages and
+   every article) and `/robots.txt` are the site's, and a pasted article
+   link shows its own sign.
 
 On staging, staging.jonz.app is `jonz-web`'s `staging` branch domain, so it
 routes `/` to `jonz-site`'s latest `staging` build (or its production one if

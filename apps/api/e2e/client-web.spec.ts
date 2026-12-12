@@ -45,7 +45,7 @@ test("the public pages read without JavaScript, each its own page with its words
   const reader = await browser.newContext({ baseURL: CLIENT_URL, javaScriptEnabled: false });
   const page = await reader.newPage();
   const pages = publicPages(words);
-  for (const path of ["/", "/help", "/guide", "/guide/deal", "/articles", "/articles/split-chores-fairly-with-housemates"]) {
+  for (const path of ["/", "/help", "/guide", "/guide/deal"]) {
     const { title, markdown } = pages.find((p) => p.path === path)!;
     await page.goto(path);
     await expect(page).toHaveTitle(title);
@@ -59,10 +59,7 @@ test("the public pages read without JavaScript, each its own page with its words
   await page.goto("/today");
   expect(await page.locator("body").innerText()).toContain("Jonz needs JavaScript.");
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex");
-  // And the list for search engines to find them all.
-  const sitemap = await page.request.get("/sitemap.xml");
-  for (const { path } of pages) expect(await sitemap.text()).toContain(`<loc>${publicUrl(path)}</loc>`);
-  expect(await (await page.request.get("/robots.txt")).text()).toContain("Sitemap: https://jonz.app/sitemap.xml");
+  // The list for search engines (sitemap.xml, robots.txt) is the site's: apps/site's tests check it names these pages.
   await reader.close();
 });
 
