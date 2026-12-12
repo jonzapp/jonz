@@ -9,7 +9,7 @@ const nextConfig: NextConfig = {
     return [
       { source: "/:path*", headers: SECURITY_HEADERS },
       // After the rest, so its frame-ancestors is the one that counts (the last match wins).
-      { source: "/articles/preview/:id", headers: PREVIEW_HEADERS },
+      { source: "/articles/preview/:path*", headers: PREVIEW_HEADERS },
       // Staging is for trying things out, never for search results.
       { source: "/:path*", has: [{ type: "host", value: STAGING_HOST }], headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] },
     ];

@@ -27,6 +27,10 @@ jest.mock('@/api/articles', () => ({
   previewArticle: jest.fn(),
   openOnSite: jest.fn(),
 }));
+jest.mock('@/api/site', () => ({
+  ...jest.requireActual<typeof import('@/api/site')>('@/api/site'),
+  siteSettings: jest.fn(async () => ({ settings: {}, updatedAt: null })),
+}));
 jest.mock('@/api/supabase', () => ({ supabase: {} }));
 jest.mock('react-native/Libraries/Utilities/useWindowDimensions', () => ({ __esModule: true, default: jest.fn() }));
 jest.mock('@/hooks/use-membership', () => ({

@@ -1,7 +1,8 @@
 -- The owner writes the site's articles on the admin pages (12 December 2026,
 -- the Jonz site plan's part 3; Glyn: "do this and everything else too").
 --
--- articles:write lets the owner (not support) save an article, publish or
+-- site:write lets the owner (not support) write the site. Here, it lets
+-- them save an article, publish or
 -- archive it, change its address (the old one keeps leading to it) and
 -- delete one that isn't published. Every change is in the audit log. The
 -- admin pages list them a page at a time, as they do notices.
@@ -14,8 +15,8 @@
 -- --- Who may write them ------------------------------------------------------------------
 
 insert into public.permissions (name, about, scope) values
-  ('articles:write', 'Write the site''s articles: save, publish, archive, change an address or delete one', 'app');
-insert into public.app_role_permissions (role, permission) values ('owner', 'articles:write');
+  ('site:write', 'Write the site: save, publish, archive or delete an article, upload pictures, and change its settings', 'app');
+insert into public.app_role_permissions (role, permission) values ('owner', 'site:write');
 update public.permissions
   set about = 'See every admin page: Overview, Inbox, Houses, Messages, Notices, Promotions, Site, Deletions and the audit log'
   where name = 'admin:read';
@@ -109,7 +110,7 @@ declare
   new_row public.articles;
   new_slug text := lower(btrim(p_slug));
 begin
-  if not public.can_app('articles:write') then
+  if not public.can_app('site:write') then
     raise exception 'owner_only' using errcode = '42501';
   end if;
   if exists (
@@ -173,7 +174,7 @@ as $$
 declare
   old_row public.articles;
 begin
-  if not public.can_app('articles:write') then
+  if not public.can_app('site:write') then
     raise exception 'owner_only' using errcode = '42501';
   end if;
   select * into old_row from public.articles a where a.id = p_id for update;
@@ -226,7 +227,7 @@ as $$
 declare
   made uuid;
 begin
-  if not public.can_app('articles:write') then
+  if not public.can_app('site:write') then
     raise exception 'owner_only' using errcode = '42501';
   end if;
   delete from public.article_previews p where p.expires_at < now();

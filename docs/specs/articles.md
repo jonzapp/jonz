@@ -37,7 +37,12 @@ load fast and can be written on the owner's admin pages without a release.
   - `<ChoreChart size="4" show="jobs|week|points|spread" week="1" />`: a
     chart worked out by the deal (`chore-charts.ts`, `splitChores` on a
     sample house of each size), so a change to the deal changes the charts.
-  - `<Callout>…</Callout>` and `<Figure src alt caption />`.
+  - `<Callout>…</Callout>`.
+  - `<Figure picture="<id>" caption="…" />`: one of the site's pictures
+    (Pictures on the admin pages, which has the line to copy), drawn at its
+    own shape, saying what it shows, full screen when tapped. The article's
+    answer carries the pictures its words name. `<Figure src alt caption />`
+    still draws a file by its address.
 - **The API.** `GET /api/articles` (newest first; `?q=` for a search: in a
   title first, then the name, line or summary, then the words, each with a
   few words around the match) and `GET /api/articles/[slug]` (the article,
@@ -46,15 +51,15 @@ load fast and can be written on the owner's admin pages without a release.
   Newest first or A to Z, Best match when searching; each state its own
   address, `?q=&topic=&sort=&page=`), `/articles/<slug>` (lead, In this
   article, the words, Start beside them on a laptop, three more from the
-  same topic first), not found with good places to start (`START_ARTICLES`,
-  chosen, never the most read), the RSS feed at `/articles/feed.xml`, and
+  same topic first), not found with good places to start (chosen on Site
+  settings, else `START_ARTICLES`; never the most read), the RSS feed at `/articles/feed.xml`, and
   every article in `sitemap.xml` with its day. Each page is written again
   at most once a minute (Next's revalidate), so a change shows within two.
 - **Written on the admin pages.** The owner's Site page lists every
   article, drafts too, and writes them: Write, Sharing and Settings, the
   real page beside the editor, publish or save a draft, take one off the
   site, delete one that isn't published (`docs/specs/owner-admin.md`,
-  "Site"). `save_article` and `delete_article` need `articles:write`; an
+  "Site"). `save_article` and `delete_article` need `site:write`; an
   unsaved article is previewed at `/articles/preview/<id>` for an hour.
 - **Link cards.** `share.ts`: an article's own sign (its `name`, its `meta`
   on the plate) drawn by the API at `/api/og/article/<slug>?v=<its day>`;

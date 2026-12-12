@@ -51,10 +51,31 @@ The Bin night look (`docs/style/site.md`): the ink canvas with the
 Housemates / Family switch (kept under the app's key, so Start a house
 opens with it), the headline, the two ways in, the big J sign with a phone;
 How Jonz works (three phones), the free tools, three articles
-(`FRONT_DOOR_ARTICLES`, read from the API), Running a house is free, and
+(the settings' choice, or `FRONT_DOOR_ARTICLES`, read from the API),
+Running a house is free, and
 the foot. The words are in `locales/*/site.json` beside
 the app's, and the lines the app's front door already says are the app's
 own (`frontDoorWords`).
+
+## Settings
+
+What the owner changes over time without a release is one record of
+settings (Site settings on the admin pages, `docs/specs/owner-admin.md`,
+"Site"): the front door's words in each language, its phone pictures and
+three articles, the Articles page's line, good places to start, the
+topics' names and order, and the titles and descriptions search results
+and link cards show. Each one left out is the code's own
+(`packages/core/src/site-settings.ts`). The site reads them with the
+front door's pictures from `GET /api/site`, kept a minute as the
+articles are; without an answer it says the code's own. The owner's
+preview of the front door is `/articles/preview/door/<lang>` (under
+`/articles` because that's the site's on jonz.app, and `/` sends someone
+signed in on to /today), read fresh past every cache, framed only by
+jonz.app, never indexed.
+
+An article's pictures come with it (`GET /api/articles/[slug]` answers
+the ones its words name), drawn at their own shape so the words don't
+jump, and a tap shows one full screen.
 
 ## Shared with the app
 
@@ -90,4 +111,6 @@ Web only. The phone apps keep their own front door.
 - [x] Every other address is still the app's.
 - [x] Articles move to the database and the site (part 2,
       `docs/specs/articles.md`).
-- [ ] The owner's Site page, site settings, notices on the site and Report a problem (part 3).
+- [x] The owner's Site page and article editor (part 3).
+- [x] Site settings and pictures (part 3).
+- [ ] Notices on the site and Report a problem (part 3).

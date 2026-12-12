@@ -33,24 +33,28 @@ export interface OwnerArticle extends OwnerArticleRow {
 /** What each state is called on the admin pages. */
 export const ARTICLE_STATE_LABEL: Record<ArticleState, string> = { draft: "Draft", published: "Published", archived: "Archived" };
 
-/** The list's filters: its topic, and whether it's a draft, on the site or put away. */
-export const ARTICLE_FACETS: readonly ListFacet[] = [
-  {
-    key: "topic",
-    label: "Topic",
-    options: [{ value: "any", label: "Any topic" }, ...ARTICLE_TOPICS.map((t) => ({ value: t, label: topicLabel(t, EN), words: [t] }))],
-  },
-  {
-    key: "state",
-    label: "State",
-    options: [
-      { value: "any", label: "Any state" },
-      { value: "draft", label: "Draft", words: ["draft", "unpublished", "writing"] },
-      { value: "published", label: "Published", words: ["published", "live", "on"] },
-      { value: "archived", label: "Archived", words: ["archived", "off", "old"] },
-    ],
-  },
-];
+/**
+ * The list's filters: its topic (the site's, as Site settings names and
+ * orders them: core siteTopics), and whether it's a draft, on the site or
+ * put away.
+ */
+export function articleFacets(topics: readonly { slug: string; name: string }[]): ListFacet[] {
+  return [{ key: "topic", label: "Topic", options: [{ value: "any", label: "Any topic" }, ...topics.map((t) => ({ value: t.slug, label: t.name, words: [t.slug] }))] }, STATE_FACET];
+}
+
+const STATE_FACET: ListFacet = {
+  key: "state",
+  label: "State",
+  options: [
+    { value: "any", label: "Any state" },
+    { value: "draft", label: "Draft", words: ["draft", "unpublished", "writing"] },
+    { value: "published", label: "Published", words: ["published", "live", "on"] },
+    { value: "archived", label: "Archived", words: ["archived", "off", "old"] },
+  ],
+};
+
+/** The filters with the code's own topics, before the site's settings are read. */
+export const ARTICLE_FACETS: readonly ListFacet[] = articleFacets(ARTICLE_TOPICS.map((t) => ({ slug: t, name: topicLabel(t, EN) })));
 
 /** The editor's fields: everything save_article takes but the id. */
 export type ArticleFields = Omit<ArticleDraft, "articleId">;

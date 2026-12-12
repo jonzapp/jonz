@@ -2,6 +2,7 @@ import { ArticleResponse } from "@app/core";
 
 import { articlePreview } from "@/lib/articles";
 import { error, json, preflight } from "@/lib/respond";
+import { articlePictures } from "@/lib/site";
 
 /**
  * GET /api/articles/preview/[id]: an article as the owner's editor had it,
@@ -13,7 +14,8 @@ import { error, json, preflight } from "@/lib/respond";
 export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   try {
-    const response = json(request, ArticleResponse.parse({ article: await articlePreview(id, new Date()), movedTo: null }));
+    const article = await articlePreview(id, new Date());
+    const response = json(request, ArticleResponse.parse({ article, movedTo: null, pictures: await articlePictures(article) }));
     response.headers.set("Cache-Control", "private, no-store");
     return response;
   } catch {

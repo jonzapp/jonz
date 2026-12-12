@@ -1,10 +1,11 @@
-import { ArticleResponse, ArticlesResponse, type ArticleMatch, type ArticlePage, type ArticleResponse as ArticleAnswer } from "@app/core";
+import { ArticleResponse, ArticlesResponse, SiteResponse, type ArticleMatch, type ArticleResponse as ArticleAnswer } from "@app/core";
 
 /**
  * The site reads the articles through Jonz's API, never the database
  * (docs/specs/site.md): GET /api/articles and /api/articles/[slug], public
- * reads that show only what's published. Each answer is kept for a minute
- * (Next's data cache), so a change on the admin pages shows within one or two.
+ * reads that show only what's published, and GET /api/site for the site's
+ * settings. Each answer is kept for a minute (Next's data cache), so a
+ * change on the admin pages shows within one or two.
  */
 
 /** How long the site keeps an answer before it asks again, in seconds. */
@@ -51,11 +52,31 @@ export async function readArticle(slug: string): Promise<ArticleAnswer> {
 
 /**
  * An article as the owner's editor had it, kept an hour for this page to
- * draw (GET /api/articles/preview/[id]); null once it's gone. Never kept:
- * each save in the editor makes a new one.
+ * draw (GET /api/articles/preview/[id]), with the pictures it shows; its
+ * article is null once it's gone. Never kept: each save in the editor makes
+ * a new one.
  */
-export async function readArticlePreview(id: string): Promise<ArticlePage | null> {
+export async function readArticlePreview(id: string): Promise<ArticleAnswer> {
   const response = await fetch(`${apiUrl()}/api/articles/preview/${encodeURIComponent(id)}`, { cache: "no-store" });
   if (!response.ok) throw new Error(`the preview answered ${response.status}`);
-  return ArticleResponse.parse(await response.json()).article;
+  return ArticleResponse.parse(await response.json());
+}
+
+/** No settings and no pictures: the site as the code has it. */
+const SITE_AS_CODED: SiteResponse = { settings: {}, pictures: {} };
+
+/**
+ * The site's settings and the front door's pictures (GET /api/site); the
+ * code's own when the API can't answer, so a page never fails for them.
+ * `fresh` asks past every cache, for the owner's preview just after a save.
+ */
+export async function readSite({ fresh = false }: { fresh?: boolean } = {}): Promise<SiteResponse> {
+  try {
+    if (!fresh) return SiteResponse.parse(await read("/api/site"));
+    const response = await fetch(`${apiUrl()}/api/site?fresh=1`, { cache: "no-store" });
+    if (!response.ok) throw new Error(`/api/site answered ${response.status}`);
+    return SiteResponse.parse(await response.json());
+  } catch {
+    return SITE_AS_CODED;
+  }
 }

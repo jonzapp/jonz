@@ -98,13 +98,21 @@ export function articlePreview(article: ArticleSummary, version: string): ShareP
   };
 }
 
-/** The Articles page's link card, or a topic's. */
-export function articlesPreview(topic: { id: string; label: string; count: number } | null): SharePreview {
+/**
+ * The Articles page's link card, or a topic's. `own` is what the site's
+ * settings say (core SiteSettings): the page's title and line, and the
+ * list's line under ARTICLES; each left out is the code's.
+ */
+export function articlesPreview(
+  topic: { id: string; label: string; count: number } | null,
+  own: { title?: string; about?: string; lead?: string } = {},
+): SharePreview {
   const query = topic ? `?topic=${encodeURIComponent(topic.id)}` : "";
   const sign = articlesSign(topic);
+  const lead = own.lead ?? words("door.articles.lead");
   return {
-    title: pageTitle(topic ? `${topic.label}, ${words("door.articles.title")}` : words("door.articles.title")),
-    description: topic ? `${sign.plate} ${words("door.articles.lead")}` : words("door.articles.lead"),
+    title: topic ? pageTitle(`${topic.label}, ${words("door.articles.title")}`) : (own.title ?? pageTitle(words("door.articles.title"))),
+    description: topic ? `${sign.plate} ${lead}` : (own.about ?? lead),
     url: `${SHARE_SITE}${ARTICLES_PATH}${query}`,
     image: `${SHARE_SITE}/api/og/articles${topic ? `?topic=${encodeURIComponent(topic.id)}&n=${topic.count}` : ""}`,
     imageAlt: `${sign.legend}: ${sign.plate}`,

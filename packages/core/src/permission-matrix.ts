@@ -59,7 +59,7 @@ export const OWNER_MATRIX: Record<OwnerPermission, { owner: boolean; support: bo
   "notices:write": { owner: true, support: false },
   "messages:write": { owner: true, support: false },
   "promotions:write": { owner: true, support: false },
-  "articles:write": { owner: true, support: false },
+  "site:write": { owner: true, support: false },
   "deletions:write": { owner: true, support: false },
   "houses:write": { owner: true, support: false },
   "ask_usage:write": { owner: true, support: false },

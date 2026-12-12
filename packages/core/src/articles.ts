@@ -86,8 +86,16 @@ export type ArticlePage = z.infer<typeof ArticlePage>;
 export const ArticlesResponse = z.object({ articles: z.array(ArticleMatch) });
 export type ArticlesResponse = z.infer<typeof ArticlesResponse>;
 
-/** GET /api/articles/{slug}: the article, or where it moved to (an old address), or neither. */
-export const ArticleResponse = z.object({ article: ArticlePage.nullable(), movedTo: z.string().nullable() });
+/** A picture as a page draws it: where it is, what it shows, and its shape, so the page keeps its place while it loads. */
+export const SitePicture = z.object({ src: z.string(), alt: z.string(), width: z.int(), height: z.int() });
+export type SitePicture = z.infer<typeof SitePicture>;
+
+/** The site's pictures by their id, as an article (<Figure picture="<id>" />) or the front door names them. */
+export const SitePictures = z.record(z.string(), SitePicture);
+export type SitePictures = z.infer<typeof SitePictures>;
+
+/** GET /api/articles/{slug}: the article and the pictures it shows, or where it moved to (an old address), or neither. */
+export const ArticleResponse = z.object({ article: ArticlePage.nullable(), movedTo: z.string().nullable(), pictures: SitePictures.default({}) });
 export type ArticleResponse = z.infer<typeof ArticleResponse>;
 
 /** An address or a topic as the database takes them: small letters and numbers, joined by single dashes. */

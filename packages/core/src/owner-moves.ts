@@ -36,7 +36,7 @@ export const OWNER_PERMISSIONS = {
   "notices:write": "Put up a notice, change one, or end one",
   "messages:write": "Send a message to a person, a house or everyone, by push, the Wall or email",
   "promotions:write": "Make a promotion, stop one, email the people it names, or try its Stripe set-up again",
-  "articles:write": "Write the site's articles: save, publish, archive, change an address or delete one",
+  "site:write": "Write the site: save, publish, archive or delete an article, upload pictures, and change its settings",
   "deletions:write": "Delete an account now, stop a deletion, or start one for someone who asked by email",
   "houses:write": "Reset or delete a whole house: everyone in it is told, and it can't be undone",
   "ask_usage:write": "Reset Ask Jonz use for a house, some people or everyone, so their limits start again",

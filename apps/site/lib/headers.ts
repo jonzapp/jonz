@@ -12,9 +12,11 @@ export const SECURITY_HEADERS = [
 ];
 
 /**
- * An article's preview (/articles/preview/<id>): the owner's editor shows it
- * in a frame beside the words, on jonz.app itself, so jonz.app may frame
- * it; nothing else may. Never in search results.
+ * The owner's previews: an article's (/articles/preview/<id>), which the
+ * editor shows in a frame beside the words, and the front door's
+ * (/articles/preview/door/<lang>), beside Site settings. Both are on
+ * jonz.app itself, so jonz.app may frame them; nothing else may. Never in
+ * search results.
  */
 export const PREVIEW_HEADERS = [
   { key: "Content-Security-Policy", value: "frame-ancestors 'self'" },

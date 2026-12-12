@@ -185,15 +185,16 @@ The site's articles (`docs/specs/articles.md`) are written here, so a new
 one goes up without a release (migration `20270220090000_article_admin.sql`,
 `apps/client/src/app/admin/site/`).
 
-- **Who.** Writing, publishing and deleting need `articles:write`, which
+- **Who.** Writing, publishing and deleting need `site:write`, which
   only the `owner` role holds; `support` reads the list. Every save and
   delete is in the audit log (`article.save` without the words,
   `article.delete` with the whole article).
 - **The page.** Site, the last page under Send. New article over the list;
-  The site, with Open the articles (jonz.app/articles as everyone sees it);
-  then Every article as a busy list (`owner_articles_page` and
+  The site, with Site settings, Pictures and Open the articles
+  (jonz.app/articles as everyone sees it); then Every article as a busy list (`owner_articles_page` and
   `owner_articles_count`): it finds a title, address, short name or line,
-  with Topic and State (Draft, Published, Archived), the last changed
+  with Topic (the site's topics, as Site settings names them) and State
+  (Draft, Published, Archived), the last changed
   first. Laptop columns Title, Topic, State, Changed; on a phone, rows with
   Draft or Archived beside the title.
 - **An article.** Its own page (`/admin/site/articles/[id]`, new at
@@ -221,6 +222,41 @@ one goes up without a release (migration `20270220090000_article_admin.sql`,
 - **Ask Jonz.** The owner's Ask Jonz reads the articles and one whole
   article, and puts a save (draft, publish, archive) or a delete on its card
   like every other admin move.
+- **Pictures** (`/admin/site/pictures`, migration
+  `20270221090000_site_pictures_settings.sql`). Every picture the site
+  shows, in the private `site-pictures` bucket (JPEG, PNG or WebP, up to
+  4 MB; the app shrinks one to 2400 on its longest side), as a busy list
+  (`owner_pictures_page`, `owner_pictures_count`): a name, with Used
+  (used or not). Laptop columns: the picture, Name, Used on, Size, Added;
+  the picture chosen sits beside the list, and on a phone opens as its own
+  page. A picture shows big with its shape and size, its Name and What it
+  shows (read out, and shown if it can't load), the line that puts it in an
+  article (`<Figure picture="<id>" caption="" />`, with Copy), and Used on
+  (each article whose words name it, and each front door place). Save,
+  Replace (a new file; every page shows it at once, and the old file goes)
+  and, for a picture nothing uses, Delete after Are you sure.
+  Upload pictures takes several at once, each named from its file. The
+  file goes through `/v1` (`site_picture_upload`) to
+  `jonz.app/files/picture/site-pictures/<id>.<ext>`, which anyone may read
+  and which never changes, so it's kept a year. In the audit log as
+  `picture.save` and `picture.delete`.
+- **Site settings** (`/admin/site/settings`). One record of settings by
+  name (`site_settings`, typed by core's `SiteSettings`, as
+  account_settings is), so a new setting needs no migration, saved together
+  with Save changes (`save_site_settings`, in the audit log as
+  `site.settings`). The front door's words in English and French (headline
+  and the words under it for a shared house and for a family, and the
+  closing line), its four phone pictures (beside the headline and one per
+  How Jonz works card) from Pictures, its three articles; the Articles
+  page's line under ARTICLES and four good places to start; the topics in
+  the list's order (rename one, add New topic, take out one the site
+  made: its address never changes, so its articles keep it); and the
+  titles and descriptions search results and link cards show for the
+  front door and the Articles page, each with how it looks in a search.
+  A line left empty is the code's own words, shown grey in its box. On a
+  laptop the front door sits beside the form in the language being
+  written (`/articles/preview/door/<lang>`, with the settings as just
+  saved), drawn again after each save; a phone opens it.
 
 ## Deleting an account
 

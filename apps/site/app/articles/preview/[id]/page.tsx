@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 
 import { ArticleView } from "@/components/article-view";
-import { readArticlePreview, readArticlesOrNone } from "@/lib/api";
+import { readArticlePreview, readArticlesOrNone, readSite } from "@/lib/api";
 import { SITE_VIEWPORT } from "@/lib/head";
 
 type Params = Promise<{ id: string }>;
@@ -21,7 +21,7 @@ export const metadata: Metadata = { title: "Preview · Jonz", robots: { index: f
  * shows it beside the words on a laptop). Gone after an hour.
  */
 export default async function PreviewScreen({ params }: { params: Params }) {
-  const article = await readArticlePreview((await params).id);
+  const [{ article, pictures }, all, { settings }] = await Promise.all([readArticlePreview((await params).id), readArticlesOrNone(), readSite()]);
   if (!article) notFound();
-  return <ArticleView article={article} all={await readArticlesOrNone()} preview />;
+  return <ArticleView article={article} pictures={pictures} all={all} settings={settings} preview />;
 }

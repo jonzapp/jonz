@@ -1,4 +1,4 @@
-import { ARTICLE_MOST, ARTICLE_TOPICS, articleImage, articlePath, topicLabel, type ArticleFields, type OwnerArticle } from '@app/core';
+import { ARTICLE_MOST, articleImage, articlePath, figureLine, type ArticleFields, type OwnerArticle } from '@app/core';
 import { Heading2Icon, ImageIcon, InfoIcon, LinkIcon, QuoteIcon, TableIcon } from 'lucide-react-native';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -11,6 +11,7 @@ import { InputGroup } from '@/components/input-group';
 import { Photo } from '@/components/photo';
 import { Row } from '@/components/row';
 import { Section } from '@/components/section';
+import { useSiteTopics } from '@/components/admin/use-site-settings';
 import { Select } from '@/components/select';
 import { Switch } from '@/components/switch';
 import { Body, Lead, Meta } from '@/components/text';
@@ -31,7 +32,8 @@ export interface TabProps {
 /** What each block button puts in at the cursor: the site's own blocks (apps/site, components/mdx.tsx). */
 const BLOCKS = [
   { key: 'heading', icon: Heading2Icon, text: '\n## A heading\n\n' },
-  { key: 'picture', icon: ImageIcon, text: '\n<Figure src="https://" alt="What it shows" />\n' },
+  // A picture's own line, with its id, is on Pictures to copy; this one is the shape of it.
+  { key: 'picture', icon: ImageIcon, text: `\n${figureLine('')}\n` },
   { key: 'callout', icon: InfoIcon, text: '\n<Callout>\nWords to stand out.\n</Callout>\n' },
   { key: 'chart', icon: TableIcon, text: '\n<ChoreChart size="4" show="week" week="1" />\n' },
   { key: 'fact', icon: QuoteIcon, text: '<Fact name="stake" />' },
@@ -93,16 +95,15 @@ export function SharingFields({ fields, change }: TabProps) {
   );
 }
 
-/** A search engine's line for the article: its address, title and the line under it. */
-function SearchResult({ fields }: { fields: ArticleFields }) {
+/** A search engine's line for a page: its address, title and the line under it. */
+export function SearchResult({ address, title, about, testID }: { address: string; title: string; about: string; testID?: string }) {
   const { colors } = useTheme();
-  const words = useWords();
   return (
-    <View style={[styles.result, { backgroundColor: colors.card, borderColor: colors.border }]} testID="article-search-result">
-      <Meta>{words('admin.article.searchAddress', { slug: fields.slug })}</Meta>
-      <Lead>{fields.title}</Lead>
+    <View style={[styles.result, { backgroundColor: colors.card, borderColor: colors.border }]} testID={testID}>
+      <Meta>{address}</Meta>
+      <Lead>{title}</Lead>
       <Body muted numberOfLines={3}>
-        {fields.about}
+        {about}
       </Body>
     </View>
   );
@@ -119,7 +120,7 @@ export function SharingLooks({ fields, saved }: { fields: ArticleFields; saved: 
         <Meta style={styles.words}>{signed ? words('admin.article.signBody') : words('admin.article.signLater')}</Meta>
       </Section>
       <Section label={words('admin.article.inSearch')} bare>
-        <SearchResult fields={fields} />
+        <SearchResult address={words('admin.article.searchAddress', { slug: fields.slug })} title={fields.title} about={fields.about} testID="article-search-result" />
       </Section>
     </>
   );
@@ -128,6 +129,7 @@ export function SharingLooks({ fields, saved }: { fields: ArticleFields; saved: 
 /** Settings: its address (the old ones listed, each still leading here), topic, the day it was written, and whether it says it was updated. */
 export function SettingsFields({ fields, change, saved, today }: TabProps & { saved: OwnerArticle | null; today: string }) {
   const words = useWords();
+  const topics = useSiteTopics(fields.topic);
   return (
     <>
       <Field
@@ -140,7 +142,7 @@ export function SettingsFields({ fields, change, saved, today }: TabProps & { sa
         autoCorrect={false}
         testID="article-slug"
       />
-      <Select label={words('admin.article.topic')} options={ARTICLE_TOPICS.map((t) => ({ value: t, label: topicLabel(t, words) }))} value={fields.topic} onChange={(topic) => change({ topic })} testID="article-topic" />
+      <Select label={words('admin.article.topic')} options={topics.map((t) => ({ value: t.slug, label: t.name }))} value={fields.topic} onChange={(topic) => change({ topic })} testID="article-topic" />
       <DateField label={words('admin.article.written')} value={fields.writtenOn ?? today} onChange={(writtenOn) => change({ writtenOn })} today={today} testID="article-written" />
       <Group>
         <Row

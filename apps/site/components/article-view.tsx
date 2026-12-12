@@ -1,4 +1,4 @@
-import { ARTICLES_PATH, longDay, topicLabel, wordsFor, type ArticleMatch, type ArticlePage } from "@app/core";
+import { ARTICLES_PATH, longDay, siteTopicName, wordsFor, type ArticleMatch, type ArticlePage, type SitePictures, type SiteSettings } from "@app/core";
 import { ArrowLeftIcon } from "lucide-react";
 
 import { Contents } from "@/components/contents";
@@ -12,7 +12,7 @@ import { articleCard, siteFoot, siteNav, startWays } from "@/lib/front-door";
 const WORDS = wordsFor("en", "housemates");
 
 /** The ink head: back to the articles, its topic, its title, and when it was written and how long it takes. */
-function ArticleHead({ article }: { article: ArticlePage }) {
+function ArticleHead({ article, settings }: { article: ArticlePage; settings: SiteSettings }) {
   const written = WORDS("site.articles.written", { day: longDay(article.writtenOn), minutes: readingMinutes(article.body) });
   return (
     <div className="wrap ahead">
@@ -21,7 +21,7 @@ function ArticleHead({ article }: { article: ArticlePage }) {
         {WORDS("door.articles.title")}
       </a>
       <a className="tag" href={listHref({ q: "", topic: article.topic, page: 1, sort: "new" })}>
-        {topicLabel(article.topic, WORDS)}
+        {siteTopicName(article.topic, settings, WORDS)}
       </a>
       <h1 className="atitle">{article.title}</h1>
       <p className="muted">
@@ -48,13 +48,22 @@ function Rail({ sections }: { sections: { id: string; heading: string }[] }) {
   );
 }
 
+/** What an article's page draws: the article, the pictures it shows, every article (for More articles and the foot) and the site's settings. */
+export interface ArticleViewProps {
+  article: ArticlePage;
+  pictures: SitePictures;
+  all: ArticleMatch[];
+  settings: SiteSettings;
+  preview?: boolean;
+}
+
 /**
  * One article as the site shows it: its ink head, its words with the
  * contents beside them, and three more to read after. The article's own
  * page and the editor's preview both draw it, so a preview is exactly the
  * page. A preview says so above everything else.
  */
-export function ArticleView({ article, all, preview = false }: { article: ArticlePage; all: ArticleMatch[]; preview?: boolean }) {
+export function ArticleView({ article, pictures, all, settings, preview = false }: ArticleViewProps) {
   const { lead, rest } = splitLead(article.body);
   const sections = articleContents(article.body);
   const more = moreArticles(all, article).map(articleCard);
@@ -66,22 +75,22 @@ export function ArticleView({ article, all, preview = false }: { article: Articl
         </p>
       ) : null}
       <PageTop nav={siteNav("en")} ways={startWays("en")}>
-        <ArticleHead article={article} />
+        <ArticleHead article={article} settings={settings} />
       </PageTop>
       <main className="wrap">
         <div className="reading">
           <article className="prose">
             <div className="lede">
-              <ArticleWords source={lead} />
+              <ArticleWords source={lead} pictures={pictures} />
             </div>
             <Contents title={WORDS("site.articles.contents")} sections={sections} />
-            <ArticleWords source={rest} />
+            <ArticleWords source={rest} pictures={pictures} />
           </article>
           <Rail sections={sections} />
         </div>
       </main>
       {more.length ? <Articles articles={{ title: WORDS("site.articles.more"), all: { label: WORDS("site.articles.all", { count: all.length }), href: ARTICLES_PATH }, cards: more }} band /> : null}
-      <Foot foot={siteFoot("en", all)} />
+      <Foot foot={siteFoot("en", all, settings)} />
     </>
   );
 }

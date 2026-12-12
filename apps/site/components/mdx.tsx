@@ -1,8 +1,10 @@
-import { articleFacts, chartSpreadLine, chartTable, CHART_SHOWS, isChartSize, wordsFor, type ArticleFacts, type ChartShow } from "@app/core";
+import { articleFacts, chartSpreadLine, chartTable, CHART_SHOWS, isChartSize, wordsFor, type ArticleFacts, type ChartShow, type SitePictures } from "@app/core";
 import { MDXRemote } from "next-mdx-remote/rsc";
 import type { ComponentProps, ReactNode } from "react";
 import rehypeSlug from "rehype-slug";
 import remarkGfm from "remark-gfm";
+
+import { ZoomPicture } from "@/components/zoom-picture";
 
 // An article's words, from the MDX the owner writes on the admin pages
 // (docs/specs/articles.md): Markdown with tables, and the site's blocks. JS
@@ -63,22 +65,38 @@ function Callout({ children }: { children?: ReactNode }) {
   return <aside className="callout">{children}</aside>;
 }
 
-/** A picture with what it shows and a line under it: <Figure src="…" alt="…" caption="…" />. */
-function Figure({ src, alt, caption }: { src?: string; alt?: string; caption?: string }) {
-  if (!src) return null;
-  return (
-    <figure>
-      <img src={src} alt={alt ?? ""} loading="lazy" />
-      {caption ? <figcaption className="muted small">{caption}</figcaption> : null}
-    </figure>
-  );
+/** What a <Figure> can say: one of the site's pictures by its id (Pictures on the admin pages), or a file's address with what it shows; and a line under it. */
+interface FigureProps {
+  picture?: string;
+  src?: string;
+  alt?: string;
+  caption?: string;
 }
 
-const BLOCKS = { Fact, ChoreChart, Callout, Figure, table: Table };
+/**
+ * A picture with a line under it: <Figure picture="<id>" caption="…" />,
+ * drawn at its own size and shape so the words don't jump as it loads, and
+ * saying what it shows from its Pictures entry; a tap shows it full screen.
+ * One that's gone says nothing.
+ */
+function figure(pictures: SitePictures) {
+  return function Figure({ picture, src, alt, caption }: FigureProps) {
+    const chosen = picture ? pictures[picture] : undefined;
+    const shown = chosen ?? (src ? { src, alt: alt ?? "", width: undefined, height: undefined } : null);
+    if (!shown) return null;
+    return (
+      <figure>
+        <ZoomPicture src={shown.src} alt={alt ?? shown.alt} width={shown.width} height={shown.height} />
+        {caption ? <figcaption className="muted small">{caption}</figcaption> : null}
+      </figure>
+    );
+  };
+}
 
 const OPTIONS = { mdxOptions: { remarkPlugins: [remarkGfm], rehypePlugins: [rehypeSlug] } };
 
-/** An article's MDX, drawn with the site's blocks; headings get the anchors its contents link to. */
-export function ArticleWords({ source }: { source: string }) {
-  return <MDXRemote source={source} components={BLOCKS} options={OPTIONS} />;
+/** An article's MDX, drawn with the site's blocks and the pictures it shows; headings get the anchors its contents link to. */
+export function ArticleWords({ source, pictures = {} }: { source: string; pictures?: SitePictures }) {
+  const blocks = { Fact, ChoreChart, Callout, Figure: figure(pictures), table: Table };
+  return <MDXRemote source={source} components={blocks} options={OPTIONS} />;
 }

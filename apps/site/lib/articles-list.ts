@@ -1,4 +1,4 @@
-import { ARTICLE_TOPICS, ARTICLES_PATH, topicLabel, type ArticleMatch, type ArticleSummary, type Words } from "@app/core";
+import { ARTICLES_PATH, siteTopics, topicLabel, type ArticleMatch, type ArticleSummary, type SiteSettings, type Words } from "@app/core";
 import GithubSlugger from "github-slugger";
 
 
@@ -51,13 +51,18 @@ export interface TopicCount {
   count: number;
 }
 
-/** Every topic with an article, in the topics' own order and then any others A to Z, with their counts. */
-export function topicCounts(articles: readonly ArticleSummary[], words: Words): TopicCount[] {
+/**
+ * Every topic with an article, with its name and count: in the site
+ * settings' order (core siteTopics), then any others A to Z.
+ */
+export function topicCounts(articles: readonly ArticleSummary[], words: Words, settings: SiteSettings): TopicCount[] {
   const counts = new Map<string, number>();
   for (const a of articles) counts.set(a.topic, (counts.get(a.topic) ?? 0) + 1);
-  const known = (ARTICLE_TOPICS as readonly string[]).filter((id) => counts.has(id));
-  const others = [...counts.keys()].filter((id) => !known.includes(id)).sort();
-  return [...known, ...others].map((id) => ({ id, label: topicLabel(id, words), count: counts.get(id) ?? 0 }));
+  const known = siteTopics(settings, words).filter((t) => counts.has(t.slug));
+  const named = new Set(known.map((t) => t.slug));
+  const others = [...counts.keys()].filter((id) => !named.has(id)).sort();
+  const topics = [...known.map((t) => ({ id: t.slug, label: t.name })), ...others.map((id) => ({ id, label: topicLabel(id, words) }))];
+  return topics.map((t) => ({ ...t, count: counts.get(t.id) ?? 0 }));
 }
 
 /** The list as it shows: this page's articles, how many there are, and the pages. */

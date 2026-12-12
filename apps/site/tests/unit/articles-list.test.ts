@@ -26,10 +26,19 @@ describe("the Articles list's address", () => {
 
 describe("a page of the list", () => {
   it("counts the topics in their own order, with their names", () => {
-    expect(topicCounts(ALL, WORDS)).toEqual([
+    expect(topicCounts(ALL, WORDS, {})).toEqual([
       { id: "sharing", label: "Sharing a house", count: 3 },
       { id: "charts", label: "Chore charts", count: 1 },
       { id: "compare", label: "Comparisons", count: 1 },
+    ]);
+  });
+
+  it("names and orders the topics as the site's settings do, leaving out a topic with no article", () => {
+    const settings = { topics: [{ slug: "compare", name: "Other apps" }, { slug: "money", name: "Money and bills" }] };
+    expect(topicCounts(ALL, WORDS, settings)).toEqual([
+      { id: "compare", label: "Other apps", count: 1 },
+      { id: "sharing", label: "Sharing a house", count: 3 },
+      { id: "charts", label: "Chore charts", count: 1 },
     ]);
   });
 

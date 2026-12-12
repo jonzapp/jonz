@@ -18,7 +18,7 @@ import { useWords } from '@/hooks/use-words';
 /** One article in the editor, named by its short name, with Open it on the site in the bar once it's published. */
 export default function ArticlePage() {
   const words = useWords();
-  const may = useOwnerMay('articles:write');
+  const may = useOwnerMay('site:write');
   const { id } = useLocalSearchParams<{ id: string }>();
   const read = useQuery({ queryKey: [...ARTICLES_KEY, 'one', id], queryFn: () => ownerArticle(id) });
   const article = read.data ?? null;

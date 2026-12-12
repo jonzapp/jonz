@@ -1,18 +1,18 @@
-import { ARTICLES_PATH, START_ARTICLES, wordsFor } from "@app/core";
+import { ARTICLES_PATH, siteStartArticles, wordsFor } from "@app/core";
 
 import { ArticleCardLink } from "@/components/article-card";
 import { SearchBox } from "@/components/articles-list";
 import { Foot } from "@/components/foot";
 import { PageTop } from "@/components/page-top";
-import { readArticlesOrNone } from "@/lib/api";
+import { readArticlesOrNone, readSite } from "@/lib/api";
 import { articleCard, chosenArticles, siteFoot, siteNav, startWays } from "@/lib/front-door";
 
 const WORDS = wordsFor("en", "housemates");
 
 /** An address with no article: say so, offer the search, and a few good places to start. */
 export default async function ArticleNotFound() {
-  const all = await readArticlesOrNone();
-  const start = chosenArticles(all, START_ARTICLES).map(articleCard);
+  const [all, { settings }] = await Promise.all([readArticlesOrNone(), readSite()]);
+  const start = chosenArticles(all, siteStartArticles(settings)).map(articleCard);
   return (
     <>
       <title>{`${WORDS("site.articles.notFound")} · Jonz`}</title>
@@ -45,7 +45,7 @@ export default async function ArticleNotFound() {
           </a>
         </div>
       </main>
-      <Foot foot={siteFoot("en", all)} />
+      <Foot foot={siteFoot("en", all, settings)} />
     </>
   );
 }

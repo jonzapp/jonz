@@ -51,5 +51,7 @@
   "site.articles.dealBody": "Il les répartit équitablement chaque semaine. Gérer une maison, c’est gratuit.",
   "site.articles.trouble": "Les articles ne peuvent pas être lus pour l’instant.",
   "site.articles.troubleLead": "Réessaie dans une minute.",
-  "site.articles.preview": "Aperçu. Il n’est pas publié et disparaît dans une heure."
+  "site.articles.preview": "Aperçu. Il n’est pas publié et disparaît dans une heure.",
+  "site.articles.zoom": "Afficher l’image en plein écran",
+  "site.articles.zoomClose": "Fermer l’image"
 }

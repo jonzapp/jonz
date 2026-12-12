@@ -254,6 +254,8 @@ function sample(schema: Json, key: string, rows: Rows, caller: string): unknown 
         if (p.startsWith("^#")) return "#4f9a2e";
         // An article's address, or its topic: a new address each time, so none is taken.
         if (p.startsWith("^[a-z0-9]+")) return key === "topic" ? "sharing" : `test-${randomUUID().slice(0, 8)}`;
+        // A site picture's file: a name nobody has used, so it isn't uploaded.
+        if (p.startsWith("^[0-9a-f-]{36}")) return `${randomUUID()}.png`;
         throw new Error(`No sample for pattern ${p} at ${key}`);
       }
       // A code is upper-cased before its pattern, so the pattern isn't in the input schema.
@@ -403,6 +405,9 @@ describe("every operation /v1 serves", () => {
     owner_stop_promotion: "promotions:write",
     owner_promotion_emails: "promotions:write",
     owner_delete_house: "houses:write",
+    site_picture_upload: "site:write",
+    save_site_picture: "site:write",
+    delete_site_picture: "site:write",
   };
 
   it("that runs as the server asks for exactly the permission written down for it here", () => {

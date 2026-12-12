@@ -1,4 +1,4 @@
-import { ARTICLE_STATES, ARTICLE_TOPICS, SHARE_SITE, type ArticleFields, type ArticlePage, type ArticleState, type ListAsk, type OwnerArticle, type OwnerArticleRow } from '@app/core';
+import { ARTICLE_STATES, SHARE_SITE, type ArticleFields, type ArticlePage, type ArticleState, type ListAsk, type OwnerArticle, type OwnerArticleRow } from '@app/core';
 
 import { Linking, Platform } from 'react-native';
 
@@ -24,7 +24,8 @@ export function articleFilter(ask: ListAsk): ArticleFilter {
   const { topic, state } = ask.picks;
   return {
     q: ask.q,
-    topic: (ARTICLE_TOPICS as readonly string[]).includes(topic ?? '') ? (topic as string) : null,
+    // Any topic the site has (Site settings names them); 'any' is every topic.
+    topic: topic && topic !== 'any' && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(topic) ? topic : null,
     state: (ARTICLE_STATES as readonly string[]).includes(state ?? '') ? (state as ArticleState) : null,
   };
 }

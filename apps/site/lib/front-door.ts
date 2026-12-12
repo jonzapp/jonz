@@ -3,8 +3,8 @@ import {
   ARTICLES_PATH,
   articlePath,
   CHORE_SPLIT_PATH,
+  codeDoorWords,
   DOOR,
-  FRONT_DOOR_ARTICLES,
   frontDoorWords,
   HOUSE_KINDS,
   HOUSE_RULES_PATH,
@@ -12,15 +12,20 @@ import {
   OPEN_GUIDE_PATH,
   SIGN_IN,
   signInPath,
+  siteDoorArticles,
   wordsFor,
   type ArticleSummary,
+  type DoorPictureSlot,
   type HouseKind,
   type SiteLanguage,
+  type SiteResponse,
+  type SiteSettings,
 } from "@app/core";
 
-// What the front door says, gathered from core's words and paths, so the
-// page itself only lays it out. Each side (housemates, family) is ready for
-// the switch to pick between.
+// What the front door says, gathered from core's words and paths and the
+// site's settings (core site-settings.ts: words, pictures and articles the
+// owner changes on the admin pages), so the page itself only lays it out.
+// Each side (housemates, family) is ready for the switch to pick between.
 
 /** A link with its words. */
 export interface Way {
@@ -45,20 +50,33 @@ export interface ArticleCard {
 }
 
 /** The phone pictures (public/site-assets/phones), as the README's: Glyn's pick, 11 Nov 2026. */
-const PHONES = {
-  today: "/site-assets/phones/today.webp",
+const PHONES: Record<DoorPictureSlot, string> = {
+  hero: "/site-assets/phones/today.webp",
   ask: "/site-assets/phones/ask.webp",
+  fair: "/site-assets/phones/today.webp",
   family: "/site-assets/phones/family.webp",
-} as const;
+};
 
-function doorSide(lang: SiteLanguage, kind: HouseKind): DoorSide {
-  const words = wordsFor(lang, kind);
-  const sign = frontDoorWords(kind, words);
+/** A phone picture: the one the settings chose from Pictures, or the code's. */
+function doorPhone(site: SiteResponse, slot: DoorPictureSlot): string {
+  const chosen = site.settings.doorPictures?.[slot];
+  return (chosen && site.pictures[chosen]?.src) || PHONES[slot];
+}
+
+/** Start, for one side. */
+function startWay(lang: SiteLanguage, kind: HouseKind): Way {
+  return { label: frontDoorWords(kind, wordsFor(lang, kind)).start, href: signInPath(kind === "family" ? DOOR.startFamily : DOOR.start) };
+}
+
+function doorSide(lang: SiteLanguage, kind: HouseKind, site: SiteResponse): DoorSide {
+  const coded = codeDoorWords(lang, kind);
+  const own = site.settings.door?.[lang];
+  const family = kind === "family";
   return {
-    headline: words("site.hero.headline"),
-    lead: `${sign.points[0].body} ${sign.points[1].body}`,
-    start: { label: sign.start, href: signInPath(kind === "family" ? DOOR.startFamily : DOOR.start) },
-    phone: kind === "family" ? PHONES.family : PHONES.today,
+    headline: (family ? own?.familyHeadline : own?.headline) ?? coded.headline,
+    lead: (family ? own?.familyLead : own?.lead) ?? coded.lead,
+    start: startWay(lang, kind),
+    phone: doorPhone(site, family ? "family" : "hero"),
   };
 }
 
@@ -73,9 +91,9 @@ export function chosenArticles<T extends ArticleSummary>(all: readonly T[], slug
   return slugs.flatMap((slug) => all.filter((a) => a.slug === slug));
 }
 
-/** The three articles the front door shows, in English as every article is. */
-export function doorArticles(all: readonly ArticleSummary[]): ArticleCard[] {
-  return chosenArticles(all, FRONT_DOOR_ARTICLES).map(articleCard);
+/** The three articles the front door shows (the settings' choice), in English as every article is. */
+export function doorArticles(all: readonly ArticleSummary[], settings: SiteSettings): ArticleCard[] {
+  return chosenArticles(all, siteDoorArticles(settings)).map(articleCard);
 }
 
 /** "All 13 articles", or just "All articles" while the count isn't known. */
@@ -86,25 +104,25 @@ function allArticles(lang: SiteLanguage, count: number): Way {
 
 /** Start, for each side of the switch. */
 export function startWays(lang: SiteLanguage): Record<HouseKind, Way> {
-  return { housemates: doorSide(lang, "housemates").start, family: doorSide(lang, "family").start };
+  return { housemates: startWay(lang, "housemates"), family: startWay(lang, "family") };
 }
 
-/** Everything the front door says, in this language, with the published articles. */
-export function frontDoor(lang: SiteLanguage, all: readonly ArticleSummary[]) {
+/** Everything the front door says, in this language, with the published articles and the site's settings. */
+export function frontDoor(lang: SiteLanguage, all: readonly ArticleSummary[], site: SiteResponse) {
   const words = wordsFor(lang, "housemates");
   return {
-    sides: { housemates: doorSide(lang, "housemates"), family: doorSide(lang, "family") },
+    sides: { housemates: doorSide(lang, "housemates", site), family: doorSide(lang, "family", site) },
     switchLabel: words("house.family.switchLabel"),
     kinds: HOUSE_KINDS.map((kind) => ({ kind, label: words(`house.family.forKind.${kind}`) })),
     invite: { label: words("door.welcome.invite"), href: signInPath(DOOR.invite) },
-    free: words("site.free"),
+    free: site.settings.door?.[lang]?.closing ?? codeDoorWords(lang, "housemates").closing,
     how: {
       title: words("site.how.title"),
       lead: frontDoorWords("housemates", words).points[2].body,
       cards: [
-        { phone: PHONES.ask, title: words("site.how.ask.title"), body: words("site.how.ask.body") },
-        { phone: PHONES.today, title: words("site.how.fair.title"), body: words("site.how.fair.body") },
-        { phone: PHONES.family, title: words("site.how.family.title"), body: words("site.how.family.body") },
+        { phone: doorPhone(site, "ask"), title: words("site.how.ask.title"), body: words("site.how.ask.body") },
+        { phone: doorPhone(site, "fair"), title: words("site.how.fair.title"), body: words("site.how.fair.body") },
+        { phone: doorPhone(site, "family"), title: words("site.how.family.title"), body: words("site.how.family.body") },
       ],
     },
     tools: {
@@ -115,7 +133,7 @@ export function frontDoor(lang: SiteLanguage, all: readonly ArticleSummary[]) {
         { icon: "rules", title: words("door.rules.title"), body: words("site.tools.rules.body"), go: { label: words("site.tools.rules.go"), href: HOUSE_RULES_PATH } },
       ] as const,
     },
-    articles: { title: words("door.articles.title"), all: allArticles(lang, all.length), cards: doorArticles(all) },
+    articles: { title: words("door.articles.title"), all: allArticles(lang, all.length), cards: doorArticles(all, site.settings) },
   };
 }
 
@@ -135,9 +153,9 @@ export function siteNav(lang: SiteLanguage) {
 }
 
 /** The foot: what Jonz is in a line, and every page worth finding, in columns. */
-export function siteFoot(lang: SiteLanguage, all: readonly ArticleSummary[]) {
+export function siteFoot(lang: SiteLanguage, all: readonly ArticleSummary[], settings: SiteSettings) {
   const words = wordsFor(lang, "housemates");
-  const chosen = doorArticles(all);
+  const chosen = doorArticles(all, settings);
   return {
     name: APP_NAME,
     line: words("site.foot.line"),

@@ -74,7 +74,7 @@ function usePreviewPath(fields: ArticleFields, today: string): string | null {
 /**
  * The editor: the three tabs over one set of fields, the save buttons
  * under them, and beside them on a laptop how it reads or how it's shared.
- * Without articles:write (support) it reads, with nothing to save.
+ * Without site:write (support) it reads, with nothing to save.
  */
 export function ArticleEditor({ saved, may }: { saved: OwnerArticle | null; may: boolean }) {
   const words = useWords();

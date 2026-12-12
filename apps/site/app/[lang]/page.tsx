@@ -1,15 +1,16 @@
 import { pagePreview, TAGLINE, type SiteLanguage } from "@app/core";
 import type { Metadata, Viewport } from "next";
 
-import { ForKind } from "@/components/door-kind";
-import { Foot } from "@/components/foot";
-import { Hero } from "@/components/hero";
-import { Articles, Cta, How, Tools } from "@/components/sections";
-import { readArticlesOrNone } from "@/lib/api";
-import { frontDoor, siteFoot, siteNav } from "@/lib/front-door";
+import { FrontDoorView } from "@/components/front-door-view";
+import { readArticlesOrNone, readSite } from "@/lib/api";
 import { SITE_VIEWPORT, siteHead } from "@/lib/head";
 
-export const metadata: Metadata = siteHead({ ...pagePreview("/"), description: TAGLINE });
+/** The front door's link card and search result: what the site settings say for it, or the code's. */
+export async function generateMetadata(): Promise<Metadata> {
+  const { search } = (await readSite()).settings;
+  const preview = pagePreview("/");
+  return siteHead({ ...preview, title: search?.doorTitle ?? preview.title, description: search?.doorAbout ?? TAGLINE });
+}
 
 export const viewport: Viewport = SITE_VIEWPORT;
 
@@ -19,24 +20,6 @@ export const revalidate = 60;
 /** jonz.app's front door: what Jonz is, the ways in, the free tools and three articles. */
 export default async function FrontDoor({ params }: { params: Promise<{ lang: string }> }) {
   const lang = (await params).lang as SiteLanguage;
-  const all = await readArticlesOrNone();
-  const door = frontDoor(lang, all);
-  const start = (
-    <ForKind
-      housemates={<a className="btn amber" href={door.sides.housemates.start.href}>{door.sides.housemates.start.label}</a>}
-      family={<a className="btn amber" href={door.sides.family.start.href}>{door.sides.family.start.label}</a>}
-    />
-  );
-  return (
-    <>
-      <Hero door={door} nav={siteNav(lang)} />
-      <main>
-        <How how={door.how} />
-        <Tools tools={door.tools} />
-        {door.articles.cards.length ? <Articles articles={door.articles} /> : null}
-      </main>
-      <Cta free={door.free} start={start} />
-      <Foot foot={siteFoot(lang, all)} />
-    </>
-  );
+  const [all, site] = await Promise.all([readArticlesOrNone(), readSite()]);
+  return <FrontDoorView lang={lang} all={all} site={site} />;
 }
