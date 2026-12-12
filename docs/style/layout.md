@@ -59,8 +59,8 @@ still look right stretched (content capped, nothing pinned to far edges).
   arrow. The same button, shrunk to its icon over the others (its name and
   keys in its tooltip), or Ctrl B again, unfolds it. It's one button: as the
   edge slides it moves between its two places, shrinking or growing, its
-  word fading, and the new layout fades in round it. Nothing sits beside the
-  header's name.
+  word fading, while the old layout fades out and the new one fades in round
+  it. Nothing sits beside the header's name.
   Its edge slides over `SLIDE` and the page follows, as a docked panel's
   does; it stays as it was left, on every computer you sign in on (your
   settings, 11 Dec), one setting for both rails,

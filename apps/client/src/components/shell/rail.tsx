@@ -74,8 +74,9 @@ const FoldSpotsContext = createContext<((folded: boolean, node: HostInstance | n
  * or RAIL_SLIM folded. Folding or unfolding, its edge slides over SLIDE ms
  * and the page beside it follows, as a docked panel's does (`SlidePanel`):
  * what it holds is drawn at the new width from the start, anchored to the
- * window's edge, and its edge uncovers or covers it, the new layout fading
- * in as it goes. With reduced motion it is simply the new width. It sits over the page, so an icon's tooltip can
+ * window's edge, and its edge uncovers or covers it, the old layout fading
+ * out under the new one as it goes. With reduced motion it is simply the
+ * new width. It sits over the page, so an icon's tooltip can
  * run out past its edge. It draws the fold button itself, over the spot
  * each layout gives it (`FoldSpot`), so the button can move between them.
  */
@@ -96,6 +97,13 @@ export function RailFrame({
   // The width it last came to rest at: it slides only when it's folded or unfolded, not when it's first drawn.
   const [settled, setSettled] = useState(width);
   const moving = !reduce && settled !== width;
+  // The layout it last drew, and while the edge slides, the one it's leaving, drawn fading out under the new one.
+  const [drawn, setDrawn] = useState({ folded, children });
+  const [leaving, setLeaving] = useState<ReactNode>(null);
+  if (drawn.folded !== folded || drawn.children !== children) {
+    setDrawn({ folded, children });
+    if (drawn.folded !== folded) setLeaving(reduce ? null : drawn.children);
+  }
   // Before the browser paints, so the fold button is never drawn a frame at the old width.
   useLayoutEffect(() => {
     if (!moving) {
@@ -106,6 +114,7 @@ export function RailFrame({
     run.start(({ finished }) => {
       if (!finished) return;
       setSettled(width);
+      setLeaving(null);
       roomChanged();
     });
     return () => run.stop();
@@ -139,17 +148,22 @@ export function RailFrame({
   );
   // A layout's spot reports before this frame's own box is ready the first time; measured again once it is.
   useLayoutEffect(measure);
-  // The new layout fades in as the edge slides, so the fold button passes over it on its way.
-  const shown = useMemo(
-    () => size.interpolate({ inputRange: [RAIL_SLIM, RAIL], outputRange: folded ? [1, 0] : [0, 1], extrapolate: 'clamp' }),
-    [size, folded],
-  );
+  // As the edge slides, the layout it's leaving fades out and the new one fades in, the fold button passing between them.
+  const fades = useMemo(() => {
+    const at = (open: number, shut: number) => size.interpolate({ inputRange: [RAIL_SLIM, RAIL], outputRange: [shut, open], extrapolate: 'clamp' });
+    return folded ? { coming: at(0, 1), going: at(1, 0) } : { coming: at(1, 0), going: at(0, 1) };
+  }, [size, folded]);
   return (
     <Animated.View testID={testID} style={[style, styles.frame, { width: reduce ? width : size }, moving && styles.moving]}>
       <View ref={inner} style={[styles.inner, { width }]}>
         {/* First, so the keyboard comes to it before the places, as it sits above them. */}
         <FoldButton folded={folded} size={size} spots={spots} />
-        <Animated.View style={[styles.inner, { opacity: shown }]}>
+        {leaving ? (
+          <Animated.View aria-hidden pointerEvents="none" style={[styles.leaving, { width: folded ? RAIL : RAIL_SLIM, opacity: fades.going }]}>
+            {leaving}
+          </Animated.View>
+        ) : null}
+        <Animated.View style={[styles.inner, { opacity: fades.coming }]}>
           <FoldSpotsContext.Provider value={place}>{children}</FoldSpotsContext.Provider>
         </Animated.View>
       </View>
@@ -369,6 +383,8 @@ const styles = StyleSheet.create({
   foldLabel: { flex: 1, minWidth: 0, fontFamily: FONT.bold },
   moving: { overflow: 'hidden' },
   inner: { flexGrow: 1 },
+  // The layout it's leaving, at its own width, under the new one until the edge comes to rest.
+  leaving: { position: 'absolute', top: 0, left: 0, bottom: 0 },
   // A phone's tab is TAB tall: the folded rail's places are the same.
   place: { minHeight: TAB, alignItems: 'center', justifyContent: 'center', gap: SPACE.xs, paddingHorizontal: SPACE.xs },
   small: { minHeight: TAP, alignItems: 'center', justifyContent: 'center', paddingHorizontal: SPACE.xs },
