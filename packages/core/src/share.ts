@@ -1,4 +1,6 @@
 import { APP_NAME, pageTitle } from "./app";
+import { findArticle } from "./article-list";
+import { ARTICLES_PATH } from "./articles";
 import type { HouseKind } from "./domain";
 import { wordsFor } from "./words-for";
 
@@ -121,6 +123,14 @@ const LINES: [RegExp, string][] = [
   [/^\/tools\/house-rules$/, words('door.rules.about')],
 ];
 
+/** The list of articles' or one article's name and line, which its card shows as an open page's: null for any other page. */
+function articleCard(at: string): [string, string] | null {
+  if (at === ARTICLES_PATH) return [words('door.articles.title'), words('door.articles.lead')];
+  const slug = at.startsWith(`${ARTICLES_PATH}/`) ? at.slice(ARTICLES_PATH.length + 1) : null;
+  const article = slug && !slug.includes("/") ? findArticle(slug, words) : null;
+  return article ? [article.title, article.about] : null;
+}
+
 /** The join code in a join link's path, as typed (the API checks it), or null. */
 export function joinCodeIn(path: string): string | null {
   const match = /^\/join\/([^/?#]+)\/?$/.exec(path);
@@ -137,10 +147,12 @@ function route(path: string): string {
 /** The brand card, named for the page (or just "Jonz" for the front door and anything unknown). */
 export function pagePreview(path: string): SharePreview {
   const at = route(path);
-  const page = PAGES.find(([pattern]) => pattern.test(at))?.[1];
+  const article = articleCard(at);
+  const page = article?.[0] ?? PAGES.find(([pattern]) => pattern.test(at))?.[1];
+  const line = article?.[1] ?? LINES.find(([pattern]) => pattern.test(at))?.[1];
   return {
     title: pageTitle(page),
-    description: LINES.find(([pattern]) => pattern.test(at))?.[1] ?? words('common.share.description'),
+    description: line ?? words('common.share.description'),
     url: `${SHARE_SITE}${at === "/" ? "" : at}`,
     image: `${SHARE_SITE}/og.png`,
     imageAlt: words('common.share.imageAlt'),

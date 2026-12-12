@@ -73,7 +73,8 @@ permanent once a store has seen them.
   (`join/[joinCode]`, which is `jonz://join/CODE` on a phone) sits outside
   the guards and signs you in in place, so the code survives. So do
   `privacy`, `help`, the open guide (`guide/`, a new house's numbers;
-  someone in a house is sent to their house's own) and `+not-found` (anything not a route, `/_sitemap` included:
+  someone in a house is sent to their house's own), the articles
+  (`articles/`) and `+not-found` (anything not a route, `/_sitemap` included:
   the router plugin's `sitemap` is off), open to anyone. The root layout's
   `ErrorBoundary` is the web's error page: a screen that throws shows it,
   with "Try again".
@@ -325,8 +326,9 @@ permanent once a store has seen them.
 - **Public pages are written out with their words.** After `expo export`,
   `npm run export:web` runs `scripts/prerender.ts`, which writes each page
   in core's `publicPages` (`packages/core/src/public-pages.ts`: the front
-  door, Help, Privacy, Terms, the chore split, the house rules maker and
-  the open guide at `/guide`) into `dist`
+  door, Help, Privacy, Terms, the chore split, the house rules maker,
+  the open guide at `/guide` and the articles at `/articles`,
+  `docs/specs/articles.md`) into `dist`
   as its own file (`help/index.html`), with its title, line, address and
   words in the HTML, plus `sitemap.xml` and `robots.txt`. Search engines
   and AI assistants that don't run JavaScript read those; with scripts,
