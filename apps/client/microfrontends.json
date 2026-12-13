@@ -8,7 +8,10 @@
     "jonz-site": {
       "packageName": "site",
       "assetPrefix": "site-assets",
-      "routing": [{ "group": "front door", "paths": ["/", "/site-assets/:path*"] }]
+      "routing": [
+        { "group": "front door", "paths": ["/", "/site-assets/:path*"] },
+        { "group": "articles", "paths": ["/articles", "/articles/:path*", "/sitemap.xml", "/robots.txt"] }
+      ]
     }
   }
 }

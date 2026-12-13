@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import { SIGN, SIGN_SMALL, signLegendSize, signParts, signSvg, signWidth } from "./mark";
+import { SIGN, SIGN_SMALL, signLegendSize, signLines, signParts, signSvg, signWidth } from "./mark";
 import { offerCodeIn } from "./promotions";
-import { escapeHtml, joinCodeIn, joinPreview, joinSign, offerPreview, offerSign, pagePreview, shareHtml } from "./share";
+import { articlePreview, articleSign, articlesPreview, articlesSign, escapeHtml, joinCodeIn, joinPreview, joinSign, offerPreview, offerSign, pagePreview, shareHtml } from "./share";
 
 describe("a pasted link's card", () => {
   it("names the page, and the front door and anything unknown just Jonz", () => {
@@ -38,15 +38,34 @@ describe("a pasted link's card", () => {
     });
   });
 
-  it("gives the articles and each article their own title and line, as they're open to anyone", () => {
-    expect(pagePreview("/articles")).toMatchObject({ title: "Articles · Jonz", description: expect.stringContaining("Plain answers") });
-    expect(pagePreview("/articles/split-chores-fairly-with-housemates/")).toMatchObject({
+  it("gives the articles and each article their own sign, title and line, now the site serves them", () => {
+    const article = {
+      slug: "split-chores-fairly-with-housemates",
+      title: "How to split chores fairly with housemates",
+      name: "Split chores fairly",
+      meta: "Points, turns and a weekly deal",
+      about: "Weigh each chore in points, then deal them out each week.",
+      topic: "sharing",
+      writtenOn: "2026-12-12",
+      updatedOn: null,
+    };
+    expect(articleSign(article)).toEqual({ legend: "Split chores fairly", plate: "Points, turns and a weekly deal." });
+    expect(articleSign(null)).toEqual(articlesSign(null));
+    expect(articlesSign({ label: "Chore charts", count: 1 }).plate).toBe("1 article on Jonz.");
+    expect(articlesSign({ label: "Chore charts", count: 5 }).plate).toBe("5 articles on Jonz.");
+    expect(articlePreview(article, "2026-12-12")).toEqual({
       title: "How to split chores fairly with housemates · Jonz",
-      description: expect.stringContaining("weigh them"),
+      description: "Weigh each chore in points, then deal them out each week.",
       url: "https://jonz.app/articles/split-chores-fairly-with-housemates",
+      image: "https://jonz.app/api/og/article/split-chores-fairly-with-housemates?v=2026-12-12",
+      imageAlt: "Split chores fairly: Points, turns and a weekly deal",
     });
-    expect(pagePreview("/articles/no-such-article").title).toBe("Jonz");
-    expect(pagePreview("/articles/no-such-article").description).toBe(pagePreview("/").description);
+    expect(articlesPreview(null)).toMatchObject({ title: "Articles · Jonz", url: "https://jonz.app/articles", image: "https://jonz.app/api/og/articles" });
+    expect(articlesPreview({ id: "charts", label: "Chore charts", count: 5 })).toMatchObject({
+      title: "Chore charts, Articles · Jonz",
+      url: "https://jonz.app/articles?topic=charts",
+      image: "https://jonz.app/api/og/articles?topic=charts&n=5",
+    });
   });
 
   it("finds a join link's code, and nothing in any other path", () => {
@@ -114,9 +133,17 @@ describe("the sign", () => {
   it("sizes a card's sign to its words: short names sit on a shorter sign, long ones wrap on the widest", () => {
     expect(signWidth("Flat 3", "Join 4 housemates on Jonz.")).toBeLessThan(1056);
     expect(signWidth("The Terrace", "Join 4 housemates on Jonz.")).toBeGreaterThan(signWidth("Flat 3", "Join 4 housemates on Jonz."));
-    expect(signWidth("The Big Shared House on Wellington Road", "x")).toBe(1056);
+    expect(signWidth("The Big Shared House on Wellington Road", "x")).toBeLessThanOrEqual(1056);
+    expect(signWidth("The Big Shared House on Wellington Road", "x")).toBeGreaterThan(signWidth("Flat 3", "x"));
+    expect(signWidth("x", "A plate line so long that it needs the widest sign there is to hold it.")).toBe(1056);
     expect(signWidth("J", "x")).toBe(640);
     expect(signLegendSize("Jonz")).toBeGreaterThan(signLegendSize("The Big Shared House on Wellington Road"));
+  });
+
+  it("shares a long legend's words evenly between its lines, and keeps a short one on one", () => {
+    expect(signLines("Jonz")).toEqual(["Jonz"]);
+    expect(signLines("Chore chart for 4 housemates")).toEqual(["Chore chart for", "4 housemates"]);
+    expect(signLines("The Big Shared House on Wellington Road")).toEqual(["The Big", "Shared House on", "Wellington Road"]);
   });
 });
 

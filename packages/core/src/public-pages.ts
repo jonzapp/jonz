@@ -1,8 +1,7 @@
 import { Marked } from "marked";
 
 import { pageTitle, TAGLINE } from "./app";
-import { articleListMarkdown, articles } from "./article-list";
-import { ARTICLES_PATH, articlePath, type Article } from "./articles";
+import { ARTICLES_PATH } from "./articles";
 import { signInPath, SIGN_IN } from "./auth-paths";
 import { CHORE_SPLIT_PATH } from "./chore-split";
 import { splitMarkdown } from "./chore-split-page";
@@ -20,9 +19,10 @@ import type { Words } from "./words-for";
  * written into the page itself. The web app draws itself with JavaScript, and
  * AI assistants' crawlers (ChatGPT's, Claude's, Perplexity's) don't run it,
  * so without these they read only the app's name. The web build
- * (apps/client/scripts/prerender.ts) writes each one as its own file, which
- * also lists it in sitemap.xml; the app takes over as soon as it starts, so
- * people with JavaScript see the app as ever.
+ * (apps/client/scripts/prerender.ts) writes each one as its own file, and
+ * the site's sitemap.xml lists them (apps/site); the app takes over as soon
+ * as it starts, so people with JavaScript see the app as ever. The articles
+ * are the site's own pages (apps/site), not these.
  *
  * A new public page is one entry in publicPages, beside its screen in the
  * app. Its words come from where the screen's do, so the two never disagree.
@@ -36,7 +36,11 @@ export interface PublicPage {
   description: string;
   /** Its words, in Markdown. */
   markdown: string;
-  /** The day its words last changed (2026-12-12), where a page says so (an article): the sitemap's lastmod. */
+}
+
+/** A page in sitemap.xml: its address, and the day its words last changed where it knows (an article's). */
+export interface SitemapEntry {
+  path: string;
   lastmod?: string;
 }
 
@@ -136,21 +140,6 @@ function houseRules(words: Words): PublicPage {
   };
 }
 
-/** The list of articles, by group, each with its line. */
-function articleList(words: Words): PublicPage {
-  return {
-    path: ARTICLES_PATH,
-    title: pageTitle(words("door.articles.title")),
-    description: words("door.articles.lead"),
-    markdown: articleListMarkdown(words),
-  };
-}
-
-/** One article, as its page reads: its title, its date, its lead and its sections. */
-function articlePage(article: Article): PublicPage {
-  return { path: articlePath(article.slug), title: pageTitle(article.title), description: article.about, markdown: readingMarkdown(article), lastmod: article.on };
-}
-
 /** Every public page, the front door first. */
 export function publicPages(words: Words): PublicPage[] {
   const topics = openGuideSections(words).flatMap((s) => s.topics);
@@ -161,8 +150,6 @@ export function publicPages(words: Words): PublicPage[] {
     houseRules(words),
     guideList(words),
     ...topics.map((topic) => guidePage(topic, words)),
-    articleList(words),
-    ...articles(words).map(articlePage),
   ];
 }
 
@@ -252,8 +239,8 @@ export function appShellHtml(template: string): string {
   return fill(html, '<meta name="description"', '<meta name="robots" content="noindex" />\n    <meta name="description"');
 }
 
-/** sitemap.xml: every public page, for search engines to find. */
-export function sitemapXml(pages: readonly PublicPage[]): string {
+/** sitemap.xml: every public page and article, for search engines to find (the site serves it: apps/site). */
+export function sitemapXml(pages: readonly SitemapEntry[]): string {
   // A lastmod only where the page knows when its words changed: Google uses it only when it's always right.
   const urls = pages.map((p) => `  <url><loc>${escapeHtml(publicUrl(p.path))}</loc>${p.lastmod ? `<lastmod>${p.lastmod}</lastmod>` : ""}</url>`);
   return ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">', ...urls, "</urlset>", ""].join("\n");

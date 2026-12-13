@@ -1,0 +1,90 @@
+import { randomUUID } from "node:crypto";
+
+import { articleProblems } from "@app/core";
+
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+
+import { adminClient, signedInUser, visitor, type Actor } from "@/tests/support/clients";
+import { expectDenied, expectOk } from "@/tests/support/expect";
+import { passSecondFactor } from "@/tests/support/mfa";
+
+/**
+ * The site's articles (docs/specs/articles.md): anyone reads the published
+ * ones, the owner reads every one (for the admin pages), and nobody but the
+ * server writes. The 13 written for the launch are in from the start.
+ */
+
+const db = adminClient();
+const draftSlug = `draft-${randomUUID().slice(0, 8)}`;
+let owner: Actor;
+let housemate: Actor;
+
+const slugsOf = (rows: { slug: string }[] | null) => (rows ?? []).map((r) => r.slug);
+
+// Each test's people are removed after it (tests/db/setup.ts), so each gets its own.
+beforeEach(async () => {
+  owner = await signedInUser("Owner");
+  housemate = await signedInUser("Housemate");
+  expectOk(await db.from("app_owners").insert({ user_id: owner.userId }));
+  await passSecondFactor(owner);
+});
+
+beforeAll(async () => {
+  expectOk(
+    await db.from("articles").insert({
+      slug: draftSlug,
+      title: "A draft no one should read yet",
+      name: "A draft",
+      meta: "Not ready",
+      about: "Still being written.",
+      topic: "sharing",
+      body: "Words.",
+      written_on: "2026-12-12",
+    }),
+  );
+});
+
+afterAll(async () => {
+  await db.from("articles").delete().eq("slug", draftSlug);
+});
+
+describe("the articles", () => {
+  it("start with the 13 written for the launch, all published", async () => {
+    const { data } = await db.from("articles").select("slug, state").neq("slug", draftSlug);
+    expect(data).toHaveLength(13);
+    expect(new Set(data!.map((r) => r.state))).toEqual(new Set(["published"]));
+  });
+
+  it("keep to the house's words, each heading a phone's line and each table a phone's width", async () => {
+    const { data } = await db.from("articles").select("slug, title, name, meta, about, body").eq("state", "published");
+    for (const article of data!) expect(articleProblems(article), article.slug).toEqual([]);
+  });
+
+  it("show anyone, signed in or not, only what's published", async () => {
+    for (const reader of [visitor(), housemate.db]) {
+      const { data, error } = await reader.from("articles").select("slug");
+      expect(error).toBeNull();
+      expect(slugsOf(data)).toHaveLength(13);
+      expect(slugsOf(data)).not.toContain(draftSlug);
+    }
+  });
+
+  it("show the owner every article, drafts too", async () => {
+    const { data } = await owner.db.from("articles").select("slug");
+    expect(slugsOf(data)).toContain(draftSlug);
+  });
+
+  it("can't be written by anyone but the server", async () => {
+    for (const writer of [visitor(), housemate.db, owner.db]) {
+      expectDenied(await writer.from("articles").update({ title: "Changed" }).eq("slug", "who-takes-the-bins-out"));
+      expectDenied(await writer.from("articles").insert({ slug: `x-${randomUUID().slice(0, 6)}`, title: "x", name: "x", meta: "x", about: "x", topic: "sharing", body: "x", written_on: "2026-12-12" }));
+    }
+    const { data } = await db.from("articles").select("title").eq("slug", "who-takes-the-bins-out").single();
+    expect(data!.title).not.toBe("Changed");
+  });
+
+  it("keep an address to its rules: small letters, numbers and hyphens", async () => {
+    const res = await db.from("articles").insert({ slug: "Not An Address", title: "x", name: "x", meta: "x", about: "x", topic: "sharing", body: "x", written_on: "2026-12-12" });
+    expect(res.error?.message).toMatch(/articles_slug_check/);
+  });
+});

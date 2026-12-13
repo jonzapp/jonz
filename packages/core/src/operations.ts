@@ -364,6 +364,8 @@ export const SYSTEM_ROUTES = {
   "GET /api/notices": "Anyone: the notices that are on",
   "GET /api/offer/[code]": "Anyone: what a promotion link offers",
   "GET /api/share/[[...path]]": "Anyone: the link preview for an invite or an offer",
+  "GET /api/articles": "Anyone: the published articles, for the site (or those a search matches)",
+  "GET /api/articles/[slug]": "Anyone: a published article, or where an old address moved to",
 } as const;
 
 /** A table signed-in people reach directly, and what they may do to it. */
@@ -421,6 +423,7 @@ export const TABLES = {
   reports: reads("Problems people reported", OWN),
   report_messages: reads("Replies on reported problems", OWN),
   notices: { ...reads("Notices that are on (and every notice, for the admin pages)", ACCOUNT_READ), public: true },
+  articles: { ...reads("The site's published articles (and every article, for the admin pages)", ACCOUNT_READ), public: true },
   permissions: reads("The permissions list", ACCOUNT_READ),
   role_permissions: reads("What each house role may do", ACCOUNT_READ),
   app_role_permissions: reads("What each admin page role may do", ACCOUNT_READ),

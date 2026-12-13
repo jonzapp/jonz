@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 
-import { articleSign } from "./articles";
 import { everydayLanguage, siteLanguage } from "./site";
 
 describe("the site's language", () => {
@@ -19,12 +18,5 @@ describe("the site's language", () => {
   it("is never the test language, which is only picked in Settings", () => {
     expect(everydayLanguage("en-XA")).toBe("en");
     expect(siteLanguage("en-XA,fr")).toBe("en");
-  });
-});
-
-describe("an article's sign", () => {
-  it("is its short name, or for a chore chart all of what it is", () => {
-    expect(articleSign({ group: "sharing", slug: "housemate-agreement", name: "Housemate agreement" })).toBe("Housemate agreement");
-    expect(articleSign({ group: "charts", slug: "chore-chart-for-5-housemates", name: "For 5 housemates" })).toBe("Chore chart for 5 housemates");
   });
 });

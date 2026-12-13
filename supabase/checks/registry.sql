@@ -178,6 +178,8 @@ insert into table_grants values
   ('account_settings', 'authenticated', 'update'),
   ('admin_audit', 'authenticated', 'select'),
   ('app_role_permissions', 'authenticated', 'select'),
+  ('articles', 'authenticated', 'select'),
+  ('articles', 'anon', 'select'),
   ('ask_chats', 'authenticated', 'select'),
   ('ask_chats', 'authenticated', 'insert'),
   ('ask_chats', 'authenticated', 'update'),

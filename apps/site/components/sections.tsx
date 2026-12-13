@@ -1,8 +1,8 @@
 import { ArrowRightIcon, ScrollTextIcon, ShuffleIcon } from "lucide-react";
 
-import type { ArticleCard, frontDoor } from "@/lib/front-door";
+import type { frontDoor } from "@/lib/front-door";
 
-import { Sign } from "./sign";
+import { ArticleCardLink } from "./article-card";
 
 type Door = ReturnType<typeof frontDoor>;
 
@@ -73,37 +73,10 @@ export function Tools({ tools }: { tools: Door["tools"] }) {
   );
 }
 
-/** An article's picture: its sign, an amber plate on the pavement. */
-function ArticleSign({ words }: { words: string }) {
+/** Three articles, and the way to the rest: on the front door, and after an article (on the pavement band). */
+export function Articles({ articles, band = false }: { articles: Door["articles"]; band?: boolean }) {
   return (
-    <div className="thumb">
-      <div className="plate">
-        <div className="face">
-          <Sign size={36} />
-          <span className={`words${words.length > 14 ? " long" : ""}`}>{words}</span>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-/** One article as a card: its sign, title and line. English, as every article is. */
-function ArticleCardLink({ article }: { article: ArticleCard }) {
-  return (
-    <a className="card acard" href={article.href} lang="en">
-      <ArticleSign words={article.sign} />
-      <div className="body">
-        <span className="t">{article.title}</span>
-        {article.meta ? <span className="muted small">{article.meta}</span> : null}
-      </div>
-    </a>
-  );
-}
-
-/** Three articles, and the way to the rest. */
-export function Articles({ articles }: { articles: Door["articles"] }) {
-  return (
-    <section className="sec">
+    <section className={`sec${band ? " band" : ""}`}>
       <div className="wrap">
         <div className="sechead">
           <h2 className="h2">{articles.title}</h2>

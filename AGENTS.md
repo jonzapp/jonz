@@ -37,7 +37,7 @@ apps/
                 (every other path 308s to jonz.app)  → Vercel "jonz-api"
   client/       Expo: iOS, Android and web from one codebase   → Vercel "jonz-web",
                 from the cutover (DEPLOYMENT.md)
-  site/         Next.js: jonz.app's front door, on the same address as the app
+  site/         Next.js: jonz.app's front door and articles, on the same address as the app
                 (Vercel microfrontends, docs/specs/site.md)       → Vercel "jonz-site"
 packages/
   core/         @app/core: the pure rules, the shared words, the database types

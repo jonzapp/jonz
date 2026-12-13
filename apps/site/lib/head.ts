@@ -6,13 +6,16 @@ import type { Metadata, Viewport } from "next";
 // link shows (share.ts), and the app's icons and manifest, which the app
 // serves on the same address.
 
-/** A page's head from its card: title, description, canonical address, link card and icons. */
-export function siteHead(preview: SharePreview): Metadata {
+/** The articles' RSS feed, which the articles' pages point feed readers to. */
+const ARTICLES_FEED = "/articles/feed.xml";
+
+/** A page's head from its card: title, description, canonical address, link card and icons; an articles page also names the feed. */
+export function siteHead(preview: SharePreview, { feed = false }: { feed?: boolean } = {}): Metadata {
   return {
     title: preview.title,
     description: preview.description,
     applicationName: APP_NAME,
-    alternates: { canonical: preview.url },
+    alternates: { canonical: preview.url, ...(feed ? { types: { "application/rss+xml": ARTICLES_FEED } } : {}) },
     formatDetection: { telephone: false },
     openGraph: {
       siteName: APP_NAME,

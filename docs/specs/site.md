@@ -18,8 +18,10 @@ Night.
   `jonz-web` (the app, the default) and `jonz-site`. Which project serves an
   address is decided by `apps/client/microfrontends.json`, read from the
   app's live deployment, within the same request (no extra hop). The site
-  claims `/` and its own files under `/site-assets` (its Next.js files and
-  `public/site-assets`); every other address is the app's, as before.
+  claims `/`, the articles (`/articles` and everything under it),
+  `sitemap.xml`, `robots.txt` and its own files under `/site-assets` (its
+  Next.js files and `public/site-assets`); every other address is the
+  app's, as before.
   `apps/site/tests/unit/routing.test.ts` holds both lists.
 - **Signed in.** The app keeps a cookie, `jonz-in` (`SIGNED_IN_COOKIE` in
   `packages/core/src/site.ts`), while a session is kept on this browser. It
@@ -30,7 +32,13 @@ Night.
 - **Language.** The proxy serves `/` in the browser's first language when
   the site has it (`siteLanguage`), English otherwise, without changing the
   address. Each language's page is written out ahead of time
-  (`app/[lang]`, English and French).
+  (`app/[lang]`, English and French). The articles are English, whatever
+  the browser's language (`app/articles`, a root layout of its own).
+- **Reading the articles.** The site never reads the database: it asks the
+  API (`GET /api/articles`, `docs/specs/articles.md`), at api.jonz.app in
+  production and api.staging.jonz.app on staging (`JONZ_API_URL` on a
+  laptop), and writes each page again at most once a minute. Without an
+  answer the front door leaves its articles out and the list says so.
 - **The app's own front door** stays for the phone apps and a laptop's own
   build. On the web, reached from inside the app (a sign's J, Back to the
   front door), it loads `/` afresh so the site serves it; an app opened at
@@ -42,8 +50,9 @@ Night.
 The Bin night look (`docs/style/site.md`): the ink canvas with the
 Housemates / Family switch (kept under the app's key, so Start a house
 opens with it), the headline, the two ways in, the big J sign with a phone;
-How Jonz works (three phones), the free tools, three articles, Running a
-house is free, and the foot. The words are in `locales/*/site.json` beside
+How Jonz works (three phones), the free tools, three articles
+(`FRONT_DOOR_ARTICLES`, read from the API), Running a house is free, and
+the foot. The words are in `locales/*/site.json` beside
 the app's, and the lines the app's front door already says are the app's
 own (`frontDoorWords`).
 
@@ -56,9 +65,11 @@ own (`frontDoorWords`).
   `COUNTED_HOSTS`).
 - Security headers: the app's own (a test holds them equal); staging says
   noindex.
-- Icons, the manifest, `/og.png`, `sitemap.xml` and `robots.txt` stay the
-  app's files on the same address. The front door's link card is
-  `pagePreview("/")`, as before.
+- Icons, the manifest and `/og.png` stay the app's files on the same
+  address. The front door's link card is `pagePreview("/")`, as before.
+- `sitemap.xml` and `robots.txt` are the site's: the sitemap lists the
+  app's public pages (`publicPages`, which the app's web build still writes
+  out for search engines) and every article with its day.
 
 ## Edge cases
 
@@ -77,5 +88,6 @@ Web only. The phone apps keep their own front door.
 - [x] jonz.app/ is served by the site, in English or French, with the switch.
 - [x] Someone signed in goes on to /today.
 - [x] Every other address is still the app's.
-- [ ] Articles move to the database and the site (part 2).
+- [x] Articles move to the database and the site (part 2,
+      `docs/specs/articles.md`).
 - [ ] The owner's Site page, site settings, notices on the site and Report a problem (part 3).

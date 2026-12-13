@@ -8,60 +8,79 @@ cleaning checklist, the bins, a housemate who's away or doesn't do their
 share, putting money on chores, a housemate agreement, a fair chore chart
 for 2 to 6 housemates, and Jonz compared with Flatastic, Sweepy and Tody.
 Each article has its own address, answers the question in its first
-paragraph, says when it was written (or when its facts were checked), and
-ends with how Jonz does it. Anyone can read them, signed in or not.
+paragraph, says when it was written, and ends with how Jonz does it.
+Anyone can read them, signed in or not.
 
 Marketing plan B's guides and comparisons (12 December 2026), and step 2 of
 the search and AI answers strategy: one page per question, in the words
 people search with, first-hand where it can be (the chore charts are worked
-out by the same deal as the free chore split).
+out by the same deal as the free chore split). They began in the app
+(#361) and moved to the site (`apps/site`, `docs/specs/site.md`) so they
+load fast and can be written on the owner's admin pages without a release.
 
 ## Inputs and outputs
 
-- The words are in `packages/core/src/article-*.ts`, one function per
-  article, each a `LegalPage` (date, lead, sections in Markdown) with its
-  `slug`, `about` (search results and a pasted link's card), `name` and
-  `meta` (its row in the list, one line each) and `group`. English only,
-  as Help and the policies are. `article-list.ts` lists them in order.
-- The numbers they quote are a new house's, in dollars, from
-  `DEFAULT_RULES` and `PASS_PRICES` (`articleFacts`), as the open guide's
-  are. The chore charts are `splitChores` on a sample house of each size,
-  so a change to the deal changes the charts with it.
-- Public pages: `/articles` and each `/articles/<slug>` are in
-  `publicPages`, so the web build writes their words into the HTML, they
-  are in sitemap.xml (each with its `lastmod`, the day in `on`; pages that
-  don't know when they changed have none), and every public page's foot
-  links to the list.
-  `share.ts` gives each its own card when a link is pasted.
-- Screens: `app/articles/index.tsx` and `app/articles/[slug].tsx`, drawn
-  by `components/articles/`. On a phone the list pushes each article. On a
-  laptop the article opens beside the list (layout.md, "A page a phone
-  pushes from a list opens beside the list on a laptop"), the first to
-  start, and stays at its own address: clicking another moves the address
-  to it, so the address people copy and search engines know is always the
-  article's.
+- **The table.** `articles` (migration `20270219090000_articles.sql`):
+  `slug` (its address), `old_slugs` (addresses it had before, which
+  redirect), `title`, `name` (the words on its sign, 28 letters at most),
+  `meta` (its one line in the list, 37), `about` (search results and link
+  cards, 160), `topic`, `body` (MDX), `state` (draft, published or
+  archived), `written_on`, and `shows_updated` (say "Updated" with the day
+  it last changed). Anyone reads the published ones; the owner (with
+  `admin:read`) reads every one; only the server writes. The 13 from #361
+  are in the migration, published.
+- **The words.** MDX: Markdown with tables (GFM), plus the site's blocks.
+  A block's settings are words, as JavaScript in the MDX is left out:
+  - `<Fact name="stake" />`: a number from the code (`articleFacts`: a new
+    house's Stake, late and missed fees, the House Pass, the Stake's worked
+    example), so an article never quotes an old one.
+  - `<ChoreChart size="4" show="jobs|week|points|spread" week="1" />`: a
+    chart worked out by the deal (`chore-charts.ts`, `splitChores` on a
+    sample house of each size), so a change to the deal changes the charts.
+  - `<Callout>…</Callout>` and `<Figure src alt caption />`.
+- **The API.** `GET /api/articles` (newest first; `?q=` for a search: in a
+  title first, then the name, line or summary, then the words, each with a
+  few words around the match) and `GET /api/articles/[slug]` (the article,
+  or `movedTo` for an old address). Kept for a minute by Vercel's cache.
+- **The site.** `/articles` (12 to a page, a search, topics with counts,
+  Newest first or A to Z, Best match when searching; each state its own
+  address, `?q=&topic=&sort=&page=`), `/articles/<slug>` (lead, In this
+  article, the words, Start beside them on a laptop, three more from the
+  same topic first), not found with good places to start (`START_ARTICLES`,
+  chosen, never the most read), the RSS feed at `/articles/feed.xml`, and
+  every article in `sitemap.xml` with its day. Each page is written again
+  at most once a minute (Next's revalidate), so a change shows within two.
+- **Link cards.** `share.ts`: an article's own sign (its `name`, its `meta`
+  on the plate) drawn by the API at `/api/og/article/<slug>?v=<its day>`;
+  the list's and a topic's (`/api/og/articles?topic=&n=`).
 
 ## Edge cases
 
-- An unknown slug is the not-found page.
-- Every table keeps to three short columns, so it reads on a 320 phone; a
-  section heading is one line at 320, as Help's longest is.
+- An unknown address is the not-found page; an old one redirects (308).
+- The API not answering: the list says so with Try again; the front door
+  leaves its articles out; the sitemap and feed answer 503 so readers keep
+  the last one.
+- Every table keeps to three short columns and every heading to one line at
+  320 (`articleProblems`, which the db test runs on every published article
+  and the admin pages will run before publishing).
 - Copy follows the house's words: never "chore app" or "rota", no
-  exclamation marks, no emoji (`articles.test.ts`). Articles say
-  housemates, as people search, and are exempt in `family-words.test.ts`.
-- Every internal link goes to a public page or to signing in.
+  exclamation marks, no emoji (`articleProblems`). Articles say housemates,
+  as people search.
+- A search's results page is never a search engine's (noindex).
 - The comparison is dated ("Checked ..."): check the other apps' listings
   again each month and change the date when anything changes.
 
 ## Platforms
 
-The same on iOS, Android and the web; only the web is written out for
-search engines.
+Web only, on the site. The phone apps link to it.
 
 ## Done when
 
-- [x] /articles lists 13 articles in three groups, each opening its page.
-- [x] Each article reads on a 320 phone and beside the list on a laptop,
-      Day and Night.
-- [x] The web build writes every article's words, title, line and
-      canonical address into its own file, and lists it in sitemap.xml.
+- [x] The 13 articles are in the database, published, and the app no longer
+      has article screens.
+- [x] /articles lists them with a search, topics and pages, at 320 and on a
+      laptop.
+- [x] Each article reads on a 320 phone and beside its contents on a
+      laptop, with its own link card.
+- [x] sitemap.xml lists the app's public pages and every article.
+- [ ] The owner writes and publishes articles on the admin pages (part 3).
