@@ -315,3 +315,73 @@ mark{background:var(--mark);color:inherit;border-radius:3px;padding:0 2px}
 .reportform .btn{border:0;cursor:pointer;font-family:inherit}
 .reportform .btn[disabled]{cursor:progress}
 .reportsent .btn{border:0;cursor:pointer;font-family:inherit;background:none;color:var(--text)}
+/* The articles' diagrams and road signs (Glyn's pick, 13 Dec 2026; docs/style/site.md) */
+.fig{margin:32px 0;padding:20px;border-radius:18px;background:var(--band)}
+.fig .ft{font-weight:900;font-size:15px;line-height:20px;text-transform:uppercase;letter-spacing:.3px;margin:0 0 16px}
+.fig figcaption{color:var(--muted);font-size:14px;line-height:20px;margin-top:16px}
+.prose .fig ol,.prose .fig ul{margin:0;padding:0;list-style:none}
+.prose .fig li{margin:0;padding:0}
+.prose .fig li::marker{content:none}
+/* How much is a point: road signs with their points as blocks */
+.prose .fig .jobs{display:grid;gap:10px}
+.prose .fig .jobs li{font-size:15px;line-height:20px;display:grid;grid-template-columns:52px 1fr auto;grid-template-rows:auto auto;column-gap:14px;align-items:center;background:var(--paper);border-radius:14px;padding:10px 14px 10px 10px;margin:0}
+.jsign{grid-row:1/3;width:52px;height:52px;background:var(--amber);border-radius:10px;box-shadow:inset 0 0 0 3px var(--text);padding:6px;color:var(--text);display:block}
+.jsign svg{width:100%;height:100%;display:block}
+.jname{font-weight:800;font-size:16px;line-height:20px;align-self:end}
+.jtime{color:var(--muted);font-size:14px;line-height:18px;align-self:start}
+.blocks{grid-row:1/3;grid-column:3;display:flex;align-items:center;gap:3px}
+.blocks i{width:14px;height:24px;border-radius:3px;background:var(--amber);box-shadow:inset 0 0 0 2px var(--text)}
+.blocks b{font-weight:900;font-size:20px;line-height:24px;min-width:18px;text-align:right;margin-left:6px}
+@media (min-width:640px){.blocks i{width:20px}}
+@media (max-width:399px){.prose .fig .jobs li{column-gap:10px}.blocks{gap:2px}.blocks i{width:9px;height:20px}}
+/* Taking turns against balancing the points */
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}
+.duo .plate{background:var(--paper);border-radius:14px;padding:12px 14px;display:grid;grid-template-columns:auto 1fr;column-gap:8px;align-items:center;font-size:14px;line-height:18px;color:var(--muted)}
+.duo .plate b{grid-column:1/3;color:var(--text);font-weight:900;font-size:22px;line-height:28px;margin-top:4px}
+.duo .key{width:14px;height:14px;border-radius:7px;display:block}
+.turns .key,.dot.turns{background:var(--muted)}
+.points .key,.dot.points{background:var(--amber);box-shadow:0 0 0 2px var(--text)}
+.duo .points{box-shadow:inset 0 0 0 2px var(--text)}
+.dumb,.stack{position:relative;padding-top:26px}
+.fairline{position:absolute;top:22px;bottom:0;left:calc(var(--lane) + (100% - var(--lane) - var(--end)) * var(--f));border-left:1.5px dashed var(--muted)}
+.fairlabel{position:absolute;top:0;left:calc(var(--lane) + (100% - var(--lane) - var(--end)) * var(--f));transform:translateX(-50%);font-size:13px;line-height:18px;font-weight:700;color:var(--muted);white-space:nowrap}
+.dumb{--lane:64px;--end:12px}
+.drow,.srow{display:grid;grid-template-columns:var(--lane) 1fr;align-items:center;height:44px}
+.who{font-weight:700;font-size:15px}
+.dumb .track{position:relative;height:44px;margin-right:var(--end)}
+.dumb .track::before{content:"";position:absolute;left:0;right:0;top:50%;border-top:1px solid var(--line)}
+.span{position:absolute;top:calc(50% - 2px);height:4px;background:var(--line);border-radius:2px}
+.dot{position:absolute;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:8px}
+.dot .dv{position:absolute;top:-1px;font-size:14px;line-height:18px;font-weight:800;color:var(--text)}
+.dot.turns .dv{color:var(--muted)}
+.dot.l .dv{right:22px}.dot.r .dv{left:22px}
+/* A month by John */
+.prose .fig .legend{margin:0 0 6px;display:flex;flex-direction:row;flex-wrap:wrap;gap:6px 16px;font-size:13px;line-height:18px;color:var(--muted)}
+.prose .fig .legend li{display:flex;align-items:center;gap:6px;font-size:13px;line-height:18px}
+.legend i{width:12px;height:12px;border-radius:3px;display:block}
+.stack{--lane:64px;--end:36px}
+.stack .track{display:flex;align-items:center;gap:8px;height:44px;padding-right:var(--end)}
+.stack .bar{display:flex;gap:6px;height:24px}
+.stack .wk{display:flex;gap:2px;flex-basis:0;min-width:0}
+.stack .wk i{flex-basis:0;min-width:3px;height:24px;border-radius:2px}
+.stack .wk:first-child i:first-child{border-radius:4px 2px 2px 4px}
+.stack .wk:last-child i:last-child{border-radius:2px 4px 4px 2px}
+.stack .tot{font-weight:900;font-size:17px;line-height:24px}
+/* The road sign: on its card, and on its post at the top of an article */
+.thumb .face.rs{position:relative}
+.thumb .rs .picto{width:54px;height:54px;flex:none;color:var(--text);margin:-4px 0 0 -4px}
+.thumb .rs .j{position:absolute;right:10px;top:10px}
+@media (max-width:899px){.agrid .thumb .rs .picto{width:34px;height:34px;margin:-2px 0 0 -2px}.agrid .thumb .rs .j{display:none}.agrid .thumb .rs .words{font-size:12px;line-height:12px}.agrid .thumb .rs .words.long{font-size:10.5px;line-height:10.5px}}
+.post{position:relative;display:flex;flex-direction:column;align-items:center;margin:4px 0 28px;padding:24px 0 0;background:linear-gradient(var(--paper) calc(100% - 22px),var(--band) 0);border-bottom:2px solid var(--line)}
+.postsign{position:relative;z-index:1;background:var(--amber);padding:6px;border-radius:14px;width:300px;max-width:84%}
+.pface{border:5px solid var(--text);border-radius:9px;padding:14px 16px 12px;display:flex;align-items:center;gap:14px}
+.pface .picto{width:84px;height:84px;flex:none;color:var(--text)}
+.pwords{display:flex;flex-direction:column;gap:8px;font-weight:900;text-transform:uppercase;font-size:22px;line-height:22px;color:var(--on-amber)}
+.postplate{position:relative;z-index:1;margin-top:6px;background:var(--paper);border:4px solid var(--text);border-radius:8px;padding:8px 14px 6px;font-weight:800;font-size:15px;line-height:19px;width:300px;max-width:84%;text-align:center}
+.pole{width:12px;height:42px;background:var(--text);border-radius:2px 2px 0 0;margin-top:-2px}
+@media (max-width:639px){.pface .picto{width:64px;height:64px}.pwords{font-size:18px;line-height:18px}}
+@media (max-width:399px){.postsign{max-width:92%}.pface{padding:12px;gap:10px}.pface .picto{width:52px;height:52px}.pwords{font-size:16px;line-height:16px}}
+figure:has(img[src*="/site-assets/phones/"]){margin:32px 0;padding:24px 20px 16px;border-radius:18px;background:radial-gradient(260px 220px at 50% 45%,var(--glow),transparent 75%),var(--canvas);text-align:center}
+figure:has(img[src*="/site-assets/phones/"]) img{display:block;margin:0 auto;width:260px;max-width:100%;height:auto}
+figure:has(img[src*="/site-assets/phones/"]) button{display:block;margin:0 auto;background:none;border:0;padding:0}
+figure:has(img[src*="/site-assets/phones/"]) figcaption{color:var(--canvas-muted)!important;margin-top:10px}

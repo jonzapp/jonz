@@ -9,11 +9,13 @@
  * Markdown, plus the site's blocks: <Fact name="stake" />, a number read
  * from the code (articleFacts), so an article never quotes an old price, and
  * <ChoreChart size="4" show="week" week="1" />, a chart worked out by the
- * deal (chore-charts.ts). The API serves the published ones
+ * deal (chore-charts.ts), and <Diagram name="turns-vs-points" size="4" />, a
+ * diagram worked out the same way (article-diagrams.ts). The API serves the published ones
  * (GET /api/articles), and the site (apps/site) shows them.
  */
 import { z } from "zod";
 
+import { isArticleDiagram } from "./article-diagrams";
 import { DEFAULT_RULES } from "./domain";
 import { formatMoney } from "./money";
 import { PASS_PRICES } from "./pass";
@@ -238,9 +240,9 @@ function saysRota(article: ArticleWords): boolean {
 /**
  * What an article does that the house's words don't allow (docs/style/words.md):
  * "chore app", "rota" (but for "cleaning rota" at its top), an exclamation
- * mark, an emoji, a section heading too long for a phone's line, or a table
- * too wide for one. Empty when there's nothing; the admin pages refuse to
- * publish until it is.
+ * mark, an emoji, a section heading too long for a phone's line, a table
+ * too wide for one, or a diagram that doesn't exist. Empty when there's
+ * nothing; the admin pages refuse to publish until it is.
  */
 export function articleProblems(article: ArticleWords): string[] {
   const problems: string[] = [];
@@ -254,6 +256,9 @@ export function articleProblems(article: ArticleWords): string[] {
   }
   for (const line of article.body.split("\n").filter((l) => /^\|.*\|\s*$/.test(l.trim()))) {
     if (line.trim().split("|").length - 2 > TABLE_COLUMNS_MOST) problems.push(`A table has more than ${TABLE_COLUMNS_MOST} columns.`);
+  }
+  for (const [, name] of article.body.matchAll(/<Diagram\s+name="([^"]*)"/g)) {
+    if (!isArticleDiagram(name!)) problems.push(`There's no diagram called "${name}".`);
   }
   return [...new Set(problems)];
 }

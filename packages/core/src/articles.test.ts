@@ -54,6 +54,14 @@ describe("a search's snippet", () => {
   });
 });
 
+describe("an article's diagrams in its words", () => {
+  const article = { title: "T", name: "N", meta: "M", about: "A" };
+  it("are fine when they exist, and a problem when they don't", () => {
+    expect(articleProblems({ ...article, body: 'Words.\n\n<Diagram name="turns-vs-points" size="4" />' })).toEqual([]);
+    expect(articleProblems({ ...article, body: 'Words.\n\n<Diagram name="pie" />' })).toEqual(['There\'s no diagram called "pie".']);
+  });
+});
+
 describe("the numbers an article quotes", () => {
   it("are a new house's, in dollars", () => {
     const facts = articleFacts(words);

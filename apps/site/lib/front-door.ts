@@ -42,12 +42,13 @@ export interface DoorSide {
   phone: string;
 }
 
-/** An article as a card: its title, its line (empty when the title says it already), sign and address. */
+/** An article as a card: its title, its line (empty when the title says it already), sign, address, and the slug its sign's picture goes by. */
 export interface ArticleCard {
   title: string;
   meta: string;
   sign: string;
   href: string;
+  slug: string;
 }
 
 /** The phone pictures (public/site-assets/phones), as the README's: Glyn's pick, 11 Nov 2026. */
@@ -84,7 +85,7 @@ function doorSide(lang: SiteLanguage, kind: HouseKind, site: SiteResponse): Door
 /** An article as its card shows it: its sign is its short name, and a line its title already says isn't said twice. */
 export function articleCard(article: ArticleSummary): ArticleCard {
   const meta = article.title.includes(article.meta) ? "" : article.meta;
-  return { title: article.title, meta, sign: article.name, href: articlePath(article.slug) };
+  return { title: article.title, meta, sign: article.name, href: articlePath(article.slug), slug: article.slug };
 }
 
 /** The chosen articles (front door, good places to start) that are published, in their order. */
