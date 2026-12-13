@@ -22,7 +22,11 @@ the owner admin viewer (https://claude.ai/artifact/97GEyJDGnrWxB8HTbbrXmo).
 ## Who gets in
 
 - **The owner list.** `app_owners` is changed by migration only. Nobody can
-  read or write it through the API, the service role included.
+  read or write it through the API, the service role included. Someone added
+  sets up their authenticator straight away: until they do, the code screen
+  would let anyone in their sign-in add one, so an owner with no verified
+  authenticator is taken off the list
+  (`20270224090000_owners_need_authenticator.sql`).
 - **App roles.** Each row in `app_owners` has a role: `owner` (every admin
   permission) or `support` (`admin:read` and `reports:write`: read the pages
   and answer the Inbox). `app_role_permissions` lists what each role holds,
