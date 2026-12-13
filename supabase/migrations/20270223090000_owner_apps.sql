@@ -255,6 +255,7 @@ as $$
     'input', a.input,
     'house_id', a.house_id,
     'house_name', h.name,
+    'app_name', (select c.client_name from auth.oauth_clients c where c.id::text = a.client_id),
     'needs_owner_code', a.needs_owner_code,
     'created_at', a.created_at,
     'expires_at', a.expires_at,

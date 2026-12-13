@@ -152,10 +152,17 @@ it("lets the owner, with their code, let one connected app use the admin pages, 
   const approvalUrl = (held as { extra: { approvalUrl?: string } }).extra.approvalUrl!;
   expect(approvalUrl).toMatch(/\/approve\/[0-9a-f-]{36}$/);
   const approvalId = approvalUrl.split("/").pop()!;
-  await expect(execute("api_approval", await inJonz(), { approvalId })).resolves.toMatchObject({ body: { operation: "save_article", needsOwnerCode: true } });
+  await expect(execute("api_approval", await inJonz(), { approvalId })).resolves.toMatchObject({ body: { operation: "save_article", needsOwnerCode: true, appName } });
   await expect(asClaims({ sub: owner.userId, aal: "aal1" }, (tx) => tx`select public.answer_api_approval(${approvalId}::uuid, true)`)).rejects.toMatchObject({ code: "42501", message: "owner_code_needed" });
   await expect(execute("answer_api_approval", await inJonz(), { approvalId, approve: true })).resolves.toMatchObject({ status: 201 });
-  await expect(execute("save_article", viaApp, live)).resolves.toMatchObject({ status: 201 });
+  const published = await execute("save_article", viaApp, live);
+  expect(published.status).toBe(201);
+  // Changing a draft is free; putting a published article back to draft takes it off the site, so that waits too.
+  const [first] = await admin<{ slug: string }[]>`select slug from public.articles where id = ${saved.body as string}::uuid`;
+  const firstAgain = { ...draft("draft"), articleId: saved.body as string, slug: first.slug, body: "New words." };
+  await expect(execute("save_article", viaApp, firstAgain)).resolves.toMatchObject({ status: 201 });
+  await expect(execute("save_article", viaApp, { ...live, articleId: published.body as string, state: "draft" })).rejects.toMatchObject({ code: "forbidden", extra: { approvalUrl: expect.any(String) } });
+  expect((await admin`select state from public.articles where id = ${published.body as string}::uuid`)[0].state).toBe("published");
   // The site's settings always wait.
   await expect(execute("save_site_settings", viaApp, { settings: {} })).rejects.toMatchObject({ code: "forbidden", extra: { approvalUrl: expect.any(String) } });
 

@@ -14,7 +14,7 @@ import { SPACE } from '@/theme';
 /**
  * The owner's switch on a connected app's sheet (Glyn's pick, 13 Dec 2026:
  * "Yes, a switch per app"): on, the app may use the admin pages as them,
- * anything that changes what people see still waiting for their OK. Only
+ * drafts going straight through and anything bigger waiting for their OK. Only
  * the owner role sees it (support never can), and turning it on needs their
  * code this session: asked here, under the switch, unless they've passed it
  * already. Off needs nothing. It saves at once, like every Switch.

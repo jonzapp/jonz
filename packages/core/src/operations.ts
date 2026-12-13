@@ -83,15 +83,17 @@ export interface Operation {
   destructive?: true;
   /**
    * A write that can be undone but changes what people see (the site, a
-   * notice): from a connected app it waits for the person's approval in
+   * notice) or settles something for someone (a report, a deletion, Ask
+   * Jonz use): from a connected app it waits for the person's approval in
    * Jonz, as a destructive one does (Glyn, 13 December 2026: "Drafts free,
    * going live waits"). With `unless`, it goes straight through when its
    * input touches nothing anyone sees yet: `key` equal to `is` (an article
    * saved as a draft), or `key` left empty when `is` is null (a new
-   * picture, not a new file or new words for one in use). In Jonz itself it
-   * never waits.
+   * picture). With `saved`, a row the input names (by `id`) must have `is`
+   * in its `column` too: a draft, not a published article put back to
+   * draft. In Jonz itself it never waits.
    */
-  heldForApps?: { unless?: { key: string; is: string | null } };
+  heldForApps?: { unless?: { key: string; is: string | null; saved?: { table: string; column: string; id: string } } };
   /**
    * A write that only adds something new (a tick, a John, a booking, a
    * flag), changing or removing nothing already there. MCP's own meaning of
@@ -307,8 +309,8 @@ export const OPERATIONS = {
   owner_reply_report: op({ about: "Reply to a report (its sender gets a push and an email)", scope: "app", effect: "write", guard: perm("reports:write"), rpc: { name: "owner_reply_report" }, server: true, destructive: true }),
   owner_fix_report: op({ about: "Mark a report fixed, and tell everyone who sent it", scope: "app", effect: "write", guard: perm("reports:write"), rpc: { name: "owner_fix_report" }, server: true, destructive: true }),
   owner_open_report: op({ about: "Read a report in full, marking a new one open", scope: "app", effect: "write", guard: perm("reports:write"), rpc: { name: "owner_open_report" } }),
-  owner_set_report_state: op({ about: "Change a report's state", scope: "app", effect: "write", guard: perm("reports:write"), rpc: { name: "owner_set_report_state" } }),
-  owner_same_as: op({ about: "Fold a report into one that says the same thing", scope: "app", effect: "write", guard: perm("reports:write"), rpc: { name: "owner_same_as" } }),
+  owner_set_report_state: op({ about: "Change a report's state", scope: "app", effect: "write", guard: perm("reports:write"), rpc: { name: "owner_set_report_state" }, heldForApps: {} }),
+  owner_same_as: op({ about: "Fold a report into one that says the same thing", scope: "app", effect: "write", guard: perm("reports:write"), rpc: { name: "owner_same_as" }, heldForApps: {} }),
   claim_support_draft: op({ about: "Start the support agent's draft reply to a report", scope: "app", effect: "write", guard: perm("reports:write"), rpc: { name: "claim_support_draft" }, server: true, firstParty: true }),
   finish_support_draft: op({ about: "Save the support agent's draft reply", scope: "app", effect: "write", guard: perm("reports:write"), rpc: { name: "finish_support_draft" } }),
   owner_set_support_draft: op({ about: "Use or set aside a draft reply", scope: "app", effect: "write", guard: perm("reports:write"), rpc: { name: "owner_set_support_draft" } }),
@@ -320,7 +322,7 @@ export const OPERATIONS = {
   retry_promotion: op({ about: "Try a promotion's Stripe set-up again", scope: "app", effect: "write", guard: perm("promotions:write"), server: true }),
   owner_stop_promotion: op({ about: "Stop a promotion", scope: "app", effect: "write", guard: perm("promotions:write"), rpc: { name: "owner_stop_promotion" }, server: true, destructive: true }),
   owner_promotion_emails: op({ about: "Email the people a promotion names", scope: "app", effect: "write", guard: perm("promotions:write"), rpc: { name: "owner_promotion_emails" }, server: true, destructive: true }),
-  save_article: op({ about: "Save one of the site's articles, or start a new one: its words, address, topic and state. Publishing puts it on jonz.app for everyone", scope: "app", effect: "write", guard: perm("site:write"), rpc: { name: "save_article" }, heldForApps: { unless: { key: "state", is: "draft" } } }),
+  save_article: op({ about: "Save one of the site's articles, or start a new one: its words, address, topic and state. Publishing puts it on jonz.app for everyone", scope: "app", effect: "write", guard: perm("site:write"), rpc: { name: "save_article" }, heldForApps: { unless: { key: "state", is: "draft", saved: { table: "articles", column: "state", id: "articleId" } } } }),
   delete_article: op({ about: "Delete one of the site's articles that isn't published (archive it first)", scope: "app", effect: "write", guard: perm("site:write"), rpc: { name: "delete_article" }, destructive: true }),
   save_article_preview: op({ about: "Keep an article as the editor has it for an hour, for the site to draw at its own address", scope: "app", effect: "write", guard: perm("site:write"), rpc: { name: "save_article_preview" } }),
   site_picture_upload: op({ about: "Get a link to upload a picture for the site", scope: "app", effect: "write", guard: perm("site:write"), server: true, firstParty: true }),
@@ -330,10 +332,10 @@ export const OPERATIONS = {
   save_site_settings: op({ about: "Save the site's settings: the front door's words, pictures and articles, the articles list's line, topics and good places to start, and what search results say", scope: "app", effect: "write", guard: perm("site:write"), rpc: { name: "save_site_settings" }, destructive: true }),
   owner_delete_now: op({ about: "Delete an account now", scope: "app", effect: "write", guard: perm("deletions:write"), rpc: { name: "owner_delete_now" }, destructive: true }),
   owner_request_deletion: op({ about: "Start deleting an account for someone who asked by email", scope: "app", effect: "write", guard: perm("deletions:write"), rpc: { name: "owner_request_deletion" }, destructive: true }),
-  owner_stop_deletion: op({ about: "Stop an account being deleted", scope: "app", effect: "write", guard: perm("deletions:write"), rpc: { name: "owner_stop_deletion" } }),
+  owner_stop_deletion: op({ about: "Stop an account being deleted", scope: "app", effect: "write", guard: perm("deletions:write"), rpc: { name: "owner_stop_deletion" }, heldForApps: {} }),
   owner_delete_house: op({ about: "Delete a whole house, telling its people why", scope: "app", effect: "write", guard: perm("houses:write"), rpc: { name: "owner_delete_house" }, server: true, destructive: true }),
   owner_reset_house_data: op({ about: "Reset a house back to before its first deal: its history (weeks dealt, ticks, money, History), or everything (the John list, groups, time away and rules too)", scope: "app", effect: "write", guard: perm("houses:write"), rpc: { name: "owner_reset_house_data" }, destructive: true }),
-  owner_reset_ask_usage: op({ about: "Reset Ask Jonz use for one house, some people (in any house) or everyone: their turns so far stop counting toward the house's week, each person's share, the daily turns and the account's 7 days. Nothing is deleted, and nobody is told", scope: "app", effect: "write", guard: perm("ask_usage:write"), rpc: { name: "owner_reset_ask_usage" } }),
+  owner_reset_ask_usage: op({ about: "Reset Ask Jonz use for one house, some people (in any house) or everyone: their turns so far stop counting toward the house's week, each person's share, the daily turns and the account's 7 days. Nothing is deleted, and nobody is told", scope: "app", effect: "write", guard: perm("ask_usage:write"), rpc: { name: "owner_reset_ask_usage" }, heldForApps: {} }),
   owner_notices_page: op({ about: "Every notice, a page at a time", scope: "app", effect: "read", guard: perm("admin:read"), rpc: { name: "owner_notices_page" }, tables: ["notices"] }),
   owner_notices_count: op({ about: "How many notices match", scope: "app", effect: "read", guard: perm("admin:read"), rpc: { name: "owner_notices_count" }, tables: ["notices"] }),
   owner_articles_page: op({ about: "Every article on the site, drafts too, the last changed first, a page at a time", scope: "app", effect: "read", guard: perm("admin:read"), rpc: { name: "owner_articles_page" }, tables: ["articles"] }),

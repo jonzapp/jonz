@@ -32,6 +32,7 @@ const WAITING = {
   input: { houseId: '9a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d', kind: 'family' },
   house_id: '9a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d',
   house_name: 'Flat 3',
+  app_name: null,
   created_at: '2027-01-04T09:30:00Z',
   expires_at: '2027-01-04T09:45:00Z',
   approved_at: null,
@@ -124,6 +125,7 @@ it("asks for the owner's code before approving an admin page change, and decline
     input: { articleId: null, slug: 'a-new-article', title: 'A new article', state: 'published' },
     house_id: null,
     house_name: null,
+    app_name: 'Claude',
     needs_owner_code: true,
   };
   read.mockResolvedValueOnce(ARTICLE).mockResolvedValue({ ...ARTICLE, approved_at: '2027-01-04T09:31:00Z' });
@@ -133,6 +135,8 @@ it("asks for the owner's code before approving an admin page change, and decline
   answer.mockResolvedValue(undefined);
   await open();
   expect(await screen.findByText(words('people.approve.ownerBody'))).toBeOnTheScreen();
+  // It says which app asked.
+  expect(screen.getByTestId('approve-app')).toHaveTextContent(words('people.approve.askedBy', { app: 'Claude' }));
   expect(await screen.findByText(words('people.approve.needsCode'))).toBeOnTheScreen();
   // No Approve until the code has passed; Decline is there all along.
   expect(screen.queryByRole('button', { name: words('people.approve.approve') })).toBeNull();

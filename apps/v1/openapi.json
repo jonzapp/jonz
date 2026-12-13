@@ -2319,6 +2319,12 @@
                             "null"
                           ]
                         },
+                        "appName": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
                         "needsOwnerCode": {
                           "type": "boolean"
                         },
@@ -2375,6 +2381,7 @@
                         "input",
                         "houseId",
                         "houseName",
+                        "appName",
                         "needsOwnerCode",
                         "createdAt",
                         "expiresAt",

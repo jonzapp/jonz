@@ -36,6 +36,7 @@ const HOUSEMATES_ONLY: Partial<Record<WordId, string>> = {
   "people.connectedApps.ownerRemoved": "the owner's switch for a connected app, which only the owner sees, names the owner's admin pages",
   "people.connectedApps.sinceOwner": "the owner's switch for a connected app, which only the owner sees, names the owner's admin pages",
   "people.approve.noAuthenticator": "approving an admin page change, which only the owner is asked, names the owner's admin page",
+  "people.approve.ownerBody": "an admin page change waiting for the owner's OK, which only the owner is asked, names the owner's admin pages",
   "door.newHouse.intro": "a family reads house.family.newIntro through newHouseWords",
   "house.family.kinds.housemates": "Rules' switch between the two kinds names both on purpose",
   "house.family.forKind.housemates": "the front door's switch between the two kinds names both on purpose",

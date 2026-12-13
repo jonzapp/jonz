@@ -465,6 +465,7 @@ export const OPERATION_IO = {
         input: z.record(z.string(), z.json()),
         houseId: id.nullable(),
         houseName: text.nullable(),
+        appName: text.nullable(),
         needsOwnerCode: z.boolean(),
         createdAt: at,
         expiresAt: at,

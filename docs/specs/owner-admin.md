@@ -50,8 +50,11 @@ the owner admin viewer (https://claude.ai/artifact/97GEyJDGnrWxB8HTbbrXmo).
   It counts only for the connection the app had then: connecting again or
   disconnecting turns it off. While it's on, drafts and new pictures go
   through, and anything that changes what people see (publishing, editing a
-  live article, replacing a picture, site settings, notices, deleting)
-  waits for the owner's OK on jonz.app/approve, which asks for the code.
+  live article or putting it back to draft, replacing a picture, site
+  settings, notices, deleting) or settles something for someone (a report's
+  state, folding reports together, stopping a deletion, resetting Ask Jonz
+  use) waits for the owner's OK on jonz.app/approve, which names the app and
+  asks for the code.
   Each change it makes says "Through <app>" on its audit entry. The app can
   add a picture from an https link (`site_picture_from_link`: the server
   fetches it, refusing private addresses, anything over 20 MB, and anything

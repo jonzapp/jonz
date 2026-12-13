@@ -21,6 +21,8 @@ describe("onTheInternet", () => {
       "127.0.0.1", "127.8.9.10", "10.0.0.5", "172.16.0.1", "172.31.255.255", "192.168.1.1", "169.254.169.254", "100.64.0.1",
       "0.0.0.0", "224.0.0.1", "255.255.255.255", "198.18.0.1", "192.0.2.1",
       "::1", "::", "fe80::1", "fd00::1", "fc00::1", "ff02::1", "64:ff9b::a00:1",
+      // IPv4 carried inside IPv6: the old compatible form, 6to4 and Teredo.
+      "::a00:1", "::7f00:1", "2002:a00:1::1", "2002:7f00:1::", "2001:0:4136:e378:8000:63bf:3fff:fdd2",
     ];
     for (const address of inside) expect(onTheInternet(address), address).toBe(false);
   });

@@ -117,8 +117,30 @@ function touchesWhatShows(op: Operation, input: Record<string, unknown>): boolea
  * people already see (`heldForApps`), asked by a connected app (through
  * /mcp, or with an OAuth client's token anywhere).
  */
-export const needsApproval = (op: Operation, request: { claims: Claims; via: RequestContext["via"]; input: Record<string, unknown> }) =>
-  (op.destructive === true || touchesWhatShows(op, request.input)) && (request.via === "mcp" || typeof request.claims.client_id === "string");
+export const needsApproval = (op: Operation, request: AppRequest) => (op.destructive === true || touchesWhatShows(op, request.input)) && fromAnApp(request);
+
+type AppRequest = { claims: Claims; via: RequestContext["via"]; input: Record<string, unknown> };
+const fromAnApp = (request: AppRequest) => request.via === "mcp" || typeof request.claims.client_id === "string";
+
+/** The saved row to read before an app's write its input alone lets through (`heldForApps.unless.saved`): the one it names, if it names one. */
+export function savedRowToCheck(op: Operation, request: AppRequest): SavedRowCheck | null {
+  const unless = op.heldForApps?.unless;
+  const id = unless?.saved ? request.input[unless.saved.id] : null;
+  if (!unless?.saved || typeof id !== "string" || !fromAnApp(request) || needsApproval(op, request)) return null;
+  return { table: unless.saved.table, column: unless.saved.column, id, is: unless.is };
+}
+type SavedRowCheck = { table: string; column: string; id: string; is: string | null };
+
+/**
+ * Whether the saved row shows something already: anything but the safe
+ * value, or a row the person can't read. Read as the person, in the write's
+ * own transaction, just before it runs.
+ */
+async function savedRowShows(tx: Tx, check: SavedRowCheck): Promise<boolean> {
+  const [row] = await tx<{ value: string | null }[]>`
+    select ${tx(check.column)}::text as value from public.${tx(check.table)} where id = ${check.id}::uuid`;
+  return !row || row.value !== check.is;
+}
 /** The least notice before a deprecated operation may go: six months (182 days). */
 export const SUNSET_NOTICE_MS = 182 * 86_400_000;
 
@@ -199,6 +221,8 @@ interface Call {
   key: string | null;
   /** Whether the person must approve it in Jonz first. */
   approval: boolean;
+  /** A saved row that decides whether they must, read in the transaction. */
+  savedRow: SavedRowCheck | null;
   /** The request's fingerprint, when a key or an approval is tied to it. */
   hash: string | null;
   status: 200 | 201;
@@ -350,7 +374,7 @@ async function askApproval(engine: Engine, call: Call, house: string | null): Pr
         returning id`
     )[0].id;
   const url = engine.approvalUrl(id);
-  const why = call.op.operation.destructive ? "This can't be undone" : "This changes what people see";
+  const why = call.op.operation.destructive ? "This can't be undone" : "This waits for your OK";
   throw new Problem("forbidden", `${why}, so approve it in Jonz first: ${url}`, {}, { approvalUrl: url });
 }
 
@@ -375,8 +399,9 @@ async function prepare(engine: Engine, request: { name: string; context: Request
   const key = effect === "write" ? context.idempotencyKey?.trim() || null : null;
   if (key && key.length > 255) throw new Problem("invalid_input", "Idempotency-Key is longer than 255 characters.");
   const approval = needsApproval(op.operation, { claims, via: context.via, input });
-  const hash = key || approval ? requestHash(name, input) : null;
-  return { name, op, context, requestId, client, claims, at, input, key, approval, hash, status: effect === "write" ? 201 : 200 };
+  const savedRow = savedRowToCheck(op.operation, { claims, via: context.via, input });
+  const hash = key || approval || savedRow ? requestHash(name, input) : null;
+  return { name, op, context, requestId, client, claims, at, input, key, approval, savedRow, hash, status: effect === "write" ? 201 : 200 };
 }
 
 async function run(engine: Engine, request: { name: string; context: RequestContext; rawInput: unknown; requestId: string }): Promise<Result> {
@@ -403,7 +428,7 @@ async function inTransaction(tx: Tx, engine: Engine, work: { call: Call; signatu
   const house = await houseOf(tx, op, input);
   await guard(tx, op, house);
   await entitlement(tx, call, house);
-  if (call.approval) {
+  if (call.approval || (call.savedRow && (await savedRowShows(tx, call.savedRow)))) {
     await becomeApi(tx);
     if (!(await useApproval(tx, call))) return { ask: house };
     await becomePerson(tx, claims);

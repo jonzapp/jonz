@@ -32,7 +32,8 @@ const NOT_THE_INTERNET = (() => {
     ["198.18.0.0", 15], ["198.51.100.0", 24], ["203.0.113.0", 24], ["224.0.0.0", 4], ["240.0.0.0", 4],
   ];
   for (const [net, prefix] of v4) list.addSubnet(net, prefix, "ipv4");
-  const v6: [string, number][] = [["::", 128], ["::1", 128], ["64:ff9b::", 96], ["100::", 64], ["2001:db8::", 32], ["fc00::", 7], ["fe80::", 10], ["ff00::", 8]];
+  // ::/96 holds :: and ::1 and the old IPv4-compatible form; 2002::/16 (6to4) and 2001::/32 (Teredo) carry an IPv4 address inside.
+  const v6: [string, number][] = [["::", 96], ["64:ff9b::", 96], ["100::", 64], ["2001::", 32], ["2001:db8::", 32], ["2002::", 16], ["fc00::", 7], ["fe80::", 10], ["ff00::", 8]];
   for (const [net, prefix] of v6) list.addSubnet(net, prefix, "ipv6");
   return list;
 })();

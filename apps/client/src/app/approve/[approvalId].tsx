@@ -97,6 +97,7 @@ function Request({ row }: { row: ApprovalRow }) {
       )}
       <View style={styles.group}>
         <Body testID="approve-ask">{words('common.join.sentence', { text: approvalAsk(row) })}</Body>
+        {row.app_name ? <Meta testID="approve-app">{words('people.approve.askedBy', { app: row.app_name })}</Meta> : null}
         {row.house_name ? <Meta>{words('people.approve.inHouse', { house: row.house_name })}</Meta> : null}
         {details.map((d) => (
           <Meta key={d.label}>

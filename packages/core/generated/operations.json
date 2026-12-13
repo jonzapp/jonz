@@ -2010,6 +2010,12 @@
                   "null"
                 ]
               },
+              "appName": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
               "needsOwnerCode": {
                 "type": "boolean"
               },
@@ -2066,6 +2072,7 @@
               "input",
               "houseId",
               "houseName",
+              "appName",
               "needsOwnerCode",
               "createdAt",
               "expiresAt",
@@ -17146,7 +17153,9 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
-      "heldForApps": null,
+      "heldForApps": {
+        "unless": null
+      },
       "method": "PATCH",
       "path": "/v1/admin/reports/{reportId}",
       "pathKeys": [
@@ -17200,7 +17209,9 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
-      "heldForApps": null,
+      "heldForApps": {
+        "unless": null
+      },
       "method": "PATCH",
       "path": "/v1/admin/reports/{reportId}/same-as",
       "pathKeys": [
@@ -18304,7 +18315,12 @@
       "heldForApps": {
         "unless": {
           "key": "state",
-          "is": "draft"
+          "is": "draft",
+          "saved": {
+            "table": "articles",
+            "column": "state",
+            "id": "articleId"
+          }
         }
       },
       "method": "POST",
@@ -18632,7 +18648,8 @@
       "heldForApps": {
         "unless": {
           "key": "pictureId",
-          "is": null
+          "is": null,
+          "saved": null
         }
       },
       "method": "POST",
@@ -18731,7 +18748,8 @@
       "heldForApps": {
         "unless": {
           "key": "pictureId",
-          "is": null
+          "is": null,
+          "saved": null
         }
       },
       "method": "POST",
@@ -19183,7 +19201,9 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
-      "heldForApps": null,
+      "heldForApps": {
+        "unless": null
+      },
       "method": "DELETE",
       "path": "/v1/admin/deletions/{userId}",
       "pathKeys": [
@@ -19379,7 +19399,9 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
-      "heldForApps": null,
+      "heldForApps": {
+        "unless": null
+      },
       "method": "POST",
       "path": "/v1/admin/ask/usage/reset",
       "pathKeys": [],
