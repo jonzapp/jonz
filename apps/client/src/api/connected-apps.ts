@@ -43,16 +43,17 @@ export async function connectedApps(): Promise<OAuthGrant[]> {
   return data;
 }
 
-/** What one app you've let in may do: read or change, and whether it may use the admin pages as you. */
+/** What one app you've let in may do: read or change, whether it may use the admin pages as you, and whether it could (only Claude's own connections). */
 export interface AppGrant {
   access: AppAccess;
   owner: boolean;
+  adminAllowed: boolean;
 }
 
 /** What each app you've let in may do, by its client id; one you never picked for is read only. */
 export async function appAccess(): Promise<Record<string, AppGrant>> {
   const rows = await callV1('my_app_access', {});
-  return Object.fromEntries(rows.map((r) => [r.clientId, { access: r.access, owner: r.owner }]));
+  return Object.fromEntries(rows.map((r) => [r.clientId, { access: r.access, owner: r.owner, adminAllowed: r.adminAllowed }]));
 }
 
 /** Changes what an app may do, from its next call. */

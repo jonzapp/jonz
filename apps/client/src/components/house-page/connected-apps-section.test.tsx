@@ -38,7 +38,7 @@ beforeEach(() => {
 
 it('lists the apps you let in, what each may do and since when, and disconnects one from its sheet', async () => {
   list.mockResolvedValueOnce([CLAUDE]).mockResolvedValue([]);
-  access.mockResolvedValue({ c1: { access: 'write', owner: false } });
+  access.mockResolvedValue({ c1: { access: 'write', owner: false, adminAllowed: true } });
   disconnect.mockResolvedValue(undefined);
   await open();
   const row = await screen.findByTestId('connected-app');
@@ -73,7 +73,7 @@ it('says an app you never picked for is read only, and changes it from its sheet
 
 it('keeps what it had when saving fails, and says why', async () => {
   list.mockResolvedValue([CLAUDE]);
-  access.mockResolvedValue({ c1: { access: 'read', owner: false } });
+  access.mockResolvedValue({ c1: { access: 'read', owner: false, adminAllowed: true } });
   setAccess.mockRejectedValue(new Error('You’re offline.'));
   await open();
   await fireEvent.press(await screen.findByTestId('connected-app'));
@@ -85,7 +85,7 @@ it('keeps what it had when saving fails, and says why', async () => {
 
 it('shows no admin pages switch to anyone but the owner', async () => {
   list.mockResolvedValue([CLAUDE]);
-  access.mockResolvedValue({ c1: { access: 'write', owner: false } });
+  access.mockResolvedValue({ c1: { access: 'write', owner: false, adminAllowed: true } });
   jest.mocked(ownerStatus).mockResolvedValue({ owner: true, mfa: true, role: 'support', permissions: [] });
   await open();
   await fireEvent.press(await screen.findByTestId('connected-app'));
@@ -95,7 +95,7 @@ it('shows no admin pages switch to anyone but the owner', async () => {
 
 it('lets the owner turn on an app’s admin pages with their code, and off without it', async () => {
   list.mockResolvedValue([CLAUDE]);
-  access.mockResolvedValue({ c1: { access: 'write', owner: false } });
+  access.mockResolvedValue({ c1: { access: 'write', owner: false, adminAllowed: true } });
   jest.mocked(ownerStatus).mockResolvedValueOnce({ owner: true, mfa: false, role: 'owner', permissions: [] }).mockResolvedValue({ owner: true, mfa: true, role: 'owner', permissions: [] });
   jest.mocked(verifiedFactor).mockResolvedValue('f1');
   jest.mocked(checkCode).mockResolvedValue(true);
@@ -123,9 +123,20 @@ it('lets the owner turn on an app’s admin pages with their code, and off witho
   expect(await within(sheet).findByText(words('people.connectedApps.ownerOff'))).toBeOnTheScreen();
 });
 
+it('says only Claude can use the admin pages on any other app, with no switch', async () => {
+  list.mockResolvedValue([{ ...CLAUDE, client: { ...CLAUDE.client, id: 'c2', name: 'ChatGPT', uri: 'https://chatgpt.com' } }]);
+  access.mockResolvedValue({ c2: { access: 'write', owner: false, adminAllowed: false } });
+  jest.mocked(ownerStatus).mockResolvedValue({ owner: true, mfa: true, role: 'owner', permissions: [] });
+  await open();
+  await fireEvent.press(await screen.findByTestId('connected-app'));
+  const sheet = screen.getByTestId('app-sheet');
+  expect(await within(sheet).findByText(words('people.connectedApps.ownerClaudeOnly'))).toBeOnTheScreen();
+  expect(within(sheet).queryByRole('switch', { name: words('people.connectedApps.owner') })).toBeNull();
+});
+
 it('says to add an authenticator on the admin page when the owner has none', async () => {
   list.mockResolvedValue([CLAUDE]);
-  access.mockResolvedValue({ c1: { access: 'read', owner: false } });
+  access.mockResolvedValue({ c1: { access: 'read', owner: false, adminAllowed: true } });
   jest.mocked(ownerStatus).mockResolvedValue({ owner: true, mfa: false, role: 'owner', permissions: [] });
   jest.mocked(verifiedFactor).mockResolvedValue(null);
   await open();

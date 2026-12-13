@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 
 import { camelKeys, OPERATION_IO } from "@app/core";
+import postgres from "postgres";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { replyToReport, sendReport, writeBack, type Outbox } from "@/lib/moves/reports";
@@ -166,6 +167,27 @@ describe("the owner's Inbox", () => {
       expectDenied(await someone.db.rpc("owner_set_report_state", { p_report: id, p_state: "fixed" }));
     }
     expectDenied(await ben.db.rpc("owner_reports_find" as never, { p_q: words } as never));
+  });
+
+  it("opens one only for someone who may answer reports, not just read the owner pages", async () => {
+    const id = await sent(ava);
+    const helper = await signedInUser("Support helper");
+    expectOk(await db.from("app_owners").insert({ user_id: helper.userId, role: "support" }));
+    const sql = postgres(process.env.DB_URL ?? "postgresql://postgres:postgres@127.0.0.1:54342/postgres", { max: 1, onnotice: () => {} });
+    // Opened as support with their code, with or without reports:write; always rolled back.
+    const open = (canAnswer: boolean) =>
+      sql.begin(async (tx) => {
+        if (!canAnswer) await tx`delete from public.app_role_permissions where role = 'support' and permission = 'reports:write'`;
+        await tx`select set_config('role', 'authenticated', true), set_config('request.jwt.claims', ${JSON.stringify({ role: "authenticated", sub: helper.userId, aal: "aal2" })}, true)`;
+        await tx`select public.owner_open_report(${id}::uuid)`;
+        throw new Error("opened");
+      });
+    try {
+      await expect(open(false)).rejects.toMatchObject({ code: "42501", message: "owner_only" });
+      await expect(open(true)).rejects.toThrow("opened");
+    } finally {
+      await sql.end();
+    }
   });
 
   it("finds them by name, email, house or words, newest first, and filters by state and kind", async () => {
