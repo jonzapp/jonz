@@ -47,6 +47,23 @@ the owner admin viewer (https://claude.ai/artifact/97GEyJDGnrWxB8HTbbrXmo).
 - **Status for the page.** `owner_status()` returns `{owner, mfa}` so the page
   knows which of these to show. It says nothing to anyone else that they
   couldn't already tell.
+- **A connected app (Claude, over MCP).** Its token is a session of its own
+  that never passed the code, so it holds no role, until the owner turns on
+  its "Admin pages" switch on Settings, Connected apps, with their
+  code this session (`set_app_owner`; the owner role only, never support).
+  It counts only for the connection the app had then: connecting again or
+  disconnecting turns it off. While it's on, drafts and new pictures go
+  through, and anything that changes what people see (publishing, editing a
+  live article or putting it back to draft, replacing a picture, site
+  settings, notices, deleting) or settles something for someone (a report's
+  state, folding reports together, stopping a deletion, resetting Ask Jonz
+  use) waits for the owner's OK on jonz.app/approve, which names the app and
+  asks for the code.
+  Each change it makes says "Through <app>" on its audit entry. The app can
+  add a picture from an https link (`site_picture_from_link`: the server
+  fetches it, refusing private addresses, anything over 20 MB, and anything
+  but JPEG, PNG or WebP, then fits it as an upload is). See
+  docs/specs/operation-registry.md, "MCP".
 
 ## Notices
 

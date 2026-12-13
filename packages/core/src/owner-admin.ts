@@ -184,6 +184,8 @@ export interface AuditEntry {
   reason: string | null;
   before: unknown;
   after: unknown;
+  /** The connected app that made the change (Claude, say), or null when it was made in Jonz itself. */
+  appName: string | null;
 }
 
 /** One line of an entry's "What changed": a field, its old value, its new one. */

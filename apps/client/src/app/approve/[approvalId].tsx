@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { answerApproval, readApproval } from '@/api/approvals';
+import { ApproveCode, useNeedsOwnerCode } from '@/components/admin/approve-code';
 import { Alert } from '@/components/alert';
 import { Button } from '@/components/button';
 import { ButtonRow } from '@/components/button-row';
@@ -24,7 +25,9 @@ import { useWords } from '@/hooks/use-words';
  * asked to do something that can't be undone, and Jonz is holding it. Open
  * to anyone, like a join link: signed out, it signs you in here. Signed in,
  * what the app asked, in the registry's words, with Approve and Decline. The
- * app's retry then goes ahead, once; nothing else can approve it.
+ * app's retry then goes ahead, once; nothing else can approve it. An admin
+ * page change (the owner's connected app) needs the owner's code first,
+ * asked here unless this session has passed it; declining needs nothing.
  */
 export default function Approve() {
   const words = useWords();
@@ -83,16 +86,18 @@ function Request({ row }: { row: ApprovalRow }) {
   });
   const state = approvalState(row, now);
   const details = approvalDetails(row);
+  const needsCode = useNeedsOwnerCode(row.needs_owner_code);
 
   return (
     <Sign testID={`approve-${state}`}>
       {state === 'waiting' ? (
-        <SignHeading title={words('people.approve.heading')} body={words('people.approve.body')} />
+        <SignHeading title={words('people.approve.heading')} body={words(row.needs_owner_code ? 'people.approve.ownerBody' : 'people.approve.body')} />
       ) : (
         <SignHeading title={words(ENDED[state][0])} body={words(ENDED[state][1])} />
       )}
       <View style={styles.group}>
         <Body testID="approve-ask">{words('common.join.sentence', { text: approvalAsk(row) })}</Body>
+        {row.app_name ? <Meta testID="approve-app">{words('people.approve.askedBy', { app: row.app_name })}</Meta> : null}
         {row.house_name ? <Meta>{words('people.approve.inHouse', { house: row.house_name })}</Meta> : null}
         {details.map((d) => (
           <Meta key={d.label}>
@@ -103,14 +108,17 @@ function Request({ row }: { row: ApprovalRow }) {
       {state === 'waiting' ? (
         <View style={styles.group}>
           {answering.error ? <Alert message={answering.error.message} /> : null}
+          {needsCode ? <ApproveCode /> : null}
           <ButtonRow>
-            <Button
-              label={words('people.approve.approve')}
-              busy={answering.isPending && answer === true}
-              busyLabel={words('people.approve.approving')}
-              onPress={() => answering.mutate(true)}
-              testID="approve-yes"
-            />
+            {needsCode ? null : (
+              <Button
+                label={words('people.approve.approve')}
+                busy={answering.isPending && answer === true}
+                busyLabel={words('people.approve.approving')}
+                onPress={() => answering.mutate(true)}
+                testID="approve-yes"
+              />
+            )}
             <Button
               label={words('people.approve.decline')}
               busy={answering.isPending && answer === false}

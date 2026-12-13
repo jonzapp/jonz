@@ -18,6 +18,24 @@ describe("every operation's contract", () => {
     expect((OPERATIONS.confirm_payment as Operation).entitlementWhen).toBeUndefined();
   });
 
+  it("holds a connected app's write that changes what people see only for a write, by a key of its own input, and never one that waits anyway", () => {
+    for (const [n, o, io] of each) {
+      if (!o.heldForApps) continue;
+      expect(o.effect, n).toBe("write");
+      expect(o.destructive, n).toBeUndefined();
+      if (o.heldForApps.unless) expect(Object.keys(io.input.shape), n).toContain(o.heldForApps.unless.key);
+      if (o.heldForApps.unless?.saved) expect(Object.keys(io.input.shape), n).toContain(o.heldForApps.unless.saved.id);
+    }
+    // Glyn's pick (13 December 2026): drafts and new pictures go through, going live waits.
+    // An article already published waits even when it's saved as a draft: that takes it off the site.
+    expect(OPERATIONS.save_article).toMatchObject({ heldForApps: { unless: { key: "state", is: "draft", saved: { table: "articles", column: "state", id: "articleId" } } } });
+    expect(OPERATIONS.site_picture_from_link).toMatchObject({ heldForApps: { unless: { key: "pictureId", is: null } } });
+    expect(OPERATIONS.end_notice).toMatchObject({ heldForApps: {} });
+    // "I should be the only one who has access to this": what settles something for someone waits too.
+    for (const n of ["owner_set_report_state", "owner_same_as", "owner_stop_deletion", "owner_reset_ask_usage"] as const) expect(OPERATIONS[n], n).toMatchObject({ heldForApps: {} });
+    for (const n of ["save_site_settings", "save_notice", "delete_article", "delete_site_picture"] as const) expect((OPERATIONS[n] as Operation).destructive, n).toBe(true);
+  });
+
   it("has one /v1 route each", () => {
     const routes = each.map(([, , io]) => io.http);
     expect(routes.filter((r, i) => routes.indexOf(r) !== i)).toEqual([]);

@@ -82,6 +82,16 @@ export async function seeLinks(token: string, site: string, kind: "proof" | "sho
 }
 
 /**
+ * Puts a site picture's file in its bucket with the server's key, for a
+ * picture the API fetched itself (a link, site_picture_from_link), after the
+ * operation's checks said the caller may (site:write).
+ */
+export async function putSitePicture(path: string, file: { bytes: Buffer; type: string }): Promise<void> {
+  const { error } = await createAdminClient().storage.from(BUCKETS.picture).upload(path, file.bytes, { contentType: file.type, upsert: false });
+  if (error) throw new Problem("internal", "The picture couldn't be kept. Try again.");
+}
+
+/**
  * Takes a site picture's file away once nothing needs it (deleted, or
  * replaced by a new one): with the server's key, as Storage only lets its
  * own API delete a file. A file that's already gone is fine.

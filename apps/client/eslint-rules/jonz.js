@@ -17,6 +17,15 @@ const LAYOUT = new Set(['View', 'ScrollView', 'KeyboardAvoidingView', 'SafeAreaV
 // The kit's files that may draw a spinner (docs/style/states.md, "Waiting").
 const SPINNER_KIT = ['button.tsx', 'tick-box.tsx', 'list-foot.tsx', 'admin/smart-search.tsx', 'read-state.tsx', 'outline.tsx', 'waiting.tsx', 'style-page/'];
 // What a wait is called in a Button's `disabled`: a mutation's isPending, or busy, sending, saving and the like.
+/**
+ * Shared pages allowed one owner's piece each, which they show only to the
+ * owner: the piece decides that itself (it reads the owner's status).
+ */
+const SHOWN_TO_THE_OWNER = [
+  { file: /\/src\/components\/house-page\/connected-apps-section\.tsx$/, piece: /\/src\/components\/admin\/app-owner-row$/ },
+  { file: /\/src\/app\/approve\/\[approvalId\]\.tsx$/, piece: /\/src\/components\/admin\/approve-code$/ },
+];
+
 const WAIT_NAMES = /\b(isPending|pending|busy|sending|saving|loading|working|isLoading|isFetching)\b/i;
 const PRESSABLES = new Set(['Pressable', 'TouchableOpacity', 'TouchableHighlight', 'TouchableWithoutFeedback']);
 
@@ -262,13 +271,18 @@ module.exports = {
         const file = context.filename.replace(/\\/g, '/');
         // The owner's own pages, their pieces, and the hidden style page, which shows every piece.
         if (/\/src\/(app\/admin|components\/admin|components\/style-page)\//.test(file)) return {};
+        // Two shared pages that show the owner one piece of theirs, only to them (Glyn's pick, 13 Dec 2026):
+        // a connected app's admin pages switch, and the code before approving an admin page change.
+        const shown = SHOWN_TO_THE_OWNER.find((s) => s.file.test(file));
         // Where an import points, from the alias or relative to this file.
         const where = (source) =>
           source.startsWith('@/') ? `/src/${source.slice(2)}` : source.startsWith('.') ? path.posix.join(path.posix.dirname(file), source) : source;
         const owners = (source) => /\/src\/(components\/admin|api\/owner)(\/|$)/.test(where(source));
         const check = (node) => {
           const source = node.source && node.source.value;
-          if (typeof source === 'string' && owners(source)) context.report({ node, messageId: 'owner', data: { source } });
+          if (typeof source !== 'string' || !owners(source)) return;
+          if (shown && shown.piece.test(where(source))) return;
+          context.report({ node, messageId: 'owner', data: { source } });
         };
         return { ImportDeclaration: check, ExportNamedDeclaration: check, ExportAllDeclaration: check, ImportExpression: check };
       },

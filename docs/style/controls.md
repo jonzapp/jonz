@@ -172,6 +172,10 @@
   to shadcn's breadth, 15 Nov; was an On | Off `Segmented`; amber when on,
   9 Dec, was ink) *Backed by*
   Apple's and Material's switch guidance and WAI-ARIA's switch role.
+  A switch that needs the owner's code to turn on (a connected app's "Admin
+  pages") shows on while it asks, with the code under it, and
+  saves only once the code passes; turning it back off before then puts it
+  away. Off never asks. (13 Dec)
 - **A choice from a long list** (the house's time zone) is a `Combobox`:
   the Select's box, opening a search box over the likely ones first under
   Suggested, then the whole list A to Z, each row saying enough to check it

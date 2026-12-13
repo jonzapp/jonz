@@ -24,7 +24,11 @@ export async function readConsent(authorizationId: string): Promise<ConsentAsk> 
  */
 export async function answerConsent(authorizationId: string, allow: { clientId: string; access: AppAccess } | null): Promise<string> {
   const options = { skipBrowserRedirect: true };
-  if (allow) await setAppAccess(allow.clientId, allow.access);
+  if (allow) {
+    await setAppAccess(allow.clientId, allow.access);
+    // A new connection never carries the admin pages over: the owner turns them on again, with their code.
+    await setAppOwner(allow.clientId, false);
+  }
   const { data, error } = allow
     ? await supabase.auth.oauth.approveAuthorization(authorizationId, options)
     : await supabase.auth.oauth.denyAuthorization(authorizationId, options);
@@ -39,10 +43,16 @@ export async function connectedApps(): Promise<OAuthGrant[]> {
   return data;
 }
 
+/** What one app you've let in may do: read or change, and whether it may use the admin pages as you. */
+export interface AppGrant {
+  access: AppAccess;
+  owner: boolean;
+}
+
 /** What each app you've let in may do, by its client id; one you never picked for is read only. */
-export async function appAccess(): Promise<Record<string, AppAccess>> {
+export async function appAccess(): Promise<Record<string, AppGrant>> {
   const rows = await callV1('my_app_access', {});
-  return Object.fromEntries(rows.map((r) => [r.clientId, r.access]));
+  return Object.fromEntries(rows.map((r) => [r.clientId, { access: r.access, owner: r.owner }]));
 }
 
 /** Changes what an app may do, from its next call. */
@@ -50,8 +60,18 @@ export async function setAppAccess(clientId: string, access: AppAccess): Promise
   await callV1('set_app_access', { clientId, access });
 }
 
-/** Signs the app out at once; it has to ask again to come back. */
+/**
+ * Lets the app use the admin pages as you, or stops it (the owner only; on
+ * needs this session to have passed their code). It counts only for the
+ * connection the app has now: connecting again needs it turned on again.
+ */
+export async function setAppOwner(clientId: string, on: boolean): Promise<void> {
+  await callV1('set_app_owner', { clientId, on });
+}
+
+/** Signs the app out at once; it has to ask again to come back. Its admin pages go first. */
 export async function disconnectApp(clientId: string): Promise<void> {
+  await setAppOwner(clientId, false);
   const { error } = await supabase.auth.oauth.revokeGrant({ clientId });
   if (error) throw new Error(humanError(error));
 }

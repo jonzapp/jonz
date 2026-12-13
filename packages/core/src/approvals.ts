@@ -19,6 +19,10 @@ export const ApprovalRow = z.object({
   input: z.record(z.string(), z.unknown()),
   house_id: z.uuid().nullable(),
   house_name: z.string().nullable(),
+  /** The connected app that asked, by its own name; null when it isn't known. */
+  app_name: z.string().nullable(),
+  /** An admin page change: approving it needs the owner's code this session. */
+  needs_owner_code: z.boolean(),
   created_at: z.string(),
   expires_at: z.string(),
   approved_at: z.string().nullable(),

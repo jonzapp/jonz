@@ -13,6 +13,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "GET",
       "path": "/v1/houses/{houseId}/can",
       "pathKeys": [
@@ -59,6 +60,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "GET",
       "path": "/v1/houses/{houseId}/permissions",
       "pathKeys": [
@@ -103,6 +105,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "GET",
       "path": "/v1/houses/{houseId}/member",
       "pathKeys": [
@@ -144,6 +147,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "GET",
       "path": "/v1/people/{userId}/shares-house",
       "pathKeys": [
@@ -185,6 +189,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "GET",
       "path": "/v1/houses/{houseId}/kids/{kidId}/runs-for",
       "pathKeys": [
@@ -233,6 +238,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "GET",
       "path": "/v1/proofs/can-upload",
       "pathKeys": [],
@@ -271,6 +277,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "GET",
       "path": "/v1/admin/can",
       "pathKeys": [],
@@ -309,6 +316,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "GET",
       "path": "/v1/admin/owner",
       "pathKeys": [],
@@ -338,6 +346,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "GET",
       "path": "/v1/admin/role",
       "pathKeys": [],
@@ -378,6 +387,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "GET",
       "path": "/v1/admin/permissions",
       "pathKeys": [],
@@ -410,6 +420,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "GET",
       "path": "/v1/admin/status",
       "pathKeys": [],
@@ -474,6 +485,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "POST",
       "path": "/v1/houses",
       "pathKeys": [],
@@ -598,6 +610,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "POST",
       "path": "/v1/houses/{fromId}/next",
       "pathKeys": [
@@ -669,6 +682,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "GET",
       "path": "/v1/houses/by-code/{code}",
       "pathKeys": [
@@ -768,6 +782,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "POST",
       "path": "/v1/houses/by-code/{code}/join",
       "pathKeys": [
@@ -810,6 +825,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "PATCH",
       "path": "/v1/me/photo",
       "pathKeys": [],
@@ -852,6 +868,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "POST",
       "path": "/v1/me/away",
       "pathKeys": [],
@@ -930,6 +947,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "DELETE",
       "path": "/v1/me/away/{awayId}",
       "pathKeys": [
@@ -972,6 +990,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "PATCH",
       "path": "/v1/me/moving-out",
       "pathKeys": [],
@@ -1020,6 +1039,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "GET",
       "path": "/v1/me/moving-on",
       "pathKeys": [],
@@ -1115,6 +1135,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": true,
+      "heldForApps": null,
       "method": "POST",
       "path": "/v1/me/pass/leave",
       "pathKeys": [],
@@ -1145,6 +1166,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "GET",
       "path": "/v1/me/deletion/preview",
       "pathKeys": [],
@@ -1205,6 +1227,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "GET",
       "path": "/v1/me/deletion",
       "pathKeys": [],
@@ -1256,6 +1279,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": true,
+      "heldForApps": null,
       "method": "POST",
       "path": "/v1/me/deletion",
       "pathKeys": [],
@@ -1288,6 +1312,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "DELETE",
       "path": "/v1/me/deletion",
       "pathKeys": [],
@@ -1318,6 +1343,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "GET",
       "path": "/v1/me/reports",
       "pathKeys": [],
@@ -1405,6 +1431,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "POST",
       "path": "/v1/me/files",
       "pathKeys": [],
@@ -1475,6 +1502,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "GET",
       "path": "/v1/files",
       "pathKeys": [],
@@ -1537,6 +1565,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "GET",
       "path": "/v1/pages",
       "pathKeys": [],
@@ -1610,6 +1639,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "GET",
       "path": "/v1/pages/{pageId}",
       "pathKeys": [
@@ -1707,6 +1737,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "POST",
       "path": "/v1/me/reports",
       "pathKeys": [],
@@ -1812,6 +1843,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "POST",
       "path": "/v1/me/reports/{reportId}/messages",
       "pathKeys": [
@@ -1870,6 +1902,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "POST",
       "path": "/v1/me/reports/{reportId}/seen",
       "pathKeys": [
@@ -1912,6 +1945,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "GET",
       "path": "/v1/me/approvals/{approvalId}",
       "pathKeys": [
@@ -1976,6 +2010,15 @@
                   "null"
                 ]
               },
+              "appName": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "needsOwnerCode": {
+                "type": "boolean"
+              },
               "createdAt": {
                 "type": "string",
                 "format": "date-time",
@@ -2029,6 +2072,8 @@
               "input",
               "houseId",
               "houseName",
+              "appName",
+              "needsOwnerCode",
               "createdAt",
               "expiresAt",
               "approvedAt",
@@ -2087,6 +2132,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "POST",
       "path": "/v1/me/approvals/{approvalId}",
       "pathKeys": [
@@ -2134,6 +2180,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "GET",
       "path": "/v1/me/apps",
       "pathKeys": [],
@@ -2162,11 +2209,15 @@
                 "read",
                 "write"
               ]
+            },
+            "owner": {
+              "type": "boolean"
             }
           },
           "required": [
             "clientId",
-            "access"
+            "access",
+            "owner"
           ]
         }
       }
@@ -2183,6 +2234,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "PATCH",
       "path": "/v1/me/apps/{clientId}",
       "pathKeys": [
@@ -2224,6 +2276,55 @@
       }
     },
     {
+      "name": "set_app_owner",
+      "about": "Let one of your connected apps use the admin pages as you, or stop it: the owner only, with their code, to turn it on",
+      "scope": "account",
+      "effect": "write",
+      "guard": {
+        "by": "permission",
+        "permission": "account:write_own"
+      },
+      "entitlement": null,
+      "entitlementWhen": null,
+      "destructive": false,
+      "heldForApps": null,
+      "method": "PATCH",
+      "path": "/v1/me/apps/{clientId}/owner",
+      "pathKeys": [
+        "clientId"
+      ],
+      "rpc": {
+        "name": "set_app_owner",
+        "server": false,
+        "args": {
+          "clientId": "p_client_id",
+          "on": "p_on"
+        }
+      },
+      "tables": [],
+      "page": null,
+      "input": {
+        "type": "object",
+        "properties": {
+          "clientId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "on": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "clientId",
+          "on"
+        ]
+      },
+      "output": {
+        "type": "null"
+      }
+    },
+    {
       "name": "my_report",
       "about": "One of the problems you've reported, with its replies",
       "scope": "account",
@@ -2235,6 +2336,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "GET",
       "path": "/v1/me/reports/{reportId}",
       "pathKeys": [
@@ -2428,6 +2530,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "GET",
       "path": "/v1/me/house",
       "pathKeys": [],
@@ -2489,6 +2592,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "PATCH",
       "path": "/v1/me/name",
       "pathKeys": [],
@@ -2532,6 +2636,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "GET",
       "path": "/v1/me/language",
       "pathKeys": [],
@@ -2572,6 +2677,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "PATCH",
       "path": "/v1/me/language",
       "pathKeys": [],
@@ -2618,6 +2724,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "GET",
       "path": "/v1/time-zones",
       "pathKeys": [],
@@ -2652,6 +2759,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "GET",
       "path": "/v1/me/settings",
       "pathKeys": [],
@@ -2736,6 +2844,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "PATCH",
       "path": "/v1/me/settings",
       "pathKeys": [],
@@ -2822,6 +2931,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "GET",
       "path": "/v1/me/notifications",
       "pathKeys": [],
@@ -2918,6 +3028,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "PATCH",
       "path": "/v1/me/notifications",
       "pathKeys": [],
@@ -3019,6 +3130,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "POST",
       "path": "/v1/me/push-devices",
       "pathKeys": [],
@@ -3071,6 +3183,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "DELETE",
       "path": "/v1/me/push-devices",
       "pathKeys": [],
@@ -3113,6 +3226,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "GET",
       "path": "/v1/houses/{houseId}/me/ask-chats",
       "pathKeys": [
@@ -3179,6 +3293,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "GET",
       "path": "/v1/me/ask-chats/{chatId}",
       "pathKeys": [
@@ -3373,6 +3488,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "POST",
       "path": "/v1/houses/{houseId}/me/ask-chats",
       "pathKeys": [
@@ -3550,6 +3666,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "PATCH",
       "path": "/v1/me/ask-chats/{chatId}",
       "pathKeys": [
@@ -3726,6 +3843,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": true,
+      "heldForApps": null,
       "method": "DELETE",
       "path": "/v1/me/ask-chats/{chatId}",
       "pathKeys": [
@@ -3770,6 +3888,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "GET",
       "path": "/v1/notices",
       "pathKeys": [],
@@ -3864,6 +3983,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "GET",
       "path": "/v1/houses/{houseId}/live/since",
       "pathKeys": [
@@ -3929,6 +4049,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "GET",
       "path": "/v1/houses/{houseId}/history",
       "pathKeys": [
@@ -4119,6 +4240,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "GET",
       "path": "/v1/houses/{houseId}/ask/usage",
       "pathKeys": [
@@ -4232,6 +4354,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "POST",
       "path": "/v1/houses/{houseId}/catch-up",
       "pathKeys": [
@@ -4276,6 +4399,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "GET",
       "path": "/v1/houses/{houseId}/today",
       "pathKeys": [
@@ -5391,6 +5515,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "GET",
       "path": "/v1/houses/{houseId}/johns",
       "pathKeys": [
@@ -5673,6 +5798,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "GET",
       "path": "/v1/houses/{houseId}/wall",
       "pathKeys": [
@@ -5862,6 +5988,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "GET",
       "path": "/v1/houses/{houseId}/away",
       "pathKeys": [
@@ -5949,6 +6076,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "GET",
       "path": "/v1/houses/{houseId}/month/{month}",
       "pathKeys": [
@@ -6213,6 +6341,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "GET",
       "path": "/v1/houses/{houseId}/balances",
       "pathKeys": [
@@ -6294,6 +6423,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "GET",
       "path": "/v1/houses/{houseId}/group-balances",
       "pathKeys": [
@@ -6368,6 +6498,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "GET",
       "path": "/v1/houses/{houseId}/record",
       "pathKeys": [
@@ -6787,6 +6918,7 @@
       "entitlement": "moveOut",
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "POST",
       "path": "/v1/houses/{houseId}/move-out-record",
       "pathKeys": [
@@ -6844,6 +6976,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "GET",
       "path": "/v1/houses/{houseId}/stake",
       "pathKeys": [
@@ -7002,6 +7135,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "GET",
       "path": "/v1/houses/{houseId}/ledger",
       "pathKeys": [
@@ -7297,6 +7431,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "GET",
       "path": "/v1/houses/{houseId}/pocket-money",
       "pathKeys": [
@@ -7413,6 +7548,7 @@
       "entitlement": "photos",
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "POST",
       "path": "/v1/houses/{houseId}/assignments/{assignmentId}/proofs",
       "pathKeys": [
@@ -7480,6 +7616,7 @@
       "entitlement": "photos",
       "entitlementWhen": "photoPath",
       "destructive": false,
+      "heldForApps": null,
       "method": "POST",
       "path": "/v1/assignments/{assignmentId}/done",
       "pathKeys": [
@@ -7526,6 +7663,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "POST",
       "path": "/v1/assignments/{assignmentId}/undo",
       "pathKeys": [
@@ -7568,6 +7706,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "POST",
       "path": "/v1/assignments/{assignmentId}/plan",
       "pathKeys": [
@@ -7624,6 +7763,7 @@
       "entitlement": "photos",
       "entitlementWhen": "photoPath",
       "destructive": false,
+      "heldForApps": null,
       "method": "POST",
       "path": "/v1/assignments/{assignmentId}/roll-call",
       "pathKeys": [
@@ -7698,6 +7838,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "PATCH",
       "path": "/v1/houses/{houseId}/me/prefs",
       "pathKeys": [
@@ -7790,6 +7931,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "POST",
       "path": "/v1/assignments/{assignmentId}/immunity",
       "pathKeys": [
@@ -7832,6 +7974,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "POST",
       "path": "/v1/assignments/{mine}/swap-token",
       "pathKeys": [
@@ -7880,6 +8023,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "POST",
       "path": "/v1/swaps",
       "pathKeys": [],
@@ -7940,6 +8084,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "POST",
       "path": "/v1/swaps/{offerId}/answer",
       "pathKeys": [
@@ -7987,6 +8132,7 @@
       "entitlement": "photos",
       "entitlementWhen": "photoPath",
       "destructive": false,
+      "heldForApps": null,
       "method": "POST",
       "path": "/v1/disputes/{disputeId}/answer",
       "pathKeys": [
@@ -8034,6 +8180,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "POST",
       "path": "/v1/actions/{actionId}/undo",
       "pathKeys": [
@@ -8076,6 +8223,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "POST",
       "path": "/v1/me/actions/undo-latest",
       "pathKeys": [],
@@ -8128,6 +8276,7 @@
       "entitlement": "photos",
       "entitlementWhen": "photoPath",
       "destructive": false,
+      "heldForApps": null,
       "method": "POST",
       "path": "/v1/assignments/{assignmentId}/claim",
       "pathKeys": [
@@ -8186,6 +8335,7 @@
       "entitlement": "photos",
       "entitlementWhen": "photoPath",
       "destructive": false,
+      "heldForApps": null,
       "method": "POST",
       "path": "/v1/johns/{johnId}/next-turn",
       "pathKeys": [
@@ -8249,6 +8399,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "PATCH",
       "path": "/v1/assignments/{assignmentId}/crew",
       "pathKeys": [
@@ -8317,6 +8468,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "GET",
       "path": "/v1/houses/{houseId}/claim-room",
       "pathKeys": [
@@ -8362,6 +8514,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "GET",
       "path": "/v1/assignments/{assignmentId}/why",
       "pathKeys": [
@@ -8444,6 +8597,7 @@
       "entitlement": "photos",
       "entitlementWhen": "photoPath",
       "destructive": false,
+      "heldForApps": null,
       "method": "POST",
       "path": "/v1/assignments/{assignmentId}/cover",
       "pathKeys": [
@@ -8490,6 +8644,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "POST",
       "path": "/v1/assignments/{assignmentId}/cover/hold",
       "pathKeys": [
@@ -8534,6 +8689,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "DELETE",
       "path": "/v1/assignments/{assignmentId}/cover",
       "pathKeys": [
@@ -8576,6 +8732,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "POST",
       "path": "/v1/johns/{johnId}/on-call-times",
       "pathKeys": [
@@ -8635,6 +8792,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "POST",
       "path": "/v1/johns/{johnId}/flags",
       "pathKeys": [
@@ -8691,6 +8849,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "POST",
       "path": "/v1/assignments/{assignmentId}/disputes",
       "pathKeys": [
@@ -8749,6 +8908,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "POST",
       "path": "/v1/disputes/{disputeId}/votes",
       "pathKeys": [
@@ -8805,6 +8965,7 @@
       "entitlement": "stake",
       "entitlementWhen": null,
       "destructive": true,
+      "heldForApps": null,
       "method": "POST",
       "path": "/v1/houses/{houseId}/payments",
       "pathKeys": [
@@ -8869,6 +9030,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "POST",
       "path": "/v1/houses/{houseId}/ask",
       "pathKeys": [
@@ -9876,6 +10038,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "POST",
       "path": "/v1/houses/{houseId}/pass/checkout",
       "pathKeys": [
@@ -9935,6 +10098,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "POST",
       "path": "/v1/houses/{houseId}/pass/billing",
       "pathKeys": [
@@ -9980,6 +10144,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "PATCH",
       "path": "/v1/houses/{houseId}/pass/split",
       "pathKeys": [
@@ -10027,6 +10192,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "POST",
       "path": "/v1/events/{eventId}/reactions",
       "pathKeys": [
@@ -10082,6 +10248,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "DELETE",
       "path": "/v1/events/{eventId}/reactions/{kind}",
       "pathKeys": [
@@ -10138,6 +10305,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "POST",
       "path": "/v1/houses/{houseId}/johns",
       "pathKeys": [
@@ -10355,6 +10523,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "POST",
       "path": "/v1/houses/{houseId}/johns/batch",
       "pathKeys": [
@@ -10569,6 +10738,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "PATCH",
       "path": "/v1/johns/{johnId}",
       "pathKeys": [
@@ -10785,6 +10955,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "DELETE",
       "path": "/v1/johns/{johnId}",
       "pathKeys": [
@@ -10829,6 +11000,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "POST",
       "path": "/v1/houses/{houseId}/kinds",
       "pathKeys": [
@@ -10900,6 +11072,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "PATCH",
       "path": "/v1/houses/{houseId}/kinds",
       "pathKeys": [
@@ -10954,6 +11127,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": true,
+      "heldForApps": null,
       "method": "DELETE",
       "path": "/v1/kinds/{kindId}",
       "pathKeys": [
@@ -11004,6 +11178,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "PATCH",
       "path": "/v1/houses/{houseId}/rules",
       "pathKeys": [
@@ -11154,6 +11329,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "PATCH",
       "path": "/v1/houses/{houseId}/deal-mode",
       "pathKeys": [
@@ -11207,6 +11383,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "POST",
       "path": "/v1/assignments/{assignmentId}/ok",
       "pathKeys": [
@@ -11263,6 +11440,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "POST",
       "path": "/v1/assignments/{assignmentId}/board-tick",
       "pathKeys": [
@@ -11305,6 +11483,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "DELETE",
       "path": "/v1/assignments/{assignmentId}/flag",
       "pathKeys": [
@@ -11347,6 +11526,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "POST",
       "path": "/v1/houses/{houseId}/groups",
       "pathKeys": [
@@ -11417,6 +11597,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": true,
+      "heldForApps": null,
       "method": "DELETE",
       "path": "/v1/groups/{groupId}",
       "pathKeys": [
@@ -11459,6 +11640,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": true,
+      "heldForApps": null,
       "method": "POST",
       "path": "/v1/houses/{houseId}/join-code",
       "pathKeys": [
@@ -11501,6 +11683,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": true,
+      "heldForApps": null,
       "method": "PATCH",
       "path": "/v1/houses/{houseId}/kind",
       "pathKeys": [
@@ -11561,6 +11744,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "POST",
       "path": "/v1/houses/{houseId}/deal",
       "pathKeys": [
@@ -11612,6 +11796,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": true,
+      "heldForApps": null,
       "method": "POST",
       "path": "/v1/houses/{houseId}/resets",
       "pathKeys": [
@@ -11828,6 +12013,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": true,
+      "heldForApps": null,
       "method": "POST",
       "path": "/v1/houses/{houseId}/reset",
       "pathKeys": [
@@ -11890,6 +12076,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": true,
+      "heldForApps": null,
       "method": "POST",
       "path": "/v1/houses/{houseId}/kids/{kidId}/pocket-money",
       "pathKeys": [
@@ -11947,6 +12134,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "POST",
       "path": "/v1/houses/{houseId}/kids",
       "pathKeys": [
@@ -12012,6 +12200,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": true,
+      "heldForApps": null,
       "method": "DELETE",
       "path": "/v1/houses/{houseId}/members/{userId}",
       "pathKeys": [
@@ -12061,6 +12250,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": true,
+      "heldForApps": null,
       "method": "PATCH",
       "path": "/v1/houses/{houseId}/members/{userId}",
       "pathKeys": [
@@ -12119,6 +12309,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": true,
+      "heldForApps": null,
       "method": "POST",
       "path": "/v1/houses/{houseId}/members/{toId}/hand-over",
       "pathKeys": [
@@ -12168,6 +12359,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "GET",
       "path": "/v1/admin/overview",
       "pathKeys": [],
@@ -12509,6 +12701,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "GET",
       "path": "/v1/admin/houses/find",
       "pathKeys": [],
@@ -12570,6 +12763,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "GET",
       "path": "/v1/admin/houses",
       "pathKeys": [],
@@ -12799,6 +12993,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "GET",
       "path": "/v1/admin/houses/count",
       "pathKeys": [],
@@ -12896,6 +13091,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "GET",
       "path": "/v1/admin/houses/{houseId}",
       "pathKeys": [
@@ -13133,6 +13329,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "GET",
       "path": "/v1/admin/people/find",
       "pathKeys": [],
@@ -13217,6 +13414,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "GET",
       "path": "/v1/admin/reports",
       "pathKeys": [],
@@ -13452,6 +13650,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "GET",
       "path": "/v1/admin/reports/count",
       "pathKeys": [],
@@ -13547,6 +13746,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "GET",
       "path": "/v1/admin/reports/{reportId}/same-as",
       "pathKeys": [
@@ -13627,6 +13827,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "GET",
       "path": "/v1/admin/messages/find",
       "pathKeys": [],
@@ -13771,6 +13972,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "GET",
       "path": "/v1/admin/messages",
       "pathKeys": [],
@@ -13948,6 +14150,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "GET",
       "path": "/v1/admin/messages/count",
       "pathKeys": [],
@@ -14027,6 +14230,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "GET",
       "path": "/v1/admin/messages/reach",
       "pathKeys": [],
@@ -14124,6 +14328,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "GET",
       "path": "/v1/admin/promotions/{promotionId}",
       "pathKeys": [
@@ -14485,6 +14690,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "GET",
       "path": "/v1/admin/promotions/find",
       "pathKeys": [],
@@ -14715,6 +14921,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "GET",
       "path": "/v1/admin/promotions",
       "pathKeys": [],
@@ -14978,6 +15185,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "GET",
       "path": "/v1/admin/promotions/count",
       "pathKeys": [],
@@ -15031,6 +15239,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "GET",
       "path": "/v1/admin/deletions/all",
       "pathKeys": [],
@@ -15110,6 +15319,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "GET",
       "path": "/v1/admin/deletions",
       "pathKeys": [],
@@ -15269,6 +15479,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "GET",
       "path": "/v1/admin/deletions/count",
       "pathKeys": [],
@@ -15348,6 +15559,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "POST",
       "path": "/v1/admin/ask/turns",
       "pathKeys": [],
@@ -15395,6 +15607,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "PATCH",
       "path": "/v1/admin/ask/turns/{turnId}",
       "pathKeys": [
@@ -15456,6 +15669,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "POST",
       "path": "/v1/admin/ask",
       "pathKeys": [],
@@ -16485,6 +16699,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": true,
+      "heldForApps": null,
       "method": "POST",
       "path": "/v1/admin/reports/{reportId}/reply",
       "pathKeys": [
@@ -16543,6 +16758,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": true,
+      "heldForApps": null,
       "method": "POST",
       "path": "/v1/admin/reports/{reportId}/fixed",
       "pathKeys": [
@@ -16620,6 +16836,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "POST",
       "path": "/v1/admin/reports/{reportId}/open",
       "pathKeys": [
@@ -16936,6 +17153,9 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": {
+        "unless": null
+      },
       "method": "PATCH",
       "path": "/v1/admin/reports/{reportId}",
       "pathKeys": [
@@ -16989,6 +17209,9 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": {
+        "unless": null
+      },
       "method": "PATCH",
       "path": "/v1/admin/reports/{reportId}/same-as",
       "pathKeys": [
@@ -17052,6 +17275,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "POST",
       "path": "/v1/admin/reports/{reportId}/draft",
       "pathKeys": [
@@ -17187,6 +17411,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "PATCH",
       "path": "/v1/admin/drafts/{draftId}",
       "pathKeys": [
@@ -17336,6 +17561,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "PATCH",
       "path": "/v1/admin/drafts/{draftId}/state",
       "pathKeys": [
@@ -17383,6 +17609,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": true,
+      "heldForApps": null,
       "method": "POST",
       "path": "/v1/admin/notices",
       "pathKeys": [],
@@ -17511,6 +17738,9 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": {
+        "unless": null
+      },
       "method": "DELETE",
       "path": "/v1/admin/notices/{noticeId}",
       "pathKeys": [
@@ -17553,6 +17783,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "POST",
       "path": "/v1/admin/notices/copy",
       "pathKeys": [],
@@ -17587,6 +17818,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": true,
+      "heldForApps": null,
       "method": "POST",
       "path": "/v1/admin/messages",
       "pathKeys": [],
@@ -17712,6 +17944,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": true,
+      "heldForApps": null,
       "method": "POST",
       "path": "/v1/admin/promotions",
       "pathKeys": [],
@@ -17921,6 +18154,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "POST",
       "path": "/v1/admin/promotions/{promotionId}/retry",
       "pathKeys": [
@@ -17970,6 +18204,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": true,
+      "heldForApps": null,
       "method": "POST",
       "path": "/v1/admin/promotions/{promotionId}/stop",
       "pathKeys": [
@@ -18021,6 +18256,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": true,
+      "heldForApps": null,
       "method": "POST",
       "path": "/v1/admin/promotions/{promotionId}/email",
       "pathKeys": [
@@ -18075,7 +18311,18 @@
       },
       "entitlement": null,
       "entitlementWhen": null,
-      "destructive": true,
+      "destructive": false,
+      "heldForApps": {
+        "unless": {
+          "key": "state",
+          "is": "draft",
+          "saved": {
+            "table": "articles",
+            "column": "state",
+            "id": "articleId"
+          }
+        }
+      },
       "method": "POST",
       "path": "/v1/admin/articles",
       "pathKeys": [],
@@ -18201,6 +18448,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": true,
+      "heldForApps": null,
       "method": "DELETE",
       "path": "/v1/admin/articles/{articleId}",
       "pathKeys": [
@@ -18243,6 +18491,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "POST",
       "path": "/v1/admin/articles/previews",
       "pathKeys": [],
@@ -18332,6 +18581,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "POST",
       "path": "/v1/admin/site/pictures/uploads",
       "pathKeys": [],
@@ -18384,6 +18634,106 @@
       }
     },
     {
+      "name": "site_picture_from_link",
+      "about": "Add a picture to the site from a link (https), or give one of the site's pictures a new file: Jonz fetches it, checks it is a JPEG, PNG or WebP, makes it at most 2400 pixels a side and keeps it. Answers its id and the Figure line that puts it in an article",
+      "scope": "app",
+      "effect": "write",
+      "guard": {
+        "by": "permission",
+        "permission": "site:write"
+      },
+      "entitlement": null,
+      "entitlementWhen": null,
+      "destructive": false,
+      "heldForApps": {
+        "unless": {
+          "key": "pictureId",
+          "is": null,
+          "saved": null
+        }
+      },
+      "method": "POST",
+      "path": "/v1/admin/site/pictures/links",
+      "pathKeys": [],
+      "rpc": null,
+      "tables": [],
+      "page": null,
+      "input": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "maxLength": 2000,
+            "format": "uri"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "alt": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "pictureId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "url",
+          "name",
+          "alt"
+        ]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "path": {
+            "type": "string"
+          },
+          "width": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "height": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "bytes": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "figure": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "path",
+          "width",
+          "height",
+          "bytes",
+          "figure"
+        ]
+      }
+    },
+    {
       "name": "save_site_picture",
       "about": "Keep an uploaded picture for the site, or change its name, what it shows, or its file (every page that shows it changes at once)",
       "scope": "app",
@@ -18394,7 +18744,14 @@
       },
       "entitlement": null,
       "entitlementWhen": null,
-      "destructive": true,
+      "destructive": false,
+      "heldForApps": {
+        "unless": {
+          "key": "pictureId",
+          "is": null,
+          "saved": null
+        }
+      },
       "method": "POST",
       "path": "/v1/admin/site/pictures",
       "pathKeys": [],
@@ -18491,6 +18848,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": true,
+      "heldForApps": null,
       "method": "DELETE",
       "path": "/v1/admin/site/pictures/{pictureId}",
       "pathKeys": [
@@ -18533,6 +18891,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": true,
+      "heldForApps": null,
       "method": "PATCH",
       "path": "/v1/admin/site/settings",
       "pathKeys": [],
@@ -18748,6 +19107,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": true,
+      "heldForApps": null,
       "method": "DELETE",
       "path": "/v1/admin/people/{userId}",
       "pathKeys": [
@@ -18794,6 +19154,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": true,
+      "heldForApps": null,
       "method": "POST",
       "path": "/v1/admin/deletions",
       "pathKeys": [],
@@ -18840,6 +19201,9 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": {
+        "unless": null
+      },
       "method": "DELETE",
       "path": "/v1/admin/deletions/{userId}",
       "pathKeys": [
@@ -18886,6 +19250,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": true,
+      "heldForApps": null,
       "method": "DELETE",
       "path": "/v1/admin/houses/{houseId}",
       "pathKeys": [
@@ -18967,6 +19332,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": true,
+      "heldForApps": null,
       "method": "POST",
       "path": "/v1/admin/houses/{houseId}/reset",
       "pathKeys": [
@@ -19033,6 +19399,9 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": {
+        "unless": null
+      },
       "method": "POST",
       "path": "/v1/admin/ask/usage/reset",
       "pathKeys": [],
@@ -19113,6 +19482,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "GET",
       "path": "/v1/admin/notices",
       "pathKeys": [],
@@ -19305,6 +19675,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "GET",
       "path": "/v1/admin/notices/count",
       "pathKeys": [],
@@ -19404,6 +19775,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "GET",
       "path": "/v1/admin/articles",
       "pathKeys": [],
@@ -19552,6 +19924,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "GET",
       "path": "/v1/admin/articles/count",
       "pathKeys": [],
@@ -19621,6 +19994,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "GET",
       "path": "/v1/admin/articles/{articleId}",
       "pathKeys": [
@@ -19736,6 +20110,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "GET",
       "path": "/v1/admin/site/pictures",
       "pathKeys": [],
@@ -19930,6 +20305,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "GET",
       "path": "/v1/admin/site/pictures/count",
       "pathKeys": [],
@@ -19986,6 +20362,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "GET",
       "path": "/v1/admin/site/settings",
       "pathKeys": [],
@@ -20070,6 +20447,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "GET",
       "path": "/v1/admin/audit",
       "pathKeys": [],
@@ -20218,6 +20596,12 @@
                       "type": "null"
                     }
                   ]
+                },
+                "appName": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 }
               },
               "required": [
@@ -20229,7 +20613,8 @@
                 "targetId",
                 "reason",
                 "before",
-                "after"
+                "after",
+                "appName"
               ]
             }
           },
@@ -20295,6 +20680,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "GET",
       "path": "/v1/admin/audit/count",
       "pathKeys": [],
@@ -20381,6 +20767,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "GET",
       "path": "/v1/admin/audit/{entryId}",
       "pathKeys": [
@@ -20473,6 +20860,12 @@
                     "type": "null"
                   }
                 ]
+              },
+              "appName": {
+                "type": [
+                  "string",
+                  "null"
+                ]
               }
             },
             "required": [
@@ -20484,7 +20877,8 @@
               "targetId",
               "reason",
               "before",
-              "after"
+              "after",
+              "appName"
             ]
           },
           {
@@ -20538,6 +20932,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "GET",
       "path": "/v1/admin/ask-chats",
       "pathKeys": [],
@@ -20592,6 +20987,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "GET",
       "path": "/v1/admin/ask-chats/{chatId}",
       "pathKeys": [
@@ -20786,6 +21182,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "POST",
       "path": "/v1/admin/ask-chats",
       "pathKeys": [],
@@ -20955,6 +21352,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": false,
+      "heldForApps": null,
       "method": "PATCH",
       "path": "/v1/admin/ask-chats/{chatId}",
       "pathKeys": [
@@ -21131,6 +21529,7 @@
       "entitlement": null,
       "entitlementWhen": null,
       "destructive": true,
+      "heldForApps": null,
       "method": "DELETE",
       "path": "/v1/admin/ask-chats/{chatId}",
       "pathKeys": [

@@ -88,6 +88,7 @@ const ENTRY: AuditEntry = {
   reason: null,
   before: null,
   after: { kind: 'status', title: 'Jonz is slow right now' },
+  appName: null,
 };
 const NOTICE: Notice = {
   id: 'n1',
@@ -277,7 +278,7 @@ const PAGES: Page[] = [
 beforeEach(() => {
   authStorage.clear();
   held = null;
-  jest.mocked(ownerStatus).mockResolvedValue({ owner: true, mfa: true, permissions: [...OWNER_PERMISSION_NAMES] });
+  jest.mocked(ownerStatus).mockResolvedValue({ owner: true, mfa: true, role: 'owner', permissions: [...OWNER_PERMISSION_NAMES] });
   jest.mocked(liveNotices).mockResolvedValue([]);
   for (const page of PAGES) page.reads();
 });

@@ -4,6 +4,7 @@ import { Slot } from 'expo-router';
 import { fireEvent, renderRouter, screen, waitFor } from 'expo-router/testing-library';
 
 import { answerApproval, readApproval } from '@/api/approvals';
+import { checkCode, ownerStatus, verifiedFactor } from '@/api/owner';
 import { signInWithGoogle } from '@/api/auth';
 import Approve from '@/app/approve/[approvalId]';
 import { useMembership } from '@/hooks/use-membership';
@@ -12,6 +13,7 @@ import { testQueryClient } from '@/testing/query';
 const words = wordsFor('en', 'housemates');
 
 jest.mock('@/api/approvals', () => ({ readApproval: jest.fn(), answerApproval: jest.fn() }));
+jest.mock('@/api/owner', () => ({ ownerStatus: jest.fn(), verifiedFactor: jest.fn(), checkCode: jest.fn() }));
 jest.mock('@/api/email-auth', () => ({}));
 jest.mock('@/api/auth', () => ({
   appleSignInAvailable: jest.fn(async () => false),
@@ -30,11 +32,13 @@ const WAITING = {
   input: { houseId: '9a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d', kind: 'family' },
   house_id: '9a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d',
   house_name: 'Flat 3',
+  app_name: null,
   created_at: '2027-01-04T09:30:00Z',
   expires_at: '2027-01-04T09:45:00Z',
   approved_at: null,
   declined_at: null,
   used_at: null,
+  needs_owner_code: false,
 };
 
 function as(session: object | null) {
@@ -111,4 +115,46 @@ it("says when the link isn't yours, and when a request has expired or been done"
   read.mockResolvedValue({ ...WAITING, approved_at: '2027-01-04T09:31:00Z', used_at: '2027-01-04T09:32:00Z' });
   await open();
   expect(await screen.findByRole('header', { name: words('people.approve.done') })).toBeOnTheScreen();
+});
+
+it("asks for the owner's code before approving an admin page change, and declines without it", async () => {
+  as({ user: { id: 'u1' } });
+  const ARTICLE = {
+    ...WAITING,
+    operation: 'save_article',
+    input: { articleId: null, slug: 'a-new-article', title: 'A new article', state: 'published' },
+    house_id: null,
+    house_name: null,
+    app_name: 'Claude',
+    needs_owner_code: true,
+  };
+  read.mockResolvedValueOnce(ARTICLE).mockResolvedValue({ ...ARTICLE, approved_at: '2027-01-04T09:31:00Z' });
+  jest.mocked(ownerStatus).mockResolvedValueOnce({ owner: true, mfa: false, role: 'owner', permissions: [] }).mockResolvedValue({ owner: true, mfa: true, role: 'owner', permissions: [] });
+  jest.mocked(verifiedFactor).mockResolvedValue('f1');
+  jest.mocked(checkCode).mockResolvedValue(true);
+  answer.mockResolvedValue(undefined);
+  await open();
+  expect(await screen.findByText(words('people.approve.ownerBody'))).toBeOnTheScreen();
+  // It says which app asked.
+  expect(screen.getByTestId('approve-app')).toHaveTextContent(words('people.approve.askedBy', { app: 'Claude' }));
+  expect(await screen.findByText(words('people.approve.needsCode'))).toBeOnTheScreen();
+  // No Approve until the code has passed; Decline is there all along.
+  expect(screen.queryByRole('button', { name: words('people.approve.approve') })).toBeNull();
+  expect(screen.getByRole('button', { name: words('people.approve.decline') })).toBeOnTheScreen();
+  await fireEvent.changeText(screen.getByTestId('admin-code'), '123456');
+  await waitFor(() => expect(checkCode).toHaveBeenCalledWith('f1', '123456'));
+  await fireEvent.press(await screen.findByRole('button', { name: words('people.approve.approve') }));
+  expect(answer).toHaveBeenCalledWith(ID, true);
+  expect(await screen.findByRole('header', { name: words('people.approve.approved') })).toBeOnTheScreen();
+});
+
+it('says to add an authenticator first when the owner has none', async () => {
+  as({ user: { id: 'u1' } });
+  read.mockResolvedValue({ ...WAITING, operation: 'end_notice', input: { noticeId: '9a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d' }, needs_owner_code: true });
+  jest.mocked(ownerStatus).mockResolvedValue({ owner: true, mfa: false, role: 'owner', permissions: [] });
+  jest.mocked(verifiedFactor).mockResolvedValue(null);
+  await open();
+  expect(await screen.findByText(words('people.approve.noAuthenticator'))).toBeOnTheScreen();
+  expect(screen.getByRole('link', { name: words('admin.shell.open') })).toBeOnTheScreen();
+  expect(screen.queryByRole('button', { name: words('people.approve.approve') })).toBeNull();
 });

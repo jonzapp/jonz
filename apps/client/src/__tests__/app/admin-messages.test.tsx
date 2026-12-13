@@ -56,7 +56,7 @@ const WELCOME: SentRow = {
 beforeEach(() => {
   jest.clearAllMocks();
   (useWindowDimensions as jest.Mock).mockReturnValue(PHONE);
-  jest.mocked(ownerStatus).mockResolvedValue({ owner: true, mfa: true, permissions: [...OWNER_PERMISSION_NAMES] });
+  jest.mocked(ownerStatus).mockResolvedValue({ owner: true, mfa: true, role: 'owner', permissions: [...OWNER_PERMISSION_NAMES] });
   jest.mocked(messageReach).mockResolvedValue({ people: 5, push: 4, email: 5, houses: 1 });
   jest.mocked(findHouses).mockResolvedValue([{ id: 'h1', name: 'Elm Street', people: 5 }]);
   jest.mocked(findPeople).mockResolvedValue([{ id: 'u1', name: 'Ava', email: 'ava@example.com', houseName: 'Elm Street' }]);
@@ -177,7 +177,7 @@ describe('Messages', () => {
   });
 
   it('gives someone who can\u2019t send the list alone', async () => {
-    jest.mocked(ownerStatus).mockResolvedValue({ owner: true, mfa: true, permissions: OWNER_PERMISSION_NAMES.filter((p) => p !== 'messages:write') });
+    jest.mocked(ownerStatus).mockResolvedValue({ owner: true, mfa: true, role: 'owner', permissions: OWNER_PERMISSION_NAMES.filter((p) => p !== 'messages:write') });
     (useWindowDimensions as jest.Mock).mockReturnValue(LAPTOP);
     await renderPages(ROUTES, '/admin/messages');
     await untilRead(words);

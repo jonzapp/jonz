@@ -15,7 +15,7 @@ import { z } from "zod";
 
 import type { Claims, TokenVerifier } from "../../src/auth";
 import { connect, type Sql } from "../../src/db";
-import { createExecutor, needsApproval, type ApiOperation, type ExecutorOptions } from "../../src/executor";
+import { createExecutor, needsApproval, savedRowToCheck, type ApiOperation, type ExecutorOptions } from "../../src/executor";
 import { Problem } from "../../src/problem";
 
 const DB_URL = process.env.DB_URL ?? "postgresql://postgres:postgres@127.0.0.1:54342/postgres";
@@ -78,7 +78,30 @@ const inJonzOnly: ApiOperation = {
   http: { method: "GET", path: "/v1/me/in-jonz-only" },
   handler: async () => ({ ran: true }),
 };
-const OPS = [createHouse, myPermissions, setHouseKind, whoAmI, inJonzOnly];
+/** A write an app may make freely only while the house it names is still called "Draft house" (heldForApps, with a saved row). */
+const whileDraft: ApiOperation = {
+  name: "while_draft",
+  operation: {
+    about: "Free for an app only while the house is called Draft house",
+    scope: "house",
+    effect: "write",
+    guard: { by: "permission", permission: "house:write" },
+    server: true,
+    heldForApps: { unless: { key: "name", is: "Draft house", saved: { table: "houses", column: "name", id: "houseId" } } },
+  } as Operation,
+  input: z.object({ houseId: z.uuid(), name: z.string() }),
+  output: z.object({ ran: z.boolean() }),
+  http: { method: "POST", path: "/v1/houses/{houseId}/while-draft" },
+  handler: async () => ({ ran: true }),
+};
+/** One an app always waits for, changing nothing when it runs. */
+const alwaysHeld: ApiOperation = {
+  ...whileDraft,
+  name: "always_held",
+  operation: { ...whileDraft.operation, about: "Always held for an app", heldForApps: {} },
+  http: { method: "POST", path: "/v1/houses/{houseId}/always-held" },
+};
+const OPS = [createHouse, myPermissions, setHouseKind, whoAmI, inJonzOnly, whileDraft, alwaysHeld];
 
 const executor = (o: Partial<ExecutorOptions> = {}) => createExecutor({ sql: api, verify, operations: OPS, now: () => minute(0), ...o });
 const house = { name: "Test House", timezone: "Europe/London", currency: "GBP", weekStarts: 1, kind: "housemates" as const };
@@ -255,10 +278,24 @@ describe("the executor", () => {
     // A house with money in it switches on the 1st: what it will be.
     const kind = async () => (await admin`select coalesce(next_kind, kind) as kind from public.houses where id = ${houseId}::uuid`)[0].kind;
     // Only a connected app is held: the person in the app isn't.
-    expect(needsApproval(OPERATIONS.set_house_kind, tokens.alice, "api")).toBe(false);
-    expect(needsApproval(OPERATIONS.set_house_kind, tokens.alice, "mcp")).toBe(true);
-    expect(needsApproval(OPERATIONS.set_house_kind, tokens["alice-app"], "api")).toBe(true);
-    expect(needsApproval(OPERATIONS.my_permissions, tokens.alice, "mcp")).toBe(false);
+    expect(needsApproval(OPERATIONS.set_house_kind, { claims: tokens.alice, via: "api", input: {} })).toBe(false);
+    expect(needsApproval(OPERATIONS.set_house_kind, { claims: tokens.alice, via: "mcp", input: {} })).toBe(true);
+    expect(needsApproval(OPERATIONS.set_house_kind, { claims: tokens["alice-app"], via: "api", input: {} })).toBe(true);
+    expect(needsApproval(OPERATIONS.my_permissions, { claims: tokens.alice, via: "mcp", input: {} })).toBe(false);
+    // An everyday write waits only when it changes what people already see (heldForApps).
+    const fromApp = { claims: tokens["alice-app"], via: "mcp" as const };
+    expect(needsApproval(OPERATIONS.save_article, { ...fromApp, input: { state: "draft" } })).toBe(false);
+    expect(needsApproval(OPERATIONS.save_article, { ...fromApp, input: { state: "published" } })).toBe(true);
+    expect(needsApproval(OPERATIONS.save_article, { ...fromApp, input: { state: "archived" } })).toBe(true);
+    expect(needsApproval(OPERATIONS.save_article, { claims: tokens.alice, via: "api", input: { state: "published" } })).toBe(false);
+    // A draft goes through as a new article, or after the article it names is read and found to be a draft too.
+    expect(savedRowToCheck(OPERATIONS.save_article, { ...fromApp, input: { articleId: null, state: "draft" } })).toBeNull();
+    expect(savedRowToCheck(OPERATIONS.save_article, { ...fromApp, input: { articleId: "an-article", state: "draft" } })).toEqual({ table: "articles", column: "state", id: "an-article", is: "draft" });
+    expect(needsApproval(OPERATIONS.site_picture_from_link, { ...fromApp, input: { pictureId: null } })).toBe(false);
+    expect(needsApproval(OPERATIONS.site_picture_from_link, { ...fromApp, input: {} })).toBe(false);
+    expect(needsApproval(OPERATIONS.site_picture_from_link, { ...fromApp, input: { pictureId: "a-picture" } })).toBe(true);
+    expect(needsApproval(OPERATIONS.end_notice, { ...fromApp, input: { noticeId: "a-notice" } })).toBe(true);
+    expect(needsApproval(OPERATIONS.end_notice, { claims: tokens.alice, via: "api", input: { noticeId: "a-notice" } })).toBe(false);
 
     // Through MCP: held, and asked of the person; asking again is the same request.
     const held = await run("set_house_kind", app, ask).catch((e: Problem) => e);
@@ -290,6 +327,9 @@ describe("the executor", () => {
     // Alice approves it in Jonz: the retry runs, once.
     await answer(tokens.alice);
     await expect(answer(tokens.alice)).rejects.toThrow(/already answered/);
+    // It's an approval for the app that asked: the same request from another app isn't let through by it.
+    await expect(run("set_house_kind", { ...as("alice"), authorization: "alice-app" }, ask)).rejects.toMatchObject({ code: "forbidden", extra: { approvalUrl: expect.any(String) } });
+    expect(await kind()).toBe("housemates");
     await expect(run("set_house_kind", app, ask)).resolves.toMatchObject({ status: 201 });
     expect(await kind()).toBe("family");
     const [used] = await admin`select used_at from public.api_approvals where id = ${id}::uuid`;
@@ -317,6 +357,50 @@ describe("the executor", () => {
     const tooLate = executor({ now: () => new Date(minute(10).getTime() + 32 * 60_000) });
     await expect(tooLate("set_house_kind", app, { houseId, kind: "housemates" })).rejects.toMatchObject({ code: "forbidden", extra: { approvalUrl: expect.any(String) } });
     expect(await kind()).toBe("family");
+  });
+
+  it("lets an app's write that shows nothing through only when the row it names shows nothing either", async () => {
+    const run = executor({ now: () => minute(50) });
+    const app = { ...as("alice"), via: "mcp" as const };
+    const input = { houseId, name: "Draft house" };
+    const fromApp = { claims: tokens.alice, via: "mcp" as const, input };
+    const [{ name: was }] = await admin`select name from public.houses where id = ${houseId}::uuid`;
+    // Its input alone lets it through; the saved row decides, read in the write's own transaction.
+    expect(needsApproval(whileDraft.operation, fromApp)).toBe(false);
+    expect(savedRowToCheck(whileDraft.operation, fromApp)).toEqual({ table: "houses", column: "name", id: houseId, is: "Draft house" });
+    expect(savedRowToCheck(whileDraft.operation, { ...fromApp, via: "api" })).toBeNull();
+    expect(savedRowToCheck(whileDraft.operation, { ...fromApp, input: { houseId, name: "Live house" } })).toBeNull();
+    // Like a published article saved as a draft: it would change what shows, so it waits.
+    await admin`update public.houses set name = 'Live house' where id = ${houseId}::uuid`;
+    await expect(run("while_draft", app, input)).rejects.toMatchObject({ code: "forbidden", extra: { approvalUrl: expect.any(String) } });
+    // Like a draft saved as a draft: it goes straight through.
+    await admin`update public.houses set name = 'Draft house' where id = ${houseId}::uuid`;
+    await expect(run("while_draft", app, input)).resolves.toMatchObject({ status: 201, body: { ran: true } });
+    await admin`update public.houses set name = ${was} where id = ${houseId}::uuid`;
+  });
+
+  it("uses an approval only for the app that asked for it", async () => {
+    const run = executor({ now: () => minute(52) });
+    tokens["alice-other-app"] = { ...tokens.alice, client_id: "other-app" };
+    await admin`
+      insert into public.connected_apps (user_id, client_id, access)
+      values (${people.alice}::uuid, 'some-app', 'write'), (${people.alice}::uuid, 'other-app', 'write')
+      on conflict do nothing`;
+    const someApp = { ...as("alice"), authorization: "alice-app" };
+    const otherApp = { ...as("alice"), authorization: "alice-other-app" };
+    const input = { houseId, name: "Draft house" };
+    const asked = await run("always_held", someApp, input).catch((e: Problem) => e);
+    const url = (asked as Problem).extra.approvalUrl!;
+    await admin.begin(async (tx) => {
+      await tx`select set_config('role', 'authenticated', true), set_config('request.jwt.claims', ${JSON.stringify(tokens.alice)}, true)`;
+      await tx`select public.answer_api_approval(${url.split("/").pop()!}::uuid, true)`;
+    });
+    // Another app sending the very same request isn't let through by it: it's asked for its own.
+    const other = await run("always_held", otherApp, input).catch((e: Problem) => e);
+    expect((other as Problem).extra.approvalUrl).toEqual(expect.any(String));
+    expect((other as Problem).extra.approvalUrl).not.toBe(url);
+    // The app that asked is.
+    await expect(run("always_held", someApp, input)).resolves.toMatchObject({ status: 201, body: { ran: true } });
   });
 
   it("keeps what's only for the person in Jonz (its own AI, approvals) from every connected app, even one that may change things", async () => {
@@ -373,7 +457,7 @@ describe("the executor", () => {
     // Only that app: his other one still only reads, and Alice's yes for her app is hers alone.
     await expect(run("who_am_i", asApp("bob-other-app"), {})).rejects.toMatchObject({ code: "forbidden" });
     const [mine] = (await call(tokens.bob, (tx) => tx`select public.my_app_access() as a`)) as { a: unknown }[];
-    expect(mine.a).toEqual([{ client_id: "bobs-app", access: "write" }]);
+    expect(mine.a).toEqual([{ client_id: "bobs-app", access: "write", owner: false }]);
     // Back to Read only: refused again from the next call.
     await call(tokens.bob, (tx) => tx`select public.set_app_access('bobs-app', 'read')`);
     await expect(run("who_am_i", asApp("bob-app"), {})).rejects.toMatchObject({ code: "forbidden" });
