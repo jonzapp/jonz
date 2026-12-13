@@ -45,7 +45,7 @@ the owner admin viewer (https://claude.ai/artifact/97GEyJDGnrWxB8HTbbrXmo).
   couldn't already tell.
 - **A connected app (Claude, over MCP).** Its token is a session of its own
   that never passed the code, so it holds no role, until the owner turns on
-  its "Use the admin pages" switch on Settings, Connected apps, with their
+  its "Admin pages" switch on Settings, Connected apps, with their
   code this session (`set_app_owner`; the owner role only, never support).
   It counts only for the connection the app had then: connecting again or
   disconnecting turns it off. While it's on, drafts and new pictures go
