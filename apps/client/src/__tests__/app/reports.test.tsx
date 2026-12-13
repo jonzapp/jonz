@@ -332,6 +332,37 @@ describe('the owner’s Inbox', () => {
     expect(await screen.findByTestId('inbox-r1')).toHaveTextContent(/Sam Lee.*Paying the Stake: The bins John.*\+2.*Question, by email, 4 min/);
   });
 
+  it('shows a report from the site with its address, and replies by email', async () => {
+    jest.mocked(openReport).mockResolvedValue({
+      ...BINS,
+      kind: 'question',
+      state: 'open',
+      userId: null,
+      name: 'sam@example.com',
+      email: 'sam@example.com',
+      house: null,
+      role: null,
+      details: { pages: '/articles/who-takes-the-bins-out', app: 'Site, Firefox' },
+      source: 'site',
+      subject: null,
+    });
+    await renderPages(ROUTES, '/admin/inbox/r1');
+    const panel = await screen.findByTestId('report-panel');
+    expect(panel).toHaveTextContent(/sam@example.com, from the site/);
+    expect(panel).not.toHaveTextContent(/Subject:/);
+    expect(screen.getByTestId('report-reply-box')).toBeVisible();
+  });
+
+  it('says which reports came from the site in the list', async () => {
+    jest.mocked(inboxRows).mockResolvedValue({
+      items: [{ ...ROW, name: 'sam@example.com', userId: null, house: null, kind: 'question', source: 'site', subject: null, also: 0 }],
+      more: false,
+      next: null,
+    });
+    await renderPages(ROUTES, '/admin/inbox');
+    expect(await screen.findByTestId('inbox-r1')).toHaveTextContent(/sam@example.com.*Question, from the site, 4 min/);
+  });
+
   it('has no reply box once its sender has deleted their account, and opens a fixed one again', async () => {
     jest.mocked(openReport).mockResolvedValue({ ...BINS, state: 'fixed', userId: null, name: 'Someone who left', email: null });
     await renderPages(ROUTES, '/admin/inbox/r1');

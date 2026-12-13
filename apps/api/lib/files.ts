@@ -4,6 +4,7 @@ import { proofPath } from "@app/core";
 import { Problem } from "@app/server";
 import { randomUUID } from "node:crypto";
 
+import { createAdminClient } from "@/lib/supabase/admin";
 import { userClient } from "@/lib/supabase/user";
 
 // Files through our own addresses (docs/specs/api.md, C3): the app never
@@ -15,7 +16,7 @@ import { userClient } from "@/lib/supabase/user";
 // secret of ours and a link stops working when Storage's token runs out.
 
 /** The buckets, as each kind of file lives in one. */
-export const BUCKETS = { proof: "proofs", shot: "report-shots", photo: "avatars" } as const;
+export const BUCKETS = { proof: "proofs", shot: "report-shots", photo: "avatars", picture: "site-pictures" } as const;
 type Kind = keyof typeof BUCKETS;
 
 /**
@@ -29,7 +30,7 @@ export const RECORDS_BUCKET = "move-out-records";
 export const SEE_SECONDS = 60 * 60;
 
 /** The site's address for a file route: `${site}/files/${what}/${bucket}/${path}`. */
-export const fileUrl = (site: string, what: "up" | "see" | "photo", bucket: string, path: string, token?: string) =>
+export const fileUrl = (site: string, what: "up" | "see" | "photo" | "picture", bucket: string, path: string, token?: string) =>
   `${site}/files/${what}/${bucket}/${path.split("/").map(encodeURIComponent).join("/")}${token ? `?token=${encodeURIComponent(token)}` : ""}`;
 
 /** Storage's token from one of its signed addresses. */
@@ -38,7 +39,9 @@ export const tokenOf = (signed: string) => new URL(signed).searchParams.get("tok
 /** Where a new file goes, for each kind, and as what. */
 function newPath(kind: Kind, who: string, type: string, place?: { houseId: string; assignmentId: string }): string {
   if (kind === "proof") return proofPath(place!.houseId, place!.assignmentId, randomUUID());
-  const ext = type === "image/png" ? "png" : "jpg";
+  const ext = type === "image/png" ? "png" : type === "image/webp" ? "webp" : "jpg";
+  // The site's pictures sit at the bucket's top, by a name nobody can guess (supabase/migrations, "site_pictures").
+  if (kind === "picture") return `${randomUUID()}.${ext}`;
   return kind === "shot" ? `${who}/${randomUUID()}.${ext}` : `${who}/photo-${randomUUID()}.${ext}`;
 }
 
@@ -62,7 +65,7 @@ export async function uploadLink(
   return {
     path,
     upload: fileUrl(site, "up", bucket, path, data.token),
-    link: kind === "photo" ? fileUrl(site, "photo", bucket, path) : null,
+    link: kind === "photo" || kind === "picture" ? fileUrl(site, kind, bucket, path) : null,
   };
 }
 
@@ -76,4 +79,14 @@ export async function seeLinks(token: string, site: string, kind: "proof" | "sho
     if (one.path && signed) links[one.path] = fileUrl(site, "see", bucket, one.path, signed);
   }
   return links;
+}
+
+/**
+ * Takes a site picture's file away once nothing needs it (deleted, or
+ * replaced by a new one): with the server's key, as Storage only lets its
+ * own API delete a file. A file that's already gone is fine.
+ */
+export async function removeSitePicture(path: string): Promise<void> {
+  const { error } = await createAdminClient().storage.from(BUCKETS.picture).remove([path]);
+  if (error) console.error(`files: couldn't remove the site picture ${path}: ${error.message}`);
 }

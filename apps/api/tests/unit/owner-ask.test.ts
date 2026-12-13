@@ -24,9 +24,11 @@ const ownerReadsStub: OwnerReads = {
   houses: async () => "houses",
   house: async () => "house",
   promotions: async () => "promotions",
+  articles: async () => "articles",
+  article: async () => "article",
   page: () => "how",
 };
-const OWNER_TOOLS = ["audit", "deletions", "find_houses", "find_people", "house", "inbox", "messages", "notices", "promotions", "read_page"];
+const OWNER_TOOLS = ["article", "articles", "audit", "deletions", "find_houses", "find_people", "house", "inbox", "messages", "notices", "promotions", "read_page"];
 /** A pretend now: nothing here depends on when it runs. */
 const NOW = new Date("2026-11-11T12:00:00Z");
 

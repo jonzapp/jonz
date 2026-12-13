@@ -93,14 +93,15 @@ function ReportBody({
 
 type Reopen = { mutate: () => void; isPending: boolean; error: Error | null };
 
-/** A report that came by email from someone with no account. */
-const emailOnly = (report: Report) => report.source === 'email' && !report.userId;
+/** A report from someone with no account, by email or from the site: its replies go by email. */
+const emailOnly = (report: Report) => report.source !== 'app' && !report.userId;
 
 /** Who sent it, where they are, and its state. */
 function ReportHead({ report }: { report: Report }) {
   const words = useWords();
+  const address = report.email ?? words('common.report.gone');
   const where = emailOnly(report)
-    ? words('common.report.emailOnly', { address: report.email ?? words('common.report.gone') })
+    ? words(report.source === 'site' ? 'common.report.siteOnly' : 'common.report.emailOnly', { address })
     : [
         report.house ?? words('common.report.noHouse'),
         report.role ? (words(`common.report.role.${report.role as 'admin' | 'member'}` as const) ?? null) : null,

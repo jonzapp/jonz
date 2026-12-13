@@ -68,6 +68,16 @@ describe("a pasted link's card", () => {
     });
   });
 
+  it("takes the Articles page's title and lines from the site's settings, keeping the code's for what they leave out", () => {
+    const own = { title: "House articles · Jonz", about: "Answers for a shared house.", lead: "Plain answers." };
+    expect(articlesPreview(null, own)).toMatchObject({ title: "House articles · Jonz", description: "Answers for a shared house." });
+    expect(articlesPreview(null, { lead: "Plain answers." })).toMatchObject({ title: "Articles · Jonz", description: "Plain answers." });
+    expect(articlesPreview({ id: "charts", label: "Chore charts", count: 5 }, own)).toMatchObject({
+      title: "Chore charts, Articles · Jonz",
+      description: "5 articles on Jonz. Plain answers.",
+    });
+  });
+
   it("finds a join link's code, and nothing in any other path", () => {
     expect(joinCodeIn("/join/TRC4QX7M")).toBe("TRC4QX7M");
     expect(joinCodeIn("/join/trc4qx7m/")).toBe("trc4qx7m");

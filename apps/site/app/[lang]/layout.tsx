@@ -1,4 +1,4 @@
-import { SITE_LANGUAGES } from "@app/core";
+import { SITE_LANGUAGES, type SiteLanguage } from "@app/core";
 import type { ReactNode } from "react";
 
 import { Shell } from "@/components/shell";
@@ -12,5 +12,5 @@ export const dynamicParams = false;
 
 export default async function SiteLayout({ children, params }: { children: ReactNode; params: Promise<{ lang: string }> }) {
   const { lang } = await params;
-  return <Shell lang={lang}>{children}</Shell>;
+  return <Shell lang={lang as SiteLanguage}>{children}</Shell>;
 }

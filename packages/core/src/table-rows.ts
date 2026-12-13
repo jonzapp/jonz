@@ -311,6 +311,7 @@ export const TABLE_ROWS = {
     createdBy: id.nullable(),
     createdAt: at,
     updatedAt: at,
+    showsOn: text,
   }),
   notification_prefs: z.object({
     userId: id,
@@ -419,6 +420,25 @@ export const TABLE_ROWS = {
     role: text,
     permission: text,
     createdAt: at,
+  }),
+  site_pictures: z.object({
+    id,
+    path: text,
+    name: text,
+    alt: text,
+    width: int,
+    height: int,
+    bytes: int,
+    createdBy: id.nullable(),
+    createdAt: at,
+    updatedAt: at,
+  }),
+  site_settings: z.object({
+    id: bool,
+    settings: json,
+    updatedBy: id.nullable(),
+    createdAt: at,
+    updatedAt: at,
   }),
   support_drafts: z.object({
     id,

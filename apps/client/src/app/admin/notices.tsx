@@ -4,6 +4,7 @@ import {
   NOTICE_FACETS,
   NOTICE_WHEN,
   noticeLine,
+  noticesFor,
   noticeState,
   noticeToShow,
   noticeWindow,
@@ -44,10 +45,11 @@ const BLANK = ' ';
 const KIND_LABEL: Record<NoticeKind, string> = { status: 'Status', offer: 'Offer', news: 'News' };
 const STATE_LABEL: Record<NoticeState, string> = { live: 'Showing', scheduled: 'Starting later', ended: 'Ended' };
 
-/** Every notice's columns on a laptop: its title, kind, whether it's on, and when it starts. */
+/** Every notice's columns on a laptop: its title, kind, where it shows, whether it's on, and when it starts. */
 const NOTICE_TABLE = (words: Words): readonly TableColumn[] => [
   { key: 'title', label: words('admin.notices.title'), flex: 1 },
   { key: 'kind', label: words('admin.notices.kind'), width: 96 },
+  { key: 'on', label: words('admin.notices.showsOn'), width: 96 },
   { key: 'state', label: words('admin.notices.state'), width: 128 },
   { key: 'starts', label: words('admin.notices.starts'), width: 144 },
 ];
@@ -157,7 +159,8 @@ function NoticeList({ busy, chosen, choose, beside }: { busy: BusyList<Notice>; 
   const now = useNow();
   // What people see comes from the notices on now, whatever the list below is narrowed to.
   const live = useQuery({ queryKey: ['owner-notices', 'live'], queryFn: () => liveNotices() });
-  const showing = live.data ? noticeToShow(live.data, {}, now) : null;
+  // The app's: the site draws its own band, from the same notices (Shows on).
+  const showing = live.data ? noticeToShow(noticesFor(live.data, 'app'), {}, now) : null;
   const picked = (notice: Notice) => chosen !== null && !isNew(chosen) && chosen.id === notice.id;
   return (
     <>
@@ -194,13 +197,14 @@ function NoticeList({ busy, chosen, choose, beside }: { busy: BusyList<Notice>; 
                 cells={{
                   title: notice.title,
                   kind: <Chip label={KIND_LABEL[notice.kind]} tone={notice.kind === 'status' ? 'hazard' : 'quiet'} />,
+                  on: words(`admin.notices.place.${notice.showsOn}` as const),
                   state: STATE_LABEL[state],
                   starts,
                 }}
-                quiet={['state', 'starts']}
+                quiet={['on', 'state', 'starts']}
                 chosen={picked(notice)}
                 onPress={choose ? () => choose(notice) : undefined}
-                accessibilityLabel={[notice.title, KIND_LABEL[notice.kind], STATE_LABEL[state], noticeWindow(notice, now)].join(', ')}
+                accessibilityLabel={[notice.title, KIND_LABEL[notice.kind], words(`admin.notices.on.${notice.showsOn}` as const), STATE_LABEL[state], noticeWindow(notice, now)].join(', ')}
                 testID={`notice-row-${notice.id}`}
               />
             );
@@ -209,7 +213,7 @@ function NoticeList({ busy, chosen, choose, beside }: { busy: BusyList<Notice>; 
             <Row
               key={notice.id}
               title={notice.title}
-              meta={noticeLine(notice, now)}
+              meta={`${noticeLine(notice, now)}, ${words(`admin.notices.on.${notice.showsOn}` as const)}`}
               trailing={<Chip label={KIND_LABEL[notice.kind]} tone={notice.kind === 'status' ? 'hazard' : 'quiet'} />}
               current={picked(notice)}
               chevron={choose !== undefined}

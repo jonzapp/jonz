@@ -20,6 +20,7 @@ const LATER: Notice = {
   // Saved at a time between the half hours, as a typed one could be.
   startsAt: atLocalTime(dayOn(3), '16:05')!.toISOString(),
   endsAt: null,
+  showsOn: 'both',
 } as Notice;
 
 async function newNotice() {
@@ -30,6 +31,22 @@ async function newNotice() {
 }
 
 describe('NoticeEditor', () => {
+  it('shows a new notice in the app unless told, and keeps where a saved one shows', async () => {
+    const onSave = await newNotice();
+    expect(screen.getByRole('radio', { name: words('admin.notices.place.app') })).toBeChecked();
+    expect(screen.getByText(words('admin.notices.placeHint.app'))).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('radio', { name: words('admin.notices.place.site') }));
+    expect(screen.getByText(words('admin.notices.placeHint.site'))).toBeOnTheScreen();
+    await fireEvent.press(screen.getByTestId('notice-save'));
+    expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ showsOn: 'site' }));
+
+    const again = jest.fn();
+    await render(<NoticeEditor notice={LATER} waiting={null} onSave={again} />);
+    expect(screen.getByRole('radio', { name: words('admin.notices.place.both') })).toBeChecked();
+    await fireEvent.press(screen.getByTestId('notice-save'));
+    expect(again).toHaveBeenCalledWith(expect.objectContaining({ showsOn: 'both' }));
+  });
+
   it('picks a later start with a date picker and a time, never a typed date', async () => {
     const onSave = await newNotice();
     expect(screen.queryByTestId('notice-starts-day')).toBeNull();

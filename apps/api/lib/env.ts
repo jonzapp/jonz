@@ -66,6 +66,13 @@ export const env = {
    */
   resendWebhookSecret: () => process.env.RESEND_WEBHOOK_SECRET || null,
   resendReceivingKey: () => process.env.RESEND_RECEIVING_KEY || null,
+  /**
+   * Cloudflare Turnstile's secret, the same as Provision's TURNSTILE_SECRET:
+   * the API checks the site's /report bot check with it (lib/site-report.ts).
+   * Unset, production takes no report from the site; staging and local
+   * take them unchecked, as their pages use Cloudflare's test key.
+   */
+  turnstileSecret: () => process.env.TURNSTILE_SECRET || null,
   /** Who emails come from: Jonz <hello@jonz.app>, unless EMAIL_FROM says otherwise. */
   emailFrom: () => process.env.EMAIL_FROM || EMAIL_ADDRESSES.from,
   /**

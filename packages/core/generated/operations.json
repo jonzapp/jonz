@@ -3828,6 +3828,15 @@
                 "string",
                 "null"
               ]
+            },
+            "showsOn": {
+              "default": "app",
+              "type": "string",
+              "enum": [
+                "app",
+                "site",
+                "both"
+              ]
             }
           },
           "required": [
@@ -15758,6 +15767,22 @@
                           "type": "null"
                         }
                       ]
+                    },
+                    "showsOn": {
+                      "default": null,
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "app",
+                            "site",
+                            "both"
+                          ]
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     }
                   },
                   "required": [
@@ -16098,6 +16123,128 @@
                     "kind",
                     "id",
                     "code"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "const": "article_save"
+                    },
+                    "article": {
+                      "type": "object",
+                      "properties": {
+                        "articleId": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "format": "uuid"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "slug": {
+                          "type": "string",
+                          "maxLength": 80,
+                          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+                        },
+                        "title": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 90
+                        },
+                        "name": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 28
+                        },
+                        "meta": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 37
+                        },
+                        "about": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 160
+                        },
+                        "topic": {
+                          "type": "string",
+                          "maxLength": 40,
+                          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+                        },
+                        "body": {
+                          "type": "string",
+                          "maxLength": 100000
+                        },
+                        "state": {
+                          "type": "string",
+                          "enum": [
+                            "draft",
+                            "published",
+                            "archived"
+                          ]
+                        },
+                        "writtenOn": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "format": "date",
+                              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "showsUpdated": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "articleId",
+                        "slug",
+                        "title",
+                        "name",
+                        "meta",
+                        "about",
+                        "topic",
+                        "body",
+                        "state",
+                        "writtenOn",
+                        "showsUpdated"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "article"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "const": "article_delete"
+                    },
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "title": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 120
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "id",
+                    "title"
                   ]
                 },
                 {
@@ -17250,7 +17397,8 @@
           "linkLabel": "p_link_label",
           "linkUrl": "p_link_url",
           "startsAt": "p_starts_at",
-          "endsAt": "p_ends_at"
+          "endsAt": "p_ends_at",
+          "showsOn": "p_shows_on"
         }
       },
       "tables": [],
@@ -17313,6 +17461,21 @@
                 "type": "string",
                 "format": "date-time",
                 "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "showsOn": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "app",
+                  "site",
+                  "both"
+                ]
               },
               {
                 "type": "null"
@@ -17902,6 +18065,678 @@
       }
     },
     {
+      "name": "save_article",
+      "about": "Save one of the site's articles, or start a new one: its words, address, topic and state. Publishing puts it on jonz.app for everyone",
+      "scope": "app",
+      "effect": "write",
+      "guard": {
+        "by": "permission",
+        "permission": "site:write"
+      },
+      "entitlement": null,
+      "entitlementWhen": null,
+      "destructive": true,
+      "method": "POST",
+      "path": "/v1/admin/articles",
+      "pathKeys": [],
+      "rpc": {
+        "name": "save_article",
+        "server": false,
+        "args": {
+          "articleId": "p_id",
+          "slug": "p_slug",
+          "title": "p_title",
+          "name": "p_name",
+          "meta": "p_meta",
+          "about": "p_about",
+          "topic": "p_topic",
+          "body": "p_body",
+          "state": "p_state",
+          "writtenOn": "p_written_on",
+          "showsUpdated": "p_shows_updated"
+        }
+      },
+      "tables": [],
+      "page": null,
+      "input": {
+        "type": "object",
+        "properties": {
+          "articleId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "slug": {
+            "type": "string",
+            "maxLength": 80,
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 90
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 28
+          },
+          "meta": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 37
+          },
+          "about": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "topic": {
+            "type": "string",
+            "maxLength": 40,
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+          },
+          "body": {
+            "type": "string",
+            "maxLength": 100000
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "published",
+              "archived"
+            ]
+          },
+          "writtenOn": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "showsUpdated": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "articleId",
+          "slug",
+          "title",
+          "name",
+          "meta",
+          "about",
+          "topic",
+          "body",
+          "state",
+          "writtenOn",
+          "showsUpdated"
+        ]
+      },
+      "output": {
+        "type": "string",
+        "format": "uuid"
+      }
+    },
+    {
+      "name": "delete_article",
+      "about": "Delete one of the site's articles that isn't published (archive it first)",
+      "scope": "app",
+      "effect": "write",
+      "guard": {
+        "by": "permission",
+        "permission": "site:write"
+      },
+      "entitlement": null,
+      "entitlementWhen": null,
+      "destructive": true,
+      "method": "DELETE",
+      "path": "/v1/admin/articles/{articleId}",
+      "pathKeys": [
+        "articleId"
+      ],
+      "rpc": {
+        "name": "delete_article",
+        "server": false,
+        "args": {
+          "articleId": "p_id"
+        }
+      },
+      "tables": [],
+      "page": null,
+      "input": {
+        "type": "object",
+        "properties": {
+          "articleId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "articleId"
+        ]
+      },
+      "output": {
+        "type": "null"
+      }
+    },
+    {
+      "name": "save_article_preview",
+      "about": "Keep an article as the editor has it for an hour, for the site to draw at its own address",
+      "scope": "app",
+      "effect": "write",
+      "guard": {
+        "by": "permission",
+        "permission": "site:write"
+      },
+      "entitlement": null,
+      "entitlementWhen": null,
+      "destructive": false,
+      "method": "POST",
+      "path": "/v1/admin/articles/previews",
+      "pathKeys": [],
+      "rpc": {
+        "name": "save_article_preview",
+        "server": false,
+        "args": {
+          "article": "p_article"
+        }
+      },
+      "tables": [],
+      "page": null,
+      "input": {
+        "type": "object",
+        "properties": {
+          "article": {
+            "type": "object",
+            "properties": {
+              "slug": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "meta": {
+                "type": "string"
+              },
+              "about": {
+                "type": "string"
+              },
+              "topic": {
+                "type": "string"
+              },
+              "writtenOn": {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              },
+              "updatedOn": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "body": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "slug",
+              "title",
+              "name",
+              "meta",
+              "about",
+              "topic",
+              "writtenOn",
+              "updatedOn",
+              "body"
+            ]
+          }
+        },
+        "required": [
+          "article"
+        ]
+      },
+      "output": {
+        "type": "string",
+        "format": "uuid"
+      }
+    },
+    {
+      "name": "site_picture_upload",
+      "about": "Get a link to upload a picture for the site",
+      "scope": "app",
+      "effect": "write",
+      "guard": {
+        "by": "permission",
+        "permission": "site:write"
+      },
+      "entitlement": null,
+      "entitlementWhen": null,
+      "destructive": false,
+      "method": "POST",
+      "path": "/v1/admin/site/pictures/uploads",
+      "pathKeys": [],
+      "rpc": null,
+      "tables": [],
+      "page": null,
+      "input": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "image/jpeg",
+              "image/png",
+              "image/webp"
+            ]
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "upload": {
+            "type": "string",
+            "format": "uri"
+          },
+          "link": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uri"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "path",
+          "upload",
+          "link"
+        ]
+      }
+    },
+    {
+      "name": "save_site_picture",
+      "about": "Keep an uploaded picture for the site, or change its name, what it shows, or its file (every page that shows it changes at once)",
+      "scope": "app",
+      "effect": "write",
+      "guard": {
+        "by": "permission",
+        "permission": "site:write"
+      },
+      "entitlement": null,
+      "entitlementWhen": null,
+      "destructive": true,
+      "method": "POST",
+      "path": "/v1/admin/site/pictures",
+      "pathKeys": [],
+      "rpc": {
+        "name": "save_site_picture",
+        "server": false,
+        "args": {
+          "pictureId": "p_id",
+          "path": "p_path",
+          "name": "p_name",
+          "alt": "p_alt",
+          "width": "p_width",
+          "height": "p_height"
+        }
+      },
+      "tables": [],
+      "page": null,
+      "input": {
+        "type": "object",
+        "properties": {
+          "pictureId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "path": {
+            "type": "string",
+            "pattern": "^[0-9a-f-]{36}\\.(jpg|png|webp)$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "alt": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "width": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20000
+          },
+          "height": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20000
+          }
+        },
+        "required": [
+          "pictureId",
+          "path",
+          "name",
+          "alt",
+          "width",
+          "height"
+        ]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "replaced": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "replaced"
+        ]
+      }
+    },
+    {
+      "name": "delete_site_picture",
+      "about": "Delete one of the site's pictures that nothing uses",
+      "scope": "app",
+      "effect": "write",
+      "guard": {
+        "by": "permission",
+        "permission": "site:write"
+      },
+      "entitlement": null,
+      "entitlementWhen": null,
+      "destructive": true,
+      "method": "DELETE",
+      "path": "/v1/admin/site/pictures/{pictureId}",
+      "pathKeys": [
+        "pictureId"
+      ],
+      "rpc": {
+        "name": "delete_site_picture",
+        "server": false,
+        "args": {
+          "pictureId": "p_id"
+        }
+      },
+      "tables": [],
+      "page": null,
+      "input": {
+        "type": "object",
+        "properties": {
+          "pictureId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "pictureId"
+        ]
+      },
+      "output": {
+        "type": "null"
+      }
+    },
+    {
+      "name": "save_site_settings",
+      "about": "Save the site's settings: the front door's words, pictures and articles, the articles list's line, topics and good places to start, and what search results say",
+      "scope": "app",
+      "effect": "write",
+      "guard": {
+        "by": "permission",
+        "permission": "site:write"
+      },
+      "entitlement": null,
+      "entitlementWhen": null,
+      "destructive": true,
+      "method": "PATCH",
+      "path": "/v1/admin/site/settings",
+      "pathKeys": [],
+      "rpc": {
+        "name": "save_site_settings",
+        "server": false,
+        "args": {
+          "settings": "p_settings"
+        }
+      },
+      "tables": [],
+      "page": null,
+      "input": {
+        "type": "object",
+        "properties": {
+          "settings": {
+            "type": "object",
+            "properties": {
+              "door": {
+                "type": "object",
+                "properties": {
+                  "en": {
+                    "type": "object",
+                    "properties": {
+                      "headline": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 40,
+                        "description": "The big words at the top, for a shared house"
+                      },
+                      "lead": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 160,
+                        "description": "The words under the headline, for a shared house"
+                      },
+                      "familyHeadline": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 40,
+                        "description": "The big words at the top, for a family"
+                      },
+                      "familyLead": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 160,
+                        "description": "The words under the headline, for a family"
+                      },
+                      "closing": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 40,
+                        "description": "The closing line over Start, near the foot"
+                      }
+                    }
+                  },
+                  "fr": {
+                    "type": "object",
+                    "properties": {
+                      "headline": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 40,
+                        "description": "The big words at the top, for a shared house"
+                      },
+                      "lead": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 160,
+                        "description": "The words under the headline, for a shared house"
+                      },
+                      "familyHeadline": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 40,
+                        "description": "The big words at the top, for a family"
+                      },
+                      "familyLead": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 160,
+                        "description": "The words under the headline, for a family"
+                      },
+                      "closing": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 40,
+                        "description": "The closing line over Start, near the foot"
+                      }
+                    }
+                  }
+                },
+                "description": "The front door's words, in English and French"
+              },
+              "doorPictures": {
+                "type": "object",
+                "properties": {
+                  "hero": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "ask": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "fair": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "family": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                },
+                "description": "The front door's phone pictures, each a picture's id from Pictures"
+              },
+              "doorArticles": {
+                "maxItems": 3,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 80,
+                  "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+                },
+                "description": "The three articles on the front door, by address"
+              },
+              "articlesLead": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 160,
+                "description": "The line under ARTICLES at the top of the list"
+              },
+              "startArticles": {
+                "maxItems": 4,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 80,
+                  "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+                },
+                "description": "Good places to start: offered when a search finds nothing"
+              },
+              "topics": {
+                "maxItems": 20,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "slug": {
+                      "type": "string",
+                      "maxLength": 40,
+                      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+                    },
+                    "name": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 28
+                    }
+                  },
+                  "required": [
+                    "slug",
+                    "name"
+                  ]
+                },
+                "description": "The topics, in the order the list shows them"
+              },
+              "search": {
+                "type": "object",
+                "properties": {
+                  "doorTitle": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 60
+                  },
+                  "doorAbout": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 160
+                  },
+                  "articlesTitle": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 60
+                  },
+                  "articlesAbout": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 160
+                  }
+                },
+                "description": "What search results and link cards say for the front door and the articles list"
+              }
+            }
+          }
+        },
+        "required": [
+          "settings"
+        ]
+      },
+      "output": {
+        "type": "null"
+      }
+    },
+    {
       "name": "owner_delete_now",
       "about": "Delete an account now",
       "scope": "app",
@@ -18418,6 +19253,15 @@
                     "string",
                     "null"
                   ]
+                },
+                "showsOn": {
+                  "default": "app",
+                  "type": "string",
+                  "enum": [
+                    "app",
+                    "site",
+                    "both"
+                  ]
                 }
               },
               "required": [
@@ -18546,6 +19390,672 @@
         "type": "integer",
         "minimum": 0,
         "maximum": 9007199254740991
+      }
+    },
+    {
+      "name": "owner_articles_page",
+      "about": "Every article on the site, drafts too, the last changed first, a page at a time",
+      "scope": "app",
+      "effect": "read",
+      "guard": {
+        "by": "permission",
+        "permission": "admin:read"
+      },
+      "entitlement": null,
+      "entitlementWhen": null,
+      "destructive": false,
+      "method": "GET",
+      "path": "/v1/admin/articles",
+      "pathKeys": [],
+      "rpc": {
+        "name": "owner_articles_page",
+        "server": false,
+        "args": {
+          "q": "p_q",
+          "topic": "p_topic",
+          "state": "p_state"
+        }
+      },
+      "tables": [
+        "articles"
+      ],
+      "page": {
+        "at": "updatedAt",
+        "id": "id",
+        "atArg": "p_cursor_at",
+        "idArg": "p_cursor_id"
+      },
+      "input": {
+        "type": "object",
+        "properties": {
+          "q": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "topic": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 40
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "state": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "draft",
+                  "published",
+                  "archived"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "startingAfter": {
+            "type": "string",
+            "maxLength": 200
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "slug": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "meta": {
+                  "type": "string"
+                },
+                "topic": {
+                  "type": "string"
+                },
+                "state": {
+                  "type": "string"
+                },
+                "writtenOn": {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                },
+                "updatedAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                }
+              },
+              "required": [
+                "id",
+                "slug",
+                "title",
+                "name",
+                "meta",
+                "topic",
+                "state",
+                "writtenOn",
+                "updatedAt"
+              ]
+            }
+          },
+          "hasMore": {
+            "type": "boolean"
+          },
+          "startingAfter": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "data",
+          "hasMore",
+          "startingAfter"
+        ]
+      }
+    },
+    {
+      "name": "owner_articles_count",
+      "about": "How many articles match",
+      "scope": "app",
+      "effect": "read",
+      "guard": {
+        "by": "permission",
+        "permission": "admin:read"
+      },
+      "entitlement": null,
+      "entitlementWhen": null,
+      "destructive": false,
+      "method": "GET",
+      "path": "/v1/admin/articles/count",
+      "pathKeys": [],
+      "rpc": {
+        "name": "owner_articles_count",
+        "server": false,
+        "args": {
+          "q": "p_q",
+          "topic": "p_topic",
+          "state": "p_state"
+        }
+      },
+      "tables": [
+        "articles"
+      ],
+      "page": null,
+      "input": {
+        "type": "object",
+        "properties": {
+          "q": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "topic": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 40
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "state": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "draft",
+                  "published",
+                  "archived"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "output": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 9007199254740991
+      }
+    },
+    {
+      "name": "owner_article",
+      "about": "One article as the editor opens it: its words in MDX, address, old addresses, topic and state",
+      "scope": "app",
+      "effect": "read",
+      "guard": {
+        "by": "permission",
+        "permission": "admin:read"
+      },
+      "entitlement": null,
+      "entitlementWhen": null,
+      "destructive": false,
+      "method": "GET",
+      "path": "/v1/admin/articles/{articleId}",
+      "pathKeys": [
+        "articleId"
+      ],
+      "rpc": {
+        "name": "owner_article",
+        "server": false,
+        "args": {
+          "articleId": "p_id"
+        }
+      },
+      "tables": [
+        "articles"
+      ],
+      "page": null,
+      "input": {
+        "type": "object",
+        "properties": {
+          "articleId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "articleId"
+        ]
+      },
+      "output": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "slug": {
+                "type": "string"
+              },
+              "oldSlugs": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "title": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "meta": {
+                "type": "string"
+              },
+              "about": {
+                "type": "string"
+              },
+              "topic": {
+                "type": "string"
+              },
+              "body": {
+                "type": "string"
+              },
+              "state": {
+                "type": "string"
+              },
+              "writtenOn": {
+                "type": "string",
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+              },
+              "showsUpdated": {
+                "type": "boolean"
+              },
+              "updatedAt": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+              }
+            },
+            "required": [
+              "id",
+              "slug",
+              "oldSlugs",
+              "title",
+              "name",
+              "meta",
+              "about",
+              "topic",
+              "body",
+              "state",
+              "writtenOn",
+              "showsUpdated",
+              "updatedAt"
+            ]
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "name": "owner_pictures_page",
+      "about": "Every picture on the site, the last changed first, a page at a time, each with where it's used",
+      "scope": "app",
+      "effect": "read",
+      "guard": {
+        "by": "permission",
+        "permission": "admin:read"
+      },
+      "entitlement": null,
+      "entitlementWhen": null,
+      "destructive": false,
+      "method": "GET",
+      "path": "/v1/admin/site/pictures",
+      "pathKeys": [],
+      "rpc": {
+        "name": "owner_pictures_page",
+        "server": false,
+        "args": {
+          "q": "p_q",
+          "used": "p_used"
+        }
+      },
+      "tables": [
+        "site_pictures"
+      ],
+      "page": {
+        "at": "updatedAt",
+        "id": "id",
+        "atArg": "p_cursor_at",
+        "idArg": "p_cursor_id"
+      },
+      "input": {
+        "type": "object",
+        "properties": {
+          "q": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "used": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "yes",
+                  "no"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "startingAfter": {
+            "type": "string",
+            "maxLength": 200
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "path": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "alt": {
+                  "type": "string"
+                },
+                "width": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "height": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "bytes": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "createdAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                },
+                "updatedAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                },
+                "uses": {
+                  "type": "array",
+                  "items": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "const": "article"
+                          },
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "slug": {
+                            "type": "string"
+                          },
+                          "state": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "id",
+                          "title",
+                          "slug",
+                          "state"
+                        ]
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "const": "door"
+                          },
+                          "slot": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "slot"
+                        ]
+                      }
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "id",
+                "path",
+                "name",
+                "alt",
+                "width",
+                "height",
+                "bytes",
+                "createdAt",
+                "updatedAt",
+                "uses"
+              ]
+            }
+          },
+          "hasMore": {
+            "type": "boolean"
+          },
+          "startingAfter": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "data",
+          "hasMore",
+          "startingAfter"
+        ]
+      }
+    },
+    {
+      "name": "owner_pictures_count",
+      "about": "How many pictures match",
+      "scope": "app",
+      "effect": "read",
+      "guard": {
+        "by": "permission",
+        "permission": "admin:read"
+      },
+      "entitlement": null,
+      "entitlementWhen": null,
+      "destructive": false,
+      "method": "GET",
+      "path": "/v1/admin/site/pictures/count",
+      "pathKeys": [],
+      "rpc": {
+        "name": "owner_pictures_count",
+        "server": false,
+        "args": {
+          "q": "p_q",
+          "used": "p_used"
+        }
+      },
+      "tables": [
+        "site_pictures"
+      ],
+      "page": null,
+      "input": {
+        "type": "object",
+        "properties": {
+          "q": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "used": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "yes",
+                  "no"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "output": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 9007199254740991
+      }
+    },
+    {
+      "name": "owner_site_settings",
+      "about": "The site's settings, as their page opens them",
+      "scope": "app",
+      "effect": "read",
+      "guard": {
+        "by": "permission",
+        "permission": "admin:read"
+      },
+      "entitlement": null,
+      "entitlementWhen": null,
+      "destructive": false,
+      "method": "GET",
+      "path": "/v1/admin/site/settings",
+      "pathKeys": [],
+      "rpc": {
+        "name": "owner_site_settings",
+        "server": false,
+        "args": {}
+      },
+      "tables": [
+        "site_settings"
+      ],
+      "page": null,
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "settings": {
+                "$ref": "#/$defs/__schema0"
+              },
+              "updatedAt": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "settings",
+              "updatedAt"
+            ]
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "$defs": {
+          "__schema0": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/__schema0"
+                }
+              },
+              {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "$ref": "#/$defs/__schema0"
+                }
+              }
+            ]
+          }
+        }
       }
     },
     {

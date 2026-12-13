@@ -26,6 +26,7 @@ import {
 import { canAsk, type AgentAnswer } from "@/lib/ai/agent";
 import { askOwnerClaude, type OwnerReads, type OwnerWrites } from "@/lib/ai/owner-ask";
 import type { Caller, Refusal } from "@/lib/moves/disputes";
+import { ownerArticle, ownerArticles, putDeleteArticle, putSaveArticle } from "@/lib/moves/owner-site";
 
 /** The owner's admin pages, and what they send, are in English for now. */
 const words = wordsFor("en", "housemates");
@@ -196,6 +197,8 @@ export function ownerReads(caller: Caller, now: Date): OwnerReads {
     houses: ownerHouses(at),
     house: ownerHouse(at),
     promotions: ownerPromotions(at),
+    articles: ownerArticles(at),
+    article: ownerArticle(at),
     page: ownerPage(),
   };
 }
@@ -296,7 +299,7 @@ const putSaveNotice = (at: OwnerWriting): OwnerWrites["saveNotice"] => async (n)
   }
   if (n.endsAt && new Date(n.endsAt) <= (n.startsAt ? new Date(n.startsAt) : now)) return { ok: false, said: "It ends before it starts." };
   if ((n.linkLabel === null) !== (n.linkUrl === null)) return { ok: false, said: "A button needs both its words and where it goes, or neither." };
-  return add({ kind: "notice_save", id, notice: n.kind, title: n.title, body: n.body, linkLabel: n.linkLabel, linkUrl: n.linkUrl, startsAt: n.startsAt, endsAt: n.endsAt });
+  return add({ kind: "notice_save", id, notice: n.kind, title: n.title, body: n.body, linkLabel: n.linkLabel, linkUrl: n.linkUrl, startsAt: n.startsAt, endsAt: n.endsAt, showsOn: n.showsOn });
 };
 
 const putEndNotice = (at: OwnerWriting): OwnerWrites["endNotice"] => async (id) => {
@@ -421,6 +424,8 @@ export function ownerWrites(caller: Caller, role: OwnerRole, now: Date, moves: O
     resetHouse: putResetHouse(at),
     resetAsk: putResetAsk(at),
     startDeletion: putStartDeletion(at),
+    saveArticle: putSaveArticle(at),
+    deleteArticle: putDeleteArticle(at),
   };
 }
 

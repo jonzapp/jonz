@@ -50,5 +50,21 @@
   "site.articles.dealTitle": "Let Jonz deal your chores",
   "site.articles.dealBody": "It deals them out fairly each week. Running a house is free.",
   "site.articles.trouble": "Articles can’t be read right now.",
-  "site.articles.troubleLead": "Try again in a minute."
+  "site.articles.troubleLead": "Try again in a minute.",
+  "site.articles.preview": "Preview. It isn’t published, and it’s gone in an hour.",
+  "site.articles.zoom": "Show the picture full screen",
+  "site.articles.zoomClose": "Close the picture",
+  "site.report.lead": "Something wrong, an idea, or a question? We read every one, and reply by email.",
+  "site.report.email": "Your email",
+  "site.report.emailHint": "We reply here.",
+  "site.report.shotsHint": "Up to 3. Only Jonz sees them.",
+  "site.report.house": "Have a house on Jonz? Send it from Help in the app, so we can see what you see.",
+  "site.report.houseGo": "Open Help",
+  "site.report.sent": "Sent. Thank you.",
+  "site.report.sentBody": "We read every one, and reply to {email}.",
+  "site.report.another": "Send another",
+  "site.report.sending": "Sending",
+  "site.report.failed": "That didn’t send. Try again, or email support@jonz.app.",
+  "site.report.botCheck": "We couldn’t check you’re a person. Try again.",
+  "site.report.shotTooBig": "That picture is too big. Try a smaller one."
 }

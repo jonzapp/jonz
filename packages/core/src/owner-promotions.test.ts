@@ -29,7 +29,7 @@ const row: PromotionRow = { id: "p1", madeAt: "2026-11-01T00:00:00Z", code: "THA
 describe("the admin page", () => {
   it("is in the Send tab, after Notices", () => {
     expect(ADMIN_PAGES.find((p) => p.key === "promotions")?.path).toBe("/admin/promotions");
-    expect(ADMIN_GROUPS.find((g) => g.key === "send")?.pages).toEqual(["messages", "notices", "promotions"]);
+    expect(ADMIN_GROUPS.find((g) => g.key === "send")?.pages).toEqual(["messages", "notices", "promotions", "site"]);
   });
 });
 

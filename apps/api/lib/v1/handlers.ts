@@ -27,6 +27,7 @@ import { resetHouse } from "@/lib/moves/resets";
 import { changeCrew } from "@/lib/moves/crew-change";
 import { rollCall } from "@/lib/moves/roll-call";
 import { supportDraft } from "@/lib/moves/support-draft";
+import { deletePicture, savePicture, type PictureSave } from "@/lib/moves/site-pictures";
 import { askSwap } from "@/lib/moves/swap-ask";
 import { copyNotices } from "@/lib/notices/copy";
 import { offerStripe, passStripe } from "@/lib/pass/stripe";
@@ -82,6 +83,20 @@ const HANDLERS: Handlers = {
   async file_upload(ctx: HandlerContext) {
     const { kind, type } = ctx.input as { kind: "shot" | "photo"; type: string };
     return uploadLink(ctx.token, ctx.claims.sub, filesSite(ctx), kind, type);
+  },
+
+  async site_picture_upload(ctx: HandlerContext) {
+    const { type } = ctx.input as { type: string };
+    return uploadLink(ctx.token, ctx.claims.sub, filesSite(ctx), "picture", type);
+  },
+
+  async save_site_picture(ctx: HandlerContext) {
+    return done(savePicture(callerOf(ctx), ctx.input as unknown as PictureSave));
+  },
+
+  async delete_site_picture(ctx: HandlerContext) {
+    await none(deletePicture(callerOf(ctx), id(ctx, "pictureId")));
+    return null;
   },
 
   async file_links(ctx: HandlerContext) {

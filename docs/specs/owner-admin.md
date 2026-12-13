@@ -55,12 +55,20 @@ the owner admin viewer (https://claude.ai/artifact/97GEyJDGnrWxB8HTbbrXmo).
   - the body is at most 240 letters;
   - the button is at most 30 letters, and its link is a page or an https URL;
   - the end comes after the start.
+- **Where it shows.** Each notice says where: App (the default, and every
+  notice from before there was a choice), Site (the front door, the articles
+  and Report a problem, `docs/specs/site.md`, "Notices") or Both, a choice
+  under its words in the editor with a line saying where that is. The list
+  says where too (a Shows on column on a laptop, its meta on a phone), and
+  Ask Jonz's notice card carries it.
 - **Reading.** Everyone, signed in or not, reads the notices that are on now.
   `GET /api/notices` reads them as anon with a 3 s timeout. When the database
   doesn't answer, it falls back to the copy in Vercel Global Config.
   `write_notice_copy on /v1` (owner only) rewrites that copy after each save.
   Without `GLOBAL_CONFIG`, `EDGE_CONFIG_ID` and `VERCEL_API_TOKEN` there is no
   copy, and the owner is told the copy didn't update.
+  `GET /api/notices` answers the app's (App and Both); `?on=site` answers
+  the site's (Site and Both).
 - **In the app.**
   - One band at a time: status first, then offers, then news (`noticeToShow`).
   - Closing an offer or news hides it for good. Closing a status hides it for
@@ -134,7 +142,7 @@ last:
   house is still gone, and the owner is told to stop the Pass there.
 - **Four tabs by job.** The pages sit in four groups (`ADMIN_GROUPS`):
   Overview (with the Audit log), Inbox (with Deletions), Houses, and Send
-  (Messages, Notices, Promotions). On a phone each group is a tab; a tab
+  (Messages, Notices, Promotions, Site). On a phone each group is a tab; a tab
   with more than one page opens its first, with a switch at the top for the
   rest. On a laptop the side list shows the four tabs, and the open one
   unfolds its pages beneath it. A new page joins a group, so there are
@@ -178,6 +186,85 @@ One message, to the right people, safely
   a sent one opens there in the form's place; on a phone New message is
   `/admin/messages/new`, with Preview as a sheet, and a sent one opens in
   a sheet. `/admin/messages/sent` lands on the list.
+
+## Site
+
+The site's articles (`docs/specs/articles.md`) are written here, so a new
+one goes up without a release (migration `20270220090000_article_admin.sql`,
+`apps/client/src/app/admin/site/`).
+
+- **Who.** Writing, publishing and deleting need `site:write`, which
+  only the `owner` role holds; `support` reads the list. Every save and
+  delete is in the audit log (`article.save` without the words,
+  `article.delete` with the whole article).
+- **The page.** Site, the last page under Send. New article over the list;
+  The site, with Site settings, Pictures and Open the articles
+  (jonz.app/articles as everyone sees it); then Every article as a busy list (`owner_articles_page` and
+  `owner_articles_count`): it finds a title, address, short name or line,
+  with Topic (the site's topics, as Site settings names them) and State
+  (Draft, Published, Archived), the last changed
+  first. Laptop columns Title, Topic, State, Changed; on a phone, rows with
+  Draft or Archived beside the title.
+- **An article.** Its own page (`/admin/site/articles/[id]`, new at
+  `/admin/site/articles/new`), with three tabs:
+  - **Write:** the title and the words in Markdown, with buttons that add a
+    heading, a picture, a callout, a chore chart, a fact or a link where the
+    cursor is.
+  - **Sharing:** the short name (28), its one line (37) and what search and
+    sharing show (160), with its share sign once it's published and how it
+    looks in search results.
+  - **Settings:** its address (a new one's follows the title until it's
+    typed; a changed one keeps the old leading here, listed under Old
+    addresses), the topic, the day it was written, and Show it as updated.
+- **How it reads.** On a laptop the real site page sits beside the editor,
+  remade a moment after typing stops; on a phone Preview opens it.
+  `save_article_preview` keeps the unsaved article for an hour
+  (`article_previews`, read only by the API as the server), and the site
+  shows it at `/articles/preview/<id>`, never indexed, framed only by Jonz
+  itself, with a band saying it isn't published.
+- **Saving.** A draft: Publish and Save draft. Published: Publish changes,
+  live within a minute. Archived: Publish again and Save. Publishing runs
+  `articleProblems` (tables, headings, the house's words) first and says
+  what to change, naming the tab. Take it off the site archives a published
+  article; Delete is only for one that isn't published, after a second tap.
+- **Ask Jonz.** The owner's Ask Jonz reads the articles and one whole
+  article, and puts a save (draft, publish, archive) or a delete on its card
+  like every other admin move.
+- **Pictures** (`/admin/site/pictures`, migration
+  `20270221090000_site_pictures_settings.sql`). Every picture the site
+  shows, in the private `site-pictures` bucket (JPEG, PNG or WebP, up to
+  4 MB; the app shrinks one to 2400 on its longest side), as a busy list
+  (`owner_pictures_page`, `owner_pictures_count`): a name, with Used
+  (used or not). Laptop columns: the picture, Name, Used on, Size, Added;
+  the picture chosen sits beside the list, and on a phone opens as its own
+  page. A picture shows big with its shape and size, its Name and What it
+  shows (read out, and shown if it can't load), the line that puts it in an
+  article (`<Figure picture="<id>" caption="" />`, with Copy), and Used on
+  (each article whose words name it, and each front door place). Save,
+  Replace (a new file; every page shows it at once, and the old file goes)
+  and, for a picture nothing uses, Delete after Are you sure.
+  Upload pictures takes several at once, each named from its file. The
+  file goes through `/v1` (`site_picture_upload`) to
+  `jonz.app/files/picture/site-pictures/<id>.<ext>`, which anyone may read
+  and which never changes, so it's kept a year. In the audit log as
+  `picture.save` and `picture.delete`.
+- **Site settings** (`/admin/site/settings`). One record of settings by
+  name (`site_settings`, typed by core's `SiteSettings`, as
+  account_settings is), so a new setting needs no migration, saved together
+  with Save changes (`save_site_settings`, in the audit log as
+  `site.settings`). The front door's words in English and French (headline
+  and the words under it for a shared house and for a family, and the
+  closing line), its four phone pictures (beside the headline and one per
+  How Jonz works card) from Pictures, its three articles; the Articles
+  page's line under ARTICLES and four good places to start; the topics in
+  the list's order (rename one, add New topic, take out one the site
+  made: its address never changes, so its articles keep it); and the
+  titles and descriptions search results and link cards show for the
+  front door and the Articles page, each with how it looks in a search.
+  A line left empty is the code's own words, shown grey in its box. On a
+  laptop the front door sits beside the form in the language being
+  written (`/articles/preview/door/<lang>`, with the settings as just
+  saved), drawn again after each save; a phone opens it.
 
 ## Deleting an account
 
@@ -287,8 +374,8 @@ The owner's own Ask Jonz, apart from every house's. Same model and loop
   this session (`owner_status`), and refuses anyone else with `owner_only`
   before Claude is asked.
 - **Its own tools: every read, and every move on a card.** Reads: Inbox,
-  Deletions, Audit log, Notices, Messages, Promotions, people, houses (and
-  one whole house) and how it works (`apps/api/lib/ai/owner-ask.ts`), each
+  Deletions, Audit log, Notices, Messages, Promotions, articles (and one
+  whole article), people, houses (and one whole house) and how it works (`apps/api/lib/ai/owner-ask.ts`), each
   through the owner's own session, so the database's owner check holds for
   every read. Nothing uses the service role.
 - **Who can do what, in one place.** `packages/core/src/owner-moves.ts`
@@ -305,7 +392,8 @@ The owner's own Ask Jonz, apart from every house's. Same model and loop
 - **Moves go on a card, as a house's do.** Jonz's write tools (reply to a
   report, mark it fixed and tell, open it again, same as; put up, change or
   end a notice; send a message; make, stop, email or set up again a
-  promotion; delete now, stop or start a deletion; delete a house) each look up what they
+  promotion; write, publish, archive or delete an article; delete now,
+  stop or start a deletion; delete a house) each look up what they
   name as the owner and put an `OwnerMove` on the card. Nothing happens
   until the owner taps Do it on the card
   (`components/admin/owner-moves-card.tsx`), which runs the admin page's

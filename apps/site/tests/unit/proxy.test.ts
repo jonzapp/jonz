@@ -19,3 +19,15 @@ describe("the front door's proxy", () => {
     expect(visit({}).headers.get("x-middleware-rewrite")).toBe("https://jonz.app/en?ref=reddit");
   });
 });
+
+describe("Report a problem's proxy", () => {
+  const report = (headers: Record<string, string>) => proxy(new NextRequest("https://jonz.app/report", { headers }));
+
+  it("serves it in the browser's language, to someone signed in too", () => {
+    expect(report({ "accept-language": "fr-FR" }).headers.get("x-middleware-rewrite")).toBe("https://jonz.app/fr/report");
+    expect(report({}).headers.get("x-middleware-rewrite")).toBe("https://jonz.app/en/report");
+    const signedIn = report({ cookie: `${SIGNED_IN_COOKIE}=1` });
+    expect(signedIn.status).toBe(200);
+    expect(signedIn.headers.get("x-middleware-rewrite")).toBe("https://jonz.app/en/report");
+  });
+});

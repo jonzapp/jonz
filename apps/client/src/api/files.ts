@@ -5,7 +5,7 @@ import { ApiRequestError, apiWords } from './base';
 // there. Supabase Storage is behind it; the app never talks to it.
 
 /** Puts a picture's bytes where an upload link says. Throws a sentence when it doesn't go. */
-export async function putFile(upload: string, bytes: ArrayBuffer, type: 'image/jpeg' | 'image/png'): Promise<void> {
+export async function putFile(upload: string, bytes: ArrayBuffer, type: 'image/jpeg' | 'image/png' | 'image/webp'): Promise<void> {
   const response = await fetch(upload, { method: 'PUT', headers: { 'Content-Type': type }, body: bytes });
   if (response.ok) return;
   if (response.status === 413) throw new ApiRequestError(apiWords()('errors.api.pictureTooBig'), 413);

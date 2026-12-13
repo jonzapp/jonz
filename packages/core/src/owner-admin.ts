@@ -14,6 +14,7 @@ export const ADMIN_PAGES = [
   { key: "messages", label: "Messages", path: "/admin/messages" },
   { key: "notices", label: "Notices", path: "/admin/notices" },
   { key: "promotions", label: "Promotions", path: "/admin/promotions" },
+  { key: "site", label: "Site", path: "/admin/site" },
   { key: "deletions", label: "Deletions", path: "/admin/deletions" },
   { key: "audit", label: "Audit log", path: "/admin/audit" },
 ] as const;
@@ -30,7 +31,7 @@ export const ADMIN_GROUPS = [
   { key: "overview", label: "Overview", pages: ["overview", "audit"] },
   { key: "inbox", label: "Inbox", pages: ["inbox", "deletions"] },
   { key: "houses", label: "Houses", pages: ["houses"] },
-  { key: "send", label: "Send", pages: ["messages", "notices", "promotions"] },
+  { key: "send", label: "Send", pages: ["messages", "notices", "promotions", "site"] },
 ] as const satisfies readonly { key: string; label: string; pages: readonly AdminPage[] }[];
 export type AdminGroup = (typeof ADMIN_GROUPS)[number]["key"];
 

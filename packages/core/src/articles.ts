@@ -86,9 +86,45 @@ export type ArticlePage = z.infer<typeof ArticlePage>;
 export const ArticlesResponse = z.object({ articles: z.array(ArticleMatch) });
 export type ArticlesResponse = z.infer<typeof ArticlesResponse>;
 
-/** GET /api/articles/{slug}: the article, or where it moved to (an old address), or neither. */
-export const ArticleResponse = z.object({ article: ArticlePage.nullable(), movedTo: z.string().nullable() });
+/** A picture as a page draws it: where it is, what it shows, and its shape, so the page keeps its place while it loads. */
+export const SitePicture = z.object({ src: z.string(), alt: z.string(), width: z.int(), height: z.int() });
+export type SitePicture = z.infer<typeof SitePicture>;
+
+/** The site's pictures by their id, as an article (<Figure picture="<id>" />) or the front door names them. */
+export const SitePictures = z.record(z.string(), SitePicture);
+export type SitePictures = z.infer<typeof SitePictures>;
+
+/** GET /api/articles/{slug}: the article and the pictures it shows, or where it moved to (an old address), or neither. */
+export const ArticleResponse = z.object({ article: ArticlePage.nullable(), movedTo: z.string().nullable(), pictures: SitePictures.default({}) });
 export type ArticleResponse = z.infer<typeof ArticleResponse>;
+
+/** An address or a topic as the database takes them: small letters and numbers, joined by single dashes. */
+const Slug = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/);
+/** A line that must say something, no longer than the database holds. */
+const Line = (most: number) => z.string().trim().min(1).max(most);
+
+/** The longest each part of an article may be, as the database holds it (supabase/migrations, "articles"). */
+export const ARTICLE_MOST = { slug: 80, title: 90, name: 28, meta: 37, about: 160, topic: 40, body: 100_000 } as const;
+
+/**
+ * An article as the editor saves it (save_article): a new one without an
+ * id. A new address keeps the old one leading to it.
+ */
+export const ArticleDraft = z.object({
+  articleId: z.uuid().nullable(),
+  // /articles/preview/<id> is the editor's preview, so no article may be at /articles/preview.
+  slug: Slug.max(ARTICLE_MOST.slug).refine((slug) => slug !== "preview", "That address is the editor's preview."),
+  title: Line(ARTICLE_MOST.title),
+  name: Line(ARTICLE_MOST.name),
+  meta: Line(ARTICLE_MOST.meta),
+  about: Line(ARTICLE_MOST.about),
+  topic: Slug.max(ARTICLE_MOST.topic),
+  body: z.string().max(ARTICLE_MOST.body),
+  state: z.enum(ARTICLE_STATES),
+  writtenOn: z.iso.date().nullable(),
+  showsUpdated: z.boolean(),
+});
+export type ArticleDraft = z.infer<typeof ArticleDraft>;
 
 /** A row of `articles`, as the API reads it. */
 export interface ArticleRow {

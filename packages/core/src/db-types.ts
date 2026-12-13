@@ -270,6 +270,41 @@ export type Database = {
           },
         ]
       }
+      article_previews: {
+        Row: {
+          article: Json
+          created_at: string
+          created_by: string | null
+          expires_at: string
+          id: string
+          updated_at: string
+        }
+        Insert: {
+          article: Json
+          created_at?: string
+          created_by?: string | null
+          expires_at?: string
+          id?: string
+          updated_at?: string
+        }
+        Update: {
+          article?: Json
+          created_at?: string
+          created_by?: string | null
+          expires_at?: string
+          id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "article_previews_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       articles: {
         Row: {
           about: string
@@ -1855,6 +1890,7 @@ export type Database = {
           kind: string
           link_label: string | null
           link_url: string | null
+          shows_on: string
           starts_at: string
           title: string
           updated_at: string
@@ -1868,6 +1904,7 @@ export type Database = {
           kind: string
           link_label?: string | null
           link_url?: string | null
+          shows_on?: string
           starts_at?: string
           title: string
           updated_at?: string
@@ -1881,6 +1918,7 @@ export type Database = {
           kind?: string
           link_label?: string | null
           link_url?: string | null
+          shows_on?: string
           starts_at?: string
           title?: string
           updated_at?: string
@@ -2767,6 +2805,85 @@ export type Database = {
           },
         ]
       }
+      site_pictures: {
+        Row: {
+          alt: string
+          bytes: number
+          created_at: string
+          created_by: string | null
+          height: number
+          id: string
+          name: string
+          path: string
+          updated_at: string
+          width: number
+        }
+        Insert: {
+          alt?: string
+          bytes: number
+          created_at?: string
+          created_by?: string | null
+          height: number
+          id?: string
+          name: string
+          path: string
+          updated_at?: string
+          width: number
+        }
+        Update: {
+          alt?: string
+          bytes?: number
+          created_at?: string
+          created_by?: string | null
+          height?: number
+          id?: string
+          name?: string
+          path?: string
+          updated_at?: string
+          width?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "site_pictures_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      site_settings: {
+        Row: {
+          created_at: string
+          id: boolean
+          settings: Json
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          created_at?: string
+          id?: boolean
+          settings?: Json
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: boolean
+          settings?: Json
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "site_settings_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       support_drafts: {
         Row: {
           action: string
@@ -3066,6 +3183,8 @@ export type Database = {
       api_approval: { Args: { p_id: string }; Returns: Json }
       api_pre_request: { Args: never; Returns: undefined }
       apply_next_kind: { Args: { p_house: string; p_now: string }; Returns: boolean }
+      delete_article: { Args: { p_id: string }; Returns: undefined }
+      delete_site_picture: { Args: { p_id: string }; Returns: string }
       house_ledger: {
         Args: { p_from?: string; p_house: string; p_to?: string; p_user?: string }
         Returns: Json
@@ -3206,6 +3325,90 @@ export type Database = {
         }[]
       }
       my_settings: { Args: never; Returns: Json }
+      owner_article: { Args: { p_id: string }; Returns: Json }
+      owner_articles_count: {
+        Args: { p_q?: string; p_state?: string; p_topic?: string }
+        Returns: number
+      }
+      owner_articles_matching: {
+        Args: { p_q: string; p_state: string; p_topic: string }
+        Returns: {
+          about: string
+          body: string
+          created_at: string
+          id: string
+          meta: string
+          name: string
+          old_slugs: string[]
+          shows_updated: boolean
+          slug: string
+          state: string
+          title: string
+          topic: string
+          updated_at: string
+          written_on: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "articles"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
+      owner_articles_page: {
+        Args: {
+          p_cursor_at?: string
+          p_cursor_id?: string
+          p_limit?: number
+          p_q?: string
+          p_state?: string
+          p_topic?: string
+        }
+        Returns: {
+          id: string
+          meta: string
+          name: string
+          slug: string
+          state: string
+          title: string
+          topic: string
+          updated_at: string
+          written_on: string
+        }[]
+      }
+      owner_pictures_count: {
+        Args: { p_q?: string; p_used?: string }
+        Returns: number
+      }
+      owner_pictures_matching: {
+        Args: { p_q: string; p_used: string }
+        Returns: {
+          picture: Database["public"]["Tables"]["site_pictures"]["Row"]
+          uses: Json
+        }[]
+      }
+      owner_pictures_page: {
+        Args: {
+          p_cursor_at?: string
+          p_cursor_id?: string
+          p_limit?: number
+          p_q?: string
+          p_used?: string
+        }
+        Returns: {
+          alt: string
+          bytes: number
+          created_at: string
+          height: number
+          id: string
+          name: string
+          path: string
+          updated_at: string
+          uses: Json
+          width: number
+        }[]
+      }
+      owner_site_settings: { Args: never; Returns: Json }
       role_at: {
         Args: { p_at: string; p_house: string; p_user: string }
         Returns: string
@@ -3223,7 +3426,36 @@ export type Database = {
         Args: { a: Database["public"]["Tables"]["assignments"]["Row"] }
         Returns: number
       }
+      save_article: {
+        Args: {
+          p_about: string
+          p_body: string
+          p_id: string | null
+          p_meta: string
+          p_name: string
+          p_shows_updated: boolean
+          p_slug: string
+          p_state: string
+          p_title: string
+          p_topic: string
+          p_written_on: string | null
+        }
+        Returns: string
+      }
+      save_article_preview: { Args: { p_article: Json }; Returns: string }
       save_settings: { Args: { p_settings: Json }; Returns: undefined }
+      save_site_picture: {
+        Args: {
+          p_alt: string
+          p_height: number
+          p_id: string | null
+          p_name: string
+          p_path: string
+          p_width: number
+        }
+        Returns: Json
+      }
+      save_site_settings: { Args: { p_settings: Json }; Returns: undefined }
       set_house_kind: {
         Args: { p_house: string; p_kind: string }
         Returns: string
@@ -3618,6 +3850,7 @@ export type Database = {
       my_app_role: { Args: never; Returns: string }
       my_app_access: { Args: never; Returns: Json }
       my_language: { Args: never; Returns: string }
+      site_picture_uses: { Args: { p_id: string }; Returns: Json }
       time_zones: { Args: never; Returns: string[] }
       my_permissions: { Args: { h: string }; Returns: string[] }
       my_open_assignment: {
@@ -4039,6 +4272,16 @@ export type Database = {
         }
         Returns: Json
       }
+      receive_site_report: {
+        Args: {
+          p_details?: Json
+          p_email: string
+          p_kind: string
+          p_shots?: string[]
+          p_words: string
+        }
+        Returns: string
+      }
       recording: { Args: never; Returns: boolean }
       recount_streaks: { Args: { p_house: string }; Returns: undefined }
       remove_member: {
@@ -4103,6 +4346,7 @@ export type Database = {
           p_kind: string
           p_link_label: string | null
           p_link_url: string | null
+          p_shows_on?: string | null
           p_starts_at: string | null
           p_title: string
         }

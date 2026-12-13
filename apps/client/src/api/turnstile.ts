@@ -1,23 +1,10 @@
-// Cloudflare Turnstile, the bot check on the email form. Supabase checks the
-// token on sign-in, making an account and a forgotten password once Provision
-// has turned it on (scripts/provision/lib.mjs's authSettings, with the
-// TURNSTILE_SECRET Actions secret). The site key is public: it goes in the page.
+import { TURNSTILE_SCRIPT } from '@app/core';
 
-/** Jonz's widget, for jonz.app (and the phone apps, which load it as jonz.app). */
-export const TURNSTILE_SITE_KEY = '0x4AAAAAAF3vzdZSg9iEAd8G';
-
-/** Cloudflare's test key: always passes, on any address. Staging, previews and local Supabase don't check tokens. */
-export const TURNSTILE_TEST_KEY = '1x00000000000000000000AA';
+// The bot check on the email form, on a phone: the widget in a web view
+// (packages/core/src/turnstile.ts has the keys, shared with the site).
 
 /** Where the phone apps' check says it is, so the widget's hostname matches. */
 export const TURNSTILE_HOME = 'https://jonz.app/';
-
-export const TURNSTILE_SCRIPT = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
-
-/** The real key on jonz.app (or a phone, `host` null); the test key anywhere else. */
-export function turnstileKey(host: string | null): string {
-  return host === null || host === 'jonz.app' ? TURNSTILE_SITE_KEY : TURNSTILE_TEST_KEY;
-}
 
 /**
  * The page a phone's web view loads: the widget, shown only if Cloudflare

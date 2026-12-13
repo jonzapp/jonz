@@ -108,8 +108,8 @@ function Inbox({ busy }: { busy: BusyList<InboxRow> }) {
           title={report.name ?? words('common.report.gone')}
           meta={`${whatOf(report, words)}\n${[
             words(`common.report.kind.${report.kind}` as const),
-            report.source === 'email' ? words('common.report.byEmail').toLowerCase() : null,
-            report.house ?? (report.source === 'email' ? null : words('common.report.noHouse')),
+            report.source === 'app' ? null : words(report.source === 'site' ? 'common.report.fromSite' : 'common.report.byEmail').toLowerCase(),
+            report.house ?? (report.source === 'app' ? words('common.report.noHouse') : null),
             reportAge(report.sentAt, now),
           ]
             .filter(Boolean)

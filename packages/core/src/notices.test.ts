@@ -4,7 +4,10 @@ import {
   closeNotice,
   isLive,
   noticeFromRow,
+  noticesFor,
+  noticesInTurn,
   noticeState,
+  Notice as NoticeSchema,
   noticeToShow,
   pruneClosed,
   safeNoticeLink,
@@ -24,6 +27,7 @@ function notice(over: Partial<Notice>): Notice {
     linkUrl: null,
     startsAt: "2026-11-01T00:00:00Z",
     endsAt: null,
+    showsOn: "app",
     ...over,
   };
 }
@@ -108,8 +112,32 @@ describe("a notice from the database", () => {
       linkUrl: "/house/pass",
       startsAt: "2026-11-01T00:00:00Z",
       endsAt: "2026-11-30T23:59:00Z",
+      showsOn: "app",
     });
     expect(noticeFromRow({ ...row, kind: "party" })).toBeNull();
+  });
+
+  it("says where it shows, and takes one with no place, or one it doesn't know, as the app's", () => {
+    const row = { id: "r", kind: "news", title: "New", body: "", link_label: null, link_url: null, starts_at: "2026-11-01T00:00:00Z", ends_at: null };
+    expect(noticeFromRow({ ...row, shows_on: "site" })?.showsOn).toBe("site");
+    expect(noticeFromRow({ ...row, shows_on: "both" })?.showsOn).toBe("both");
+    expect(noticeFromRow(row)?.showsOn).toBe("app");
+    expect(noticeFromRow({ ...row, shows_on: "moon" })?.showsOn).toBe("app");
+  });
+
+  it("reads a copy kept before notices had a place as the app's", () => {
+    const old: Record<string, unknown> = { ...notice({}) };
+    delete old.showsOn;
+    expect(NoticeSchema.parse(old).showsOn).toBe("app");
+  });
+});
+
+describe("where a notice shows", () => {
+  it("gives the app its own and both, and the site its own and both", () => {
+    const all = [notice({ id: "a", showsOn: "app" }), notice({ id: "s", showsOn: "site" }), notice({ id: "b", showsOn: "both" })];
+    expect(noticesFor(all, "app").map((n) => n.id)).toEqual(["a", "b"]);
+    expect(noticesFor(all, "site").map((n) => n.id)).toEqual(["s", "b"]);
+    expect(noticesFor([], "site")).toEqual([]);
   });
 });
 
@@ -123,5 +151,17 @@ describe("a notice's link", () => {
     expect(safeNoticeLink("http://example.com")).toBeNull();
     expect(safeNoticeLink("javascript:alert(1)")).toBeNull();
     expect(safeNoticeLink(null)).toBeNull();
+  });
+});
+
+describe("notices in turn", () => {
+  it("lists every notice that could show, the one to show first, leaving out closed and ended ones", () => {
+    const news = notice({ id: "news", kind: "news" });
+    const offer = notice({ id: "offer", kind: "offer" });
+    const status = notice({ id: "status", kind: "status" });
+    const ended = notice({ id: "ended", kind: "status", endsAt: "2026-11-02T00:00:00Z" });
+    expect(noticesInTurn([news, offer, status, ended], {}, NOW).map((n) => n.id)).toEqual(["status", "offer", "news"]);
+    expect(noticesInTurn([news, offer], { offer: NOW.toISOString() }, NOW).map((n) => n.id)).toEqual(["news"]);
+    expect(noticesInTurn([], {}, NOW)).toEqual([]);
   });
 });

@@ -6,7 +6,9 @@ import {
   type Language,
   refOf,
   REPORT_PUSH,
+  type ReportDetails,
   type ReportFixRequest,
+  type ReportKind,
   type ReportMessageRequest,
   type ReportRequest,
   reportGist,
@@ -239,4 +241,40 @@ export async function receiveEmail(email: Inbound, out: Outbox = outbox()): Prom
     tag: `report:${result.report}`,
   });
   return result;
+}
+
+/** A report from the site's /report page, its screenshots already kept (lib/site-report.ts). */
+export interface SiteReport {
+  kind: ReportKind;
+  words: string;
+  email: string;
+  details: ReportDetails;
+  shots: string[];
+}
+
+/**
+ * Takes a report from the site (receive_site_report, as the server); the
+ * owner hears "sam@example.com sent a problem from the site". Its id, or the
+ * database's refusal (too many today, a bad address).
+ */
+export async function receiveSiteReport(report: SiteReport, out: Outbox = outbox()): Promise<{ refusal: Refusal } | { id: string }> {
+  const { data: id, error } = await out.db.rpc("receive_site_report", {
+    p_kind: report.kind,
+    p_words: report.words,
+    p_email: report.email,
+    p_details: report.details,
+    p_shots: report.shots,
+  });
+  if (error || !id) return { refusal: error ?? { message: "not_found" } };
+  if (out.notify) {
+    await out.notify(await owners(out.db), {
+      title: (w) => REPORT_PUSH.fromSite(report.kind, report.email, w),
+      body: reportGist(report.words),
+      url: `/admin/inbox/${id}`,
+      kind: "support",
+      zone: "UTC",
+      tag: `report:${id}`,
+    });
+  }
+  return { id };
 }

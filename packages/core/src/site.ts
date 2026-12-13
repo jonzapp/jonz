@@ -17,6 +17,9 @@ export const SIGNED_IN_COOKIE = "jonz-in";
 export const SIGNED_IN_MAX_AGE = 400 * 24 * 60 * 60;
 
 /** The languages the site is written in: the app's, less the test language and any still being checked. */
+/** The site's Report a problem page, for anyone without the app (docs/specs/site.md). */
+export const SITE_REPORT_PATH = "/report";
+
 export const SITE_LANGUAGES = ["en", "fr"] as const satisfies readonly Language[];
 export type SiteLanguage = (typeof SITE_LANGUAGES)[number];
 

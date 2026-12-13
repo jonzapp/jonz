@@ -147,6 +147,25 @@ Inbox's reads with `p_from`, `owner_same_as`, `owner_same_as_find`,
 `owner_fix_report`; and `finish_account_deletion` also forgets an emailed
 report's address and name.
 
+## From the site (step 4)
+
+Someone without the app reports from jonz.app/report, the site's page
+(`docs/specs/site.md`, "Report a problem"): Problem, Idea or Question, the
+words, their email address and up to three screenshots, past Cloudflare
+Turnstile. It lands in the Inbox from "the site" (`source` `site`), with
+the page it came from and the browser in its details, and belongs to the
+address alone: the owner replies by email as to an emailed report, and the
+report says "sam@example.com, from the site". The From filter offers
+Anywhere, The app, Email and The site; the owner hears "Someone on the site
+asked a question". Five a day from one address, 200 a day from the whole
+site.
+
+`supabase/migrations/20270222090000_site_notices_reports.sql` lets
+`reports.source` be `site` and adds `receive_site_report` (the server's
+alone, as `receive_email`). On the jonz-api Vercel project (production),
+`TURNSTILE_SECRET`: the secret beside the site key in Cloudflare's
+Turnstile page. Without it production refuses every site report.
+
 ## Setting up email in
 
 Once, in Resend: a webhook for `email.received` to

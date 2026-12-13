@@ -24,7 +24,7 @@ const PIECES = (words: Words) => ownerPieces(words);
 /** Whether the support agent has something to suggest on this report: it's waiting, and there's someone to answer. */
 function draftable(report: Report): boolean {
   const waiting = report.state === 'new' || report.state === 'open';
-  const answerable = report.userId !== null || (report.source === 'email' && report.email !== null);
+  const answerable = report.userId !== null || (report.source !== 'app' && report.email !== null);
   return waiting && answerable && report.messages.at(-1)?.from !== 'jonz';
 }
 

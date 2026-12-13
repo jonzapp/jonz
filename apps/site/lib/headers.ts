@@ -11,5 +11,17 @@ export const SECURITY_HEADERS = [
   { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
 ];
 
+/**
+ * The owner's previews: an article's (/articles/preview/<id>), which the
+ * editor shows in a frame beside the words, and the front door's
+ * (/articles/preview/door/<lang>), beside Site settings. Both are on
+ * jonz.app itself, so jonz.app may frame them; nothing else may. Never in
+ * search results.
+ */
+export const PREVIEW_HEADERS = [
+  { key: "Content-Security-Policy", value: "frame-ancestors 'self'" },
+  { key: "X-Robots-Tag", value: "noindex, nofollow" },
+];
+
 /** Where search engines are told to stay out: staging is for trying things out. */
 export const STAGING_HOST = "staging.jonz.app";
