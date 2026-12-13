@@ -33,4 +33,6 @@ export const SITE_COLOURS: Record<string, string> = {
   "--status-text": NIGHT.foreground,
   "--status-icon": NIGHT.hazard,
   "--status-link": NIGHT.primary,
+  // DRAFT (13 Dec 2026): each kind of John's bin lid, for the articles' diagrams.
+  ...Object.fromEntries(Object.entries(DAY.bin).map(([lid, colour]) => [`--bin-${lid}`, colour])),
 };

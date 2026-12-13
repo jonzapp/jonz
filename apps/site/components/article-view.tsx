@@ -5,6 +5,7 @@ import { Contents } from "@/components/contents";
 import { Foot } from "@/components/foot";
 import { ArticleWords } from "@/components/mdx";
 import { PageTop, StartButton } from "@/components/page-top";
+import { RoadSignPost } from "@/components/road-sign";
 import { Articles } from "@/components/sections";
 import { articleContents, listHref, moreArticles, readingMinutes, splitLead } from "@/lib/articles-list";
 import { articleCard, siteFoot, siteNav, startWays } from "@/lib/front-door";
@@ -80,6 +81,7 @@ export function ArticleView({ article, pictures, all, settings, preview = false 
       <main className="wrap">
         <div className="reading">
           <article className="prose">
+            {process.env.DRAFT_HERO ? <RoadSignPost slug={article.slug} words={article.name} line={article.meta} /> : null}
             <div className="lede">
               <ArticleWords source={lead} pictures={pictures} />
             </div>

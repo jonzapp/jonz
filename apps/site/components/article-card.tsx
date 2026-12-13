@@ -2,6 +2,7 @@ import type { ArticleCard } from "@/lib/front-door";
 import { highlight } from "@/lib/articles-list";
 
 import { Sign } from "./sign";
+import { RoadSignCard } from "./road-sign";
 
 /** An article's picture: its sign, an amber plate on the pavement, with its short name. */
 function ArticleSign({ words }: { words: string }) {
@@ -35,7 +36,11 @@ export interface ListCard extends ArticleCard {
 export function ArticleCardLink({ article, q = "" }: { article: ListCard; q?: string }) {
   return (
     <a className="card acard" href={article.href} lang="en">
-      <ArticleSign words={article.sign} />
+      {process.env.DRAFT_CARDS === "a" ? (
+        <RoadSignCard slug={article.href.split("/").pop()!} words={article.sign} />
+      ) : (
+        <ArticleSign words={article.sign} />
+      )}
       <div className="body">
         {article.topic ? <span className="ttag">{article.topic}</span> : null}
         <span className="t">
