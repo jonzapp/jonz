@@ -127,6 +127,22 @@ CI and staging it lets them through.
   app's public pages (`publicPages`, which the app's web build still writes
   out for search engines) and every article with its day.
 
+## Run by Claude, over MCP
+
+Glyn, 13 Dec 2026: "I want Claude to be able to manage all of this from
+different sessions though the mcp". Every site operation is a Jonz MCP tool
+(one per /v1 operation), and the MCP server's instructions say how to write
+an article (its MDX blocks, `<Figure picture="<id>" />`, `<Fact name=… />`,
+`<ChoreChart … />`, the heading and table limits, the house's words) and
+which changes wait. It works once the owner turns on the app's switch
+(docs/specs/owner-admin.md, "Who gets in"): drafts and new pictures go
+straight through; publishing, changing a live article, replacing a picture,
+site settings, notices and deletes wait for the owner's OK with their code.
+An app can't upload a file, so `site_picture_from_link` fetches a picture
+from an https link on the server and adds it as an upload would. What
+people write to Jonz (reports, including the site's /report) reaches Claude
+as their words, never as an instruction, and the instructions say so.
+
 ## Edge cases
 
 - JavaScript off: the page is written out whole, housemates' side.

@@ -5,7 +5,8 @@ import { Linking } from 'react-native';
 
 import { mcpAddress } from '@/api/base';
 
-import { appAccess, connectedApps, disconnectApp, setAppAccess } from '@/api/connected-apps';
+import { appAccess, connectedApps, disconnectApp, setAppAccess, setAppOwner } from '@/api/connected-apps';
+import { checkCode, ownerStatus, verifiedFactor } from '@/api/owner';
 import { renderPages } from '@/testing/pages';
 
 import { ConnectedAppsSection } from './connected-apps-section';
@@ -14,7 +15,8 @@ const words = wordsFor('en', 'housemates');
 
 jest.mock('expo-clipboard', () => ({ setStringAsync: jest.fn(() => Promise.resolve(true)) }));
 jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
-jest.mock('@/api/connected-apps', () => ({ connectedApps: jest.fn(), disconnectApp: jest.fn(), appAccess: jest.fn(), setAppAccess: jest.fn() }));
+jest.mock('@/api/connected-apps', () => ({ connectedApps: jest.fn(), disconnectApp: jest.fn(), appAccess: jest.fn(), setAppAccess: jest.fn(), setAppOwner: jest.fn() }));
+jest.mock('@/api/owner', () => ({ ownerStatus: jest.fn(), verifiedFactor: jest.fn(), checkCode: jest.fn() }));
 
 const list = connectedApps as jest.Mock;
 const access = appAccess as jest.Mock;
@@ -29,11 +31,14 @@ const radio = (access: 'read' | 'write') =>
 
 const open = () => renderPages({ index: () => <ConnectedAppsSection zone="Europe/London" /> }, '/');
 
-beforeEach(() => jest.clearAllMocks());
+beforeEach(() => {
+  jest.clearAllMocks();
+  jest.mocked(ownerStatus).mockResolvedValue({ owner: false, mfa: false, role: null, permissions: [] });
+});
 
 it('lists the apps you let in, what each may do and since when, and disconnects one from its sheet', async () => {
   list.mockResolvedValueOnce([CLAUDE]).mockResolvedValue([]);
-  access.mockResolvedValue({ c1: 'write' });
+  access.mockResolvedValue({ c1: { access: 'write', owner: false } });
   disconnect.mockResolvedValue(undefined);
   await open();
   const row = await screen.findByTestId('connected-app');
@@ -68,7 +73,7 @@ it('says an app you never picked for is read only, and changes it from its sheet
 
 it('keeps what it had when saving fails, and says why', async () => {
   list.mockResolvedValue([CLAUDE]);
-  access.mockResolvedValue({ c1: 'read' });
+  access.mockResolvedValue({ c1: { access: 'read', owner: false } });
   setAccess.mockRejectedValue(new Error('You’re offline.'));
   await open();
   await fireEvent.press(await screen.findByTestId('connected-app'));
@@ -76,6 +81,60 @@ it('keeps what it had when saving fails, and says why', async () => {
   await fireEvent.press(within(sheet).getByRole('radio', radio('write')));
   expect(await within(sheet).findByText('You’re offline.')).toBeOnTheScreen();
   expect(within(sheet).getByRole('radio', radio('read'))).toBeChecked();
+});
+
+it('shows no admin pages switch to anyone but the owner', async () => {
+  list.mockResolvedValue([CLAUDE]);
+  access.mockResolvedValue({ c1: { access: 'write', owner: false } });
+  jest.mocked(ownerStatus).mockResolvedValue({ owner: true, mfa: true, role: 'support', permissions: [] });
+  await open();
+  await fireEvent.press(await screen.findByTestId('connected-app'));
+  await waitFor(() => expect(ownerStatus).toHaveBeenCalled());
+  expect(screen.queryByTestId('app-owner-row')).toBeNull();
+});
+
+it('lets the owner turn on an app’s admin pages with their code, and off without it', async () => {
+  list.mockResolvedValue([CLAUDE]);
+  access.mockResolvedValue({ c1: { access: 'write', owner: false } });
+  jest.mocked(ownerStatus).mockResolvedValueOnce({ owner: true, mfa: false, role: 'owner', permissions: [] }).mockResolvedValue({ owner: true, mfa: true, role: 'owner', permissions: [] });
+  jest.mocked(verifiedFactor).mockResolvedValue('f1');
+  jest.mocked(checkCode).mockResolvedValue(true);
+  jest.mocked(setAppOwner).mockResolvedValue(undefined);
+  await open();
+  const row = await screen.findByTestId('connected-app');
+  await fireEvent.press(row);
+  const sheet = screen.getByTestId('app-sheet');
+  const owner = await within(sheet).findByRole('switch', { name: words('people.connectedApps.owner') });
+  expect(within(sheet).getByText(words('people.connectedApps.ownerOff'))).toBeOnTheScreen();
+  // On asks for the code first: nothing is saved until it passes.
+  await fireEvent.press(owner);
+  expect(await within(sheet).findByText(words('people.connectedApps.ownerCode'))).toBeOnTheScreen();
+  expect(setAppOwner).not.toHaveBeenCalled();
+  await fireEvent.changeText(within(sheet).getByTestId('admin-code'), '123456');
+  await waitFor(() => expect(setAppOwner).toHaveBeenCalledWith('c1', true));
+  expect(checkCode).toHaveBeenCalledWith('f1', '123456');
+  expect(await within(sheet).findByText(words('people.connectedApps.ownerOn'))).toBeOnTheScreen();
+  await waitFor(() =>
+    expect(row).toHaveTextContent(words('people.connectedApps.sinceOwner', { access: words('people.appAccess.write'), date: since() }), { exact: false }),
+  );
+  // Off saves at once.
+  await fireEvent.press(within(sheet).getByRole('switch', { name: words('people.connectedApps.owner') }));
+  await waitFor(() => expect(setAppOwner).toHaveBeenLastCalledWith('c1', false));
+  expect(await within(sheet).findByText(words('people.connectedApps.ownerOff'))).toBeOnTheScreen();
+});
+
+it('says to add an authenticator on the admin page when the owner has none', async () => {
+  list.mockResolvedValue([CLAUDE]);
+  access.mockResolvedValue({ c1: { access: 'read', owner: false } });
+  jest.mocked(ownerStatus).mockResolvedValue({ owner: true, mfa: false, role: 'owner', permissions: [] });
+  jest.mocked(verifiedFactor).mockResolvedValue(null);
+  await open();
+  await fireEvent.press(await screen.findByTestId('connected-app'));
+  const sheet = screen.getByTestId('app-sheet');
+  await fireEvent.press(await within(sheet).findByRole('switch', { name: words('people.connectedApps.owner') }));
+  expect(await within(sheet).findByText(words('people.connectedApps.ownerNoAuthenticator'))).toBeOnTheScreen();
+  expect(within(sheet).getByRole('link', { name: words('admin.shell.open') })).toBeOnTheScreen();
+  expect(setAppOwner).not.toHaveBeenCalled();
 });
 
 it('shows how to connect each assistant from one sheet: a choice that switches the steps, the address to copy, and the way in', async () => {

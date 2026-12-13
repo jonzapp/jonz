@@ -118,6 +118,7 @@
   "errors.already_asked": "Tu as déjà demandé pour ce John aujourd’hui.",
   "errors.swap_gone": "Cette demande a expiré, donc les Johns restent comme ils étaient.",
   "errors.owner_only": "Seul le propriétaire peut faire ça, connecté avec son code.",
+  "errors.owner_code_needed": "Seul le propriétaire peut approuver ça, avec son code. Saisis-le d’abord ici.",
   "errors.ask_limit": "Assez de questions pour aujourd’hui. Redemande demain, ou utilise les pages d’administration.",
   "errors.notice_ends_first": "Un avis doit se terminer après avoir commencé.",
   "errors.audit_append_only": "Le journal d’audit ne peut pas être modifié.",

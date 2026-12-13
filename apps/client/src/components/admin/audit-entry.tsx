@@ -128,6 +128,7 @@ export function AuditDetail({
       <Section label={words('admin.shell.details')}>
         <Group>
           <Row title={words('admin.shell.action')} meta={entry.action} />
+          {entry.appName ? <Row title={words('admin.audit.through', { app: entry.appName })} testID="audit-through" /> : null}
           {entry.reason ? <Row title={entry.reason} /> : null}
         </Group>
       </Section>

@@ -339,6 +339,7 @@
   "admin.audit.who": "Who",
   "admin.audit.what": "What",
   "admin.audit.when": "When",
+  "admin.audit.through": "Through {app}",
   "admin.audit.whoLabel.anyone": "Anyone",
   "admin.audit.whoLabel.you": "You",
   "admin.audit.whoLabel.others": "Someone else",

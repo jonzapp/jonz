@@ -25,6 +25,7 @@ export const OWNER_ASK_NOT_MOVES = {
   write_notice_copy: "Saving or ending a notice writes the copy itself.",
   save_article_preview: "The article editor keeps its own preview while the owner writes.",
   site_picture_upload: "A picture is uploaded from the owner's own phone or computer, on the Pictures page.",
+  site_picture_from_link: "For a connected app (Claude, over MCP), which can't upload a file: the owner uploads from their own phone or computer, on the Pictures page.",
   save_site_picture: "A picture is kept, named and replaced where it's uploaded and seen, on the Pictures page.",
   delete_site_picture: "A picture is deleted where it's seen, on the Pictures page, once nothing uses it.",
   save_site_settings: "The site's settings are changed on their page, beside the front door as it looks.",

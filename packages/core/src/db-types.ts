@@ -121,6 +121,7 @@ export type Database = {
           action: string
           actor: string | null
           after: Json | null
+          app_name: string | null
           before: Json | null
           created_at: string
           id: number
@@ -132,6 +133,7 @@ export type Database = {
           action: string
           actor?: string | null
           after?: Json | null
+          app_name?: string | null
           before?: Json | null
           created_at?: string
           id?: never
@@ -143,6 +145,7 @@ export type Database = {
           action?: string
           actor?: string | null
           after?: Json | null
+          app_name?: string | null
           before?: Json | null
           created_at?: string
           id?: never
@@ -162,6 +165,7 @@ export type Database = {
           house_id: string | null
           id: string
           input: Json
+          needs_owner_code: boolean
           operation: string
           request_hash: string
           updated_at: string
@@ -177,6 +181,7 @@ export type Database = {
           house_id?: string | null
           id?: string
           input?: Json
+          needs_owner_code?: boolean
           operation: string
           request_hash: string
           updated_at?: string
@@ -192,6 +197,7 @@ export type Database = {
           house_id?: string | null
           id?: string
           input?: Json
+          needs_owner_code?: boolean
           operation?: string
           request_hash?: string
           updated_at?: string
@@ -638,6 +644,7 @@ export type Database = {
           client_id: string
           created_at: string
           id: string
+          owner_granted_at: string | null
           updated_at: string
           user_id: string
         }
@@ -646,6 +653,7 @@ export type Database = {
           client_id: string
           created_at?: string
           id?: string
+          owner_granted_at?: string | null
           updated_at?: string
           user_id: string
         }
@@ -654,6 +662,7 @@ export type Database = {
           client_id?: string
           created_at?: string
           id?: string
+          owner_granted_at?: string | null
           updated_at?: string
           user_id?: string
         }
@@ -4395,6 +4404,10 @@ export type Database = {
       set_moving_out: { Args: { p_on: string | null }; Returns: undefined }
       set_app_access: {
         Args: { p_access: string; p_client_id: string }
+        Returns: undefined
+      }
+      set_app_owner: {
+        Args: { p_client_id: string; p_on: boolean }
         Returns: undefined
       }
       set_my_language: { Args: { p_language: string }; Returns: undefined }

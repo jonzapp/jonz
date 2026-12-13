@@ -108,6 +108,7 @@ describe("the audit log", () => {
     reason: null,
     before: null,
     after: { kind: "status", title: "Jonz is slow right now", body: "", starts_at: "2026-10-30T16:41:00Z", ends_at: null },
+    appName: null,
     ...over,
   });
 

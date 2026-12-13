@@ -119,7 +119,7 @@ const OVERVIEW: Overview = {
 beforeEach(() => {
   jest.clearAllMocks();
   (useWindowDimensions as jest.Mock).mockReturnValue(PHONE);
-  jest.mocked(ownerStatus).mockResolvedValue({ owner: true, mfa: true, permissions: [...OWNER_PERMISSION_NAMES] });
+  jest.mocked(ownerStatus).mockResolvedValue({ owner: true, mfa: true, role: 'owner', permissions: [...OWNER_PERMISSION_NAMES] });
   jest.mocked(liveNotices).mockResolvedValue([]);
   jest.mocked(ownerOverview).mockResolvedValue({ overview: OVERVIEW, ms: 120 });
   jest.mocked(housesPage).mockResolvedValue({ items: [ELM, FLAT], more: false, next: null });
@@ -232,7 +232,7 @@ describe('Houses', () => {
   });
 
   it('offers no Delete house to a support helper, who may only read it', async () => {
-    jest.mocked(ownerStatus).mockResolvedValue({ owner: true, mfa: true, permissions: ['admin:read', 'reports:write'] });
+    jest.mocked(ownerStatus).mockResolvedValue({ owner: true, mfa: true, role: 'owner', permissions: ['admin:read', 'reports:write'] });
     await renderPages(ROUTES, '/admin/houses/h1');
     await untilRead(words);
     expect(await screen.findByText(words('admin.houses.readOnly'))).toBeVisible();

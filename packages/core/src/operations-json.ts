@@ -23,6 +23,8 @@ export interface OperationJson {
   entitlementWhen: string | null;
   /** It can't be taken back, or reaches people outside the caller's screen: an outside client needs the person's approval. */
   destructive: boolean;
+  /** From a connected app, a write that changes what people see waits for approval too, unless its input's `key` is `is` (null: left empty), and, with `saved`, so is the saved row's `column` when the input names one by `id`. */
+  heldForApps: { unless: { key: string; is: string | null; saved: { table: string; column: string; id: string } | null } | null } | null;
   method: string;
   /** "/v1/…", with `{key}` for each input key the path holds. */
   path: string;
@@ -65,6 +67,7 @@ function entry(name: OperationName): OperationJson {
     entitlement: o.entitlement ?? null,
     entitlementWhen: o.entitlementWhen ?? null,
     destructive: o.destructive === true,
+    heldForApps: o.heldForApps ? { unless: o.heldForApps.unless ? { ...o.heldForApps.unless, saved: o.heldForApps.unless.saved ?? null } : null } : null,
     method,
     path,
     pathKeys: pathKeys(io.http),

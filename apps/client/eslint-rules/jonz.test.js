@@ -148,6 +148,9 @@ describe("keeps the owner's pieces on the owner's pages", () => {
       { code: "import { ListTable } from '@/components/admin/list-table';", filename: '/repo/apps/client/src/components/style-page/samples.tsx' },
       { code: "import { Reply } from '@/components/reply/reply';", filename: '/repo/apps/client/src/app/(tabs)/house.tsx' },
       { code: "import { ownerish } from '@/components/administer';", filename: '/repo/apps/client/src/app/(tabs)/house.tsx' },
+      // The two shared pages that show the owner one piece of theirs, only that piece.
+      { code: "import { AppOwnerRow } from '@/components/admin/app-owner-row';", filename: '/repo/apps/client/src/components/house-page/connected-apps-section.tsx' },
+      { code: "import { ApproveCode } from '@/components/admin/approve-code';", filename: '/repo/apps/client/src/app/approve/[approvalId].tsx' },
     ],
     invalid: [
       { code: "import { AdminShell } from '@/components/admin/admin-shell';", filename: '/repo/apps/client/src/app/(tabs)/house.tsx', errors: [{ messageId: 'owner' }] },
@@ -155,6 +158,8 @@ describe("keeps the owner's pieces on the owner's pages", () => {
       { code: "import { X } from '../admin/list-table';", filename: '/repo/apps/client/src/components/house/x.tsx', errors: [{ messageId: 'owner' }] },
       { code: "export * from '@/components/admin/list-table';", filename: '/repo/apps/client/src/components/index.ts', errors: [{ messageId: 'owner' }] },
       { code: "const m = import('@/api/owner');", filename: '/repo/apps/client/src/app/index.tsx', errors: [{ messageId: 'owner' }] },
+      { code: "import { ownerStatus } from '@/api/owner';", filename: '/repo/apps/client/src/components/house-page/connected-apps-section.tsx', errors: [{ messageId: 'owner' }] },
+      { code: "import { CodeAsk } from '@/components/admin/code-gate';", filename: '/repo/apps/client/src/app/approve/[approvalId].tsx', errors: [{ messageId: 'owner' }] },
     ],
   });
 });

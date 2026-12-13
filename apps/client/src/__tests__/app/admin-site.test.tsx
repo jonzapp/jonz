@@ -87,7 +87,7 @@ async function open(url: string) {
   );
 }
 
-const may = (permissions = [...OWNER_PERMISSION_NAMES]) => jest.mocked(ownerStatus).mockResolvedValue({ owner: true, mfa: true, permissions });
+const may = (permissions = [...OWNER_PERMISSION_NAMES]) => jest.mocked(ownerStatus).mockResolvedValue({ owner: true, mfa: true, role: 'owner', permissions });
 
 beforeEach(() => {
   jest.clearAllMocks();

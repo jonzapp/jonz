@@ -71,10 +71,12 @@ let execute: Executor;
 interface Person {
   id: string;
   aal?: "aal1" | "aal2";
+  /** A connected app's token for them (its client_id), not Jonz's own. */
+  app?: string;
 }
 
 const token = async (who: Person) =>
-  `Bearer ${await new SignJWT({ sub: who.id, role: "authenticated", aud: "authenticated", aal: who.aal ?? "aal1", email: `m-${who.id}@test.jonz.app` })
+  `Bearer ${await new SignJWT({ sub: who.id, role: "authenticated", aud: "authenticated", aal: who.aal ?? "aal1", email: `m-${who.id}@test.jonz.app`, ...(who.app ? { client_id: who.app } : {}) })
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt(ISSUED)
     .setExpirationTime(EXPIRES)
@@ -244,6 +246,8 @@ function sample(schema: Json, key: string, rows: Rows, caller: string): unknown 
       if (format === "email") return "someone@test.jonz.app";
       if (format === "date-time") return NOW.toISOString();
       if (format === "date") return WEEK_START;
+      // A picture's link: one Jonz refuses before fetching (not the internet), so no test reaches the network.
+      if (key === "url") return "https://127.0.0.1/picture.png";
       if (format === "uri" || format === "url") return "https://jonz.app/";
       if (schema.pattern) {
         const p = String(schema.pattern);
@@ -408,6 +412,7 @@ describe("every operation /v1 serves", () => {
     site_picture_upload: "site:write",
     save_site_picture: "site:write",
     delete_site_picture: "site:write",
+    site_picture_from_link: "site:write",
   };
 
   it("that runs as the server asks for exactly the permission written down for it here", () => {
@@ -494,11 +499,19 @@ describe("every admin page operation", () => {
     const world = await house("housemates");
     const nobody = await person("aal2");
     const ownerNoCode = await staff("owner", "aal1");
+    // The owner's connected app, let read and change but with no owner switch (set_app_owner): even a token
+    // that says it passed the code holds no admin permission (my_app_role, supabase/migrations/*_owner_apps.sql).
+    const owner = await staff("owner", "aal2");
+    const ownersApp: Person = { ...owner, app: `app-${randomUUID().slice(0, 8)}` };
+    await admin`insert into public.connected_apps (user_id, client_id, access) values (${owner.id}::uuid, ${ownersApp.app!}, 'write')`;
     const before = await fingerprint();
     const misses: string[] = [];
     for (const name of appOps) {
       const permission = permissionOf(name);
-      for (const [label, who] of [["someone signed in", nobody], ["the owner without their code", ownerNoCode], ["a house admin", world.admin]] as const) {
+      const askers = [["someone signed in", nobody], ["the owner without their code", ownerNoCode], ["a house admin", world.admin], ["the owner's app without the switch", ownersApp]] as const;
+      for (const [label, who] of askers) {
+        // Only for Jonz itself: refused before the permission is asked.
+        if (who.app && op(name).firstParty) continue;
         const answer = await ask(name, who, inputFor(name, world.rows, who.id));
         if (!refusedFor(answer, permission)) misses.push(`${label} ${name}: ${JSON.stringify(answer)}`);
       }

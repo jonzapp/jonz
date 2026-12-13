@@ -33,6 +33,7 @@ export const TABLE_ROWS = {
     reason: text.nullable(),
     before: json.nullable(),
     after: json.nullable(),
+    appName: text.nullable(),
   }),
   app_role_permissions: z.object({
     role: text,

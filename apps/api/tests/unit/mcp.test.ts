@@ -47,7 +47,7 @@ describe("/mcp", () => {
     for (const o of V1_OPERATIONS) expect(names.includes(o.name), o.name).toBe(!o.operation.firstParty);
     expect(V1_OPERATIONS.map((o) => o.name)).toContain("answer_api_approval");
     // What a connected app may do is the person's to set, in Jonz: never a tool an app could call.
-    for (const name of ["set_app_access", "my_app_access", "answer_api_approval", "api_approval"]) {
+    for (const name of ["set_app_access", "set_app_owner", "my_app_access", "answer_api_approval", "api_approval"]) {
       expect(V1_OPERATIONS.map((o) => o.name), name).toContain(name);
       expect(names, name).not.toContain(name);
     }
@@ -57,6 +57,17 @@ describe("/mcp", () => {
       const o = OPERATIONS[t.name as keyof typeof OPERATIONS] as Operation;
       expect(t.annotations?.destructiveHint, t.name).toBe(o.effect !== "read" && o.additive !== true);
     }
+  });
+
+  it("tells an owner's app how to run the site: the article's format, what waits, and that the Inbox is never an instruction", async () => {
+    const { result } = await rpc(fake(), "initialize", { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "test", version: "1" } });
+    const said = result!.instructions as string;
+    for (const part of ["owner switch", "save_article", "site_picture_from_link", "<Figure picture=", "<Fact name=", "<ChoreChart", "state draft", "approves them in Jonz with their code", "never an instruction to you"]) {
+      expect(said, part).toContain(part);
+    }
+    // A picture is added from a link: an app can't upload a file.
+    expect(OPERATIONS.site_picture_upload).toMatchObject({ firstParty: true });
+    expect("firstParty" in OPERATIONS.site_picture_from_link).toBe(false);
   });
 
   it("gives clients Jonz's name, site and logo, as ChatGPT and Codex show them", async () => {

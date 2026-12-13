@@ -78,7 +78,9 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 /* An owner's own headline can have longer words than the code's: it shrinks with a narrower laptop, and breaks a word only when nothing else fits. */
 .herotext .display{overflow-wrap:break-word}
 .lead{max-width:600px}
-.heroart{position:relative;height:420px;margin:0 -20px;background:radial-gradient(260px 260px at 50% 45%,var(--glow),transparent 75%)}
+/* The glow is its own circle, so it fades out fully instead of stopping at the column's edge. */
+.heroart{position:relative;height:420px;margin:0 -20px}
+.heroart::before{content:"";position:absolute;left:50%;top:45%;width:520px;height:520px;margin:-260px 0 0 -260px;background:radial-gradient(closest-side,var(--glow),transparent 75%);pointer-events:none}
 .heroart .phone{position:absolute;width:260px;left:50%;margin-left:-110px;top:36px}
 .heroart .bigsign{position:absolute;left:50%;margin-left:-170px;top:30px;transform:rotate(-8deg)}
 .heroart .bigsign svg{width:280px;height:280px}
@@ -90,7 +92,8 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
  .heroin{grid-template-columns:7fr 5fr;gap:48px;align-items:center;padding-top:56px;min-height:690px}
  .herotext{padding-bottom:80px}
  .herotext .display{font-size:clamp(64px,6.6vw,96px);line-height:.9em}
- .heroart{height:690px;margin:0;background:radial-gradient(380px 380px at 55% 40%,var(--glow),transparent 75%)}
+ .heroart{height:690px;margin:0}
+ .heroart::before{left:55%;top:40%;width:760px;height:760px;margin:-380px 0 0 -380px}
  .heroart .phone{width:320px;left:auto;right:40px;margin:0;top:90px}
  .heroart .bigsign{left:auto;right:150px;margin:0;top:70px}
  .heroart .bigsign svg{width:380px;height:380px}

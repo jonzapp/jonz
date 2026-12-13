@@ -36,13 +36,15 @@ import { callV1 } from './v1';
 export interface OwnerStatus {
   owner: boolean;
   mfa: boolean;
+  /** Which app role: the owner, or support (who can never let an app use the admin pages). */
+  role: 'owner' | 'support' | null;
   permissions: OwnerPermission[];
 }
 
 export async function ownerStatus(): Promise<OwnerStatus> {
   const status = await callV1('owner_status', {});
   const permissions = status.permissions.filter((p): p is OwnerPermission => (OWNER_PERMISSION_NAMES as readonly string[]).includes(p));
-  return { owner: status.owner, mfa: status.mfa, permissions };
+  return { owner: status.owner, mfa: status.mfa, role: status.role, permissions };
 }
 
 /** The account's authenticator, if it has one that has been checked. */
@@ -226,6 +228,7 @@ function entryFrom(row: {
   reason: string | null;
   before: unknown;
   after: unknown;
+  appName: string | null;
 }): AuditEntry {
   return {
     id: row.id,
@@ -237,6 +240,7 @@ function entryFrom(row: {
     reason: row.reason,
     before: snakeKeys(row.before),
     after: snakeKeys(row.after),
+    appName: row.appName,
   };
 }
 
