@@ -1,9 +1,10 @@
 import { articleFacts, chartSpreadLine, chartTable, CHART_SHOWS, isChartSize, wordsFor, type ArticleFacts, type ChartShow, type SitePictures } from "@app/core";
 import { MDXRemote } from "next-mdx-remote/rsc";
-import type { ComponentProps, ReactNode } from "react";
+import type { ReactNode } from "react";
 import rehypeSlug from "rehype-slug";
 import remarkGfm from "remark-gfm";
 
+import { ChartMonths, ChartTableView, Table } from "@/components/chart-tables";
 import { Signpost } from "@/components/signpost";
 import { Diagram } from "@/components/visuals";
 import { ZoomPicture } from "@/components/zoom-picture";
@@ -20,46 +21,19 @@ function Fact({ name }: { name?: string }) {
   return name && name in FACTS ? <span>{FACTS[name as keyof ArticleFacts]}</span> : null;
 }
 
-/** A table that scrolls on its own on a narrow phone, never the page. */
-function Table(props: ComponentProps<"table">) {
-  return (
-    <div className="tablewrap">
-      <table {...props} />
-    </div>
-  );
-}
-
 /**
  * A chore chart worked out by the deal (chore-charts.ts): a house's jobs,
  * one of its weeks, everyone's points, or the line on how even it came out
- * (show="spread", which sits inside a sentence).
+ * (show="spread", which sits inside a sentence); or show="month", every
+ * size's month to pick from, opening on `size`.
  */
 function ChoreChart({ size, show, week }: { size?: string; show?: string; week?: string }) {
   const people = Number(size);
   if (!isChartSize(people)) return null;
+  if (show === "month") return <ChartMonths open={people} />;
   if (show === "spread") return <span>{chartSpreadLine(people)}</span>;
   if (!CHART_SHOWS.includes(show as ChartShow)) return null;
-  const table = chartTable(people, show as ChartShow, Number(week ?? 1));
-  return (
-    <Table>
-      <thead>
-        <tr>
-          {table.head.map((cell) => (
-            <th key={cell}>{cell}</th>
-          ))}
-        </tr>
-      </thead>
-      <tbody>
-        {table.rows.map((row, i) => (
-          <tr key={i}>
-            {row.map((cell, j) => (
-              <td key={j}>{cell}</td>
-            ))}
-          </tr>
-        ))}
-      </tbody>
-    </Table>
-  );
+  return <ChartTableView table={chartTable(people, show as ChartShow, Number(week ?? 1))} />;
 }
 
 /** A note set apart from the words around it: <Callout>…</Callout>. */

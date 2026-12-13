@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { articleFacts, articleFromRow, articlePath, articlePlainText, articleProblems, articleSnippet, longDay, topicLabel, type ArticleRow } from "./articles";
-import { CHART_SIZES, chartSpreadLine, chartTable, isChartSize } from "./chore-charts";
+import { chartAnchor, CHART_SIZES, chartSpreadLine, chartTable, isChartSize, movedAnchor } from "./chore-charts";
 import { wordsFor } from "./words-for";
 
 const words = wordsFor("en", "housemates");
@@ -104,6 +104,15 @@ describe("a chore chart", () => {
 
   it("says how even the month came out", () => {
     for (const size of CHART_SIZES) expect(chartSpreadLine(size)).toMatch(/^(Everyone does \d+ points|Over the month everyone does between \d+ and \d+ points)/);
+  });
+  it("opens each size's month at its own place in the article", () => {
+    expect(chartAnchor(3)).toBe("for-3-housemates");
+  });
+
+  it("opens a size's old address on that size's month, and any other old address at the top", () => {
+    expect(movedAnchor("chore-chart-for-3-housemates")).toBe("#for-3-housemates");
+    expect(movedAnchor("chore-chart-for-9-housemates")).toBe("");
+    expect(movedAnchor("how-to-split-chores")).toBe("");
   });
 });
 

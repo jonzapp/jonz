@@ -1,4 +1,4 @@
-import { articlePath, articlePreview, type ArticlePage, type SitePictures } from "@app/core";
+import { articlePath, articlePreview, movedAnchor, type ArticlePage, type SitePictures } from "@app/core";
 import type { Metadata, Viewport } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 
@@ -17,10 +17,10 @@ export function generateStaticParams() {
   return [];
 }
 
-/** The article and the pictures it shows, or where its old address went, or not found. */
+/** The article and the pictures it shows, or where its old address went (a chore chart for one size to that size in the chore chart), or not found. */
 async function findArticle(slug: string): Promise<{ article: ArticlePage; pictures: SitePictures }> {
   const { article, movedTo, pictures } = await readArticle(slug);
-  if (movedTo) permanentRedirect(articlePath(movedTo));
+  if (movedTo) permanentRedirect(articlePath(movedTo) + movedAnchor(slug));
   if (!article) notFound();
   return { article, pictures };
 }

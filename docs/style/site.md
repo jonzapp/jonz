@@ -22,8 +22,8 @@ distinct from the app", "look at Prefect and how their site differs").
   road sign's figures: plain ink shapes with round ends on the amber plate,
   the J small in the corner (scales to split chores, a checklist, bins out,
   a suitcase for time away, someone on the sofa, a coin jar, a signed page,
-  a table to compare, a calendar, and as many standing people as a chore
-  chart's house). Which picture an article gets is in the code
+  a table to compare, a calendar, and three standing people for the chore
+  chart). Which picture an article gets is in the code
   (`articlePicture`); one without a picture keeps the J. At the top of the
   article's words the same sign stands on a post with a plate under it
   carrying the article's line, on the pavement, never in the ink top.
@@ -34,6 +34,15 @@ distinct from the app", "look at Prefect and how their site differs").
   Johns in their kind's bin-lid colour, and a dashed line for the fair
   share. Each says the same in words for a screen reader. Steps are
   road-sign tiles; late and missed wear hazard tape, and nothing else does.
+- **One chore chart, pick your size** (Glyn's pick, 13 Dec 2026: "a bunch
+  of articles that are basically the same just with incrementing number of
+  roommates"). The chore chart is one article for houses of 2 to 6, never
+  one article a size: "How many of you?" on an ink panel with a pill for
+  each size, the size shown in amber, then that size's month (how even it
+  came out, the jobs, each week, how it evens out, taking turns instead).
+  Each size has its own address in the article (#for-3-housemates), so a
+  pill is a link and it works with no script; the five old addresses open
+  it on their size. What changes with the size is said once, in the words.
 - **A signpost for a choice.** Where an article helps someone choose
   (Jonz against other apps), the choice is a signpost on the pavement:
   amber fingers on an ink post pointing left and right, each with where it

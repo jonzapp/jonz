@@ -4,10 +4,9 @@ import { articlePicture, SIGN_PICTURES } from "./article-signs";
 import { ARTICLE_SLUGS } from "./articles";
 
 describe("an article's road sign", () => {
-  it("carries a chore chart's housemates, one figure each", () => {
-    expect(articlePicture("chore-chart-for-2-housemates")).toEqual({ picture: "people", count: 2 });
-    expect(articlePicture("chore-chart-for-6-housemates")).toEqual({ picture: "people", count: 6 });
-    expect(articlePicture("chore-chart-for-9-housemates")).toBeNull();
+  it("carries a few housemates on the chore chart, which is for 2 to 6", () => {
+    expect(articlePicture(ARTICLE_SLUGS.chart)).toEqual({ picture: "people", count: 3 });
+    expect(articlePicture("chore-chart-for-4-housemates")).toBeNull();
   });
 
   it("has a picture for each article the code names", () => {

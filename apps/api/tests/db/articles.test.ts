@@ -11,8 +11,9 @@ import { passSecondFactor } from "@/tests/support/mfa";
 /**
  * The site's articles (docs/specs/articles.md): anyone reads the published
  * ones, the owner reads every one (for the admin pages), and nobody but the
- * server writes. The 13 written for the launch are in from the start, and
- * the cleaning rota for UK readers waits as a draft for the owner.
+ * server writes. The 13 written for the launch are in from the start, the
+ * five chore charts one article since 13 December 2026 (so 9), and the
+ * cleaning rota for UK readers waits as a draft for the owner.
  */
 
 const db = adminClient();
@@ -50,10 +51,10 @@ afterAll(async () => {
 });
 
 describe("the articles", () => {
-  it("start with the 13 written for the launch, all published, and the cleaning rota waiting as a draft", async () => {
+  it("start with the 9 written for the launch, all published, and the cleaning rota waiting as a draft", async () => {
     const { data } = await db.from("articles").select("slug, state").neq("slug", draftSlug);
     const published = data!.filter((r) => r.state === "published");
-    expect(published).toHaveLength(13);
+    expect(published).toHaveLength(9);
     expect(data!.filter((r) => r.state !== "published")).toEqual([{ slug: "cleaning-rota-for-a-shared-house", state: "draft" }]);
   });
 
@@ -62,11 +63,18 @@ describe("the articles", () => {
     for (const article of data!) expect(articleProblems(article), article.slug).toEqual([]);
   });
 
+  it("lead each chore chart's old address, one a size, to the one chore chart", async () => {
+    for (const size of [2, 3, 4, 5, 6]) {
+      const { data } = await visitor().from("articles").select("slug").contains("old_slugs", [`chore-chart-for-${size}-housemates`]);
+      expect(data).toEqual([{ slug: "chore-chart-for-housemates" }]);
+    }
+  });
+
   it("show anyone, signed in or not, only what's published", async () => {
     for (const reader of [visitor(), housemate.db]) {
       const { data, error } = await reader.from("articles").select("slug");
       expect(error).toBeNull();
-      expect(slugsOf(data)).toHaveLength(13);
+      expect(slugsOf(data)).toHaveLength(9);
       expect(slugsOf(data)).not.toContain(draftSlug);
     }
   });

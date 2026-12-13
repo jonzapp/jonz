@@ -52,7 +52,7 @@ export function articlePath(slug: string): string {
 export const ARTICLE_SLUGS = {
   splitFairly: "split-chores-fairly-with-housemates",
   checklist: "shared-house-cleaning-checklist",
-  chartFor4: "chore-chart-for-4-housemates",
+  chart: "chore-chart-for-housemates",
   compare: "jonz-vs-flatastic-sweepy-tody",
 } as const;
 
