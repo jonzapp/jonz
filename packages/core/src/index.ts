@@ -13,6 +13,7 @@ export * from "./app";
 export * from "./chore-charts";
 export * from "./article-diagrams";
 export * from "./article-signs";
+export * from "./article-examples";
 export * from "./articles";
 export * from "./app-access";
 export * from "./approvals";

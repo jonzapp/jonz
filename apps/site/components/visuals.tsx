@@ -1,31 +1,20 @@
 import { diagramSize, EFFORT_EXAMPLES, isArticleDiagram, monthByJohn, turnsVsPoints, type ArticleDiagram } from "@app/core";
 import type { CSSProperties, ReactNode } from "react";
 
+import { Panel, pts, share } from "./diagram-panel";
+import { MonthByKind, SampleAgreement } from "./list-diagrams";
 import { EffortPictogram } from "./pictograms";
+import { CatchUp, LateAndMissed, OnCall, StakeSplit } from "./rule-diagrams";
 
 // The articles' diagrams (Glyn's pick, 13 Dec 2026; docs/style/site.md), each
 // showing one thing, with every number worked out by core
 // (article-diagrams.ts). Drawn in Bin Night: amber for the way Jonz does it,
 // grey for the other way, and each John in its kind's bin-lid colour.
 
-const pts = (n: number) => (n === 1 ? "1 point" : `${n} points`);
-/** The fair share to a tenth of a point: a house of 3 shares 56 points as 18.7 each. */
-const share = (n: number) => String(Math.round(n * 10) / 10);
-
-function Figure({ title, label, caption, children }: { title: string; label: string; caption: string; children: ReactNode }) {
-  return (
-    <figure className="fig" aria-label={label}>
-      <div className="ft">{title}</div>
-      {children}
-      <figcaption>{caption}</figcaption>
-    </figure>
-  );
-}
-
 /** Four jobs as road signs, each with its points as blocks: a point is about 5 minutes. */
 function EffortScale() {
   return (
-    <Figure
+    <Panel
       title="How much is a point"
       label={`A point is about 5 minutes: ${EFFORT_EXAMPLES.map((e) => `${e.job} ${pts(e.points)}`).join(", ")}.`}
       caption="A point is about 5 minutes of work, so a bathroom clean counts for more than the bins."
@@ -47,7 +36,7 @@ function EffortScale() {
           </li>
         ))}
       </ol>
-    </Figure>
+    </Panel>
   );
 }
 
@@ -65,7 +54,7 @@ function TurnsVsPoints({ size }: { size: string | undefined }) {
   const { jobs, people, fair, apart, scale } = turnsVsPoints(house);
   const x = (v: number) => `${((v - scale.from) / (scale.to - scale.from)) * 100}%`;
   return (
-    <Figure
+    <Panel
       title="Same jobs, not the same work"
       label={`The same ${jobs} jobs over four weeks for ${house} housemates. Taking turns: ${pts(apart.turns)} between the most and the fewest. Balancing the points: ${pts(apart.points)}.`}
       caption={`The same ${jobs} jobs over four weeks, for ${house} housemates: the points each person does in the month.`}
@@ -96,7 +85,7 @@ function TurnsVsPoints({ size }: { size: string | undefined }) {
           </div>
         ))}
       </div>
-    </Figure>
+    </Panel>
   );
 }
 
@@ -105,7 +94,7 @@ function MonthEvensOut({ size }: { size: string | undefined }) {
   const { people, kinds, fair } = monthByJohn(diagramSize(size));
   const most = Math.max(fair, ...people.map((p) => p.total)) + 1;
   return (
-    <Figure
+    <Panel
       title="No week is even, the month is"
       label={`Each housemate's month: ${people.map((p) => `${p.name} ${pts(p.total)}`).join(", ")}. The fair share is ${share(fair)}.`}
       caption="Each block is a John, grouped by week. Whoever has a heavy week gets a lighter one next."
@@ -139,7 +128,7 @@ function MonthEvensOut({ size }: { size: string | undefined }) {
           </div>
         ))}
       </div>
-    </Figure>
+    </Panel>
   );
 }
 
@@ -147,6 +136,12 @@ const DIAGRAMS: Record<ArticleDiagram, (size: string | undefined) => ReactNode> 
   "effort-scale": () => <EffortScale />,
   "turns-vs-points": (size) => <TurnsVsPoints size={size} />,
   "month-evens-out": (size) => <MonthEvensOut size={size} />,
+  "on-call": () => <OnCall />,
+  "catch-up": () => <CatchUp />,
+  "stake-split": () => <StakeSplit />,
+  "late-and-missed": () => <LateAndMissed />,
+  "month-by-kind": () => <MonthByKind />,
+  "sample-agreement": () => <SampleAgreement />,
 };
 
 /** A diagram in an article's MDX: <Diagram name="turns-vs-points" size="4" />. One that doesn't exist says nothing (the admin pages won't publish it). */

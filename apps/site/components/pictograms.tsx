@@ -208,6 +208,43 @@ function Oven() {
   );
 }
 
+/** The kitchen bin, full: its lid up, the bag showing, and the smell. */
+function BinFull() {
+  return (
+    <>
+      <path d="M26 44 H74 L69 92 H31 Z" fill="currentColor" />
+      <path d="M36 44 Q50 26 64 44 Z" fill="currentColor" />
+      <rect x={20} y={30} width={44} height={8} rx={3} fill="currentColor" transform="rotate(-24 22 38)" />
+      <path d="M70 10 Q76 16 70 22 M82 16 Q88 22 82 28" {...LIMB} strokeWidth={5} />
+    </>
+  );
+}
+
+/** Someone raising a flag: it needs doing. */
+function Flag() {
+  return (
+    <>
+      <circle cx={38} cy={16} r={9} fill="currentColor" />
+      <path d="M37 29 L35 58" {...LIMB} strokeWidth={13} />
+      <path d="M37 34 L58 22 M37 34 L24 50" {...LIMB} strokeWidth={8} />
+      <path d="M35 58 L46 90 M35 58 L24 88" {...LIMB} strokeWidth={9} />
+      <path d="M61 8 V62" {...LIMB} strokeWidth={5} />
+      <path d="M63 8 H90 L82 19 L90 30 H63 Z" fill="currentColor" />
+    </>
+  );
+}
+
+/** A stopwatch: the hours there are to do it. */
+function Clock() {
+  return (
+    <>
+      <rect x={43} y={6} width={14} height={9} rx={2} fill="currentColor" />
+      <circle cx={50} cy={55} r={34} {...LIMB} strokeWidth={9} />
+      <path d="M50 55 V33 M50 55 L64 63" {...LIMB} strokeWidth={8} />
+    </>
+  );
+}
+
 const SIGNS: Record<SignPicture, (count: number) => ReactNode> = {
   scales: Scales,
   checklist: Checklist,
@@ -222,6 +259,20 @@ const SIGNS: Record<SignPicture, (count: number) => ReactNode> = {
 };
 
 const EFFORT: Record<EffortPicture, () => ReactNode> = { "bins-out": BinsOut, spray: Spray, vacuum: Vacuum, oven: Oven };
+
+/** The pictures a diagram's steps carry (rule-diagrams.tsx). */
+export type StepPicture = "bin-full" | "flag" | "clock";
+
+const STEPS: Record<StepPicture, () => ReactNode> = { "bin-full": BinFull, flag: Flag, clock: Clock };
+
+/** A step's picture in a diagram, as the road signs draw them. */
+export function StepPictogram({ picture }: { picture: StepPicture }) {
+  return (
+    <svg viewBox="0 0 100 100" aria-hidden focusable="false">
+      {STEPS[picture]()}
+    </svg>
+  );
+}
 
 /** An article's road-sign picture; people shows as many housemates as count. */
 export function SignPictogram({ picture, count = 1, className }: { picture: SignPicture; count?: number; className?: string }) {
