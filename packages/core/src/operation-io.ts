@@ -654,6 +654,12 @@ export const OPERATION_IO = {
     z.object({ url: z.url(), photos: z.number().int().nonnegative(), johns: z.number().int().nonnegative() }),
     "POST /v1/houses/{houseId}/move-out-record",
   ),
+  month_picture: io(
+    z.object({ houseId: id, month }),
+    // The PNG itself (1080 wide), its file's name, and what it shows in words.
+    z.object({ image: z.string().startsWith("data:image/png;base64,"), fileName: text, alt: text, width: z.int().positive(), height: z.int().positive() }),
+    "GET /v1/houses/{houseId}/month/{month}/picture",
+  ),
   house_stake: io(
     z.object({ houseId: id }),
     z.object({

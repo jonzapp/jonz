@@ -50,6 +50,7 @@
   "errors.no_johns": "Add at least one John first.",
   "errors.week_started": "Someone’s already ticked or flagged a John this week, so it can’t be re-dealt.",
   "errors.not_in_house": "That isn’t in your house.",
+  "errors.month_not_ready": "That month’s picture isn’t ready: the month’s last week hasn’t ended yet, or nothing was dealt in it.",
   "errors.group_empty": "A group needs at least one person in it.",
   "errors.not_housemates": "Groups can only hold people who live here.",
   "errors.unknown_group": "That group doesn’t exist any more.",

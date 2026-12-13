@@ -58,6 +58,7 @@ const CODES = [
   "no_johns",
   "week_started",
   "not_in_house",
+  "month_not_ready",
   "group_empty",
   "not_housemates",
   "unknown_group",

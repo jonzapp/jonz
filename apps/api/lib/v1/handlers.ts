@@ -17,6 +17,7 @@ import { raiseFlag } from "@/lib/moves/flags";
 import { deleteHouse } from "@/lib/moves/houses";
 import { addKid } from "@/lib/moves/kids";
 import { sendMessage } from "@/lib/moves/messages";
+import { makeMonthPicture } from "@/lib/moves/month-picture";
 import { makeMoveOutRecord } from "@/lib/moves/move-out";
 import { answerTick } from "@/lib/moves/oks";
 import { ownerTurn } from "@/lib/moves/owner-ask";
@@ -111,6 +112,13 @@ const HANDLERS: Handlers = {
   async move_out_record(ctx: HandlerContext) {
     const made = await makeMoveOutRecord(ctx, filesSite(ctx));
     if (!made) throw refusal({ code: "42501", message: "not_in_house" });
+    return made;
+  },
+
+  async month_picture(ctx: HandlerContext) {
+    const made = await makeMonthPicture(ctx);
+    if (made === "not_in_house") throw refusal({ code: "42501", message: made });
+    if (made === "month_not_ready") throw refusal({ code: "P0001", message: made });
     return made;
   },
 

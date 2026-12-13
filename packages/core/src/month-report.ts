@@ -16,7 +16,7 @@ import { getDate, getHours } from "date-fns";
 
 import type { Currency, HouseKind } from "./domain";
 import { hi, renderEmail, type EmailBlock, type EmailMessage } from "./email";
-import type { EmailBarTone } from "./email-bars";
+import type { EmailBarRow, EmailBarTone, EmailKey } from "./email-bars";
 import { monthLabel, monthNameOf } from "./format";
 import { LEGAL } from "./legal";
 import type { Language } from "./locales";
@@ -161,7 +161,7 @@ function nameFor(userId: string, { report, reader, words }: Telling): string {
 }
 
 /** Someone's streak as it stands, as their page says it; none for someone who has left. */
-function streakOf(userId: string, { report, words }: Telling): string | undefined {
+function streakOf(userId: string, report: MonthReport, words: Words): string | undefined {
   if (!report.facts.streaks.has(userId)) return undefined;
   const weeks = report.facts.streaks.get(userId) ?? 0;
   return weeks > 0 ? words("people.person.streak", { weeks }) : words("people.person.noStreak");
@@ -180,25 +180,35 @@ const TONE_OF: Record<RecordMark, EmailBarTone> = {
   none: "faint",
 };
 
+/**
+ * Who did what, as the Track record's Month draws it, a line each (best on
+ * time first), each named by `nameOf`: the email says "You" for its reader,
+ * the month's picture first names (month-picture.ts).
+ */
+export function reportLines(report: MonthReport, words: Words, nameOf: (userId: string) => string): EmailBarRow[] {
+  return report.people.map((p) => ({
+    title: nameOf(p.userId),
+    meta: didLine(p.counts, words),
+    side: streakOf(p.userId, report, words),
+    bars: p.cells.map((c) => TONE_OF[c.mark]),
+  }));
+}
+
+/** The Track record's key under the lines: its sentence, and a word for each colour shown. */
+export function reportKey(report: MonthReport, words: Words): EmailKey {
+  return {
+    about: words("week.record.introPast"),
+    items: keyMarks(report.people, "month").map((mark) => ({ tone: TONE_OF[mark], label: keyWord(mark, words) })),
+  };
+}
+
 /** Who did what, as the Track record's Month draws it: a bar a week each, then the key. */
 function recordBlocks(t: Telling): EmailBlock[] {
   const { report, words } = t;
   return [
     { type: "text", text: words("email.month.whoHead"), strong: true },
-    {
-      type: "bars",
-      rows: report.people.map((p) => ({
-        title: nameFor(p.userId, t),
-        meta: didLine(p.counts, words),
-        side: streakOf(p.userId, t),
-        bars: p.cells.map((c) => TONE_OF[c.mark]),
-      })),
-    },
-    {
-      type: "key",
-      about: words("week.record.introPast"),
-      items: keyMarks(report.people, "month").map((mark) => ({ tone: TONE_OF[mark], label: keyWord(mark, words) })),
-    },
+    { type: "bars", rows: reportLines(report, words, (userId) => nameFor(userId, t)) },
+    { type: "key", ...reportKey(report, words) },
   ];
 }
 
