@@ -116,6 +116,8 @@ const FILE_REASONS: Record<string, RegExp[]> = {
   "articles.ts": [/./],
   // The chore charts drawn in the site's articles name each housemate's column.
   "chore-charts.ts": [/./],
+  // The articles' addresses, which pick each article's road-sign picture.
+  "article-signs.ts": [/./],
 };
 
 describe("wordsFor", () => {

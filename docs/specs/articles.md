@@ -37,6 +37,14 @@ load fast and can be written on the owner's admin pages without a release.
   - `<ChoreChart size="4" show="jobs|week|points|spread" week="1" />`: a
     chart worked out by the deal (`chore-charts.ts`, `splitChores` on a
     sample house of each size), so a change to the deal changes the charts.
+  - `<Diagram name="turns-vs-points" size="4" />`: a diagram worked out by
+    the code (`article-diagrams.ts`) and drawn by the site:
+    `effort-scale` (four jobs as signs with their points as blocks),
+    `turns-vs-points` (each person's points when taking turns against
+    Jonz's deal, with the fair share as a line) and `month-evens-out` (each
+    person's month, a block per John in its kind's colour, weeks apart).
+    `size` is the sample house, 2 to 6, 4 when left out. An unknown name is
+    a problem (`articleProblems`).
   - `<Callout>…</Callout>`.
   - `<Figure picture="<id>" caption="…" />`: one of the site's pictures
     (Pictures on the admin pages, which has the line to copy), drawn at its
@@ -64,6 +72,22 @@ load fast and can be written on the owner's admin pages without a release.
 - **Link cards.** `share.ts`: an article's own sign (its `name`, its `meta`
   on the plate) drawn by the API at `/api/og/article/<slug>?v=<its day>`;
   the list's and a topic's (`/api/og/articles?topic=&n=`).
+
+- **The standard** (Glyn, 13 December 2026: "apply the same set of
+  standards to all articles"). Every article has the answer in its first
+  paragraph, a worked example, at least one diagram worked out by the
+  code, a "Questions people ask" section, "Doing it in Jonz" with a picture
+  of the app (`/site-assets/phones/today.webp`, `ask.webp` or
+  `family.webp`), and links to go on to. Ask Jonz on the owner's pages and
+  Claude over MCP are told the same.
+- **Its picture.** Each card, and the sign at the top of the article,
+  carries the article's road-sign pictogram (`articlePicture` in
+  `article-signs.ts`, by address; a chore chart for N housemates shows N
+  people). An article the code doesn't know keeps the J.
+- **Changing the published words.** Fuller words for articles already
+  published go out in a migration that updates each body only where it is
+  still the one the code knows (its md5), so the owner's own edits are
+  kept; those articles say Updated.
 
 ## Edge cases
 
@@ -101,3 +125,6 @@ Web only, on the site. The phone apps link to it.
 - [x] The owner writes and publishes articles on the admin pages, and sees
       one as it will read before it's published.
 - [ ] Pictures in an article are uploaded on the admin pages (part 3).
+- [ ] Every article meets the standard, with its own diagrams and
+      road-sign picture (part 1: How to split chores fairly, the five chore
+      charts and the cleaning rota draft; part 2: the other seven).

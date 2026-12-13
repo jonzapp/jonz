@@ -81,7 +81,7 @@ export function ArticleView({ article, pictures, all, settings, preview = false 
       <main className="wrap">
         <div className="reading">
           <article className="prose">
-            {process.env.DRAFT_HERO ? <RoadSignPost slug={article.slug} words={article.name} line={article.meta} /> : null}
+            <RoadSignPost slug={article.slug} words={article.name} line={article.meta} />
             <div className="lede">
               <ArticleWords source={lead} pictures={pictures} />
             </div>

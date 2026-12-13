@@ -11,6 +11,8 @@ export * from "./account-settings";
 export * from "./admin-list";
 export * from "./app";
 export * from "./chore-charts";
+export * from "./article-diagrams";
+export * from "./article-signs";
 export * from "./articles";
 export * from "./app-access";
 export * from "./approvals";

@@ -315,7 +315,7 @@ mark{background:var(--mark);color:inherit;border-radius:3px;padding:0 2px}
 .reportform .btn{border:0;cursor:pointer;font-family:inherit}
 .reportform .btn[disabled]{cursor:progress}
 .reportsent .btn{border:0;cursor:pointer;font-family:inherit;background:none;color:var(--text)}
-/* DRAFT: pictures for the articles (13 Dec 2026, for Glyn's pick) */
+/* The articles' diagrams and road signs (Glyn's pick, 13 Dec 2026; docs/style/site.md) */
 .fig{margin:32px 0;padding:20px;border-radius:18px;background:var(--band)}
 .fig .ft{font-weight:900;font-size:15px;line-height:20px;text-transform:uppercase;letter-spacing:.3px;margin:0 0 16px}
 .fig figcaption{color:var(--muted);font-size:14px;line-height:20px;margin-top:16px}
@@ -333,6 +333,7 @@ mark{background:var(--mark);color:inherit;border-radius:3px;padding:0 2px}
 .blocks i{width:14px;height:24px;border-radius:3px;background:var(--amber);box-shadow:inset 0 0 0 2px var(--text)}
 .blocks b{font-weight:900;font-size:20px;line-height:24px;min-width:18px;text-align:right;margin-left:6px}
 @media (min-width:640px){.blocks i{width:20px}}
+@media (max-width:399px){.prose .fig .jobs li{column-gap:10px}.blocks{gap:2px}.blocks i{width:9px;height:20px}}
 /* Taking turns against balancing the points */
 .duo{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}
 .duo .plate{background:var(--paper);border-radius:14px;padding:12px 14px;display:grid;grid-template-columns:auto 1fr;column-gap:8px;align-items:center;font-size:14px;line-height:18px;color:var(--muted)}
@@ -379,6 +380,7 @@ mark{background:var(--mark);color:inherit;border-radius:3px;padding:0 2px}
 .postplate{position:relative;z-index:1;margin-top:6px;background:var(--paper);border:4px solid var(--text);border-radius:8px;padding:8px 14px 6px;font-weight:800;font-size:15px;line-height:19px;width:300px;max-width:84%;text-align:center}
 .pole{width:12px;height:42px;background:var(--text);border-radius:2px 2px 0 0;margin-top:-2px}
 @media (max-width:639px){.pface .picto{width:64px;height:64px}.pwords{font-size:18px;line-height:18px}}
+@media (max-width:399px){.postsign{max-width:92%}.pface{padding:12px;gap:10px}.pface .picto{width:52px;height:52px}.pwords{font-size:16px;line-height:16px}}
 figure:has(img[src*="/site-assets/phones/"]){margin:32px 0;padding:24px 20px 16px;border-radius:18px;background:radial-gradient(260px 220px at 50% 45%,var(--glow),transparent 75%),var(--canvas);text-align:center}
 figure:has(img[src*="/site-assets/phones/"]) img{display:block;margin:0 auto;width:260px;max-width:100%;height:auto}
 figure:has(img[src*="/site-assets/phones/"]) button{display:block;margin:0 auto;background:none;border:0;padding:0}

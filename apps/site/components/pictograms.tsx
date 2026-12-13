@@ -1,8 +1,10 @@
+import type { EffortPicture, SignPicture } from "@app/core";
 import type { ReactNode } from "react";
 
-// DRAFT for Glyn's pick (13 Dec 2026): road-sign pictures for the articles.
-// Drawn like the pictures on a road sign: solid ink figures with thick,
-// round-ended limbs, on the amber plate. Each fits a 100 x 100 box.
+// The articles' road-sign pictures (Glyn's pick, 13 Dec 2026; docs/style/site.md),
+// drawn like the figures on a road sign: solid ink with thick, round-ended
+// limbs, on the amber plate. Each fits a 100 x 100 box; which article
+// carries which is core's (articlePicture).
 
 const LIMB = { fill: "none", stroke: "currentColor", strokeLinecap: "round", strokeLinejoin: "round" } as const;
 
@@ -166,7 +168,7 @@ function Month() {
   );
 }
 
-/** A spray and a cloth: a wipe-down. */
+/** A spray bottle: a wipe-down. */
 function Spray() {
   return (
     <>
@@ -206,28 +208,35 @@ function Oven() {
   );
 }
 
-const DRAWINGS: Record<string, () => ReactNode> = {
-  "split-chores-fairly-with-housemates": Scales,
-  "shared-house-cleaning-checklist": Checklist,
-  "who-takes-the-bins-out": BinsOut,
-  "chores-when-a-housemate-is-away": Away,
-  "housemate-not-doing-chores": Sofa,
-  "putting-money-on-chores": Jar,
-  "housemate-agreement": Agreement,
-  "jonz-vs-flatastic-sweepy-tody": Compare,
-  "cleaning-rota-for-a-shared-house": Month,
+const SIGNS: Record<SignPicture, (count: number) => ReactNode> = {
+  scales: Scales,
+  checklist: Checklist,
+  "bins-out": BinsOut,
+  away: Away,
+  sofa: Sofa,
+  jar: Jar,
+  agreement: Agreement,
+  compare: Compare,
+  calendar: Month,
+  people: (count) => <People count={count} />,
 };
 
-/** An article's road-sign picture, by its address; a chore chart shows one housemate for each it's for. */
-export function Pictogram({ slug, className }: { slug: string; className?: string }) {
-  const people = Number(/^chore-chart-for-(\d)-housemates$/.exec(slug)?.[1]);
-  const draw = people ? () => <People count={people} /> : DRAWINGS[slug];
+const EFFORT: Record<EffortPicture, () => ReactNode> = { "bins-out": BinsOut, spray: Spray, vacuum: Vacuum, oven: Oven };
+
+/** An article's road-sign picture; people shows as many housemates as count. */
+export function SignPictogram({ picture, count = 1, className }: { picture: SignPicture; count?: number; className?: string }) {
   return (
     <svg className={className} viewBox="0 0 100 100" aria-hidden focusable="false">
-      {draw ? draw() : <People count={2} />}
+      {SIGNS[picture](count)}
     </svg>
   );
 }
 
-/** The pictures on their own, for a diagram that uses them (the jobs in How much is a point). */
-export const JOB_PICTURES = { BinsOut, Spray, Vacuum, Oven };
+/** A job's picture in How much is a point. */
+export function EffortPictogram({ picture }: { picture: EffortPicture }) {
+  return (
+    <svg viewBox="0 0 100 100" aria-hidden focusable="false">
+      {EFFORT[picture]()}
+    </svg>
+  );
+}

@@ -17,6 +17,25 @@ distinct from the app", "look at Prefect and how their site differs").
 - **A sign on the pavement.** An article's picture is an amber sign with
   its short name on the pavement, never on ink (the brand guide); its link
   card is the same sign (`articleSign`), drawn by the API.
+- **Road-sign pictures** (Glyn's pick, 13 Dec 2026: "be creative", "that go
+  with our branding"). Each article's card carries a pictogram drawn like a
+  road sign's figures: plain ink shapes with round ends on the amber plate,
+  the J small in the corner (scales to split chores, a checklist, bins out,
+  a suitcase for time away, someone on the sofa, a coin jar, a signed page,
+  a table to compare, a calendar, and as many standing people as a chore
+  chart's house). Which picture an article gets is in the code
+  (`articlePicture`); one without a picture keeps the J. At the top of the
+  article's words the same sign stands on a post with a plate under it
+  carrying the article's line, on the pavement, never in the ink top.
+- **Diagrams worked out by the deal.** An article's diagrams are drawn by
+  the site from the code's numbers (`article-diagrams.ts`), never typed in,
+  each in a panel with its title and a line saying what to see: amber for
+  how Jonz does it and grey for the other way, points as amber blocks,
+  Johns in their kind's bin-lid colour, and a dashed line for the fair
+  share. Each says the same in words for a screen reader.
+- **The app in an article.** "Doing it in Jonz" shows a phone picture of the
+  app on an ink panel with an amber glow, the one place an article shows
+  the app.
 - **The articles list** (Glyn: "it should support many articles so
   searching and filtering might be necessary and pagination", 12 Dec
   2026): the title, its line and a search box in the ink top, topics as
