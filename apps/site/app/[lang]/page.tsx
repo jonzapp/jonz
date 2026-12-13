@@ -1,15 +1,14 @@
-import { pagePreview, TAGLINE, type SiteLanguage } from "@app/core";
+import { doorTitle, pagePreview, TAGLINE, type SiteLanguage } from "@app/core";
 import type { Metadata, Viewport } from "next";
 
 import { FrontDoorView } from "@/components/front-door-view";
 import { readArticlesOrNone, readSite } from "@/lib/api";
 import { SITE_VIEWPORT, siteHead } from "@/lib/head";
 
-/** The front door's link card and search result: what the site settings say for it, or the code's. */
-export async function generateMetadata(): Promise<Metadata> {
-  const { search } = (await readSite()).settings;
-  const preview = pagePreview("/");
-  return siteHead({ ...preview, title: search?.doorTitle ?? preview.title, description: search?.doorAbout ?? TAGLINE });
+/** The front door's link card and search result: what the site settings say for it, or the code's, in the reader's language. */
+export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
+  const [{ search }, lang] = await Promise.all([readSite().then((site) => site.settings), params.then((p) => p.lang as SiteLanguage)]);
+  return siteHead({ ...pagePreview("/"), title: search?.doorTitle ?? doorTitle(lang), description: search?.doorAbout ?? TAGLINE });
 }
 
 export const viewport: Viewport = SITE_VIEWPORT;

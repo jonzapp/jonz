@@ -5,6 +5,7 @@
   "site.nav.menu": "Menu",
   "site.nav.home": "Jonz, la page d’accueil",
   "site.hero.headline": "{kind, select, family {Des tâches qui rapportent de l’argent de poche.} other {Qui fait quoi cette semaine.}}",
+  "site.door.title": "Partager les tâches équitablement entre colocataires",
   "site.free": "Gérer une maison, c’est gratuit.",
   "site.how.title": "Comment marche Jonz",
   "site.how.ask.title": "Prêt en quelques mots",

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { everydayLanguage, siteLanguage } from "./site";
+import { doorTitle, everydayLanguage, siteLanguage } from "./site";
 
 describe("the site's language", () => {
   it("is the browser's first language, when Jonz has it", () => {
@@ -18,5 +18,12 @@ describe("the site's language", () => {
   it("is never the test language, which is only picked in Settings", () => {
     expect(everydayLanguage("en-XA")).toBe("en");
     expect(siteLanguage("en-XA,fr")).toBe("en");
+  });
+});
+
+describe("the front door's title", () => {
+  it("says what Jonz does, in the words people search, in each of the site's languages", () => {
+    expect(doorTitle()).toBe("Share chores fairly with housemates and roommates · Jonz");
+    expect(doorTitle("fr")).toBe("Partager les tâches équitablement entre colocataires · Jonz");
   });
 });

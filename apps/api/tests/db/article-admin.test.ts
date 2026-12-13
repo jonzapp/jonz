@@ -129,10 +129,11 @@ describe("the admin pages' list of articles", () => {
     const first = await owner.db.rpc("owner_articles_page", { p_limit: 1 });
     expect(first.data!.map((a) => a.id)).toEqual([id]);
     const next = await owner.db.rpc("owner_articles_page", { p_limit: 50, p_cursor_at: first.data![0].updated_at, p_cursor_id: id });
-    expect(next.data).toHaveLength(13);
-    expect((await owner.db.rpc("owner_articles_count", {})).data).toBe(14);
+    // The 13 written for the launch and the cleaning rota draft.
+    expect(next.data).toHaveLength(14);
+    expect((await owner.db.rpc("owner_articles_count", {})).data).toBe(15);
     expect((await owner.db.rpc("owner_articles_count", { p_topic: "charts" })).data).toBe(5);
-    expect((await owner.db.rpc("owner_articles_count", { p_state: "draft" })).data).toBe(1);
+    expect((await owner.db.rpc("owner_articles_count", { p_state: "draft" })).data).toBe(2);
     expect((await owner.db.rpc("owner_articles_count", { p_q: "hoovering" })).data).toBe(1);
   });
 });

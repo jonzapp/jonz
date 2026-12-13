@@ -76,7 +76,11 @@ load fast and can be written on the owner's admin pages without a release.
   and the admin pages run before publishing).
 - Copy follows the house's words: never "chore app" or "rota", no
   exclamation marks, no emoji (`articleProblems`). Articles say housemates,
-  as people search.
+  as people search. One exception, for searchers: an article written for UK
+  readers may say "cleaning rota", the words most British sharers search,
+  in its title, its lines (name, meta, about) and its first paragraph, and
+  nowhere else (Glyn's pick, 13 December 2026). The check allows it at the
+  top of any article; keeping it to UK articles is the writer's part.
 - A search's results page is never a search engine's (noindex).
 - The comparison is dated ("Checked ..."): check the other apps' listings
   again each month and change the date when anything changes.

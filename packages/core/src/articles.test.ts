@@ -100,13 +100,22 @@ describe("a chore chart", () => {
 });
 
 describe("an article's words", () => {
+  const ROTA = 'Says "rota": only "cleaning rota", in the title, the lines and the first paragraph.';
   const fine = { title: "Who takes the bins out?", name: "The bins", meta: "Jobs with no set day", about: "Bins.", body: "Words.\n\n## A heading\n\n| Job | Day |\n| --- | --- |\n| Bins | Tue |\n\n![A picture](/x.png)" };
 
   it("keep to the house's words, a phone's line and a phone's width", () => {
     expect(articleProblems(fine)).toEqual([]);
     expect(articleProblems({ ...fine, meta: "The best chore app" })).toEqual(['Says "chore app".']);
-    expect(articleProblems({ ...fine, body: "A cleaning rota! 🧹" })).toEqual(['Says "rota".', "Has an exclamation mark.", "Has an emoji."]);
+    expect(articleProblems({ ...fine, body: "A house rota! 🧹" })).toEqual([ROTA, "Has an exclamation mark.", "Has an emoji."]);
     expect(articleProblems({ ...fine, body: "## A heading far too long for a small phone" })).toEqual(['The heading "A heading far too long for a small phone" is longer than 31 letters.']);
     expect(articleProblems({ ...fine, body: "| A | B | C | D |\n| - | - | - | - |" })).toEqual(["A table has more than 3 columns."]);
+  });
+
+  it("say cleaning rota only at the top, where British searchers look for it", () => {
+    const uk = { ...fine, title: "How to make a fair cleaning rota", name: "Cleaning rota", meta: "For a cleaning rota", about: "A cleaning rota for a shared house.", body: "A cleaning rota is a chart.\n\n## The jobs\n\nWords." };
+    expect(articleProblems(uk)).toEqual([]);
+    expect(articleProblems({ ...uk, body: `${uk.body}\n\nPin the cleaning rota up.` })).toEqual([ROTA]);
+    expect(articleProblems({ ...uk, title: "A fair rota" })).toEqual([ROTA]);
+    expect(articleProblems({ ...uk, about: "Rotas for a shared house." })).toEqual([ROTA]);
   });
 });

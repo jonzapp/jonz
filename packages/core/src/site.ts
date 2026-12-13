@@ -1,5 +1,7 @@
+import { pageTitle } from "./app";
 import { ARTICLE_SLUGS } from "./articles";
 import { BEING_CHECKED, languageOf, TEST_LANGUAGE, type Language } from "./locales";
+import { wordsFor } from "./words-for";
 
 // The site (apps/site): jonz.app's front door, served apart from the app on
 // the same address (docs/specs/site.md). What the site and the app must
@@ -42,6 +44,15 @@ export function siteLanguage(acceptLanguage: string | null | undefined): SiteLan
   const first = acceptLanguage?.split(",")[0]?.split(";")[0]?.trim();
   const language = everydayLanguage(first);
   return (SITE_LANGUAGES as readonly Language[]).includes(language) ? (language as SiteLanguage) : "en";
+}
+
+/**
+ * The front door's title, in a search result and the browser's tab: what
+ * Jonz does, in the words people search for it (Glyn's pick over "Jonz"
+ * alone, 13 December 2026). Site settings can say otherwise.
+ */
+export function doorTitle(lang: SiteLanguage = "en"): string {
+  return pageTitle(wordsFor(lang, "housemates")("site.door.title"));
 }
 
 /** The three articles the front door shows: a how-to, a chore chart and the comparison. */

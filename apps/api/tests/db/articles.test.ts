@@ -11,7 +11,8 @@ import { passSecondFactor } from "@/tests/support/mfa";
 /**
  * The site's articles (docs/specs/articles.md): anyone reads the published
  * ones, the owner reads every one (for the admin pages), and nobody but the
- * server writes. The 13 written for the launch are in from the start.
+ * server writes. The 13 written for the launch are in from the start, and
+ * the cleaning rota for UK readers waits as a draft for the owner.
  */
 
 const db = adminClient();
@@ -49,14 +50,15 @@ afterAll(async () => {
 });
 
 describe("the articles", () => {
-  it("start with the 13 written for the launch, all published", async () => {
+  it("start with the 13 written for the launch, all published, and the cleaning rota waiting as a draft", async () => {
     const { data } = await db.from("articles").select("slug, state").neq("slug", draftSlug);
-    expect(data).toHaveLength(13);
-    expect(new Set(data!.map((r) => r.state))).toEqual(new Set(["published"]));
+    const published = data!.filter((r) => r.state === "published");
+    expect(published).toHaveLength(13);
+    expect(data!.filter((r) => r.state !== "published")).toEqual([{ slug: "cleaning-rota-for-a-shared-house", state: "draft" }]);
   });
 
-  it("keep to the house's words, each heading a phone's line and each table a phone's width", async () => {
-    const { data } = await db.from("articles").select("slug, title, name, meta, about, body").eq("state", "published");
+  it("keep to the house's words, each heading a phone's line and each table a phone's width, so the draft can be published as it is", async () => {
+    const { data } = await db.from("articles").select("slug, title, name, meta, about, body").neq("slug", draftSlug);
     for (const article of data!) expect(articleProblems(article), article.slug).toEqual([]);
   });
 
