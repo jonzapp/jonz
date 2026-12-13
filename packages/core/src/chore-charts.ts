@@ -1,6 +1,8 @@
 /**
- * Chore charts for houses of 2 to 6, as the site's chore chart articles show
- * them (<ChoreChart size="4" show="week" week="1" /> in an article's MDX): a
+ * Chore charts for houses of 2 to 6, as the site's chore chart article shows
+ * them (<ChoreChart size="4" show="week" week="1" /> in an article's MDX, or
+ * <ChoreChart show="month" size="4" /> for every size's month, opening on
+ * one): a
  * typical list for a house that size, and a month of who does what worked
  * out by the same deal as the free chore split (splitChores, Smart with no
  * limit), so every chart is one Jonz would really deal. English, as the
@@ -111,4 +113,20 @@ export function chartSpread(shares: readonly SplitShare[]): { most: number; fewe
 export function chartSpreadLine(size: ChartSize): string {
   const { most, fewest } = chartSpread(chartMonth(size).shares);
   return most === fewest ? `Everyone does ${most} points over the month.` : `Over the month everyone does between ${fewest} and ${most} points.`;
+}
+
+/** Where a size's month sits in the chore chart article: jonz.app/articles/chore-chart-for-housemates#for-3-housemates. */
+export function chartAnchor(size: ChartSize): string {
+  return `for-${size}-housemates`;
+}
+
+/**
+ * Where an old address leads inside the article it moved to. The chore
+ * charts were one article a size until 13 December 2026 (Glyn's pick: one
+ * article, pick 2 to 6), so an old one, chore-chart-for-3-housemates, opens
+ * the chore chart on its size; any other old address, the article's top.
+ */
+export function movedAnchor(oldSlug: string): string {
+  const size = Number(/^chore-chart-for-(\d)-housemates$/.exec(oldSlug)?.[1]);
+  return isChartSize(size) ? `#${chartAnchor(size)}` : "";
 }

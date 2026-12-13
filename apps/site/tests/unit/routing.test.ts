@@ -12,7 +12,7 @@ describe("who serves each address on jonz.app", () => {
   it("sends the front door and the articles to the site, and every app page to the app", () => {
     expect(() =>
       validateRouting(CONFIG, {
-        "jonz-site": ["/", "/report", "/site-assets/_next/static/chunks/a.js", "/site-assets/phones/today.webp", "/articles", "/articles/chore-chart-for-4-housemates", "/articles/feed.xml", "/sitemap.xml", "/robots.txt"],
+        "jonz-site": ["/", "/report", "/site-assets/_next/static/chunks/a.js", "/site-assets/phones/today.webp", "/articles", "/articles/chore-chart-for-housemates", "/articles/feed.xml", "/sitemap.xml", "/robots.txt"],
         "jonz-web": ["/today", "/signin", "/house/new", "/join/AB3D5F7H", "/guide", "/tools/chore-split", "/help", "/api/og/join/AB3D5F7H", "/api/og/article/who-takes-the-bins-out", "/api/articles", "/api/site/report", "/v1/me", "/house/reports", "/you/reports", "/favicon.ico", "/manifest.webmanifest", "/articlesx"],
       }),
     ).not.toThrow();

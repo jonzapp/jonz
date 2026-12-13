@@ -16,7 +16,7 @@ export function sampleArticles(): ArticleMatch[] {
   return [
     article(ARTICLE_SLUGS.splitFairly, "How to split chores fairly with housemates", "Split chores fairly", "Five steps for any shared house", "sharing", "2026-12-12"),
     article(ARTICLE_SLUGS.checklist, "A cleaning checklist for a shared house", "Cleaning checklist", "Each room's jobs, and how often", "sharing", "2026-12-11"),
-    article(ARTICLE_SLUGS.chartFor4, "A chore chart for 4 housemates", "Chore chart for 4 housemates", "9 jobs over four weeks", "charts", "2026-12-10"),
+    article(ARTICLE_SLUGS.chart, "A fair chore chart for 2 to 6 housemates", "Chore chart for housemates", "A month for 2 to 6, worked out fairly", "charts", "2026-12-10"),
     article(ARTICLE_SLUGS.compare, "Jonz vs Flatastic, Sweepy and Tody", "Compared with other apps", "Flatastic, Sweepy and Tody", "compare", "2026-12-09"),
     article("who-takes-the-bins-out", "Who takes the bins out?", "Who takes the bins out", "Jobs with no set day", "sharing", "2026-12-08"),
   ];

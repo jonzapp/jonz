@@ -37,6 +37,11 @@ load fast and can be written on the owner's admin pages without a release.
   - `<ChoreChart size="4" show="jobs|week|points|spread" week="1" />`: a
     chart worked out by the deal (`chore-charts.ts`, `splitChores` on a
     sample house of each size), so a change to the deal changes the charts.
+    `show="month"` draws every size's month with "How many of you?" pills,
+    opening on `size`; each size is at its own address in the article
+    (`chartAnchor`: #for-3-housemates). The chore chart article
+    (`chore-chart-for-housemates`) is the one place it's used: one article
+    for 2 to 6, not one a size (13 December 2026).
   - `<Diagram name="turns-vs-points" size="4" />`: a diagram worked out by
     the code (`article-diagrams.ts`) and drawn by the site:
     `effort-scale` (four jobs as signs with their points as blocks),
@@ -63,7 +68,9 @@ load fast and can be written on the owner's admin pages without a release.
 - **The API.** `GET /api/articles` (newest first; `?q=` for a search: in a
   title first, then the name, line or summary, then the words, each with a
   few words around the match) and `GET /api/articles/[slug]` (the article,
-  or `movedTo` for an old address). Kept for a minute by Vercel's cache.
+  or `movedTo` for an old address, which the site sends on with a 308;
+  an old chore chart for one size lands on that size, `movedAnchor`).
+  Kept for a minute by Vercel's cache.
 - **The site.** `/articles` (12 to a page, a search, topics with counts,
   Newest first or A to Z, Best match when searching; each state its own
   address, `?q=&topic=&sort=&page=`), `/articles/<slug>` (lead, In this
@@ -91,8 +98,8 @@ load fast and can be written on the owner's admin pages without a release.
   Claude over MCP are told the same.
 - **Its picture.** Each card, and the sign at the top of the article,
   carries the article's road-sign pictogram (`articlePicture` in
-  `article-signs.ts`, by address; a chore chart for N housemates shows N
-  people). An article the code doesn't know keeps the J.
+  `article-signs.ts`, by address; the chore chart shows three people).
+  An article the code doesn't know keeps the J.
 - **Changing the published words.** Fuller words for articles already
   published go out in a migration that updates each body only where it is
   still the one the code knows (its md5), so the owner's own edits are

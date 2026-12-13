@@ -44,7 +44,7 @@ describe("a page of the list", () => {
 
   it("puts the newest first, or A to Z, in the topic picked", () => {
     expect(listView(ALL, listQuery({})).items[0]!.slug).toBe(ALL[0]!.slug);
-    expect(listView(ALL, listQuery({ sort: "az" })).items[0]!.title).toBe("A chore chart for 4 housemates");
+    expect(listView(ALL, listQuery({ sort: "az" })).items[0]!.title).toBe("A cleaning checklist for a shared house");
     const sharing = listView(ALL, listQuery({ topic: "sharing" }));
     expect(sharing.total).toBe(3);
     expect(sharing.items.every((a) => a.topic === "sharing")).toBe(true);

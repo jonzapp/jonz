@@ -26,7 +26,7 @@ describe("the front door", () => {
   it("shows the three chosen articles, each as its sign, and never a line its title already says", () => {
     const cards = doorArticles(ALL, {});
     expect(cards.map((card) => card.href)).toEqual(FRONT_DOOR_ARTICLES.map((slug) => `/articles/${slug}`));
-    expect(cards[1].sign).toBe("Chore chart for 4 housemates");
+    expect(cards[1].sign).toBe("Chore chart for housemates");
     for (const card of cards) if (card.meta) expect(card.title).not.toContain(card.meta);
   });
 

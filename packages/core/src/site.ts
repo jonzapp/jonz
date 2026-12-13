@@ -56,11 +56,11 @@ export function doorTitle(lang: SiteLanguage = "en"): string {
 }
 
 /** The three articles the front door shows: a how-to, a chore chart and the comparison. */
-export const FRONT_DOOR_ARTICLES = [ARTICLE_SLUGS.splitFairly, ARTICLE_SLUGS.chartFor4, ARTICLE_SLUGS.compare] as const;
+export const FRONT_DOOR_ARTICLES = [ARTICLE_SLUGS.splitFairly, ARTICLE_SLUGS.chart, ARTICLE_SLUGS.compare] as const;
 
 /**
  * The articles a search that finds nothing, and an address with no article,
  * offer instead ("Good places to start"): chosen, never the most read, as
  * the site counts no one's reading.
  */
-export const START_ARTICLES = [ARTICLE_SLUGS.splitFairly, ARTICLE_SLUGS.checklist, ARTICLE_SLUGS.chartFor4, ARTICLE_SLUGS.compare] as const;
+export const START_ARTICLES = [ARTICLE_SLUGS.splitFairly, ARTICLE_SLUGS.checklist, ARTICLE_SLUGS.chart, ARTICLE_SLUGS.compare] as const;
