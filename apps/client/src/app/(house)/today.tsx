@@ -20,6 +20,7 @@ import { SetupCard } from '@/components/today/setup-card';
 import { SwapOfferCard, SwapSuggestion } from '@/components/today/swap-ask';
 import { WeekGlance } from '@/components/today/week-glance';
 import { useYourWeeks, YourWeeks } from '@/components/today/your-weeks';
+import { MonthPictureAsk } from '@/components/week/month-picture';
 import { TourOffer } from '@/components/tour/tour-offer';
 import { ReminderOffer } from '@/components/house/reminder-offer';
 import { TourSpot } from '@/components/tour/tour-spot';
@@ -205,6 +206,8 @@ function TodayView({
     now,
   }) ? (
     <MoveInAsk houseName={house.name} joinCode={house.joinCode} />
+  ) : process.env.EXPO_PUBLIC_MONTH_DRAFT ? (
+    <MonthPictureAsk month="November" houseName={house.name} />
   ) : null;
   const lines =
     earned || page.away || moving || reading ? (

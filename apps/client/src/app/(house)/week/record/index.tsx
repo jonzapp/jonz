@@ -9,6 +9,7 @@ import { Section } from '@/components/section';
 import { TitleBar } from '@/components/title-bar';
 import { TourSpot } from '@/components/tour/tour-spot';
 import { MonthMoneySection, useMonthMoney } from '@/components/week/month-money';
+import { MonthPictureButton } from '@/components/week/month-picture';
 import { keyAbout, personRecord, PersonSections, RecordSpanPicker } from '@/components/week/person-record';
 import { RecordJohns } from '@/components/week/record-johns';
 import { recordInput, RecordPeriodSelect, recordThen } from '@/components/week/record-period';
@@ -124,8 +125,10 @@ function OneView({ view, input, shown }: { view: HouseView; input: RecordInput; 
     </TourSpot>
   );
   const heading = span === 'week' && then.at === null ? words('week.record.johnsThisWeek') : words('week.record.johnsIn', { period: then.label ?? record.range });
+  const picture = span === 'month' && then.at !== null && process.env.EXPO_PUBLIC_MONTH_DRAFT ? <MonthPictureButton month={then.label?.split(' ')[0] ?? ''} /> : null;
   const rest = (
     <>
+      {picture}
       {money ? <MonthMoneySection view={view} money={money.money} stake={money.stake} /> : null}
       <RecordJohns of={{ view, input, weeks: record.weeks, heading, who, pick, table: beside }} />
     </>
