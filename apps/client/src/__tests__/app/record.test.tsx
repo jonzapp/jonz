@@ -2,11 +2,12 @@ import { buildStake, NEW_JOHN, wordsFor, type HistoryRow } from '@app/core';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { Slot } from 'expo-router';
 import { fireEvent, renderRouter, screen, waitFor, within } from 'expo-router/testing-library';
-import { useWindowDimensions } from 'react-native';
+import { Share, useWindowDimensions } from 'react-native';
 
 import { loadHouse } from '@/api/board';
 import { addOnCallTimes } from '@/api/flags';
 import { catchUp } from '@/api/house';
+import { loadMonthPicture } from '@/api/month-picture';
 import { loadRecord, type RecordRows } from '@/api/record';
 import { loadJohnList } from '@/api/settings';
 import { loadStake, type StakeRead } from '@/api/stake';
@@ -27,6 +28,7 @@ const words = wordsFor('en', 'housemates');
 jest.mock('@/api/board', () => ({ loadHouse: jest.fn() }));
 jest.mock('@/api/flags', () => ({ addOnCallTimes: jest.fn(() => Promise.resolve(['t1', 't2'])) }));
 jest.mock('@/api/house', () => ({ catchUp: jest.fn() }));
+jest.mock('@/api/month-picture', () => ({ loadMonthPicture: jest.fn() }));
 jest.mock('@/api/record', () => ({ loadRecord: jest.fn(), loadDealWhy: jest.fn(() => Promise.resolve(null)) }));
 jest.mock('@/api/settings', () => ({ loadJohnList: jest.fn() }));
 jest.mock('@/api/johns', () => ({ ...jest.requireActual('@/api/johns'), claimRoom: jest.fn(() => Promise.resolve(6)) }));
@@ -466,5 +468,42 @@ describe("a closed month's money", () => {
     await show('/house/stake');
     expect(await screen.findByTestId('record-screen')).toBeOnTheScreen();
     expect(screen).toHaveSearchParams({ span: 'month' });
+  });
+});
+
+describe("the month's picture", () => {
+  const PICTURE = { image: 'data:image/png;base64,iVBORw0KGgo=', fileName: 'jonz-flat-3-2026-10.png', alt: 'How October went at Flat 3.', width: 1080, height: 1350 };
+
+  it('offers a month that is over as a picture under its bars, and shares it', async () => {
+    (loadRecord as jest.Mock).mockResolvedValue(withOctober());
+    (loadMonthPicture as jest.Mock).mockResolvedValue(PICTURE);
+    const share = jest.spyOn(Share, 'share').mockResolvedValue({ action: 'sharedAction', activityType: undefined });
+    await show('/week/record?span=month&at=2026-10');
+    await fireEvent.press(await screen.findByRole('button', { name: words('week.picture.share', { month: 'October' }) }));
+    const sheet = within(await screen.findByTestId('month-picture-sheet'));
+    expect(sheet.getByText(words('email.month.headline', { month: 'October' }))).toBeOnTheScreen();
+    expect(await sheet.findByLabelText(PICTURE.alt)).toBeOnTheScreen();
+    expect(loadMonthPicture).toHaveBeenCalledWith('h1', '2026-10');
+    // On a phone the share sheet saves it too: Save picture is the web's alone.
+    expect(sheet.queryByTestId('month-picture-save')).toBeNull();
+    await fireEvent.press(sheet.getByRole('button', { name: words('week.picture.sharePicture') }));
+    expect(share).toHaveBeenCalledWith({ url: PICTURE.image, title: words('email.month.headline', { month: 'October' }) });
+  });
+
+  it('says so, with Try again, when the picture can\'t be read', async () => {
+    (loadRecord as jest.Mock).mockResolvedValue(withOctober());
+    (loadMonthPicture as jest.Mock).mockRejectedValueOnce(new Error('offline')).mockResolvedValue(PICTURE);
+    await show('/week/record?span=month&at=2026-10');
+    await fireEvent.press(await screen.findByTestId('month-picture-open'));
+    const sheet = within(await screen.findByTestId('month-picture-sheet'));
+    await fireEvent.press(await sheet.findByRole('button', { name: words('common.shell.retry') }));
+    expect(await sheet.findByLabelText(PICTURE.alt)).toBeOnTheScreen();
+  });
+
+  it('has none for the month going on', async () => {
+    (loadRecord as jest.Mock).mockResolvedValue(withOctober());
+    await show('/week/record?span=month');
+    await waitFor(() => expect(screen.getByTestId('record-at')).toHaveTextContent('November 2026'));
+    expect(screen.queryByTestId('month-picture-open')).toBeNull();
   });
 });

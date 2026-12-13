@@ -979,6 +979,38 @@ describe('moving out', () => {
   });
 });
 
+describe("last month's picture", () => {
+  const week = (id: string, startsIn: number) => ({ id, starts_on: at(startsIn).slice(0, 10), starts_at: at(startsIn), ends_at: at(startsIn + 168) });
+
+  // The week going on started on 9 November, the month's first; October's last ended before it.
+  const firstWeek = () => ({ weeks: [week('oct', -48 - 336), week('nov', -48)], shares: [], johns: [], crew: [], away: [] });
+
+  it("offers last month as a picture in this month's first week", async () => {
+    (loadRecord as jest.Mock).mockResolvedValue(firstWeek());
+    await open();
+    const ask = await screen.findByTestId('month-picture-ask');
+    expect(within(ask).getByText(words('email.month.headline', { month: 'October' }))).toBeOnTheScreen();
+    expect(within(ask).getByText(words('week.picture.cardBody', { house: 'Flat 3', month: 'October' }))).toBeOnTheScreen();
+    expect(within(ask).getByRole('button', { name: words('week.picture.share', { month: 'October' }) })).toBeOnTheScreen();
+  });
+
+  it('leaves the place to Someone moving in? while it asks', async () => {
+    (loadRecord as jest.Mock).mockResolvedValue(firstWeek());
+    const [priya, sam] = snapshot().members;
+    read.mockResolvedValue(snapshot({ members: [priya, { ...sam, movingOutOn: '2099-06-30' }] }));
+    await open();
+    expect(screen.getByTestId('move-in-ask')).toBeOnTheScreen();
+    expect(screen.queryByTestId('month-picture-ask')).toBeNull();
+  });
+
+  it('offers nothing once the first week has gone', async () => {
+    (loadRecord as jest.Mock).mockResolvedValue({ weeks: [week('oct', -48 - 504), week('nov1', -48 - 168), week('nov2', -48)], shares: [], johns: [], crew: [], away: [] });
+    await open();
+    await waitFor(() => expect(loadRecord).toHaveBeenCalled());
+    expect(screen.queryByTestId('month-picture-ask')).toBeNull();
+  });
+});
+
 describe('on a laptop', () => {
   const LAPTOP = { width: 1440, height: 900, scale: 1, fontScale: 1 };
   beforeEach(() => (useWindowDimensions as jest.Mock).mockReturnValue(LAPTOP));

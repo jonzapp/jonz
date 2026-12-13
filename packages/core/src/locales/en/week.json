@@ -223,5 +223,12 @@
   "week.record.which.week": "Which week",
   "week.record.which.month": "Which month",
   "week.record.openMetaYou": "counts as yours until it’s done or missed",
-  "week.record.shareMetaYou": "A part of every John you share, over {weeks, plural, one {# week} other {# weeks}}"
+  "week.record.shareMetaYou": "A part of every John you share, over {weeks, plural, one {# week} other {# weeks}}",
+  "week.picture.lead": "{house}: {tally}",
+  "week.picture.alt": "How {month} went at {house}, a bar a week for each person. {tally}",
+  "week.picture.share": "Share {month}",
+  "week.picture.about": "{kind, select, family {A picture of the family’s month for your group chat. Money stays out of it.} other {A picture of the house’s month for your group chat. Money stays out of it.}}",
+  "week.picture.sharePicture": "Share picture",
+  "week.picture.save": "Save picture",
+  "week.picture.cardBody": "{house}’s {month} in a picture, for your group chat. Money stays out of it."
 }

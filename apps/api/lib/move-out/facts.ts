@@ -58,7 +58,7 @@ export async function readMoveOut(tx: Tx, asking: { houseId: string; userId: str
 }
 
 /** Everyone the house can name: who's in it now, and who moved out, by the name the Wall kept for them. */
-async function namesIn(tx: Tx, houseId: string): Promise<Record<string, string>> {
+export async function namesIn(tx: Tx, houseId: string): Promise<Record<string, string>> {
   const gone = await tx<{ user_id: string; who: string | null }[]>`
     select user_id, data ->> 'who' as who from public.events
     where house_id = ${houseId}::uuid and kind = 'moved_out' and user_id is not null

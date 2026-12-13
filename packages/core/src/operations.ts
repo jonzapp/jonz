@@ -116,8 +116,9 @@ export interface Operation {
    * which Jonz pays for: a connected app is an assistant already, so it
    * does its own thinking with read_page and the house's reads; and buying
    * or paying for the House Pass, which an assistant's directory may not
-   * sell (it's bought on jonz.app). Not
-   * offered over MCP, and the executor refuses an OAuth client's token for
+   * sell (it's bought on jonz.app); and the month's picture, made for the
+   * app's own share sheet, which an assistant would get only as a long
+   * run of letters. Not offered over MCP, and the executor refuses an OAuth client's token for
    * it (the approval functions refuse one in the database too).
    */
   firstParty?: true;
@@ -215,6 +216,7 @@ export const OPERATIONS = {
   house_group_balances: op({ about: "Each person's points owed and done on each group's Johns over every week before one: their standing in that group, which the deal keeps apart from the rest of the house's", scope: "house", effect: "read", guard: perm("weeks:read"), rpc: { name: "house_group_balances" } }),
   house_record: op({ about: "Every week's Johns, shares and time away: the Track record", scope: "house", effect: "read", guard: perm("weeks:read"), rpc: { name: "house_record" }, tables: ["weeks", "away_periods", "week_shares", "assignments", "crew_members"], screen: true }),
   move_out_record: op({ about: "A PDF of the house's record since you moved in, with every photo taken as proof, for a landlord or your next house: a link to it that works for an hour", scope: "house", effect: "read", guard: perm("weeks:read"), server: true, entitlement: "moveOut" }),
+  month_picture: op({ about: "A picture of how a past month went in the house, for its group chat: who did what, a line each with a bar a week, and no money. Ready once the month's last week has ended", scope: "house", effect: "read", guard: perm("weeks:read"), server: true, firstParty: true }),
   house_stake: op({ about: "The house's money: every forfeit, payment and closed month", scope: "house", effect: "read", guard: perm("payments:read"), rpc: { name: "house_stake" }, tables: ["ledger_entries", "assignments", "month_closes"], screen: true }),
   house_ledger: op({ about: "The house's ledger of points and money, worked out from what happened each time it's read: every line that moved someone's points or money (a week dealt, each John, a month's split, a payment), and each person's totals", scope: "house", effect: "read", guard: perm("payments:read"), rpc: { name: "house_ledger" } }),
   house_pocket: op({ about: "Pocket money earned and paid", scope: "house", effect: "read", guard: perm("pocket_money:read"), rpc: { name: "house_pocket" } }),

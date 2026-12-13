@@ -22,17 +22,16 @@ const AMBER = BIN_NIGHT.light.hivis;
 const PAVEMENT = BIN_NIGHT.light.background;
 const CARD = BIN_NIGHT.light.card;
 
-/** Overpass, vendored beside the API (next.config.ts keeps it in the bundle). */
-export async function cardFonts() {
+const FONT_FILES = { 400: "Overpass_400Regular.ttf", 700: "Overpass_700Bold.ttf", 900: "Overpass_900Black.ttf" } as const;
+
+/** Overpass, vendored beside the API (next.config.ts keeps it in the bundle): Bold and Black, or the weights asked for. */
+export async function cardFonts(weights: readonly (keyof typeof FONT_FILES)[] = [700, 900]) {
   const read = (file: string) => readFile(join(process.cwd(), "assets/fonts", file));
-  const [bold, black] = await Promise.all([read("Overpass_700Bold.ttf"), read("Overpass_900Black.ttf")]);
-  return [
-    { name: "Overpass", data: bold, weight: 700 as const, style: "normal" as const },
-    { name: "Overpass", data: black, weight: 900 as const, style: "normal" as const },
-  ];
+  return Promise.all(weights.map(async (weight) => ({ name: "Overpass", data: await read(FONT_FILES[weight]), weight, style: "normal" as const })));
 }
 
-const SHIELD_IMAGE = `data:image/svg+xml;base64,${Buffer.from(signSvg({ ink: INK, safe: SHIELD })).toString("base64")}`;
+/** The J in its road-sign frame, as an image Satori can draw. */
+export const SHIELD_IMAGE = `data:image/svg+xml;base64,${Buffer.from(signSvg({ ink: INK, safe: SHIELD })).toString("base64")}`;
 
 /** One plate: its ground, then the ink border inset from its edge, holding `children`. */
 function Plate({ ground, height, children }: { ground: string; height: number; children: ReactNode }) {

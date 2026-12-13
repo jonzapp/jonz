@@ -50,6 +50,7 @@
   "errors.no_johns": "Ajoute d’abord au moins un John.",
   "errors.week_started": "Quelqu’un a déjà coché ou signalé un John cette semaine, donc elle ne peut pas être redistribuée.",
   "errors.not_in_house": "Ça ne fait pas partie de ta maison.",
+  "errors.month_not_ready": "L’image de ce mois n’est pas prête : sa dernière semaine n’est pas finie, ou rien n’y a été distribué.",
   "errors.group_empty": "Un groupe doit compter au moins une personne.",
   "errors.not_housemates": "Un groupe ne peut contenir que des gens qui vivent ici.",
   "errors.unknown_group": "Ce groupe n’existe plus.",

@@ -139,8 +139,8 @@ back into the shared copy.
   as a penalty. The money word is always **forfeit**.
 - Today's setup card keeps "Set up The Terrace": by then the house exists,
   and set up means getting it ready, not making it.
-- The phone's own **Share** button ("Share invite") stays. It isn't a game
-  word.
+- The phone's own **Share** button ("Share invite", "Share November",
+  "Share picture") stays: it opens the share sheet, and isn't a game word.
 - An admin can still **let off** a result or a month (a John's Fix the result):
   that is the admin waiving it, not a skip. The Track record says what it
   means for the score, "Doesn’t count", and who took it off, never

@@ -1,4 +1,4 @@
-import { keyMarks, periodChoices, readSpan, recordMonth, trackRecord, type RecordInput, type RecordSpan } from '@app/core';
+import { keyMarks, periodChoices, pictureReady, readSpan, recordMonth, trackRecord, type RecordInput, type RecordSpan } from '@app/core';
 import { router, useLocalSearchParams } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
@@ -9,6 +9,8 @@ import { Section } from '@/components/section';
 import { TitleBar } from '@/components/title-bar';
 import { TourSpot } from '@/components/tour/tour-spot';
 import { MonthMoneySection, useMonthMoney } from '@/components/week/month-money';
+import { MonthPictureButton } from '@/components/week/month-picture';
+import { picturesHere } from '@/components/week/share-picture';
 import { keyAbout, personRecord, PersonSections, RecordSpanPicker } from '@/components/week/person-record';
 import { RecordJohns } from '@/components/week/record-johns';
 import { recordInput, RecordPeriodSelect, recordThen } from '@/components/week/record-period';
@@ -124,8 +126,12 @@ function OneView({ view, input, shown }: { view: HouseView; input: RecordInput; 
     </TourSpot>
   );
   const heading = span === 'week' && then.at === null ? words('week.record.johnsThisWeek') : words('week.record.johnsIn', { period: then.label ?? record.range });
+  // A month that's over, as a picture for the group chat, under its bars (Glyn's pick, 13 Dec 2026).
+  const ready = month !== null && picturesHere && pictureReady(input, month);
+  const picture = ready ? <MonthPictureButton houseId={view.snapshot.house.id} month={month} /> : null;
   const rest = (
     <>
+      {picture}
       {money ? <MonthMoneySection view={view} money={money.money} stake={money.stake} /> : null}
       <RecordJohns of={{ view, input, weeks: record.weeks, heading, who, pick, table: beside }} />
     </>

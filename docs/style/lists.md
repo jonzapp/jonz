@@ -233,6 +233,18 @@ Built for very many rows from the start. (Admin lists, 31 Oct)
   line and streak over a bar a week that fills the row, in the same
   colours, then the Track record's key; the money is a Settle up card.
   (Glyn, Track record bars, 10 Dec)
+- **The month as a picture for the group chat** is that same Who did
+  what, with no money: drawn by the API on Day's pavement, JONZ's sign at
+  the top, "HOW NOVEMBER WENT", the house's tally, then each person's line
+  (first names) over a bar a week and the key; 1080 wide, 4:5, taller for a
+  bigger house. It is offered in two places only: under a month that is
+  over on the Track record ("Share November", outline, the first thing
+  under the bars), and on Today for the whole of the next month's first
+  week, as a card in Someone moving in?'s place (that one wins while it
+  asks). Both open one sheet: the picture, then Share picture (amber) and,
+  on the web, Save picture, or Save picture alone in amber where the
+  browser can't share a file. Free for every house. (Glyn, month picture
+  "Who did what" and "Today in the first week too", 13 Dec)
 - **Track record is one view:** the Week or Month switch and its `Select`
   drive everything under them, in this order: everyone's bars, a closed
   month's money (one row opening the month's sheet), then that span's

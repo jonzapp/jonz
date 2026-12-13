@@ -63,6 +63,7 @@ export * from "./kind-switch";
 export * from "./legal";
 export * from "./mark";
 export * from "./money";
+export * from "./month-picture";
 export * from "./month-report";
 export * from "./move-out";
 export * from "./moving";
