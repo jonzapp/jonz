@@ -356,7 +356,7 @@ const PictureDraft = z.object({
   height: z.int().min(1).max(20000),
 });
 const auditFilter = { q, who: z.enum(AUDIT_WHO).optional(), what: z.enum(AUDIT_WHAT).optional(), ...span };
-const auditEntry = T.admin_audit.pick({ id: true, createdAt: true, actor: true, action: true, targetKind: true, targetId: true, reason: true, before: true, after: true });
+const auditEntry = T.admin_audit.pick({ id: true, createdAt: true, actor: true, action: true, targetKind: true, targetId: true, reason: true, before: true, after: true, appName: true });
 const today = z.object({
   house: T.houses,
   members: z.array(
@@ -465,6 +465,7 @@ export const OPERATION_IO = {
         input: z.record(z.string(), z.json()),
         houseId: id.nullable(),
         houseName: text.nullable(),
+        needsOwnerCode: z.boolean(),
         createdAt: at,
         expiresAt: at,
         approvedAt: at.nullable(),
@@ -476,8 +477,9 @@ export const OPERATION_IO = {
     { args: { approvalId: "p_id" } },
   ),
   answer_api_approval: io(z.object({ approvalId: id, approve: z.boolean() }), nothing, "POST /v1/me/approvals/{approvalId}", { args: { approvalId: "p_id" } }),
-  my_app_access: io(none, z.array(z.object({ clientId: text, access: z.enum(APP_ACCESS) })), "GET /v1/me/apps"),
+  my_app_access: io(none, z.array(z.object({ clientId: text, access: z.enum(APP_ACCESS), owner: z.boolean() })), "GET /v1/me/apps"),
   set_app_access: io(z.object({ clientId: z.string().min(1).max(100), access: z.enum(APP_ACCESS) }), nothing, "PATCH /v1/me/apps/{clientId}", { args: { clientId: "p_client_id" } }),
+  set_app_owner: io(z.object({ clientId: z.string().min(1).max(100), on: z.boolean() }), nothing, "PATCH /v1/me/apps/{clientId}/owner", { args: { clientId: "p_client_id" } }),
   my_reports: io(
     none,
     z.array(
@@ -877,6 +879,16 @@ export const OPERATION_IO = {
   delete_article: io(z.object({ articleId: id }), nothing, "DELETE /v1/admin/articles/{articleId}", { args: { articleId: "p_id" } }),
   save_article_preview: io(z.object({ article: ArticlePage }), id, "POST /v1/admin/articles/previews"),
   site_picture_upload: io(z.object({ type: SITE_PICTURE_TYPE }), FileUpload, "POST /v1/admin/site/pictures/uploads"),
+  site_picture_from_link: io(
+    z.object({
+      url: z.url({ protocol: /^https$/ }).max(2000),
+      name: text.trim().min(1).max(80),
+      alt: text.trim().min(1).max(200),
+      pictureId: id.nullable().optional(),
+    }),
+    z.object({ id, path: text, width: z.int(), height: z.int(), bytes: z.int(), figure: text }),
+    "POST /v1/admin/site/pictures/links",
+  ),
   save_site_picture: io(PictureDraft, z.object({ id, replaced: text.nullable() }), "POST /v1/admin/site/pictures", { args: { pictureId: "p_id" } }),
   delete_site_picture: io(z.object({ pictureId: id }), nothing, "DELETE /v1/admin/site/pictures/{pictureId}", { args: { pictureId: "p_id" } }),
   save_site_settings: io(z.object({ settings: SiteSettings }), nothing, "PATCH /v1/admin/site/settings"),

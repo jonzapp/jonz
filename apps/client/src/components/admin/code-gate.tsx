@@ -9,6 +9,7 @@ import Svg, { Path } from 'react-native-svg';
 
 import { checkCode, enrollFactor, verifiedFactor } from '@/api/owner';
 import { Button } from '@/components/button';
+import { ButtonRow } from '@/components/button-row';
 import { CodeBoxes } from '@/components/code-boxes';
 import { ReadFailed } from '@/components/read-state';
 import { Chip } from '@/components/status-mark';
@@ -64,6 +65,7 @@ function Frame({ title, body, children }: { title: string; body: string; childre
   );
 }
 
+/** The code field and its button: checks the code, and raises this session to aal2 when it passes. */
 function CodeForm({ factorId, label, onPassed }: { factorId: string; label: string; onPassed: () => void }) {
   const words = useWords();
   const [code, setCode] = useState('');
@@ -94,6 +96,47 @@ function CodeForm({ factorId, label, onPassed }: { factorId: string; label: stri
       />
       <Button label={label} onPress={() => void submit()} disabled={code.length !== 6 || checking} testID="admin-code-submit" />
     </>
+  );
+}
+
+/**
+ * The owner's code asked for in place, under what needs it (a connected
+ * app's switch, approving its admin change): a line saying why, the code,
+ * and its button. Without an authenticator yet, the way to add one: the
+ * admin page, where the lock is set up.
+ */
+export function CodeAsk({
+  ask,
+  noAuthenticator,
+  label,
+  onPassed,
+  testID,
+}: {
+  ask: string;
+  noAuthenticator: string;
+  label: string;
+  onPassed: () => void;
+  testID?: string;
+}) {
+  const words = useWords();
+  const factor = useQuery({ queryKey: ['owner-factor'], queryFn: verifiedFactor, staleTime: Infinity });
+  if (factor.isPending) return null;
+  if (factor.isError) return <ReadFailed onRetry={() => void factor.refetch()} />;
+  if (!factor.data) {
+    return (
+      <View style={styles.ask} testID={testID ? `${testID}-none` : undefined}>
+        <Meta>{noAuthenticator}</Meta>
+        <ButtonRow>
+          <Button href="/admin" variant="outline" label={words('admin.shell.open')} />
+        </ButtonRow>
+      </View>
+    );
+  }
+  return (
+    <View style={styles.ask} testID={testID}>
+      <Meta>{ask}</Meta>
+      <CodeForm factorId={factor.data} label={label} onPassed={onPassed} />
+    </View>
   );
 }
 
@@ -185,6 +228,7 @@ const styles = StyleSheet.create({
   page: { flexGrow: 1, alignItems: 'center', paddingHorizontal: GUTTER + INSET, paddingTop: SPACE.xxl * 2 },
   column: { width: '100%', maxWidth: CONTENT_MAX / 1.4, gap: SPACE.lg },
   brand: { flexDirection: 'row', alignItems: 'center', gap: SPACE.sm },
+  ask: { gap: SPACE.sm },
   qr: { alignSelf: 'center', borderRadius: GROUP_RADIUS, borderWidth: StyleSheet.hairlineWidth, overflow: 'hidden' },
   key: { fontFamily: FONT.bold, fontSize: 17, letterSpacing: 2, ...TABULAR },
 });

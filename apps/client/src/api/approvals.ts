@@ -16,6 +16,7 @@ export async function readApproval(id: string): Promise<ApprovalRow | null> {
       input: row.input,
       house_id: row.houseId,
       house_name: row.houseName,
+      needs_owner_code: row.needsOwnerCode,
       created_at: row.createdAt,
       expires_at: row.expiresAt,
       approved_at: row.approvedAt,

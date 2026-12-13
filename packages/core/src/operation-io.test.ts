@@ -18,6 +18,20 @@ describe("every operation's contract", () => {
     expect((OPERATIONS.confirm_payment as Operation).entitlementWhen).toBeUndefined();
   });
 
+  it("holds a connected app's write that changes what people see only for a write, by a key of its own input, and never one that waits anyway", () => {
+    for (const [n, o, io] of each) {
+      if (!o.heldForApps) continue;
+      expect(o.effect, n).toBe("write");
+      expect(o.destructive, n).toBeUndefined();
+      if (o.heldForApps.unless) expect(Object.keys(io.input.shape), n).toContain(o.heldForApps.unless.key);
+    }
+    // Glyn's pick (13 December 2026): drafts and new pictures go through, going live waits.
+    expect(OPERATIONS.save_article).toMatchObject({ heldForApps: { unless: { key: "state", is: "draft" } } });
+    expect(OPERATIONS.site_picture_from_link).toMatchObject({ heldForApps: { unless: { key: "pictureId", is: null } } });
+    expect(OPERATIONS.end_notice).toMatchObject({ heldForApps: {} });
+    for (const n of ["save_site_settings", "save_notice", "delete_article", "delete_site_picture"] as const) expect((OPERATIONS[n] as Operation).destructive, n).toBe(true);
+  });
+
   it("has one /v1 route each", () => {
     const routes = each.map(([, , io]) => io.http);
     expect(routes.filter((r, i) => routes.indexOf(r) !== i)).toEqual([]);

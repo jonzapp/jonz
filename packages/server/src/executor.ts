@@ -19,7 +19,7 @@ import type postgres from "postgres";
 import { z } from "zod";
 
 import type { Claims, TokenVerifier } from "./auth";
-import { clientAllowed } from "./clients";
+import { appGrant, appOf, onlyInJonz, onlyListedApps, withApp } from "./apps";
 import { checkClient, type ClientInfo, type MinimumBuilds } from "./client";
 import { becomeApi, becomePerson, callFunction, signatures, type Sql, type Tx } from "./db";
 import { internalProblem, Problem } from "./problem";
@@ -103,13 +103,22 @@ export const IDEMPOTENCY_TTL_MS = 86_400_000;
 export const APPROVAL_TTL_MS = 15 * 60_000;
 export const APPROVAL_URL = (id: string) => `https://jonz.app/approve/${id}`;
 
+/** Whether a write changes what people already see (`heldForApps`): always, or when its input's key isn't the safe value. */
+function touchesWhatShows(op: Operation, input: Record<string, unknown>): boolean {
+  if (!op.heldForApps) return false;
+  const unless = op.heldForApps.unless;
+  if (!unless) return true;
+  return unless.is === null ? input[unless.key] != null : input[unless.key] !== unless.is;
+}
+
 /**
  * Whether this request needs the person's own approval in Jonz first: a
- * write that can't be undone (`destructive`), asked by a connected app
- * (through /mcp, or with an OAuth client's token anywhere).
+ * write that can't be undone (`destructive`), or one that changes what
+ * people already see (`heldForApps`), asked by a connected app (through
+ * /mcp, or with an OAuth client's token anywhere).
  */
-export const needsApproval = (op: Operation, claims: Claims, via: RequestContext["via"]) =>
-  op.destructive === true && (via === "mcp" || typeof claims.client_id === "string");
+export const needsApproval = (op: Operation, request: { claims: Claims; via: RequestContext["via"]; input: Record<string, unknown> }) =>
+  (op.destructive === true || touchesWhatShows(op, request.input)) && (request.via === "mcp" || typeof request.claims.client_id === "string");
 /** The least notice before a deprecated operation may go: six months (182 days). */
 export const SUNSET_NOTICE_MS = 182 * 86_400_000;
 
@@ -238,38 +247,6 @@ function checkOperations(operations: readonly ApiOperation[]) {
   }
 }
 
-/**
- * A connected app (a token with a client_id) changes nothing unless the
- * person let it read and change (connected_apps, set on the consent page or
- * under Connected apps). No row is read only. Read as the API, before
- * anything else runs, so a read-only app can't even ask for an approval.
- */
-async function appMayChange(sql: Sql, claims: Claims, effect: "read" | "write") {
-  if (effect !== "write" || typeof claims.client_id !== "string") return;
-  const [row] = await sql<{ access: string }[]>`
-    select access from public.connected_apps where user_id = ${claims.sub}::uuid and client_id = ${claims.client_id}`;
-  if (row?.access !== "write") {
-    throw new Problem("forbidden", "This app can only read. To let it make changes, open You in Jonz, then Connected apps.");
-  }
-}
-
-/** A connected app that isn't on the allow-list (MCP_CLIENT_IDS) is turned away, whatever its token says. */
-function onlyListedApps(claims: Claims, allowed: readonly string[] | null) {
-  const clientId = typeof claims.client_id === "string" ? claims.client_id : null;
-  if (!clientAllowed(clientId, allowed)) throw new Problem("forbidden", "This app isn't allowed to connect to Jonz.");
-}
-
-/**
- * What's only for the person in Jonz itself (`firstParty`): approving a
- * connected app's request, and Jonz's own AI, which Jonz pays for. A
- * connected app does its own thinking, with house_guide and the reads.
- */
-function onlyInJonz(claims: Claims, op: Operation) {
-  if (op.firstParty && typeof claims.client_id === "string") {
-    throw new Problem("forbidden", "Only you can do this, in Jonz itself. Connected apps can't.");
-  }
-}
-
 async function rateLimit(engine: Engine, who: { userId: string; effect: "read" | "write" }, at: Date) {
   const window = new Date(Math.floor(at.getTime() / 60_000) * 60_000);
   const [row] = await engine.sql<{ request_count: number }[]>`
@@ -333,7 +310,7 @@ async function entitlement(tx: Tx, call: Call, house: string | null) {
 }
 
 /**
- * Uses the person's approval of exactly this request, once: true if there
+ * Uses the person's approval of exactly this request, from the same app, once: true if there
  * was one. Runs as the API, in the operation's own transaction, so a write
  * that then fails leaves the approval unused.
  */
@@ -343,6 +320,7 @@ async function useApproval(tx: Tx, call: Call): Promise<boolean> {
     where id = (
       select id from public.api_approvals
       where user_id = ${call.claims.sub}::uuid and request_hash = ${call.hash} and approved_at is not null
+        and client_id is not distinct from ${appOf(call.claims)}
         and used_at is null and expires_at > ${call.at}
       order by approved_at
       limit 1
@@ -358,6 +336,7 @@ async function askApproval(engine: Engine, call: Call, house: string | null): Pr
   const [latest] = await sql<{ id: string; declined_at: Date | null }[]>`
     select id, declined_at from public.api_approvals
     where user_id = ${claims.sub}::uuid and request_hash = ${hash} and approved_at is null and expires_at > ${at}
+      and client_id is not distinct from ${appOf(claims)}
     order by created_at desc
     limit 1`;
   if (latest?.declined_at) throw new Problem("forbidden", "You said no to this in Jonz.");
@@ -365,14 +344,14 @@ async function askApproval(engine: Engine, call: Call, house: string | null): Pr
     latest?.id ??
     (
       await sql<{ id: string }[]>`
-        insert into public.api_approvals (user_id, operation, request_hash, input, house_id, client_id, expires_at, created_at)
+        insert into public.api_approvals (user_id, operation, request_hash, input, house_id, client_id, needs_owner_code, expires_at, created_at)
         values (${claims.sub}::uuid, ${name}, ${hash}, ${sql.json(input as postgres.JSONValue)}, ${house}::uuid,
-                ${typeof claims.client_id === "string" ? claims.client_id.slice(0, 100) : null},
-                ${new Date(at.getTime() + APPROVAL_TTL_MS)}, ${at})
+                ${appOf(claims)}, ${call.op.operation.scope === "app"}, ${new Date(at.getTime() + APPROVAL_TTL_MS)}, ${at})
         returning id`
     )[0].id;
   const url = engine.approvalUrl(id);
-  throw new Problem("forbidden", `This can't be undone, so approve it in Jonz first: ${url}`, {}, { approvalUrl: url });
+  const why = call.op.operation.destructive ? "This can't be undone" : "This changes what people see";
+  throw new Problem("forbidden", `${why}, so approve it in Jonz first: ${url}`, {}, { approvalUrl: url });
 }
 
 /** Everything checked before the transaction: the client, the token, the limits and the input. */
@@ -381,12 +360,12 @@ async function prepare(engine: Engine, request: { name: string; context: Request
   const op = engine.byName.get(name);
   if (!op) throw new Problem("not_found", "There's no such operation.");
   const client: ClientInfo | null = checkClient(context.client, engine.minimumBuilds);
-  const claims: Claims = await engine.verify(context.authorization);
+  const token: Claims = await withApp(engine.sql, await engine.verify(context.authorization));
   const at = engine.now();
   const effect = op.operation.effect;
-  onlyListedApps(claims, engine.allowedClients);
-  onlyInJonz(claims, op.operation);
-  await appMayChange(engine.sql, claims, effect);
+  onlyListedApps(token, engine.allowedClients);
+  onlyInJonz(token, op.operation);
+  const claims = await appGrant(engine.sql, token, effect);
   await rateLimit(engine, { userId: claims.sub, effect }, at);
 
   const parsed = op.input.safeParse(request.rawInput ?? {});
@@ -395,7 +374,7 @@ async function prepare(engine: Engine, request: { name: string; context: Request
 
   const key = effect === "write" ? context.idempotencyKey?.trim() || null : null;
   if (key && key.length > 255) throw new Problem("invalid_input", "Idempotency-Key is longer than 255 characters.");
-  const approval = needsApproval(op.operation, claims, context.via);
+  const approval = needsApproval(op.operation, { claims, via: context.via, input });
   const hash = key || approval ? requestHash(name, input) : null;
   return { name, op, context, requestId, client, claims, at, input, key, approval, hash, status: effect === "write" ? 201 : 200 };
 }

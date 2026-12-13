@@ -61,7 +61,7 @@ async function open(url: string) {
 beforeEach(() => {
   jest.clearAllMocks();
   (useWindowDimensions as jest.Mock).mockReturnValue(PHONE);
-  jest.mocked(ownerStatus).mockResolvedValue({ owner: true, mfa: true, permissions: [...OWNER_PERMISSION_NAMES] });
+  jest.mocked(ownerStatus).mockResolvedValue({ owner: true, mfa: true, role: 'owner', permissions: [...OWNER_PERMISSION_NAMES] });
   jest.mocked(promotionsPage).mockResolvedValue({ items: [], more: false, next: null });
   jest.mocked(promotionsCount).mockResolvedValue(0);
   jest.mocked(makePromotion).mockResolvedValue({ ok: true, id: 'p9', code: 'SPRING', ready: true });

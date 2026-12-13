@@ -2319,6 +2319,9 @@
                             "null"
                           ]
                         },
+                        "needsOwnerCode": {
+                          "type": "boolean"
+                        },
                         "createdAt": {
                           "type": "string",
                           "format": "date-time",
@@ -2372,6 +2375,7 @@
                         "input",
                         "houseId",
                         "houseName",
+                        "needsOwnerCode",
                         "createdAt",
                         "expiresAt",
                         "approvedAt",
@@ -2498,11 +2502,15 @@
                           "read",
                           "write"
                         ]
+                      },
+                      "owner": {
+                        "type": "boolean"
                       }
                     },
                     "required": [
                       "clientId",
-                      "access"
+                      "access",
+                      "owner"
                     ],
                     "additionalProperties": false
                   }
@@ -2580,6 +2588,74 @@
                 },
                 "required": [
                   "access"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/me/apps/{clientId}/owner": {
+      "patch": {
+        "operationId": "set_app_owner",
+        "summary": "Let one of your connected apps use the admin pages as you, or stop it: the owner only, with their code, to turn it on",
+        "tags": [
+          "account"
+        ],
+        "parameters": [
+          {
+            "name": "clientId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            }
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          },
+          {
+            "$ref": "#/components/parameters/JonzClient"
+          }
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-jonz-effect": "write",
+        "x-jonz-permission": "account:write_own",
+        "responses": {
+          "201": {
+            "description": "Done.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "null"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "on": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "on"
                 ],
                 "additionalProperties": false
               }
@@ -20604,7 +20680,6 @@
         ],
         "x-jonz-effect": "write",
         "x-jonz-permission": "site:write",
-        "x-jonz-destructive": true,
         "responses": {
           "201": {
             "description": "Done.",
@@ -21252,6 +21327,127 @@
         }
       }
     },
+    "/v1/admin/site/pictures/links": {
+      "post": {
+        "operationId": "site_picture_from_link",
+        "summary": "Add a picture to the site from a link (https), or give one of the site's pictures a new file: Jonz fetches it, checks it is a JPEG, PNG or WebP, makes it at most 2400 pixels a side and keeps it. Answers its id and the Figure line that puts it in an article",
+        "tags": [
+          "app"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          },
+          {
+            "$ref": "#/components/parameters/JonzClient"
+          }
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-jonz-effect": "write",
+        "x-jonz-permission": "site:write",
+        "responses": {
+          "201": {
+            "description": "Done.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "path": {
+                      "type": "string"
+                    },
+                    "width": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "height": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "bytes": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "figure": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "path",
+                    "width",
+                    "height",
+                    "bytes",
+                    "figure"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "url": {
+                    "type": "string",
+                    "maxLength": 2000,
+                    "format": "uri"
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  },
+                  "alt": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "pictureId": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "url",
+                  "name",
+                  "alt"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/admin/site/pictures": {
       "post": {
         "operationId": "save_site_picture",
@@ -21274,7 +21470,6 @@
         ],
         "x-jonz-effect": "write",
         "x-jonz-permission": "site:write",
-        "x-jonz-destructive": true,
         "responses": {
           "201": {
             "description": "Done.",
@@ -22691,6 +22886,12 @@
                                 "type": "null"
                               }
                             ]
+                          },
+                          "appName": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
                           }
                         },
                         "required": [
@@ -22702,7 +22903,8 @@
                           "targetId",
                           "reason",
                           "before",
-                          "after"
+                          "after",
+                          "appName"
                         ],
                         "additionalProperties": false
                       }
@@ -22939,6 +23141,12 @@
                               "type": "null"
                             }
                           ]
+                        },
+                        "appName": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
                         }
                       },
                       "required": [
@@ -22950,7 +23158,8 @@
                         "targetId",
                         "reason",
                         "before",
-                        "after"
+                        "after",
+                        "appName"
                       ],
                       "additionalProperties": false
                     },

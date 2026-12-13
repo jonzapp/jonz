@@ -255,10 +255,21 @@ describe("the executor", () => {
     // A house with money in it switches on the 1st: what it will be.
     const kind = async () => (await admin`select coalesce(next_kind, kind) as kind from public.houses where id = ${houseId}::uuid`)[0].kind;
     // Only a connected app is held: the person in the app isn't.
-    expect(needsApproval(OPERATIONS.set_house_kind, tokens.alice, "api")).toBe(false);
-    expect(needsApproval(OPERATIONS.set_house_kind, tokens.alice, "mcp")).toBe(true);
-    expect(needsApproval(OPERATIONS.set_house_kind, tokens["alice-app"], "api")).toBe(true);
-    expect(needsApproval(OPERATIONS.my_permissions, tokens.alice, "mcp")).toBe(false);
+    expect(needsApproval(OPERATIONS.set_house_kind, { claims: tokens.alice, via: "api", input: {} })).toBe(false);
+    expect(needsApproval(OPERATIONS.set_house_kind, { claims: tokens.alice, via: "mcp", input: {} })).toBe(true);
+    expect(needsApproval(OPERATIONS.set_house_kind, { claims: tokens["alice-app"], via: "api", input: {} })).toBe(true);
+    expect(needsApproval(OPERATIONS.my_permissions, { claims: tokens.alice, via: "mcp", input: {} })).toBe(false);
+    // An everyday write waits only when it changes what people already see (heldForApps).
+    const fromApp = { claims: tokens["alice-app"], via: "mcp" as const };
+    expect(needsApproval(OPERATIONS.save_article, { ...fromApp, input: { state: "draft" } })).toBe(false);
+    expect(needsApproval(OPERATIONS.save_article, { ...fromApp, input: { state: "published" } })).toBe(true);
+    expect(needsApproval(OPERATIONS.save_article, { ...fromApp, input: { state: "archived" } })).toBe(true);
+    expect(needsApproval(OPERATIONS.save_article, { claims: tokens.alice, via: "api", input: { state: "published" } })).toBe(false);
+    expect(needsApproval(OPERATIONS.site_picture_from_link, { ...fromApp, input: { pictureId: null } })).toBe(false);
+    expect(needsApproval(OPERATIONS.site_picture_from_link, { ...fromApp, input: {} })).toBe(false);
+    expect(needsApproval(OPERATIONS.site_picture_from_link, { ...fromApp, input: { pictureId: "a-picture" } })).toBe(true);
+    expect(needsApproval(OPERATIONS.end_notice, { ...fromApp, input: { noticeId: "a-notice" } })).toBe(true);
+    expect(needsApproval(OPERATIONS.end_notice, { claims: tokens.alice, via: "api", input: { noticeId: "a-notice" } })).toBe(false);
 
     // Through MCP: held, and asked of the person; asking again is the same request.
     const held = await run("set_house_kind", app, ask).catch((e: Problem) => e);
@@ -290,6 +301,9 @@ describe("the executor", () => {
     // Alice approves it in Jonz: the retry runs, once.
     await answer(tokens.alice);
     await expect(answer(tokens.alice)).rejects.toThrow(/already answered/);
+    // It's an approval for the app that asked: the same request from another app isn't let through by it.
+    await expect(run("set_house_kind", { ...as("alice"), authorization: "alice-app" }, ask)).rejects.toMatchObject({ code: "forbidden", extra: { approvalUrl: expect.any(String) } });
+    expect(await kind()).toBe("housemates");
     await expect(run("set_house_kind", app, ask)).resolves.toMatchObject({ status: 201 });
     expect(await kind()).toBe("family");
     const [used] = await admin`select used_at from public.api_approvals where id = ${id}::uuid`;
@@ -373,7 +387,7 @@ describe("the executor", () => {
     // Only that app: his other one still only reads, and Alice's yes for her app is hers alone.
     await expect(run("who_am_i", asApp("bob-other-app"), {})).rejects.toMatchObject({ code: "forbidden" });
     const [mine] = (await call(tokens.bob, (tx) => tx`select public.my_app_access() as a`)) as { a: unknown }[];
-    expect(mine.a).toEqual([{ client_id: "bobs-app", access: "write" }]);
+    expect(mine.a).toEqual([{ client_id: "bobs-app", access: "write", owner: false }]);
     // Back to Read only: refused again from the next call.
     await call(tokens.bob, (tx) => tx`select public.set_app_access('bobs-app', 'read')`);
     await expect(run("who_am_i", asApp("bob-app"), {})).rejects.toMatchObject({ code: "forbidden" });

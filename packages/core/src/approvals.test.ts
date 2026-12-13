@@ -15,6 +15,7 @@ const row: ApprovalRow = {
   input: { houseId: "9a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d", kind: "family" },
   house_id: "9a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d",
   house_name: "Flat 3",
+  needs_owner_code: false,
   created_at: "2027-01-04T09:30:00Z",
   expires_at: "2027-01-04T09:45:00Z",
   approved_at: null,

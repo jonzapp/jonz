@@ -3,7 +3,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { PlugIcon } from 'lucide-react-native';
 import { useState } from 'react';
 
-import { appAccess, connectedApps, disconnectApp, setAppAccess } from '@/api/connected-apps';
+import { appAccess, connectedApps, disconnectApp, setAppAccess, type AppGrant } from '@/api/connected-apps';
+import { AppOwnerRow } from '@/components/admin/app-owner-row';
 import { Alert } from '@/components/alert';
 import { Button } from '@/components/button';
 import { ButtonRow } from '@/components/button-row';
@@ -29,8 +30,9 @@ interface App {
  * Connected apps, on You: each app you've let use Jonz as you (an MCP client
  * signed in through Supabase's OAuth server), what it may do and since when.
  * Tapping one opens its sheet: Read only or Read and change, saved as you
- * pick, and Disconnect, which signs it out at once. Last, Connect your AI
- * assistant: each assistant's steps and the address to paste.
+ * pick, for the owner the switch that lets it use the admin pages
+ * (AppOwnerRow), and Disconnect, which signs it out at once. Last, Connect
+ * your AI assistant: each assistant's steps and the address to paste.
  */
 export function ConnectedAppsSection({ zone }: { zone: string }) {
   const words = useWords();
@@ -43,12 +45,15 @@ export function ConnectedAppsSection({ zone }: { zone: string }) {
   const [leaving, setLeaving] = useState<App | null>(null);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
-  const accessOf = (id: string): AppAccess => access.data?.[id] ?? DEFAULT_APP_ACCESS;
+  const grantOf = (id: string): AppGrant => access.data?.[id] ?? { access: DEFAULT_APP_ACCESS, owner: false };
+  const accessOf = (id: string): AppAccess => grantOf(id).access;
+  const saved = (id: string, grant: Partial<AppGrant>) =>
+    client.setQueryData<Record<string, AppGrant>>(ACCESS_KEY, (was) => ({ ...was, [id]: { ...grantOf(id), ...grant } }));
 
   const change = useMutation({
     mutationFn: ({ app, to }: { app: App; to: AppAccess }) => setAppAccess(app.id, to),
     onSuccess: async (_, { app, to }) => {
-      client.setQueryData<Record<string, AppAccess>>(ACCESS_KEY, (was) => ({ ...was, [app.id]: to }));
+      saved(app.id, { access: to });
       toast?.show(words('people.connectedApps.saved', { app: app.name, access: say.name(to).toLowerCase() }));
     },
   });
@@ -79,7 +84,10 @@ export function ConnectedAppsSection({ zone }: { zone: string }) {
             key={app.id}
             leading={<RowIcon icon={PlugIcon} />}
             title={app.name}
-            meta={words('people.connectedApps.since', { access: say.name(accessOf(app.id)), date: app.since })}
+            meta={words(grantOf(app.id).owner ? 'people.connectedApps.sinceOwner' : 'people.connectedApps.since', {
+              access: say.name(accessOf(app.id)),
+              date: app.since,
+            })}
             chevron
             onPress={() => {
               change.reset();
@@ -101,6 +109,7 @@ export function ConnectedAppsSection({ zone }: { zone: string }) {
           <>
             <AppAccessChoice value={change.isPending ? change.variables.to : accessOf(open.id)} onChange={(to) => change.mutate({ app: open, to })} disabled={change.isPending} />
             {change.error ? <Alert message={change.error.message} /> : null}
+            <AppOwnerRow app={open} on={grantOf(open.id).owner} onSaved={(owner) => saved(open.id, { owner })} />
             <ButtonRow>
               <Button
                 label={words('people.connectedApps.disconnect')}

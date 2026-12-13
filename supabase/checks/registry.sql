@@ -159,6 +159,7 @@ insert into callable values
   ('see_report'),
   ('send_report'),
   ('set_app_access'),
+  ('set_app_owner'),
   ('set_away'),
   ('set_deal_mode'),
   ('set_house_kind'),

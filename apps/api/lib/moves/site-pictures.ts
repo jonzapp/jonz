@@ -1,7 +1,11 @@
 import "server-only";
 
-import { removeSitePicture } from "@/lib/files";
+import { figureLine } from "@app/core";
+import { randomUUID } from "node:crypto";
+
+import { putSitePicture, removeSitePicture } from "@/lib/files";
 import type { Caller, Refusal } from "@/lib/moves/disputes";
+import { fetchPicture, fitPicture } from "@/lib/picture-link";
 
 // The site's pictures (docs/specs/owner-admin.md, "Site"): the database
 // keeps each one and says which file a change leaves behind; the API takes
@@ -39,4 +43,39 @@ export async function deletePicture(caller: Caller, id: string): Promise<Refusal
   if (error) return error;
   if (path) await removeSitePicture(path);
   return null;
+}
+
+/** A picture from a link, as a connected app (Claude) asks for one: a new picture, or a new file for one. */
+export interface PictureLink {
+  url: string;
+  name: string;
+  alt: string;
+  pictureId?: string | null;
+}
+
+/** What the picture became: its id, file and size, and the line that puts it in an article. */
+export interface LinkedPicture {
+  id: string;
+  path: string;
+  width: number;
+  height: number;
+  bytes: number;
+  figure: string;
+}
+
+/**
+ * Fetches the link's picture (lib/picture-link.ts), makes it fit, puts its
+ * file in the bucket and keeps it as a picture, as the Pictures page does.
+ * A refused save takes the new file away again.
+ */
+export async function pictureFromLink(caller: Caller, link: PictureLink): Promise<{ refusal: Refusal } | LinkedPicture> {
+  const fitted = await fitPicture(await fetchPicture(link.url));
+  const path = `${randomUUID()}.${fitted.ext}`;
+  await putSitePicture(path, fitted);
+  const saved = await savePicture(caller, { pictureId: link.pictureId ?? null, path, name: link.name, alt: link.alt, width: fitted.width, height: fitted.height });
+  if ("refusal" in saved) {
+    await removeSitePicture(path);
+    return saved;
+  }
+  return { id: saved.id, path, width: fitted.width, height: fitted.height, bytes: fitted.bytes.length, figure: figureLine(saved.id) };
 }
