@@ -134,7 +134,9 @@ back into the shared copy.
 | Who a John is for | Who it's for | Shared by |
 
 - **Share** means only the fair share. Forfeits are **split**; the front
-  door says "part of your stake".
+  door says "part of your stake". jonz.app's title in search results,
+  "Share chores fairly with housemates and roommates", says it as people
+  search it (Glyn's pick, 13 Dec 2026).
 - **Fine** is not a word in the app: in a game with money, "1 fine" reads
   as a penalty. The money word is always **forfeit**.
 - Today's setup card keeps "Set up The Terrace": by then the house exists,

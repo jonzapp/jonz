@@ -59,6 +59,7 @@ const HOUSEMATES_ONLY: Partial<Record<WordId, string>> = {
   "door.articles.group.sharing": "the articles are public pages for people who share a house, named as they search for them",
   "site.tools.rules.body": "the site's front door names the house rules maker for people about to share a place, as its own page does",
   "site.foot.line": "the site's foot says who Jonz is for, both kinds by name",
+  "site.door.title": "jonz.app's title in search results is for people who share a house, named as they search for it",
 };
 
 /** Every gap a line has, by name, and what kind of gap it is. */

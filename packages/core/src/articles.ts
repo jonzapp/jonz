@@ -220,17 +220,33 @@ export const HEADING_MOST = 31;
 /** The most columns a table may have, so it reads on a 320 phone without scrolling. */
 export const TABLE_COLUMNS_MOST = 3;
 
+type ArticleWords = Pick<ArticlePage, "title" | "name" | "meta" | "about" | "body">;
+
+/**
+ * Whether an article says "rota" where it mustn't. Most British sharers
+ * search for a "cleaning rota", so an article written for them may say just
+ * that in its title, its lines and its first paragraph, where a search
+ * matches it (Glyn's pick, 13 December 2026). Anywhere else, and any other
+ * rota, is the app's plain "take turns" (docs/style/feel.md).
+ */
+function saysRota(article: ArticleWords): boolean {
+  const [first = "", ...rest] = article.body.split(/\n\s*\n/);
+  const top = [article.title, article.name, article.meta, article.about, first].join("\n").replace(/\bcleaning rotas?\b/gi, "");
+  return /\brotas?\b/i.test(`${top}\n${rest.join("\n")}`);
+}
+
 /**
  * What an article does that the house's words don't allow (docs/style/words.md):
- * "chore app" or "rota", an exclamation mark, an emoji, a section heading
- * too long for a phone's line, or a table too wide for one. Empty when
- * there's nothing; the admin pages refuse to publish until it is.
+ * "chore app", "rota" (but for "cleaning rota" at its top), an exclamation
+ * mark, an emoji, a section heading too long for a phone's line, or a table
+ * too wide for one. Empty when there's nothing; the admin pages refuse to
+ * publish until it is.
  */
-export function articleProblems(article: Pick<ArticlePage, "title" | "name" | "meta" | "about" | "body">): string[] {
+export function articleProblems(article: ArticleWords): string[] {
   const problems: string[] = [];
   const words = [article.title, article.name, article.meta, article.about, article.body.replace(/!\[/g, "[")].join("\n");
   if (/chore app/i.test(words)) problems.push('Says "chore app".');
-  if (/\brotas?\b/i.test(words)) problems.push('Says "rota".');
+  if (saysRota(article)) problems.push('Says "rota": only "cleaning rota", in the title, the lines and the first paragraph.');
   if (words.includes("!")) problems.push("Has an exclamation mark.");
   if (/\p{Extended_Pictographic}/u.test(words)) problems.push("Has an emoji.");
   for (const [, heading] of article.body.matchAll(/^#{2,3} (.+)$/gm)) {

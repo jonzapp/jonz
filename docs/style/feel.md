@@ -105,6 +105,9 @@ kind of John. Calm by default, loud only for the moments that count.
   start ("This week is a fresh start."), never blame. (Your weeks, 14 Nov)
 - Plain international English: "take turns", never "rota"; no
   British-only words like "fortnight" or "hoover" in new copy. (29 Oct)
+  One exception, on the site only: an article written for UK readers may
+  say "cleaning rota", the words they search, in its title, its lines and
+  its first paragraph (Glyn's pick, 13 Dec; docs/specs/articles.md).
 - A chore is a **John**, many are **Johns**; the app is **Jonz**; the money
   is **the Stake**, the standings **the Table**, the feed **the Wall**,
   handing out a week **the deal**. (AGENTS.md, Words)

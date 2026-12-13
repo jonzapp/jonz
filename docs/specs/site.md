@@ -65,7 +65,10 @@ settings (Site settings on the admin pages, `docs/specs/owner-admin.md`,
 three articles, the Articles page's line, good places to start, the
 topics' names and order, and the titles and descriptions search results
 and link cards show. Each one left out is the code's own
-(`packages/core/src/site-settings.ts`). The site reads them with the
+(`packages/core/src/site-settings.ts`). The front door's own title is
+what Jonz does, in the words people search: "Share chores fairly with
+housemates and roommates · Jonz" (`doorTitle`, in the reader's language;
+Glyn's pick over "Jonz" alone, 13 December 2026). The site reads them with the
 front door's pictures from `GET /api/site`, kept a minute as the
 articles are; without an answer it says the code's own. The owner's
 preview of the front door is `/articles/preview/door/<lang>` (under

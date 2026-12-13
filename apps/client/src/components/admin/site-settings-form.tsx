@@ -2,9 +2,9 @@ import {
   ARTICLE_TOPICS,
   articlesPreview,
   codeDoorWords,
+  doorTitle,
   DOOR_PICTURE_SLOTS,
   newTopic,
-  pagePreview,
   SITE_LANGUAGES,
   SITE_MOST,
   siteDoorArticles,
@@ -228,7 +228,7 @@ function SearchSection({ settings, change, may }: Part) {
   const words = useWords();
   const search = settings.search ?? {};
   const set = (name: keyof NonNullable<SiteSettings['search']>) => (value: string) => change({ search: { ...search, [name]: value } });
-  const door = pagePreview('/');
+  const door = doorTitle();
   const list = articlesPreview(null, { lead: settings.articlesLead });
   const field = (name: keyof NonNullable<SiteSettings['search']>, coded: string, most: number) => (
     <Field label={words(`admin.siteSettings.search.${name}`)} value={search[name] ?? ''} placeholder={coded} onChangeText={set(name)} maxLength={most} multiline={most > SITE_MOST.title} editable={may} testID={`site-search-${name}`} />
@@ -236,9 +236,9 @@ function SearchSection({ settings, change, may }: Part) {
   return (
     <Section label={words('admin.siteSettings.searchAndSharing')} bare>
       <View style={styles.inset}>
-        {field('doorTitle', door.title, SITE_MOST.title)}
+        {field('doorTitle', door, SITE_MOST.title)}
         {field('doorAbout', TAGLINE, SITE_MOST.about)}
-        <SearchResult address="jonz.app" title={search.doorTitle || door.title} about={search.doorAbout || TAGLINE} testID="site-door-result" />
+        <SearchResult address="jonz.app" title={search.doorTitle || door} about={search.doorAbout || TAGLINE} testID="site-door-result" />
         {field('articlesTitle', list.title, SITE_MOST.title)}
         {field('articlesAbout', list.description, SITE_MOST.about)}
         <SearchResult address={words('admin.siteSettings.articlesAddress')} title={search.articlesTitle || list.title} about={search.articlesAbout || list.description} testID="site-articles-result" />
