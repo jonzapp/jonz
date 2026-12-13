@@ -472,6 +472,11 @@ at `<house>/<assignment>/<file>`.
   `eas submit` and `eas update`. Store releases stay switched off in
   `release-targets.json` (both `false`) until the Apple and Google Play
   accounts exist; the release scripts refuse while they are.
+- Never merge a PR that adds or removes an owner (`app_owners`), or changes
+  what the owner or support role can do (`app_role_permissions`, the
+  owner matrix in `packages/core`, `my_app_role`, the Admin pages switch for
+  connected apps), until I've said so in words for that PR, even when it's
+  green and the work was decided (13 Dec 2026).
 
 ## Secrets
 

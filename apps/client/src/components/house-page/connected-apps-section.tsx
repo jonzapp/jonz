@@ -45,7 +45,7 @@ export function ConnectedAppsSection({ zone }: { zone: string }) {
   const [leaving, setLeaving] = useState<App | null>(null);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
-  const grantOf = (id: string): AppGrant => access.data?.[id] ?? { access: DEFAULT_APP_ACCESS, owner: false };
+  const grantOf = (id: string): AppGrant => access.data?.[id] ?? { access: DEFAULT_APP_ACCESS, owner: false, adminAllowed: false };
   const accessOf = (id: string): AppAccess => grantOf(id).access;
   const saved = (id: string, grant: Partial<AppGrant>) =>
     client.setQueryData<Record<string, AppGrant>>(ACCESS_KEY, (was) => ({ ...was, [id]: { ...grantOf(id), ...grant } }));
@@ -109,7 +109,7 @@ export function ConnectedAppsSection({ zone }: { zone: string }) {
           <>
             <AppAccessChoice value={change.isPending ? change.variables.to : accessOf(open.id)} onChange={(to) => change.mutate({ app: open, to })} disabled={change.isPending} />
             {change.error ? <Alert message={change.error.message} /> : null}
-            <AppOwnerRow app={open} on={grantOf(open.id).owner} onSaved={(owner) => saved(open.id, { owner })} />
+            <AppOwnerRow app={open} on={grantOf(open.id).owner} allowed={grantOf(open.id).adminAllowed} onSaved={(owner) => saved(open.id, { owner })} />
             <ButtonRow>
               <Button
                 label={words('people.connectedApps.disconnect')}

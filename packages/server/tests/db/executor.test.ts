@@ -457,7 +457,7 @@ describe("the executor", () => {
     // Only that app: his other one still only reads, and Alice's yes for her app is hers alone.
     await expect(run("who_am_i", asApp("bob-other-app"), {})).rejects.toMatchObject({ code: "forbidden" });
     const [mine] = (await call(tokens.bob, (tx) => tx`select public.my_app_access() as a`)) as { a: unknown }[];
-    expect(mine.a).toEqual([{ client_id: "bobs-app", access: "write", owner: false }]);
+    expect(mine.a).toEqual([{ client_id: "bobs-app", access: "write", owner: false, admin_allowed: false }]);
     // Back to Read only: refused again from the next call.
     await call(tokens.bob, (tx) => tx`select public.set_app_access('bobs-app', 'read')`);
     await expect(run("who_am_i", asApp("bob-app"), {})).rejects.toMatchObject({ code: "forbidden" });

@@ -72,9 +72,11 @@ something you asked), and quiet hours still make them silent.
   folder; `send_report` checks each path is theirs and uploaded. Only the
   sender and the owner (with their code) can open them, through links that
   expire after an hour. The bucket takes JPEGs up to 5 MB.
-- The owner reads through owner-only functions that check `is_owner()`
-  (second factor this session). Every reply, fix and reopen goes in the
-  audit log, with the reply's words.
+- The owner reads through owner-only functions, with the second factor
+  this session: the list checks `admin:read` (`is_owner()`), and opening one
+  (which marks it read), replying, and changing its state check
+  `reports:write` (support holds both). Every reply, fix and reopen goes in
+  the audit log, with the reply's words.
 - Deleting an account clears its reports' screenshots (`finish_account_deletion`
   and the API's folder removal); the Inbox then shows "Someone who left", no
   email, and has nobody to reply to.

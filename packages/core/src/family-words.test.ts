@@ -30,6 +30,8 @@ const HOUSEMATES_ONLY: Partial<Record<WordId, string>> = {
   "ask.draft.starter.flat_share.title": "the flat-share starter list's name (in French, Colocation), picked by name in any house",
   "errors.ask_limit": "the owner's Ask Jonz limit, which points at the owner's admin pages",
   "people.connectedApps.owner": "the owner's switch for a connected app, which only the owner sees, names the owner's admin pages",
+  "people.connectedApps.ownerClaudeOnly": "the owner's switch for a connected app, which only the owner sees, names the owner's admin pages",
+  "errors.claude_only": "turning on the owner's switch for a connected app, which only the owner can, names the owner's admin pages",
   "people.connectedApps.ownerNoAuthenticator": "the owner's switch for a connected app, which only the owner sees, names the owner's admin pages",
   "people.connectedApps.ownerSaved": "the owner's switch for a connected app, which only the owner sees, names the owner's admin pages",
   "people.connectedApps.ownerRemoved": "the owner's switch for a connected app, which only the owner sees, names the owner's admin pages",

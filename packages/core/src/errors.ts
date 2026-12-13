@@ -121,6 +121,7 @@ const CODES = [
   "swap_gone",
   "owner_only",
   "owner_code_needed",
+  "claude_only",
   "ask_limit",
   "notice_ends_first",
   "audit_append_only",

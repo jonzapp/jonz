@@ -2212,12 +2212,16 @@
             },
             "owner": {
               "type": "boolean"
+            },
+            "adminAllowed": {
+              "type": "boolean"
             }
           },
           "required": [
             "clientId",
             "access",
-            "owner"
+            "owner",
+            "adminAllowed"
           ]
         }
       }

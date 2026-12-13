@@ -51,6 +51,10 @@ the owner admin viewer (https://claude.ai/artifact/97GEyJDGnrWxB8HTbbrXmo).
   that never passed the code, so it holds no role, until the owner turns on
   its "Admin pages" switch on Settings, Connected apps, with their
   code this session (`set_app_owner`; the owner role only, never support).
+  Only Claude's own connections can have it (`claude_app`: every callback
+  the app registered is claude.ai's or claude.com's, so a sign-in's code only
+  ever reaches Claude); any other app's sheet says "Only Claude can use the
+  admin pages" instead of the switch (permission audit, 13 Dec 2026).
   It counts only for the connection the app had then: connecting again or
   disconnecting turns it off. While it's on, drafts and new pictures go
   through, and anything that changes what people see (publishing, editing a

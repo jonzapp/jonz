@@ -119,6 +119,7 @@
   "errors.swap_gone": "That ask has run out, so the Johns stay as they were.",
   "errors.owner_only": "Only the owner can do that, signed in with their code.",
   "errors.owner_code_needed": "Only the owner can approve this, with their code. Enter it here first.",
+  "errors.claude_only": "Only Claude can use the admin pages.",
   "errors.ask_limit": "That’s enough questions for one day. Ask again tomorrow, or use the admin pages.",
   "errors.notice_ends_first": "A notice has to end after it starts.",
   "errors.audit_append_only": "The audit log can’t be changed.",

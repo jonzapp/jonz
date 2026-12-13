@@ -17,9 +17,11 @@ import { SPACE } from '@/theme';
  * drafts going straight through and anything bigger waiting for their OK. Only
  * the owner role sees it (support never can), and turning it on needs their
  * code this session: asked here, under the switch, unless they've passed it
- * already. Off needs nothing. It saves at once, like every Switch.
+ * already. Off needs nothing. It saves at once, like every Switch. Only
+ * Claude's own connections may have it (`allowed`): any other app's row says
+ * so, with no switch, unless it's somehow on, so it can still be turned off.
  */
-export function AppOwnerRow({ app, on, onSaved }: { app: { id: string; name: string }; on: boolean; onSaved: (on: boolean) => void }) {
+export function AppOwnerRow({ app, on, allowed, onSaved }: { app: { id: string; name: string }; on: boolean; allowed: boolean; onSaved: (on: boolean) => void }) {
   const words = useWords();
   const toast = useToastIfAny();
   const client = useQueryClient();
@@ -27,6 +29,9 @@ export function AppOwnerRow({ app, on, onSaved }: { app: { id: string; name: str
   const [asking, setAsking] = useState(false);
   const [saving, setSaving] = useState(false);
   if (status.data?.role !== 'owner') return null;
+  if (!allowed && !on) {
+    return <Row title={words('people.connectedApps.owner')} meta={words('people.connectedApps.ownerClaudeOnly')} metaLines={3} testID="app-owner-row" />;
+  }
 
   async function save(next: boolean) {
     setSaving(true);

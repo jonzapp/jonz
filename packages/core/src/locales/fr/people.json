@@ -120,6 +120,7 @@
   "people.connectedApps.owner": "Pages d’administration",
   "people.connectedApps.ownerOff": "Désactivé. Toi seul peux l’activer, avec ton code.",
   "people.connectedApps.ownerOn": "Les brouillons passent. Le reste attend ton accord et ton code.",
+  "people.connectedApps.ownerClaudeOnly": "Seul Claude peut utiliser les pages d’administration.",
   "people.connectedApps.ownerCode": "Saisis les 6 chiffres de ton app d’authentification pour l’activer.",
   "people.connectedApps.ownerTurnOn": "Activer",
   "people.connectedApps.ownerNoAuthenticator": "Ajoute d’abord ton app d’authentification sur la page d’administration, puis reviens ici.",

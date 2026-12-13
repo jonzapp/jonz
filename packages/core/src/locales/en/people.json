@@ -120,6 +120,7 @@
   "people.connectedApps.owner": "Admin pages",
   "people.connectedApps.ownerOff": "Off. Only you can turn it on, with your code.",
   "people.connectedApps.ownerOn": "Drafts go straight through. The rest needs your OK and code.",
+  "people.connectedApps.ownerClaudeOnly": "Only Claude can use the admin pages.",
   "people.connectedApps.ownerCode": "Enter the 6 numbers from your authenticator app to turn this on.",
   "people.connectedApps.ownerTurnOn": "Turn on",
   "people.connectedApps.ownerNoAuthenticator": "Add your authenticator on the admin page first, then come back here.",

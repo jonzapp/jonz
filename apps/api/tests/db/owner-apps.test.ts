@@ -22,7 +22,10 @@ import { passSecondFactor } from "@/tests/support/mfa";
 import { restoreApiRole } from "../support/api-role";
 
 const DB_URL = process.env.DB_URL ?? "postgresql://postgres:postgres@127.0.0.1:54342/postgres";
-const BACK = "http://localhost:9999/callback";
+/** Where Claude finishes a connector's sign-in: only its connections may use the admin pages. */
+const CLAUDE_BACK = "https://claude.ai/api/mcp/auth_callback";
+/** Each test app's callback, as it registered. */
+const backOf = new Map<string, string>();
 const OPS = ["owner_status", "owner_site_settings", "save_site_settings", "save_article", "set_app_owner", "set_app_access", "my_app_access", "api_approval", "answer_api_approval"] as const;
 
 let admin: Sql;
@@ -51,12 +54,14 @@ afterAll(async () => {
 const auth = (path: string, init: RequestInit = {}) =>
   fetch(`${SUPABASE_URL}/auth/v1${path}`, { ...init, redirect: "manual", headers: { apikey: ANON_KEY, ...(init.headers ?? {}) } });
 
-/** An app registered through the API, as Claude registers: the same name again is the same app (a few new ones an hour). */
-async function newApp(name: string): Promise<string> {
+/** An app registered through the API, as Claude registers (or another app, at its own callback): the same name again is the same app (a few new ones an hour). */
+async function newApp(name: string, back = CLAUDE_BACK): Promise<string> {
   const oauth = (await import("@supabase/supabase-js")).createClient(SUPABASE_URL, SERVICE_ROLE_KEY, { auth: { persistSession: false, autoRefreshToken: false } }).auth.admin.oauth;
-  const app = { client_name: name, redirect_uris: [BACK], token_endpoint_auth_method: "none", grant_types: ["authorization_code", "refresh_token"], response_types: ["code"] };
+  const app = { client_name: name, redirect_uris: [back], token_endpoint_auth_method: "none", grant_types: ["authorization_code", "refresh_token"], response_types: ["code"] };
   const registered = await registerClient(app, oauth, { allowed: null });
-  return registered.body.client_id as string;
+  const clientId = registered.body.client_id as string;
+  backOf.set(clientId, back);
+  return clientId;
 }
 
 /** The person lets the app in on Jonz's consent page; the app's access token (a session of its own). */
@@ -64,7 +69,8 @@ async function connectApp(person: Actor, clientId: string): Promise<string> {
   const verifier = randomBytes(32).toString("base64url");
   const challenge = createHash("sha256").update(verifier).digest("base64url");
   const meta = protectedResource("https://api.jonz.app");
-  const asked = await auth(`/oauth/authorize?response_type=code&client_id=${clientId}&redirect_uri=${encodeURIComponent(BACK)}&state=s&code_challenge=${challenge}&code_challenge_method=S256&scope=${encodeURIComponent(meta.scopes_supported.join(" "))}&prompt=consent`);
+  const back = backOf.get(clientId) ?? CLAUDE_BACK;
+  const asked = await auth(`/oauth/authorize?response_type=code&client_id=${clientId}&redirect_uri=${encodeURIComponent(back)}&state=s&code_challenge=${challenge}&code_challenge_method=S256&scope=${encodeURIComponent(meta.scopes_supported.join(" "))}&prompt=consent`);
   if (!asked.headers.get("location")) throw new Error(`authorize answered ${asked.status}: ${await asked.text()}`);
   const authorizationId = new URL(asked.headers.get("location")!).searchParams.get("authorization_id")!;
   // The consent page reads what's asked first, which ties the request to the person signed in.
@@ -83,7 +89,7 @@ async function connectedAgain(redirect: string, app: { clientId: string; verifie
   const token = await auth("/oauth/token", {
     method: "POST",
     headers: { "content-type": "application/x-www-form-urlencoded" },
-    body: new URLSearchParams({ grant_type: "authorization_code", code, client_id: clientId, redirect_uri: BACK, code_verifier: verifier }),
+    body: new URLSearchParams({ grant_type: "authorization_code", code, client_id: clientId, redirect_uri: backOf.get(clientId) ?? CLAUDE_BACK, code_verifier: verifier }),
   });
   return `Bearer ${((await token.json()) as { access_token: string }).access_token}`;
 }
@@ -214,4 +220,38 @@ it("knows a connected app by its session, even when its token lost its client_id
   await expect(execute("set_app_owner", { authorization: await bearer(owner), via: "api" }, { clientId, on: true })).resolves.toMatchObject({ status: 201 });
   await expect(asClaims(lost, (tx) => tx`select public.my_app_role() as role`)).resolves.toEqual([{ role: "owner" }]);
   await expect(asClaims(lost, (tx) => tx`select public.my_app_access()`)).rejects.toMatchObject({ code: "42501" });
+});
+
+it("lets only Claude's own connections use the admin pages: never another assistant or an app on a computer", async () => {
+  const owner = await signedInUser("Owner");
+  await admin`insert into public.app_owners (user_id, role) values (${owner.userId}::uuid, 'owner')`;
+  await passSecondFactor(owner);
+  const inJonz = async () => ({ authorization: await bearer(owner), via: "api" as const });
+  const claude = await newApp("Claude test (owner apps, claude.com)", "https://claude.com/api/mcp/auth_callback");
+  const chatgpt = await newApp("ChatGPT test (owner apps)", "https://chatgpt.com/connector_platform_oauth_redirect");
+  const local = await newApp("Claude test (owner apps, on a computer)", "http://localhost:9999/callback");
+  const tokens = new Map<string, string>();
+  for (const clientId of [claude, chatgpt, local]) {
+    tokens.set(clientId, await connectApp(owner, clientId));
+    await execute("set_app_access", await inJonz(), { clientId, access: "write" });
+  }
+
+  // Connected apps says which of them may have the switch.
+  const listed = (await execute("my_app_access", await inJonz(), {})).body as { clientId: string; adminAllowed: boolean }[];
+  expect(Object.fromEntries(listed.map((a) => [a.clientId, a.adminAllowed]))).toEqual({ [claude]: true, [chatgpt]: false, [local]: false });
+
+  // Claude's can be turned on; the others can't, even by the owner with their code, whatever name they gave.
+  await expect(execute("set_app_owner", await inJonz(), { clientId: claude, on: true })).resolves.toMatchObject({ status: 201 });
+  for (const clientId of [chatgpt, local]) {
+    await expect(asClaims({ sub: owner.userId, aal: "aal2" }, (tx) => tx`select public.set_app_owner(${clientId}, true)`)).rejects.toMatchObject({ code: "42501", message: "claude_only" });
+    await expect(execute("set_app_owner", await inJonz(), { clientId, on: true })).rejects.toMatchObject({ code: "forbidden" });
+  }
+  await expect(execute("owner_site_settings", { authorization: tokens.get(claude)!, via: "mcp" }, {})).resolves.toMatchObject({ status: 200 });
+
+  // Even with the switch set some other way, an app that isn't Claude's holds no admin role.
+  await admin`update public.connected_apps set owner_granted_at = now() where user_id = ${owner.userId}::uuid and client_id = ${local}`;
+  await expect(execute("owner_site_settings", { authorization: tokens.get(local)!, via: "mcp" }, {})).rejects.toMatchObject({ code: "forbidden" });
+
+  // Turning it off works for any app.
+  await expect(execute("set_app_owner", await inJonz(), { clientId: local, on: false })).resolves.toMatchObject({ status: 201 });
 });
