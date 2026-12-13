@@ -15767,6 +15767,22 @@
                           "type": "null"
                         }
                       ]
+                    },
+                    "showsOn": {
+                      "default": null,
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "app",
+                            "site",
+                            "both"
+                          ]
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     }
                   },
                   "required": [
