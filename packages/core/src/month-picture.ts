@@ -14,7 +14,7 @@ import type { EmailBarRow, EmailKey } from "./email-bars";
 import { firstName, monthNameOf } from "./format";
 import type { Language } from "./locales";
 import { reportKey, reportLines, type MonthReport } from "./month-report";
-import type { RecordWeek } from "./record";
+import type { RecordInput } from "./record";
 import { recordMonth, startedWeeks } from "./record-range";
 import { monthOf, previousMonth } from "./week";
 import { wordsFor, type Words } from "./words-for";
@@ -78,12 +78,15 @@ function slug(name: string): string {
   return plain ? `${plain.slice(0, 40).replace(/-+$/, "")}-` : "";
 }
 
+/** The house's weeks, the time and its zone: what says whether a month is over. */
+type Dated = Pick<RecordInput, "weeks" | "now" | "zone">;
+
 /**
  * Whether `month`'s picture can be made at `now`: a month before the one
  * the Track record calls this one (record-range.ts), so every week that
  * started in it has ended, with at least one week in it.
  */
-export function pictureReady(weeks: readonly RecordWeek[], now: Date, zone: string, month: string): boolean {
+export function pictureReady({ weeks, now, zone }: Dated, month: string): boolean {
   if (month >= recordMonth(weeks, now, zone)) return false;
   return startedWeeks(weeks, now).some((w) => monthOf(new Date(w.starts_at), zone) === month);
 }
@@ -94,7 +97,8 @@ export function pictureReady(weeks: readonly RecordWeek[], now: Date, zone: stri
  * may run into this month). Null at any other time, before any week, or
  * when last month had none.
  */
-export function pictureMonth(weeks: readonly RecordWeek[], now: Date, zone: string): string | null {
+export function pictureMonth(dated: Dated): string | null {
+  const { weeks, now, zone } = dated;
   const started = startedWeeks(weeks, now);
   const going = started.find((w) => new Date(w.ends_at).getTime() > now.getTime());
   if (!going) return null;
@@ -102,5 +106,5 @@ export function pictureMonth(weeks: readonly RecordWeek[], now: Date, zone: stri
   const first = started.find((w) => monthOf(new Date(w.starts_at), zone) === month);
   if (first?.id !== going.id) return null;
   const last = previousMonth(month);
-  return pictureReady(weeks, now, zone, last) ? last : null;
+  return pictureReady(dated, last) ? last : null;
 }

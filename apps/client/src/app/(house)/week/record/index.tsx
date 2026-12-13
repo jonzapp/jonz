@@ -127,7 +127,7 @@ function OneView({ view, input, shown }: { view: HouseView; input: RecordInput; 
   );
   const heading = span === 'week' && then.at === null ? words('week.record.johnsThisWeek') : words('week.record.johnsIn', { period: then.label ?? record.range });
   // A month that's over, as a picture for the group chat, under its bars (Glyn's pick, 13 Dec 2026).
-  const ready = month !== null && picturesHere && pictureReady(input.weeks, input.now, input.zone, month);
+  const ready = month !== null && picturesHere && pictureReady(input, month);
   const picture = ready ? <MonthPictureButton houseId={view.snapshot.house.id} month={month} /> : null;
   const rest = (
     <>

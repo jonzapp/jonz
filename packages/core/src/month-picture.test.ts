@@ -108,25 +108,25 @@ describe("pictureReady", () => {
 
   it("waits for the month's last week to end, even into the next month", () => {
     // 3 December: November's last week (30 Nov to 6 Dec) is still going.
-    expect(pictureReady(WEEKS, at("2026-12-03T12:00:00Z"), ZONE, "2026-11")).toBe(false);
-    expect(pictureReady(WEEKS, at("2026-12-07T00:00:00Z"), ZONE, "2026-11")).toBe(true);
+    expect(pictureReady({ weeks: WEEKS, now: at("2026-12-03T12:00:00Z"), zone: ZONE }, "2026-11")).toBe(false);
+    expect(pictureReady({ weeks: WEEKS, now: at("2026-12-07T00:00:00Z"), zone: ZONE }, "2026-11")).toBe(true);
   });
 
   it("is never ready for this month or one to come", () => {
-    expect(pictureReady(WEEKS, at("2026-12-09T12:00:00Z"), ZONE, "2026-12")).toBe(false);
-    expect(pictureReady(WEEKS, at("2026-12-09T12:00:00Z"), ZONE, "2027-01")).toBe(false);
+    expect(pictureReady({ weeks: WEEKS, now: at("2026-12-09T12:00:00Z"), zone: ZONE }, "2026-12")).toBe(false);
+    expect(pictureReady({ weeks: WEEKS, now: at("2026-12-09T12:00:00Z"), zone: ZONE }, "2027-01")).toBe(false);
   });
 
   it("is never ready for a month with no week in it", () => {
-    expect(pictureReady(WEEKS, at("2026-12-09T12:00:00Z"), ZONE, "2026-09")).toBe(false);
-    expect(pictureReady([], at("2026-12-09T12:00:00Z"), ZONE, "2026-11")).toBe(false);
+    expect(pictureReady({ weeks: WEEKS, now: at("2026-12-09T12:00:00Z"), zone: ZONE }, "2026-09")).toBe(false);
+    expect(pictureReady({ weeks: [], now: at("2026-12-09T12:00:00Z"), zone: ZONE }, "2026-11")).toBe(false);
   });
 
   it("goes by the house's clock", () => {
     // Weeks starting at midnight in Chicago: 7 Dec 00:00 there is 06:00 UTC.
     const chicago = WEEKS.map((w) => ({ ...w, starts_at: shift(w.starts_at, 6), ends_at: shift(w.ends_at, 6) }));
-    expect(pictureReady(chicago, at("2026-12-07T05:00:00Z"), "America/Chicago", "2026-11")).toBe(false);
-    expect(pictureReady(chicago, at("2026-12-07T06:00:00Z"), "America/Chicago", "2026-11")).toBe(true);
+    expect(pictureReady({ weeks: chicago, now: at("2026-12-07T05:00:00Z"), zone: "America/Chicago" }, "2026-11")).toBe(false);
+    expect(pictureReady({ weeks: chicago, now: at("2026-12-07T06:00:00Z"), zone: "America/Chicago" }, "2026-11")).toBe(true);
   });
 });
 
@@ -134,19 +134,19 @@ describe("pictureMonth", () => {
   const at = (iso: string) => new Date(iso);
 
   it("is last month for the whole of this month's first week", () => {
-    expect(pictureMonth(WEEKS, at("2026-12-07T00:00:00Z"), ZONE)).toBe("2026-11");
-    expect(pictureMonth(WEEKS, at("2026-12-13T23:59:00Z"), ZONE)).toBe("2026-11");
+    expect(pictureMonth({ weeks: WEEKS, now: at("2026-12-07T00:00:00Z"), zone: ZONE })).toBe("2026-11");
+    expect(pictureMonth({ weeks: WEEKS, now: at("2026-12-13T23:59:00Z"), zone: ZONE })).toBe("2026-11");
   });
 
   it("is nothing while last month's own last week runs, or after this month's first", () => {
-    expect(pictureMonth(WEEKS, at("2026-12-03T12:00:00Z"), ZONE)).toBeNull();
-    expect(pictureMonth(WEEKS, at("2026-12-14T00:00:00Z"), ZONE)).toBeNull();
+    expect(pictureMonth({ weeks: WEEKS, now: at("2026-12-03T12:00:00Z"), zone: ZONE })).toBeNull();
+    expect(pictureMonth({ weeks: WEEKS, now: at("2026-12-14T00:00:00Z"), zone: ZONE })).toBeNull();
   });
 
   it("is nothing with no week going on, or when last month had none", () => {
-    expect(pictureMonth(WEEKS, at("2026-12-21T12:00:00Z"), ZONE)).toBeNull();
-    expect(pictureMonth([DEC[0]], at("2026-12-08T12:00:00Z"), ZONE)).toBeNull();
-    expect(pictureMonth([], at("2026-12-08T12:00:00Z"), ZONE)).toBeNull();
+    expect(pictureMonth({ weeks: WEEKS, now: at("2026-12-21T12:00:00Z"), zone: ZONE })).toBeNull();
+    expect(pictureMonth({ weeks: [DEC[0]], now: at("2026-12-08T12:00:00Z"), zone: ZONE })).toBeNull();
+    expect(pictureMonth({ weeks: [], now: at("2026-12-08T12:00:00Z"), zone: ZONE })).toBeNull();
   });
 });
 

@@ -28,10 +28,10 @@ https://claude.ai/artifact/725GrohsxxH9xCzjc6PsGk
   - Both open one sheet: the picture, then Share picture (amber) and, on the
     web, Save picture; where the browser can't share a file (desktop
     Firefox, Chrome on Linux) Save picture alone, in amber.
-- When a month is over: core `pictureReady(weeks, now, zone, month)`, the
+- When a month is over: core `pictureReady({ weeks, now, zone }, month)`, the
   month is before the one the Track record calls this one (a week counts in
   the month it began in) and has a week in it. Today's month is core
-  `pictureMonth(weeks, now, zone)`: last month, while the week going on is
+  `pictureMonth({ weeks, now, zone })`: last month, while the week going on is
   the first that began in this month.
 - The operation: `month_picture` (registry, `GET
   /v1/houses/{houseId}/month/{month}/picture`), scope house, `weeks:read`,

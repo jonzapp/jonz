@@ -203,7 +203,7 @@ function TodayView({
   // In the month's first week, last month as a picture for the group chat (Glyn's pick, 13 Dec 2026). The Track
   // record's rows are Your weeks' read too.
   const record = useRecord(house.id);
-  const pictureOf = picturesHere && record.data ? pictureMonth(record.data.weeks, now, snapshot.rules.timezone) : null;
+  const pictureOf = picturesHere && record.data ? pictureMonth({ weeks: record.data.weeks, now, zone: snapshot.rules.timezone }) : null;
   const ask = askWhosMovingIn({
     me: userId,
     members: members.map((m) => ({ userId: m.userId, movingOutOn: m.movingOutOn ?? null })),

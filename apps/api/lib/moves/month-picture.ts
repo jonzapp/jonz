@@ -29,7 +29,7 @@ export async function makeMonthPicture(ctx: HandlerContext): Promise<MadePicture
   const read = await readMonthPicture(ctx.tx, { houseId, userId: ctx.claims.sub, month });
   if (!read) return "not_in_house";
   const { record, house } = read.facts;
-  const report = pictureReady(record.weeks, ctx.now, house.zone, month) ? monthReport(read.facts) : null;
+  const report = pictureReady({ weeks: record.weeks, now: ctx.now, zone: house.zone }, month) ? monthReport(read.facts) : null;
   if (!report) return "month_not_ready";
   const picture = monthPicture(report, read.language);
   const { png, width, height } = await drawMonthPicture(picture);
