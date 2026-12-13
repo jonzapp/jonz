@@ -440,3 +440,95 @@ On 12 December 2026 we read each app's US App Store listing and Google Play list
 - [Sweepy on the App Store](https://apps.apple.com/us/app/id1498897320) and [on Google Play](https://play.google.com/store/apps/developer?id=Appsent)
 - [Tody on the App Store](https://apps.apple.com/us/app/-/id595339588) and [iTechGuides on Tody](https://www.itechguides.com/products/tody/)$md$, shows_updated = true
   where slug = 'jonz-vs-flatastic-sweepy-tody' and md5(body) = 'b371b77f4a6b42330f4e2941545e5ed8';
+
+-- Part 1's rewrite of How to split chores fairly checked for the wrong
+-- original words (they ended in a new line the article never had), so it
+-- left the article as it was. The same rewrite, checking for the words the
+-- article was written with (20270219090000_articles.sql).
+update public.articles set body = $md$To split chores fairly with housemates or roommates, list every job, give each one points for how much effort it takes, and share them out so that everyone does about the same number of points, not the same number of jobs. Then make it easy to see what's done, and look at it again after a month. It works on a whiteboard as well as in an app.
+
+## List every job
+
+Walk round the house together and write down everything that needs doing, and how often: wiping the kitchen, cleaning the bathroom, vacuuming, the bins and recycling, the fridge, buying toilet paper and cleaning supplies.
+
+The small jobs start the most arguments. If the bins aren't on the list, they're nobody's job, and in practice they become the tidiest person's job. Agree how often each one comes round: some every week, some every two weeks, and some only when they're needed, like the kitchen bin when it's full.
+
+- [A cleaning checklist for a shared house](/articles/shared-house-cleaning-checklist)
+
+## Weigh each job by effort
+
+Splitting by the number of jobs isn't fair: cleaning the bathroom takes much longer than putting the bins out. Give each job points for its effort instead.
+
+<Diagram name="effort-scale" />
+
+| Job | When | Points |
+| --- | --- | --- |
+| Bins and recycling out | Every week | 1 |
+| Kitchen wipe-down | Every week | 2 |
+| Vacuum and mop | Every week | 3 |
+| Bathroom clean | Every week | 4 |
+| Kitchen deep clean | Every 2 weeks | 5 |
+
+Agree the points together, once. Most arguments about chores are really about effort, and this settles them before they start. If two of you disagree about a job, time it the next time it's done.
+
+## Share by points, not by job
+
+There are two fair ways to share the list:
+
+- **Take turns.** Every job goes round everyone in the same order. It's simple and easy to check, but a heavy job can land on the same person in a busy week, and with an odd number of people some jobs keep landing on the same one.
+- **Balance the points.** Each week, each job goes to whoever has done the fewest points so far. Some weeks are lighter than others, but over a month everyone ends up within a few points of each other.
+
+Here's the difference for a house of four, with the same nine jobs over a month:
+
+<Diagram name="turns-vs-points" size="4" />
+
+Either way, don't give anyone the same job every week unless they want it. People stop noticing what they always do, and stop knowing how long everyone else's jobs take.
+
+- [The free fair chore split, with no sign-in](/tools/chore-split)
+- [Chore charts for 2 to 6 housemates](/articles/chore-chart-for-4-housemates)
+
+## A month in a house of four
+
+Alex, Sam, Jo and Priya share nine jobs. The bathroom (4 points) and the kitchen deep clean (5, every other week) are the heavy ones; the bins (1) and the supplies run (1, every other week) are the light ones. Balancing the points, nobody's week is exactly even, but the month is:
+
+<Diagram name="month-evens-out" size="4" />
+
+Sam has the heaviest week in week 3, so week 4 is lighter. Jo has the lightest month, so Jo is first in line for the next heavy job.
+
+## Make done easy to see
+
+A job isn't done until the others can see it's done. A tick on a whiteboard or in the group chat works, and a photo settles the jobs people argue about.
+
+Agree what done means for the big ones: a clean bathroom is the toilet, sink, shower, mirror and floor, with the bin emptied. If someone thinks a tick wasn't earned, talk about that job, not about the person.
+
+## Plan for busy and away weeks
+
+People go home for the holidays, work nights and have exams. Leave someone out of the jobs while they're away, and have them make up their share a little each week when they're back, rather than all at once. Let people swap a job for a week, as long as they ask first.
+
+- [Fair chores when a housemate is away or works odd hours](/articles/chores-when-a-housemate-is-away)
+
+## Look at it again after a month
+
+After four weeks, add up everyone's points. If one person is well ahead, something on the list is wrong: a job's points, or how often it comes round. Change the list, not the person. Agree the rest of the house's rules (guests, bills, quiet hours) at the same time.
+
+- [The free house rules maker](/tools/house-rules)
+
+## Questions people ask
+
+**What if someone hates a job?** Let them swap it for one worth the same points, as long as the other person agrees. Over a month it evens out the same way.
+
+**Should a bigger room mean more chores?** No. Rent pays for the room; chores are about the shared spaces, which everyone uses about the same.
+
+**What about a couple in one room?** Count them as two people. Two people use the kitchen and bathroom twice as much as one.
+
+**What if someone is never home?** If they're away for days at a time, leave them out for those days and have them make up the share later. If they're home but busy, they still have a share: pick lighter jobs on their busy days.
+
+## Doing it in Jonz
+
+Jonz does all of this for a house. Each week it deals the jobs out by points and by who's behind, reminds everyone, lets housemates question a tick, and leaves people out while they're away. Running a house is free. In Jonz a chore is called a John.
+
+<Figure src="/site-assets/phones/today.webp" alt="Today in Jonz on a phone: the Johns that are yours this week, each with its day" caption="Today in Jonz: what's yours this week, and when it's due." />
+
+- [Start a house in Jonz, free](/signin?next=%2Fhouse%2Fnew)
+- [How Jonz deals the jobs out each week](/guide/deal)$md$, shows_updated = true
+  where slug = 'split-chores-fairly-with-housemates' and md5(body) = 'bce12ebfcfa6967d3eae814ab1d36531';
