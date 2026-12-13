@@ -32,7 +32,12 @@ distinct from the app", "look at Prefect and how their site differs").
   each in a panel with its title and a line saying what to see: amber for
   how Jonz does it and grey for the other way, points as amber blocks,
   Johns in their kind's bin-lid colour, and a dashed line for the fair
-  share. Each says the same in words for a screen reader.
+  share. Each says the same in words for a screen reader. Steps are
+  road-sign tiles; late and missed wear hazard tape, and nothing else does.
+- **A signpost for a choice.** Where an article helps someone choose
+  (Jonz against other apps), the choice is a signpost on the pavement:
+  amber fingers on an ink post pointing left and right, each with where it
+  goes in caps and who it suits under it, Jonz's with the J.
 - **The app in an article.** "Doing it in Jonz" shows a phone picture of the
   app on an ink panel with an amber glow, the one place an article shows
   the app.

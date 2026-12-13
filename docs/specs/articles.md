@@ -43,8 +43,17 @@ load fast and can be written on the owner's admin pages without a release.
     `turns-vs-points` (each person's points when taking turns against
     Jonz's deal, with the fair share as a line) and `month-evens-out` (each
     person's month, a block per John in its kind's colour, weeks apart).
-    `size` is the sample house, 2 to 6, 4 when left out. An unknown name is
-    a problem (`articleProblems`).
+    `size` is the sample house, 2 to 6, 4 when left out. The rules' worked
+    examples (`article-examples.ts`, each read from the rule it shows):
+    `on-call` (the kitchen bin on call), `catch-up` (two weeks away, then
+    catching up at the deal's pace), `stake-split` (a month's Stake shared
+    out, to the cent as a month closes), `late-and-missed` (a John from due
+    to missed), `month-by-kind` (four weeks of the starter list by kind)
+    and `sample-agreement` (what the house rules maker writes). An unknown
+    name is a problem (`articleProblems`).
+  - `<Signpost ways="Chores, shopping and bills: Flatastic | Chores dealt out
+    fairly: Jonz" />`: a choice as a signpost, each way "who it suits:
+    where it goes", in the article's own words.
   - `<Callout>…</Callout>`.
   - `<Figure picture="<id>" caption="…" />`: one of the site's pictures
     (Pictures on the admin pages, which has the line to copy), drawn at its
@@ -125,6 +134,8 @@ Web only, on the site. The phone apps link to it.
 - [x] The owner writes and publishes articles on the admin pages, and sees
       one as it will read before it's published.
 - [ ] Pictures in an article are uploaded on the admin pages (part 3).
-- [ ] Every article meets the standard, with its own diagrams and
+- [x] Every article meets the standard, with its own diagrams and
       road-sign picture (part 1: How to split chores fairly, the five chore
-      charts and the cleaning rota draft; part 2: the other seven).
+      charts and the cleaning rota draft; part 2: the bins, time away,
+      money, a housemate not doing theirs, the agreement, the checklist and
+      the comparison).

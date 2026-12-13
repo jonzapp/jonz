@@ -193,7 +193,7 @@ const ArticleInput = z.object({
   body: z
     .string()
     .describe(
-      `Its words in MDX: Markdown (## headings, lists, tables), <Fact name="stake" /> for a number from the app, <ChoreChart size="4" show="week" week="1" /> for a chart the deal works out, <Diagram name="turns-vs-points" size="4" /> for a diagram the deal works out (${ARTICLE_DIAGRAMS.join(", ")}), <Figure src="/site-assets/phones/today.webp" alt="..." caption="..." /> for a picture of the app.`,
+      `Its words in MDX: Markdown (## headings, lists, tables), <Fact name="stake" /> for a number from the app, <ChoreChart size="4" show="week" week="1" /> for a chart the deal works out, <Diagram name="turns-vs-points" size="4" /> for a diagram the deal works out (${ARTICLE_DIAGRAMS.join(", ")}), <Signpost ways="who it suits: where it goes | ..." /> for a choice between ways, <Figure src="/site-assets/phones/today.webp" alt="..." caption="..." /> for a picture of the app.`,
     ),
   state: z.enum(ARTICLE_STATES).describe("draft, published (on the site for everyone) or archived (taken off the site)."),
   writtenOn: z.string().nullable().describe("The day it says it was written (YYYY-MM-DD), or null for today or as it was."),

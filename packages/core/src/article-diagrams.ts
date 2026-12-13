@@ -1,8 +1,9 @@
 /**
  * The diagrams an article can draw (<Diagram name="turns-vs-points" size="4" />),
  * and what each one shows, worked out by the deal from the chore charts'
- * houses (chore-charts.ts), so a diagram never shows a number that isn't
- * so. English, as the articles are. apps/site draws them.
+ * houses (chore-charts.ts), and the rules' worked examples
+ * (article-examples.ts), so a diagram never shows a number that isn't so.
+ * English, as the articles are. apps/site draws them.
  */
 import { CATEGORY_LABEL, type Category } from "./domain";
 import { chartHouse, isChartSize, type ChartSize } from "./chore-charts";
@@ -10,7 +11,18 @@ import { splitChores, SPLIT_WEEKS, type SplitList, type SplitShare } from "./cho
 import { wordsFor } from "./words-for";
 
 /** Every diagram an article can name. */
-export const ARTICLE_DIAGRAMS = ["effort-scale", "turns-vs-points", "month-evens-out"] as const;
+export const ARTICLE_DIAGRAMS = [
+  "effort-scale",
+  "turns-vs-points",
+  "month-evens-out",
+  // The rules' worked examples (article-examples.ts).
+  "on-call",
+  "catch-up",
+  "stake-split",
+  "late-and-missed",
+  "month-by-kind",
+  "sample-agreement",
+] as const;
 export type ArticleDiagram = (typeof ARTICLE_DIAGRAMS)[number];
 
 /** Whether a name is a diagram's. */

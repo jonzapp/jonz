@@ -4,6 +4,7 @@ import type { ComponentProps, ReactNode } from "react";
 import rehypeSlug from "rehype-slug";
 import remarkGfm from "remark-gfm";
 
+import { Signpost } from "@/components/signpost";
 import { Diagram } from "@/components/visuals";
 import { ZoomPicture } from "@/components/zoom-picture";
 
@@ -98,6 +99,6 @@ const OPTIONS = { mdxOptions: { remarkPlugins: [remarkGfm], rehypePlugins: [rehy
 
 /** An article's MDX, drawn with the site's blocks and the pictures it shows; headings get the anchors its contents link to. */
 export function ArticleWords({ source, pictures = {} }: { source: string; pictures?: SitePictures }) {
-  const blocks = { Fact, ChoreChart, Callout, Diagram, Figure: figure(pictures), table: Table };
+  const blocks = { Fact, ChoreChart, Callout, Diagram, Signpost, Figure: figure(pictures), table: Table };
   return <MDXRemote source={source} components={blocks} options={OPTIONS} />;
 }
