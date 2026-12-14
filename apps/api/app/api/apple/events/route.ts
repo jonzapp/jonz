@@ -1,4 +1,3 @@
-import { APPLE_CLIENTS } from "@app/core";
 import { createRemoteJWKSet } from "jose";
 
 import { heedAppleNotice } from "@/lib/account/apple-links";
@@ -22,7 +21,7 @@ export async function POST(request: Request) {
   try {
     const body = (await request.json()) as { payload?: unknown };
     if (typeof body.payload !== "string") throw new Error("no payload");
-    notice = await readAppleNotice(body.payload, APPLE_CLIENTS.app, APPLE_KEYS, new Date());
+    notice = await readAppleNotice(body.payload, APPLE_KEYS, new Date());
   } catch {
     return Response.json({ error: "That isn't a notice signed by Apple." }, { status: 400 });
   }

@@ -131,17 +131,17 @@ describe("Apple's notices", () => {
 
   it("reads one signed by Apple for Jonz's App ID", async () => {
     const { keys, sign } = await apple();
-    expect(await readAppleNotice(await sign(events("consent-revoked")), APPLE_CLIENTS.app, keys, NOW)).toEqual({ kind: "consent-revoked", appleSub: "001.apple" });
+    expect(await readAppleNotice(await sign(events("consent-revoked")), keys, NOW)).toEqual({ kind: "consent-revoked", appleSub: "001.apple" });
   });
 
   it("believes nothing signed by anyone else, for another app, or out of date", async () => {
     const { keys, sign } = await apple();
     const stranger = (await generateKeyPair("ES256")).privateKey;
-    await expect(readAppleNotice(await sign(events("account-delete"), APPLE_CLIENTS.app, stranger), APPLE_CLIENTS.app, keys, NOW)).rejects.toThrow();
-    await expect(readAppleNotice(await sign(events("account-delete"), "com.other.app"), APPLE_CLIENTS.app, keys, NOW)).rejects.toThrow();
+    await expect(readAppleNotice(await sign(events("account-delete"), APPLE_CLIENTS.app, stranger), keys, NOW)).rejects.toThrow();
+    await expect(readAppleNotice(await sign(events("account-delete"), "com.other.app"), keys, NOW)).rejects.toThrow();
     const later = new Date(NOW.getTime() + 2 * 3600_000);
-    await expect(readAppleNotice(await sign(events("account-delete")), APPLE_CLIENTS.app, keys, later)).rejects.toThrow();
-    await expect(readAppleNotice(await sign({}), APPLE_CLIENTS.app, keys, NOW)).rejects.toThrow("names no event");
+    await expect(readAppleNotice(await sign(events("account-delete")), keys, later)).rejects.toThrow();
+    await expect(readAppleNotice(await sign({}), keys, NOW)).rejects.toThrow("names no event");
   });
 });
 

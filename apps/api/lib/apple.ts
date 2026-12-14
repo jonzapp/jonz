@@ -1,3 +1,4 @@
+import { APPLE_CLIENTS } from "@app/core";
 import { decodeJwt, importPKCS8, jwtVerify, SignJWT, type JWTVerifyGetKey } from "jose";
 
 // The few calls Jonz makes to Sign in with Apple's REST API
@@ -117,11 +118,12 @@ export interface AppleNotice {
 
 /**
  * One of Apple's server-to-server notices, checked: signed by Apple's keys
- * (`keys`, Apple's published set in the app), for Jonz's App ID, and not
- * expired at `now`. Throws on anything else.
+ * (`keys`, Apple's published set in the app), for Jonz's App ID (Apple sends
+ * them to the App ID's endpoint), and not expired at `now`. Throws on
+ * anything else.
  */
-export async function readAppleNotice(payload: string, appId: string, keys: JWTVerifyGetKey, now: Date): Promise<AppleNotice> {
-  const { payload: claims } = await jwtVerify(payload, keys, { issuer: APPLE_ISSUER, audience: appId, currentDate: now });
+export async function readAppleNotice(payload: string, keys: JWTVerifyGetKey, now: Date): Promise<AppleNotice> {
+  const { payload: claims } = await jwtVerify(payload, keys, { issuer: APPLE_ISSUER, audience: APPLE_CLIENTS.app, currentDate: now });
   const raw = claims.events;
   const events = (typeof raw === "string" ? JSON.parse(raw) : raw) as { type?: unknown; sub?: unknown } | undefined;
   if (!events || typeof events.type !== "string" || typeof events.sub !== "string") throw new Error("Apple's notice names no event");
