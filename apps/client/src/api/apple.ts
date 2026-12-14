@@ -1,14 +1,13 @@
-import { nameFromParts } from '@app/core';
 import * as AppleAuthentication from 'expo-apple-authentication';
 import { Platform } from 'react-native';
 
+import { finishAppleSignIn } from './apple-finish';
 import type { SignInResult } from './auth';
 import { appleNonce } from './nonce';
-import { setMyName } from './profile';
-import { supabase } from './supabase';
 
-// Sign in with Apple, offered on iOS only: App Store guideline 4.8 asks for it
-// beside Google there, and nowhere else.
+// Sign in with Apple on the iPhone, through Apple's own sheet: App Store
+// guideline 4.8 asks for it beside Google there. Android has none; the web
+// has its own (apple.web.ts).
 
 /** True on an iOS device that can show Apple's sheet. */
 export async function appleSignInAvailable(): Promise<boolean> {
@@ -37,26 +36,13 @@ export async function signInWithApple(): Promise<SignInResult> {
   }
   if (!credential.identityToken) throw new Error('Apple sent no identity token.');
 
-  const { data, error } = await supabase.auth.signInWithIdToken({
-    provider: 'apple',
-    token: credential.identityToken,
+  return finishAppleSignIn({
+    idToken: credential.identityToken,
     nonce: nonce.raw,
+    code: credential.authorizationCode,
+    name: credential.fullName
+      ? { given: credential.fullName.givenName, middle: credential.fullName.middleName, family: credential.fullName.familyName }
+      : null,
+    client: 'app',
   });
-  if (error) throw error;
-
-  // Apple sends the name once, on the first sign-in, and never in the token,
-  // so the new profile was named after the (often relay) email address. Keep
-  // the real one now or never. Failing to is no reason to fail the sign-in:
-  // housemates can rename themselves.
-  const name = nameFromParts([
-    credential.fullName?.givenName,
-    credential.fullName?.middleName,
-    credential.fullName?.familyName,
-  ]);
-  if (name && data.user) {
-    await setMyName(data.user.id, name).catch((nameError: unknown) => {
-      console.warn('Signed in with Apple, but could not keep the name it sent', nameError);
-    });
-  }
-  return 'signed-in';
 }

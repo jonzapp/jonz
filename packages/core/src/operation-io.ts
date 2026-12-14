@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { AccountSettings } from "./account-settings";
+import { APPLE_CLIENT_KINDS } from "./apple-sign-in";
 import { AUDIT_WHAT, AUDIT_WHO } from "./admin-list";
 import { ARTICLE_STATES, ArticleDraft, ArticlePage } from "./articles";
 import { SiteSettings } from "./site-settings";
@@ -456,6 +457,7 @@ export const OPERATION_IO = {
   account_deletion_status: io(none, z.object({ deleteAfter: at, requestedBy: text }).nullable(), "GET /v1/me/deletion"),
   request_account_deletion: io(none, at, "POST /v1/me/deletion"),
   keep_account: io(none, nothing, "DELETE /v1/me/deletion"),
+  keep_apple_sign_in: io(z.object({ code: text.min(1).max(2000), client: z.enum(APPLE_CLIENT_KINDS) }), nothing, "POST /v1/me/apple-sign-in"),
   api_approval: io(
     z.object({ approvalId: id }),
     z

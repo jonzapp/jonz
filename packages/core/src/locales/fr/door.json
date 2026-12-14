@@ -15,6 +15,8 @@
   "door.front.headline": "Jonz : qui fait quoi cette semaine.",
   "door.front.signIn": "Se connecter",
   "door.signIn.heading": "Connexion",
+  "door.signIn.apple": "Continuer avec Apple",
+  "door.signIn.appleBusy": "Ouverture d’Apple…",
   "door.signIn.google": "Continuer avec Google",
   "door.signIn.googleBusy": "Ouverture de Google…",
   "door.signIn.eitherAccount": "Les Johns de ta maison sont liés au compte avec lequel tu te connectes.",

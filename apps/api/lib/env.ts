@@ -4,6 +4,7 @@
 
 import { EMAIL_ADDRESSES } from "@app/core";
 
+import { appleKeyFrom } from "./apple";
 import { originAllowed } from "./cors";
 
 function required(name: string): string {
@@ -73,6 +74,14 @@ export const env = {
    * take them unchecked, as their pages use Cloudflare's test key.
    */
   turnstileSecret: () => process.env.TURNSTILE_SECRET || null,
+  /**
+   * Jonz's key for Sign in with Apple's REST API (lib/apple.ts), from
+   * Apple's developer website: the team, the key's id, and the key file
+   * (.p8) as text. Without all three, people still sign in with Apple
+   * through Supabase, but no token is kept to end Apple's link when an
+   * account is deleted (docs/specs/apple-sign-in.md).
+   */
+  appleKey: () => appleKeyFrom(process.env.APPLE_TEAM_ID, process.env.APPLE_KEY_ID, process.env.APPLE_PRIVATE_KEY),
   /** Who emails come from: Jonz <hello@jonz.app>, unless EMAIL_FROM says otherwise. */
   emailFrom: () => process.env.EMAIL_FROM || EMAIL_ADDRESSES.from,
   /**

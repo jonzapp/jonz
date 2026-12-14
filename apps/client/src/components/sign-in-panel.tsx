@@ -1,11 +1,12 @@
 import { googleReturn, signInLine, type SignInProvider } from '@app/core';
 import * as AppleAuthentication from 'expo-apple-authentication';
 import { useEffect, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 
 import { appleSignInAvailable, signInWithApple, signInWithGoogle, type SignInResult } from '@/api/auth';
 import { ON_STAGING } from '@/api/staging';
 import { Alert } from '@/components/alert';
+import { AppleIcon } from '@/components/apple-icon';
 import { Button } from '@/components/button';
 import { ButtonRow } from '@/components/button-row';
 import { DemoSignIn } from '@/components/demo-sign-in';
@@ -18,9 +19,9 @@ import { RADIUS, SPACE, TAP, useTheme } from '@/theme';
 import { useWords } from '@/hooks/use-words';
 
 /**
- * Sign-in: Apple then Google on iOS, Google elsewhere, then an email and
- * password (EmailSignIn), on the page's taped sign, with the small print
- * under it. Microsoft is off until Jonz is a verified Microsoft publisher
+ * Sign-in: Apple then Google on iOS and the web (where Apple shows once it's
+ * switched on), Google on Android, then an email and password
+ * (EmailSignIn), on the page's taped sign, with the small print under it. Microsoft is off until Jonz is a verified Microsoft publisher
  * (docs/brand/README.md). The sign-in screen is this on its own; a join link
  * shows it in place, so the code survives. `next` is where signing in leads
  * (the front door's choice, or the join link): the line under the heading
@@ -42,7 +43,10 @@ export function SignInPanel({
   const { scheme } = useTheme();
   const [apple, setApple] = useState(false);
   const [busy, setBusy] = useState<SignInProvider | null>(null);
-  const appleWaits = busy === 'Apple';
+  // The iPhone draws Apple's own button; the web, a button like Google's beside it.
+  const appleOwnButton = apple && Platform.OS !== 'web';
+  const appleInRow = apple && Platform.OS === 'web';
+  const appleWaits = appleOwnButton && busy === 'Apple';
   const [failed, setFailed] = useState<SignInProvider | 'return' | null>(failedBefore ? 'return' : null);
 
   useEffect(() => {
@@ -82,7 +86,7 @@ export function SignInPanel({
         {failed ? <Alert message={failed === 'return' ? words('door.signIn.returnFailed') : words('door.signIn.failed', { provider: failed })} /> : null}
 
         <View style={styles.ways}>
-          {apple ? (
+          {appleOwnButton ? (
             // Apple's own button: its look is Apple's rule, not Bin Night's.
             <AppleAuthentication.AppleAuthenticationButton
               buttonType={AppleAuthentication.AppleAuthenticationButtonType.CONTINUE}
@@ -99,6 +103,17 @@ export function SignInPanel({
           ) : null}
 
           <ButtonRow stacked>
+            {appleInRow ? (
+              <Button
+                variant="outline"
+                icon={AppleIcon}
+                label={words('door.signIn.apple')}
+                busyLabel={words('door.signIn.appleBusy')}
+                busy={busy === 'Apple'}
+                onPress={() => void attempt('Apple', signInWithApple)}
+                testID="apple-sign-in"
+              />
+            ) : null}
             <Button
               variant="outline"
               icon={GoogleIcon}

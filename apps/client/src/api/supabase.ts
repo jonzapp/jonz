@@ -21,7 +21,7 @@ if (!url || !publishableKey) {
  * app never talks to Supabase. The API's address (EXPO_PUBLIC_API_URL), or on
  * the web the page's own origin, which passes /auth/v1 on.
  */
-function authBase(): string {
+export function authBase(): string {
   const api = process.env.EXPO_PUBLIC_API_URL?.replace(/\/+$/, '');
   if (api) return api;
   if (Platform.OS === 'web' && typeof window !== 'undefined') return window.location.origin;

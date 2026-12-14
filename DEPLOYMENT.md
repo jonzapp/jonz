@@ -84,12 +84,12 @@ password is a Resend key, pasted in the dashboard (Email, below).
   with Google's own sheet, which hands Supabase an ID token, so it needs
   clients of its own beside the web one, in the same Cloud project
   ([Clients → Create client](https://console.cloud.google.com/auth/clients/create)):
-  1. **iOS**: bundle ID `dev.glyn.jonz` (the Team ID once the Apple
+  1. **iOS**: bundle ID `app.jonz` (the Team ID once the Apple
      account exists). Its client ID goes in `scripts/provision/config.mjs`
      (`google.iosClientId`) and in `apps/client/.env.local` as
      `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID`, which also gives the iOS build its
      URL scheme (`app.config.ts`).
-  2. **Android**: package `dev.glyn.jonz` and the SHA-1 of the key the
+  2. **Android**: package `app.jonz` and the SHA-1 of the key the
      build is signed with. One client per key: the development builds' now,
      the store's later. Development builds use React Native's shared debug
      key, whose SHA-1 is
@@ -107,11 +107,21 @@ password is a Resend key, pasted in the dashboard (Email, below).
   there: Google's iOS sign-in signs a nonce the app never sees, and
   Supabase's guide says to skip the check for it. That weakens replay
   protection for Google tokens, which is why it waits for iOS.
-- **Sign in with Apple** (iOS only), once there is an Apple Developer
-  account: turn on the capability for the App ID `dev.glyn.jonz`, then the
-  Apple provider in Supabase with `dev.glyn.jonz` as its client ID. The
-  app's sign-in is native, so it needs no secret key. It can't be tried on a
-  device before then.
+- **Sign in with Apple** (the iPhone app and the website), once there is an
+  Apple Developer account. In the account: the App ID `app.jonz` with Sign in
+  with Apple on (server-to-server endpoint
+  `https://api.jonz.app/api/apple/events`), the Services ID `app.jonz.web`
+  (domains `jonz.app` and `staging.jonz.app`, return URLs
+  `https://jonz.app/signin` and `https://staging.jonz.app/signin`), a key
+  for Sign in with Apple, and the email sources for Hide My Email (domains
+  `jonz.app` and `send.jonz.app`, addresses `hello@jonz.app` and
+  `support@jonz.app`). The key's Team ID, Key ID and .p8 text go in
+  jonz-api's environment as `APPLE_TEAM_ID`, `APPLE_KEY_ID` and
+  `APPLE_PRIVATE_KEY` (Production and Preview, Sensitive). Then
+  `apple.enabled` in `scripts/provision/config.mjs` and a provision run turn
+  on Supabase's Apple provider for both clients; the website shows its button
+  by itself. Supabase needs no Apple secret: both sign in with Apple's
+  identity token. docs/specs/apple-sign-in.md has the whole flow.
 - **The Supabase GitHub integration**, so that migrations apply on merge:
   one click in the project's settings, with no API. Its **working
   directory** is `.` (the folder that contains `supabase/`, not `supabase`

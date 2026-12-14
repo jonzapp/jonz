@@ -31,7 +31,9 @@ type MockGoogle = Record<'configure' | 'hasPlayServices' | 'signIn' | 'signOut',
 const auth = supabase.auth as unknown as { signInWithIdToken: jest.Mock; signOut: jest.Mock };
 const google = GoogleSignin as unknown as MockGoogle;
 const apple = AppleAuthentication as unknown as Record<'isAvailableAsync' | 'signInAsync', jest.Mock>;
-const nameWrite = callV1 as jest.Mock;
+const v1 = callV1 as jest.Mock;
+/** The /v1 calls made with this operation's name. */
+const callsTo = (name: string) => v1.mock.calls.filter(([called]) => called === name);
 
 const WEB = 'web-123.apps.googleusercontent.com';
 const IOS = 'ios-456.apps.googleusercontent.com';
@@ -45,7 +47,7 @@ beforeEach(() => {
   jest.clearAllMocks();
   auth.signInWithIdToken.mockResolvedValue({ data: { user: { id: 'user-1' } }, error: null });
   auth.signOut.mockResolvedValue({ error: null });
-  nameWrite.mockResolvedValue(null);
+  v1.mockResolvedValue(null);
 });
 
 /** google.ts loaded afresh, unconfigured, with its own mocks to inspect. */
@@ -66,6 +68,7 @@ function freshGoogle() {
 
 const credential = (overrides: object = {}) => ({
   identityToken: 'apple-id-token',
+  authorizationCode: 'apple-code',
   fullName: { givenName: 'Priya', middleName: null, familyName: 'Shah' },
   ...overrides,
 });
@@ -146,7 +149,7 @@ describe('signInWithApple', () => {
   it('keeps the name Apple sends on the first sign-in', async () => {
     apple.signInAsync.mockResolvedValue(credential());
     await signInWithApple();
-    expect(nameWrite).toHaveBeenCalledWith('set_my_name', { name: 'Priya Shah' });
+    expect(v1).toHaveBeenCalledWith('set_my_name', { name: 'Priya Shah' });
   });
 
   it("leaves the name alone when Apple doesn't send one", async () => {
@@ -154,15 +157,27 @@ describe('signInWithApple', () => {
     await signInWithApple();
     apple.signInAsync.mockResolvedValue(credential({ fullName: { givenName: null, middleName: null, familyName: null } }));
     await signInWithApple();
-    expect(nameWrite).not.toHaveBeenCalled();
+    expect(callsTo('set_my_name')).toEqual([]);
   });
 
-  it('still signs you in when the name cannot be kept', async () => {
+  it("sends Apple's one-time code for the API to keep, as the iPhone app", async () => {
+    apple.signInAsync.mockResolvedValue(credential());
+    await signInWithApple();
+    expect(v1).toHaveBeenCalledWith('keep_apple_sign_in', { code: 'apple-code', client: 'app' });
+  });
+
+  it('sends no code when Apple gives none', async () => {
+    apple.signInAsync.mockResolvedValue(credential({ authorizationCode: null }));
+    await signInWithApple();
+    expect(callsTo('keep_apple_sign_in')).toEqual([]);
+  });
+
+  it('still signs you in when the name or the code cannot be kept', async () => {
     const warn = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
     apple.signInAsync.mockResolvedValue(credential());
-    nameWrite.mockRejectedValueOnce(new Error('offline'));
+    v1.mockRejectedValue(new Error('offline'));
     await expect(signInWithApple()).resolves.toBe('signed-in');
-    expect(warn).toHaveBeenCalled();
+    expect(warn).toHaveBeenCalledTimes(2);
     warn.mockRestore();
   });
 
@@ -178,7 +193,7 @@ describe('signInWithApple', () => {
     apple.signInAsync.mockResolvedValueOnce(credential());
     auth.signInWithIdToken.mockResolvedValueOnce({ data: {}, error: new Error('Nonces mismatch') });
     await expect(signInWithApple()).rejects.toThrow('Nonces mismatch');
-    expect(nameWrite).not.toHaveBeenCalled();
+    expect(v1).not.toHaveBeenCalled();
   });
 });
 
@@ -194,11 +209,9 @@ describe('appleSignInAvailable', () => {
     await expect(appleSignInAvailable()).resolves.toBe(true);
   });
 
-  it('is never offered on Android or the web', async () => {
-    for (const platform of ['android', 'web'] as const) {
-      Platform.OS = platform;
-      await expect(appleSignInAvailable()).resolves.toBe(false);
-    }
+  it('is never offered on Android (the web has its own: apple.web.ts)', async () => {
+    Platform.OS = 'android';
+    await expect(appleSignInAvailable()).resolves.toBe(false);
     expect(apple.isAvailableAsync).not.toHaveBeenCalled();
   });
 });

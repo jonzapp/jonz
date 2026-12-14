@@ -49,8 +49,10 @@ arrives in which phase.
 
 Expo SDK 58, React Native 0.88, React 19.3 (one copy for the whole repo,
 pinned by the root `overrides`). The app's name, slug and scheme are `Jonz`,
-`jonz` and `jonz`; the bundle ID and Android package are `dev.glyn.jonz`,
-permanent once a store has seen them.
+`jonz` and `jonz`; the bundle ID and Android package are `app.jonz` (moved from `dev.glyn.jonz`
+on 14 Dec 2026, before any store saw it), permanent once a store has seen
+them. The bundle ID is also Sign in with Apple's App ID (core's
+`APPLE_CLIENTS.app`; `theme.test.ts` keeps them alike).
 
 - Run `npx expo install <package>` from this directory: it picks the SDK's
   version and installs into this workspace through the root lockfile.
@@ -83,8 +85,11 @@ permanent once a store has seen them.
   - `auth.ts`: all sign-in and sign-out, and what screens import. Behind
     it: `google.ts` (Google's native sheet on iOS and Android, an ID token to
     `signInWithIdToken`), `google.web.ts` (the web build: Supabase's PKCE
-    redirect back to `/signin`), `apple.ts` (Sign in with Apple, iOS only,
-    with the nonce from `nonce.ts`; keeps the name Apple sends once) and
+    redirect back to `/signin`), `apple.ts` (Sign in with Apple on iOS,
+    with the nonce from `nonce.ts`), `apple.web.ts` (the web's, through
+    Apple's sign-in box in a popup, shown once Supabase has Apple on), both
+    finished by `apple-finish.ts` (keeps the name Apple sends once, and sends
+    Apple's code for the API to keep) and
     `profile.ts` (your display name, and renaming yourself from House).
   - `v1.ts`: calls to `apps/api` on `/v1`, sending the user's access
     token and parsing the answer with its schema from `@app/core`; a refusal

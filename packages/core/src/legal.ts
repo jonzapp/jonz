@@ -19,7 +19,7 @@ export const LEGAL = {
   /** Whose courts and law the Terms name. */
   law: "England and Wales",
   /** When either page last changed in substance. */
-  updated: "10 December 2026",
+  updated: "14 December 2026",
   privacyPath: "/privacy",
   helpPath: "/help",
   termsPath: "/terms",
@@ -89,7 +89,7 @@ export const PRIVACY_POLICY: LegalPage = {
       body: `We only ask each provider for what it takes to know who you are. We can’t read your email, files, contacts or calendar.
 
 - **Google:** your name, email address and profile photo (the openid, email and profile permissions). We show the photo from Google’s own address.
-- **Apple:** the name and email address you choose to share. If you use Hide My Email, we only see Apple’s relay address.
+- **Apple:** the name and email address you choose to share. If you use Hide My Email, we only see Apple’s relay address. Apple also gives us a key that lets us end Jonz’s link to your Apple account. We keep it only for that, and use it when you delete your account.
 
 ${GOOGLE_LIMITED_USE}
 
@@ -160,7 +160,7 @@ Turning reminders off deletes that notification address. Hosting logs are kept f
     },
     {
       heading: "Deleting your account",
-      body: `Delete your account in the app (**Settings**, then **Delete my account**) or at [jonz.app/delete](${LEGAL.site}/delete). It goes 30 days later; until then, signing in again and pressing **Keep my account** stops it, and your house sees you as away. Then your account, name, email, photo, notification addresses and sign-ins are deleted. A house you were in keeps its shared records, such as past Johns and the Stake ledger, shown as “Someone who left”. Reports you sent lose your name, email address and screenshots; what you wrote stays, so we can keep track of what needs fixing.
+      body: `Delete your account in the app (**Settings**, then **Delete my account**) or at [jonz.app/delete](${LEGAL.site}/delete). It goes 30 days later; until then, signing in again and pressing **Keep my account** stops it, and your house sees you as away. Then your account, name, email, photo, notification addresses and sign-ins are deleted, and if you signed in with Apple, we tell Apple to end its link to Jonz. A house you were in keeps its shared records, such as past Johns and the Stake ledger, shown as “Someone who left”. Reports you sent lose your name, email address and screenshots; what you wrote stays, so we can keep track of what needs fixing.
 
 If you pay for a House Pass, it stops renewing when you ask, and covers the house to the end of what was paid. It renews again if you keep your account.
 
