@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { runDeletions } from "@/lib/account/deletions";
+import { runDeletions, type SendEmail } from "@/lib/account/deletions";
 import type { PassStripe } from "@/lib/pass/stripe";
 import { adminClient, signedInUser, visitor, type Actor } from "@/tests/support/clients";
 import { expectDenied, expectOk, expectRule } from "@/tests/support/expect";
@@ -248,17 +248,17 @@ describe("the clock", () => {
     const { ava, sub } = await avasHouse();
     const { stripe, calls } = fakeStripe();
     await ava.db.rpc("request_account_deletion");
-    const first = await runDeletions(db, stripe, rightNow());
+    const first = await runDeletions(db, { stripe }, rightNow());
     expect(first.errors).toEqual([]);
     expect(calls.stopped).toContain(sub);
     expect(await deletionOf(ava.userId)).toMatchObject({ stripe_subscription_id: sub, pass_stopped_at: expect.any(String) });
 
     // Told once.
-    await runDeletions(db, stripe, rightNow());
+    await runDeletions(db, { stripe }, rightNow());
     expect(calls.stopped.filter((id) => id === sub)).toHaveLength(1);
 
     await ava.db.rpc("keep_account");
-    await runDeletions(db, stripe, rightNow());
+    await runDeletions(db, { stripe }, rightNow());
     expect(calls.resumed).toContain(sub);
     expect((await deletionOf(ava.userId)).pass_resumed_at).not.toBeNull();
   });
@@ -272,10 +272,11 @@ describe("the clock", () => {
     await db.from("account_deletions").update({ deletes_at: fromNow(-60_000).toISOString() }).eq("user_id", ava.userId);
 
     const sent: { to: string; subject: string; text: string; key?: string }[] = [];
-    const run = await runDeletions(db, fakeStripe().stripe, rightNow(), async (to, message, options) => {
+    const send: SendEmail = async (to, message, options) => {
       sent.push({ to, subject: message.subject, text: message.text, key: options.idempotencyKey });
       return { sent: true, id: "em_1" };
-    });
+    };
+    const run = await runDeletions(db, { stripe: fakeStripe().stripe, send }, rightNow());
     expect(run.errors).toEqual([]);
     expect(run.finished).toBeGreaterThanOrEqual(1);
     // One last email, to the address she had, by her first name, once.
@@ -320,9 +321,10 @@ describe("the clock", () => {
     await solo.admin.db.rpc("request_account_deletion");
     await db.from("account_deletions").update({ deletes_at: fromNow(-60_000).toISOString() }).eq("user_id", solo.admin.userId);
     const quiet = vi.spyOn(console, "error").mockImplementation(() => {});
-    const run = await runDeletions(db, null, rightNow(), async () => {
+    const send: SendEmail = async () => {
       throw new Error("Resend is down");
-    });
+    };
+    const run = await runDeletions(db, { stripe: null, send }, rightNow());
     quiet.mockRestore();
     expect(run.errors).toEqual([]);
     expect(run.emailed).toBe(0);
@@ -333,7 +335,7 @@ describe("the clock", () => {
     const solo = await makeHouse(["Solo"]);
     await solo.admin.db.rpc("request_account_deletion");
     await db.from("account_deletions").update({ deletes_at: fromNow(-60_000).toISOString() }).eq("user_id", solo.admin.userId);
-    const run = await runDeletions(db, null, rightNow());
+    const run = await runDeletions(db, { stripe: null }, rightNow());
     expect(run.errors).toEqual([]);
     const { data: members } = await db.from("members").select("user_id").eq("house_id", solo.id);
     expect(members).toEqual([]);

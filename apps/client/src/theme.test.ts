@@ -1,4 +1,4 @@
-import { BIN_NIGHT } from '@app/core';
+import { APPLE_CLIENTS, BIN_NIGHT } from '@app/core';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -176,8 +176,14 @@ describe('app.json', () => {
 
   it('carries the identifiers the plan settled', () => {
     expect(app.expo.scheme).toBe('jonz');
-    expect(app.expo.ios.bundleIdentifier).toBe('dev.glyn.jonz');
-    expect(app.expo.android.package).toBe('dev.glyn.jonz');
+    expect(app.expo.ios.bundleIdentifier).toBe('app.jonz');
+    expect(app.expo.android.package).toBe('app.jonz');
     expect(app.expo.web.output).toBe('single');
+  });
+
+  it("signs in with Apple as the App ID Apple and the API know it by", () => {
+    // Apple's token names the bundle ID; Supabase and the API only take the ids core lists.
+    expect(app.expo.ios.bundleIdentifier).toBe(APPLE_CLIENTS.app);
+    expect(app.expo.ios.usesAppleSignIn).toBe(true);
   });
 });

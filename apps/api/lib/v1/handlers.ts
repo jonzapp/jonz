@@ -1,9 +1,11 @@
 import "server-only";
 
-import { bornYearOk, houseKind, type ArticleDraft, languageOf, listPages, newHouseFacts, pageMarkdown, promotionProblems, rulesOf, type PageId, type AwayDraft, type ChatRequest, type CrewChangeRequest, type DeleteHouseRequest, type OwnerAskRequest, type OwnerMessageRequest, type PassCheckoutRequest, type PromotionRequest, type ReportFixRequest, type ReportMessageRequest, type ReportRequest, type RollCallRequest, type SwapAskRequest, wordsFor } from "@app/core";
+import { type AppleClient, appleReturnUrl, bornYearOk, houseKind, type ArticleDraft, languageOf, listPages, newHouseFacts, pageMarkdown, promotionProblems, rulesOf, type PageId, type AwayDraft, type ChatRequest, type CrewChangeRequest, type DeleteHouseRequest, type OwnerAskRequest, type OwnerMessageRequest, type PassCheckoutRequest, type PromotionRequest, type ReportFixRequest, type ReportMessageRequest, type ReportRequest, type RollCallRequest, type SwapAskRequest, wordsFor } from "@app/core";
 import { fromDatabase, Problem, type HandlerContext } from "@app/server";
 import type { Handlers } from "v1";
 
+import { keepAppleSignIn } from "@/lib/account/apple-links";
+import { appleApi } from "@/lib/apple";
 import { inOperation } from "@/lib/db/scope";
 import { ensureFresh } from "@/lib/engine/fresh";
 import { env } from "@/lib/env";
@@ -35,6 +37,7 @@ import { deletePicture, pictureFromLink, savePicture, type PictureLink, type Pic
 import { askSwap } from "@/lib/moves/swap-ask";
 import { copyNotices } from "@/lib/notices/copy";
 import { offerStripe, passStripe } from "@/lib/pass/stripe";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { userClient } from "@/lib/supabase/user";
 
 // Server lines read the housemates' words for now; each person's own language comes with translation 7.
@@ -110,6 +113,15 @@ const HANDLERS: Handlers = {
 
   async delete_site_picture(ctx: HandlerContext) {
     await none(deletePicture(callerOf(ctx), id(ctx, "pictureId")));
+    return null;
+  },
+
+  // Right after a sign-in with Apple: Apple's one-time code becomes the token that ends Apple's link when the account is deleted.
+  async keep_apple_sign_in(ctx: HandlerContext) {
+    const { code, client } = ctx.input as { code: string; client: AppleClient };
+    const apple = appleApi(env.appleKey(), () => new Date());
+    const refused = await keepAppleSignIn(createAdminClient(), apple, { userId: ctx.claims.sub, client, code, returnUrl: appleReturnUrl(appUrl(ctx)) });
+    if (refused) throw refusal({ message: refused });
     return null;
   },
 

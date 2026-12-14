@@ -17,11 +17,11 @@ describe('UpdateJonz', () => {
   });
 
   it('says the build is too old and sends you to the store, with the web meanwhile', async () => {
-    await render(<UpdateJonz store="https://play.google.com/store/apps/details?id=dev.glyn.jonz" />);
+    await render(<UpdateJonz store="https://play.google.com/store/apps/details?id=app.jonz" />);
     expect(screen.getByText(words('common.update.title'))).toBeTruthy();
     expect(screen.getByText(words('common.update.body'))).toBeTruthy();
     await fireEvent.press(screen.getByTestId('update-store'));
-    expect(Linking.openURL).toHaveBeenCalledWith('https://play.google.com/store/apps/details?id=dev.glyn.jonz');
+    expect(Linking.openURL).toHaveBeenCalledWith('https://play.google.com/store/apps/details?id=app.jonz');
     await fireEvent.press(screen.getByTestId('update-web'));
     expect(Linking.openURL).toHaveBeenCalledWith(SHARE_SITE);
   });

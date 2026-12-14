@@ -406,9 +406,11 @@ at `<house>/<assignment>/<file>`.
   to all three.
 - Sign-in is Supabase Auth with Google everywhere, plus Sign in with Apple in
   the iOS app (App Store guideline 4.8: social sign-in on iOS must offer
-  Apple too). The web signs in through Google's redirect; the native app
-  hands Supabase an ID token from Google's or Apple's own sheet
-  (`apps/client/src/api/auth.ts`). An email and password works too, where a
+  Apple too) and on the web once it's switched on. The web signs in through
+  Google's redirect and Apple's own sign-in box; the native app hands
+  Supabase an ID token from Google's or Apple's own sheet
+  (`apps/client/src/api/auth.ts`). Apple's token is kept so that deleting an
+  account ends Apple's link to Jonz (`docs/specs/apple-sign-in.md`). An email and password works too, where a
   new account and a reset each take a 6-digit emailed code, never a link
   (`apps/client/src/api/email-auth.ts`). Microsoft sign-in is off until Jonz
   is a verified Microsoft publisher (docs/brand/README.md, step 3).
@@ -483,7 +485,8 @@ at `<house>/<assignment>/<file>`.
 - Public by design: the Supabase URL and anon key (`NEXT_PUBLIC_*`, and
   `EXPO_PUBLIC_*` in the native app). Row Level Security protects the data.
 - Server only, in `apps/api`'s Vercel environment and nowhere else: the
-  service role key, `CRON_SECRET`, `VAPID_PRIVATE_KEY`. Never in a client,
+  service role key, `CRON_SECRET`, `VAPID_PRIVATE_KEY`, `APPLE_PRIVATE_KEY`
+  (Sign in with Apple's key). Never in a client,
   `app.json` or the repo.
 - Each app has a `.env.example` listing its variables; local values go in
   that app's `.env.local` (git-ignored). `supabase start` reads the values

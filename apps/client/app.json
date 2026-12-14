@@ -8,7 +8,7 @@
     "scheme": "jonz",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "bundleIdentifier": "dev.glyn.jonz",
+      "bundleIdentifier": "app.jonz",
       "usesAppleSignIn": true,
       "icon": {
         "light": "./assets/images/icon.png",
@@ -23,7 +23,7 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "dev.glyn.jonz"
+      "package": "app.jonz"
     },
     "web": {
       "output": "single",

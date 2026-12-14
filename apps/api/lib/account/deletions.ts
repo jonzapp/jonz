@@ -1,5 +1,7 @@
 import { accountDeletedEmail, deletedOnDay, languageOf, wordsFor, type Language } from "@app/core";
 
+import { endAppleLinks } from "@/lib/account/apple-links";
+import type { AppleApi } from "@/lib/apple";
 import { sendEmail } from "@/lib/email";
 import { RECORDS_BUCKET } from "@/lib/files";
 import type { AdminClient } from "@/lib/supabase/admin";
@@ -7,6 +9,19 @@ import type { PassStripe } from "@/lib/pass/stripe";
 
 /** How the clock sends the last email: Resend in the app, a fake in tests. */
 export type SendEmail = typeof sendEmail;
+
+/**
+ * The services a deletion reaches outside the database: Stripe for a House
+ * Pass, Apple to end its link (lib/apple.ts), and email for the last
+ * letter. Without Stripe the Pass steps wait; without Apple, an account
+ * with an Apple token kept waits.
+ */
+export interface DeletionServices {
+  stripe: PassStripe | null;
+  apple?: AppleApi | null;
+  /** Resend unless a test says otherwise. */
+  send?: SendEmail;
+}
 
 /** The bucket profile photos are kept in, each account's under its own id. */
 const PHOTOS = "avatars";
@@ -34,26 +49,24 @@ export interface DeletionRun {
  * 1. A House Pass the account pays for stops renewing as the 30 days start,
  *    unless it was stopping already. Which subscription it stopped is kept.
  * 2. If they keep the account, that subscription renews again.
- * 3. On the day (or sooner, when the owner says so), the account goes: a
- *    Pass it's carrying from a house it left stops renewing, the database
- *    takes it out of the house and takes its name away, then its photo
- *    file and its sign-in go, and the audit log says so. Then the address it
- *    had gets one last email saying it's done (docs/specs/email.md).
+ * 3. On the day (or sooner, when the owner says so), the account goes:
+ *    Apple is told to end its link, if it signed in with Apple
+ *    (docs/specs/apple-sign-in.md), a Pass it's carrying from a house it
+ *    left stops renewing, the database takes it out of the house and takes
+ *    its name away, then its photo file and its sign-in go, and the audit
+ *    log says so. Then the address it had gets one last email saying it's
+ *    done (docs/specs/email.md).
  *
  * Without Stripe the Pass steps wait, and the deletions still happen.
  */
-export async function runDeletions(
-  db: AdminClient,
-  stripe: PassStripe | null,
-  now: Date,
-  send: SendEmail = sendEmail,
-): Promise<DeletionRun> {
+export async function runDeletions(db: AdminClient, services: DeletionServices, now: Date): Promise<DeletionRun> {
   const run: DeletionRun = { stopped: 0, resumed: 0, finished: 0, emailed: 0, errors: [] };
+  const { stripe } = services;
   if (stripe) {
     await stopPasses(db, stripe, now, run);
     await resumePasses(db, stripe, now, run);
   }
-  await finishDue(db, stripe, now, run, send);
+  await finishDue(db, services, now, run);
   return run;
 }
 
@@ -121,7 +134,8 @@ async function resumePasses(db: AdminClient, stripe: PassStripe, now: Date, run:
   }
 }
 
-async function finishDue(db: AdminClient, stripe: PassStripe | null, now: Date, run: DeletionRun, send: SendEmail) {
+async function finishDue(db: AdminClient, services: DeletionServices, now: Date, run: DeletionRun) {
+  const { stripe, apple = null, send = sendEmail } = services;
   const { data: rows, error } = await db
     .from("account_deletions")
     .select("id, user_id, requested_by")
@@ -134,6 +148,8 @@ async function finishDue(db: AdminClient, stripe: PassStripe | null, now: Date, 
     try {
       // Read before it goes: the delete takes the name away and scrambles the address.
       const last = await lastLetter(db, row.user_id);
+      // First, so a turn Apple can't be reached changes nothing: the next one tries again.
+      await endAppleLinks(db, apple, row.user_id);
       if (stripe) await stopCarriedPass(db, stripe, row.user_id, now);
       const { error: finished } = await db.rpc("finish_account_deletion", { p_user: row.user_id });
       if (finished) throw new Error(finished.message);

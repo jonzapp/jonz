@@ -3,7 +3,9 @@ import { timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 
 import { runDeletions } from "@/lib/account/deletions";
+import { appleApi } from "@/lib/apple";
 import { sendEmail } from "@/lib/email";
+import { env } from "@/lib/env";
 import { tickAll } from "@/lib/engine/tick";
 import { clearOldRecords } from "@/lib/move-out/store";
 import { sendOutbox } from "@/lib/moves/messages";
@@ -43,9 +45,9 @@ async function tick(request: Request) {
       results.push({ houseId: "moving_pass", error: e instanceof Error ? e.message : String(e) });
     }
   }
-  // Accounts being deleted: their Pass stops (or starts again), and on the day they go (lib/account/deletions.ts).
+  // Accounts being deleted: their Pass stops (or starts again), and on the day they go, Apple's link ends (lib/account/deletions.ts).
   try {
-    const run = await runDeletions(db, stripe, now);
+    const run = await runDeletions(db, { stripe, apple: appleApi(env.appleKey(), () => new Date()) }, now);
     for (const error of run.errors) results.push({ houseId: "deletions", error });
   } catch (e) {
     results.push({ houseId: "deletions", error: e instanceof Error ? e.message : String(e) });

@@ -320,13 +320,15 @@ max_frequency = "5s"
 # Use an external OAuth provider. The full list of providers are: `apple`, `azure`, `bitbucket`,
 # `discord`, `facebook`, `github`, `gitlab`, `google`, `keycloak`, `linkedin_oidc`, `notion`, `twitch`,
 # `twitter`, `x`, `slack`, `spotify`, `workos`, `zoom`.
-# Sign in with Apple, from the iOS app only: native sign-in hands Supabase an
-# identity token for the bundle ID, so no secret is needed. Off until there is
-# an Apple Developer account to sign the app with the capability; then set
-# enabled = true to try it on the simulator against this stack.
+# Sign in with Apple, from the iPhone app and the website: both hand Supabase
+# an identity token (the app's for its bundle ID, the website's for its
+# Services ID; core's appleClientIds), so no secret is needed. Off until
+# there is an Apple Developer account; then set enabled = true to try the
+# iPhone app on the simulator against this stack (the website's box needs a
+# real domain, so staging is where it's tried).
 [auth.external.apple]
 enabled = false
-client_id = "dev.glyn.jonz"
+client_id = "app.jonz.web,app.jonz"
 secret = ""
 # Overrides the default auth callback URL derived from auth.external_url.
 redirect_uri = ""

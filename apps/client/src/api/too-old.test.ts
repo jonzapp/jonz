@@ -4,7 +4,7 @@ import { isTooOld, markTooOld, resetTooOld, storeUrl } from './too-old';
 
 jest.mock('expo-constants', () => ({
   __esModule: true,
-  default: { expoConfig: { android: { package: 'dev.glyn.jonz' }, extra: { appStoreId: '1234567890' } } },
+  default: { expoConfig: { android: { package: 'app.jonz' }, extra: { appStoreId: '1234567890' } } },
 }));
 
 describe('too old', () => {
@@ -19,7 +19,7 @@ describe('too old', () => {
 
   it("sends a phone to its own store", () => {
     const url = storeUrl();
-    if (Platform.OS === 'android') expect(url).toBe('https://play.google.com/store/apps/details?id=dev.glyn.jonz');
+    if (Platform.OS === 'android') expect(url).toBe('https://play.google.com/store/apps/details?id=app.jonz');
     else if (Platform.OS === 'ios') expect(url).toBe('https://apps.apple.com/app/id1234567890');
     else expect(url).toBeNull();
   });

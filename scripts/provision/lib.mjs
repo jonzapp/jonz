@@ -2,6 +2,10 @@
 // can hold them (lib.test.ts, beside this file). Everything that talks to an
 // API lives in scripts/provision.mjs.
 
+import { appleProblems, googleClientIds, googleSkipsNonce, providerFields } from "./sign-in.mjs";
+
+export { googleClientIds, googleSkipsNonce };
+
 export const siteUrl = (c) => `https://${c.domain}`;
 
 /** The registrable domain Google's consent screen authorises: jonz.app for jonz.app, glyn.dev for a name like johns.glyn.dev. */
@@ -69,7 +73,7 @@ function mailerFields(templates) {
  * Email and password sign-in is on, every new address proven by an emailed
  * code (never auto-confirmed), and Supabase's emails are Jonz's own
  * (`templates`, from @app/core). SMTP itself is left as set in the dashboard.
- * Microsoft stays off until Jonz is a verified publisher (docs/brand/README.md).
+ * Google, Apple and Microsoft as sign-in.mjs says.
  */
 /** @param {string | null} [captchaSecret] */
 export function authSettings(c, google, templates, captchaSecret = null) {
@@ -77,7 +81,7 @@ export function authSettings(c, google, templates, captchaSecret = null) {
     site_url: siteUrl(c),
     uri_allow_list: `${siteUrl(c)}/**`,
     external_email_enabled: true,
-    external_azure_enabled: false,
+    ...providerFields(c, google),
     mailer_autoconfirm: false,
     mailer_secure_email_change_enabled: true,
     mailer_otp_length: EMAIL_AUTH.codeLength,
@@ -94,29 +98,8 @@ export function authSettings(c, google, templates, captchaSecret = null) {
     body.security_captcha_provider = "turnstile";
     body.security_captcha_secret = captchaSecret;
   }
-  if (google) {
-    body.external_google_enabled = true;
-    body.external_google_client_id = googleClientIds(c, google);
-    body.external_google_secret = google.secret;
-    body.external_google_skip_nonce_check = googleSkipsNonce(c);
-  }
   return body;
 }
-
-/**
- * Every Google client Supabase accepts an ID token for, comma-separated: the
- * web's first (its OAuth redirect uses the first), then iOS and Android.
- */
-export function googleClientIds(c, google) {
-  return [google.clientId, c.google.iosClientId, ...c.google.androidClientIds].filter(Boolean).join(",");
-}
-
-/**
- * Google's iOS sign-in puts a nonce in its token that the app can't see, so
- * Supabase can only accept it with the nonce check off (Supabase's guide).
- * That weakens replay protection, so it stays on until there is an iOS client.
- */
-export const googleSkipsNonce = (c) => Boolean(c.google.iosClientId);
 
 /**
  * What is wrong with the auth settings as read back. Each failure here once
@@ -143,6 +126,7 @@ export function authProblems(actual, c, google, templates, captchaSecret = null)
   if (!allowed.includes(`${siteUrl(c)}/**`)) problems.push(`redirect URLs don't include ${siteUrl(c)}/**`);
   if (!actual.external_email_enabled) problems.push("email and password sign-in is off");
   if (actual.external_azure_enabled) problems.push(MICROSOFT_ON);
+  problems.push(...appleProblems(actual, c));
   if (actual.mailer_autoconfirm) problems.push("email sign-ups are confirmed without an email");
   if (actual.mailer_otp_length !== EMAIL_AUTH.codeLength) problems.push(`emailed codes are ${actual.mailer_otp_length} digits, not ${EMAIL_AUTH.codeLength}`);
   if ((actual.password_min_length ?? 0) < EMAIL_AUTH.passwordMin) problems.push(`passwords may be ${actual.password_min_length ?? 0} characters, not at least ${EMAIL_AUTH.passwordMin}`);
@@ -420,22 +404,15 @@ const stagingOrigins = (c) => [stagingUrl(c), c.staging.previews];
  * stranger can't finish one. Redirects may return to any preview.
  */
 export function stagingAuthSettings(c, { google }) {
-  const body = {
+  return {
     site_url: stagingUrl(c),
     uri_allow_list: [...stagingOrigins(c).map((o) => `${o}/**`), "jonz://**"].join(","),
     external_email_enabled: true,
-    external_azure_enabled: false,
+    ...providerFields(c, google),
     mailer_autoconfirm: false,
     disable_signup: false,
     ...OAUTH_SERVER,
   };
-  if (google) {
-    body.external_google_enabled = true;
-    body.external_google_client_id = googleClientIds(c, google);
-    body.external_google_secret = google.secret;
-    body.external_google_skip_nonce_check = googleSkipsNonce(c);
-  }
-  return body;
 }
 
 /** What is wrong with staging's auth settings as read back. */
@@ -454,6 +431,7 @@ export function stagingAuthProblems(actual, c, { google }) {
   if (google && !actual.external_google_enabled) problems.push("Google sign-in is off");
   if (google && actual.external_google_client_id !== googleClientIds(c, google)) problems.push("the Google client IDs aren't the ones given");
   if (actual.external_azure_enabled) problems.push(MICROSOFT_ON);
+  problems.push(...appleProblems(actual, c));
   return problems;
 }
 
