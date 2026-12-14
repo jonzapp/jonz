@@ -10,6 +10,7 @@ import {
   HOUSE_RULES_PATH,
   LEGAL,
   OPEN_GUIDE_PATH,
+  PRICING_PATH,
   SIGN_IN,
   SITE_REPORT_PATH,
   signInPath,
@@ -147,6 +148,7 @@ export function siteNav(lang: SiteLanguage) {
     menu: words("site.nav.menu"),
     places: [
       { label: words("site.nav.how"), href: OPEN_GUIDE_PATH },
+      { label: words("site.nav.pricing"), href: PRICING_PATH },
       { label: words("site.nav.tools"), href: "/#tools" },
       { label: words("site.nav.articles"), href: ARTICLES_PATH },
     ],
@@ -168,6 +170,7 @@ export function siteFoot(lang: SiteLanguage, all: readonly ArticleSummary[], set
           { label: words("door.welcome.start"), href: signInPath(DOOR.start) },
           { label: words("door.front.signIn"), href: SIGN_IN },
           { label: words("site.how.title"), href: OPEN_GUIDE_PATH },
+          { label: words("site.pricing.title"), href: PRICING_PATH },
           { label: words("common.title.help"), href: LEGAL.helpPath },
           { label: words("common.report.report"), href: SITE_REPORT_PATH },
         ],

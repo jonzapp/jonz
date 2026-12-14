@@ -68,6 +68,17 @@ distinct from the app", "look at Prefect and how their site differs").
   look: a status ink with hazard tape along its top and the hazard icon,
   an offer or news on the pavement; its icon, its title in bold, its words
   and its link on one line where they fit, and a close button at the end.
+- **Pricing** (Glyn's pick, 14 Dec 2026): the title, its lead and the
+  Housemates / Family switch in the ink top; then Free and House Pass as the
+  app's own tick grid (each group once, a Free and a Pass column, the Pass
+  column in soft amber) beside the House Pass on a laptop, kept in view, and
+  above it on a phone: the J tile and its name, its promise, the yearly
+  price large with "a year" beside it, what it works out at, monthly under a
+  line, the free month, Start, and the currency as pills. Then Split it with
+  the house on the pavement band: the sizes picked as the chore chart's are
+  (pills on ink, the picked one amber) and a road sign on a post with that
+  many people and each one's part. Last, the questions people ask, with
+  where the money goes and Ask for a free Pass beside them.
 - **Report a problem** is a form on the light body under the ink top, the
   app's words: what it is as one segmented choice, the words, the email
   ("We reply here"), screenshots as small tiles with Add a screenshot, one

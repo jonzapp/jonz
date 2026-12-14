@@ -22,6 +22,9 @@ export const SIGNED_IN_MAX_AGE = 400 * 24 * 60 * 60;
 /** The site's Report a problem page, for anyone without the app (docs/specs/site.md). */
 export const SITE_REPORT_PATH = "/report";
 
+/** The site's Pricing page: what's free, what the House Pass adds and what it costs (docs/specs/site.md). */
+export const PRICING_PATH = "/pricing";
+
 export const SITE_LANGUAGES = ["en", "fr"] as const satisfies readonly Language[];
 export type SiteLanguage = (typeof SITE_LANGUAGES)[number];
 

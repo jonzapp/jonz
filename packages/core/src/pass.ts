@@ -1,4 +1,5 @@
 import type { Currency } from "./domain";
+import { LEGAL } from "./legal";
 import { formatMoney } from "./money";
 import type { Words } from "./words-for";
 import { dateIn } from "./format";
@@ -84,6 +85,11 @@ export function passOffers(currency: Currency, words: Words): PassOffer[] {
     { plan: "yearly", label: words('house.pass.yearly'), price: words('house.pass.perYear', { price: formatMoney(p.yearly, currency, words) }), meta: words('house.pass.perMonthish', { price: formatMoney(Math.round(p.yearly / 12), currency, words) }) },
     { plan: "monthly", label: words('house.pass.monthly'), price: words('house.pass.perMonth', { price: formatMoney(p.monthly, currency, words) }), meta: words('house.pass.monthlyMeta') },
   ];
+}
+
+/** An email to whoever runs Jonz from a house that can't pay, asking for a free Pass: on the Pass page and the site's Pricing. */
+export function passAskFreeLink(words: Words): string {
+  return `mailto:${LEGAL.email}?subject=${encodeURIComponent(words('house.pass.askFreeSubject'))}`;
 }
 
 // Buying the Pass on the web (Stripe Checkout, then Stripe's webhook to

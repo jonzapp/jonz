@@ -2,6 +2,7 @@
   "site.nav.how": "How it works",
   "site.nav.tools": "Free tools",
   "site.nav.articles": "Articles",
+  "site.nav.pricing": "Pricing",
   "site.nav.menu": "Menu",
   "site.nav.home": "Jonz, the front door",
   "site.hero.headline": "{kind, select, family {Chores that earn pocket money.} other {Who’s on what this week.}}",
@@ -67,5 +68,16 @@
   "site.report.sending": "Sending",
   "site.report.failed": "That didn’t send. Try again, or email support@jonz.app.",
   "site.report.botCheck": "We couldn’t check you’re a person. Try again.",
-  "site.report.shotTooBig": "That picture is too big. Try a smaller one."
+  "site.report.shotTooBig": "That picture is too big. Try a smaller one.",
+  "site.pricing.title": "Pricing",
+  "site.pricing.lead": "{kind, select, family {Running a family is free, for good. One Family Pass adds the extras for everyone.} other {Running a house is free, for good. One House Pass adds the extras for everyone in it.}}",
+  "site.pricing.description": "Running a house on Jonz is free. One House Pass adds the extras for everyone in it: {yearly} a year or {monthly} a month, after a free month.",
+  "site.pricing.freeMonth": "{kind, select, family {Every new family gets the Family Pass free for its first month. Nothing to pay, and no card.} other {Every new house gets the House Pass free for its first month. Nothing to pay, and no card.}}",
+  "site.pricing.splitLead": "Whoever buys the Pass can share its cost with the house, and Jonz adds each person’s part to what they owe each month.",
+  "site.pricing.people": "People in the house",
+  "site.pricing.eachMonth": "each a month",
+  "site.pricing.questions": "Questions people ask",
+  "site.pricing.q.after": "What happens after the free month?",
+  "site.pricing.a.after": "{kind, select, family {Everything that’s free carries on, for good. The extras stop until a parent buys the Pass.} other {Everything that’s free carries on, for good. The extras stop until someone buys the Pass.}}",
+  "site.pricing.q.stop": "Can we stop paying?"
 }
