@@ -1,10 +1,10 @@
-import { ArticleResponse, ArticlesResponse, NoticesResponse, SiteResponse, type ArticleMatch, type ArticleResponse as ArticleAnswer, type Notice } from "@app/core";
+import { ArticleResponse, ArticlesResponse, GuideResponse, NoticesResponse, SiteResponse, type ArticleMatch, type ArticleResponse as ArticleAnswer, type GuidePage, type Notice, type SiteLanguage } from "@app/core";
 
 /**
  * The site reads the articles through Jonz's API, never the database
  * (docs/specs/site.md): GET /api/articles and /api/articles/[slug], public
- * reads that show only what's published, and GET /api/site for the site's
- * settings. Each answer is kept for a minute (Next's data cache), so a
+ * reads that show only what's published, GET /api/guide for the open
+ * guide, and GET /api/site for the site's settings. Each answer is kept for a minute (Next's data cache), so a
  * change on the admin pages shows within one or two.
  */
 
@@ -60,6 +60,11 @@ export async function readArticlePreview(id: string): Promise<ArticleAnswer> {
   const response = await fetch(`${apiUrl()}/api/articles/preview/${encodeURIComponent(id)}`, { cache: "no-store" });
   if (!response.ok) throw new Error(`the preview answered ${response.status}`);
   return ArticleResponse.parse(await response.json());
+}
+
+/** The guide's published pages in a language (English where one isn't written in it yet), first to last. Throws when the API can't answer. */
+export async function readGuide(lang: SiteLanguage): Promise<GuidePage[]> {
+  return GuideResponse.parse(await read(`/api/guide?lang=${lang}`)).pages;
 }
 
 /** No settings and no pictures: the site as the code has it. */

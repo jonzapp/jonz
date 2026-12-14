@@ -1,7 +1,7 @@
 import { HELP_PAGE, OPEN_GUIDE_PATH } from '@app/core';
-import type { Href } from 'expo-router';
 import { BookOpenIcon } from 'lucide-react-native';
 
+import { goToSite } from '@/api/site-door';
 import { LegalPage } from '@/components/legal/legal-page';
 import { Row, RowIcon } from '@/components/row';
 import { Section } from '@/components/section';
@@ -14,7 +14,7 @@ import { useWords } from '@/hooks/use-words';
  * CONTRIBUTING send people here instead of GitHub issues. The guide comes
  * first, as it may answer the question before they ask: someone in a house
  * reads their house's, with its own numbers, and anyone else the open
- * guide (/guide), with a new house's.
+ * guide, the site's page at /guide, with a new house's.
  */
 export default function Help() {
   const words = useWords();
@@ -26,7 +26,7 @@ export default function Help() {
         leading={<RowIcon icon={BookOpenIcon} />}
         title={words('door.guide.title')}
         meta={words(housed ? 'door.guide.helpMeta' : 'door.guide.openMeta')}
-        href={housed ? '/house/guide' : (OPEN_GUIDE_PATH as Href)}
+        {...(housed ? { href: '/house/guide' as const } : { onPress: () => goToSite(OPEN_GUIDE_PATH) })}
         chevron
         testID="to-guide"
       />

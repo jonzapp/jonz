@@ -10,7 +10,8 @@
       "assetPrefix": "site-assets",
       "routing": [
         { "group": "front door", "paths": ["/", "/report", "/pricing", "/site-assets/:path*"] },
-        { "group": "articles", "paths": ["/articles", "/articles/:path*", "/sitemap.xml", "/robots.txt"] }
+        { "group": "articles", "paths": ["/articles", "/articles/:path*", "/sitemap.xml", "/robots.txt"] },
+        { "group": "guide", "paths": ["/guide", "/guide/:path*"] }
       ]
     }
   }

@@ -17,3 +17,8 @@ export function siteDoorElsewhere(): boolean {
 export function openSiteDoor(): void {
   window.location.assign('/');
 }
+
+/** Load one of the site's pages (the open guide) in this tab: the site serves it on this address. */
+export function goToSite(path: string): void {
+  window.location.assign(path);
+}
