@@ -16,8 +16,9 @@ addresses `apps/client/microfrontends.json` gives it; everything else is the
 app's. Its look is its own (`docs/style/site.md`), not the app's.
 
 - **Pages are written out ahead of time** in each of `SITE_LANGUAGES`
-  (`app/[lang]/`). `proxy.ts` sends someone signed in on to /today and picks
-  the language; the address people see never changes. The articles
+  (`app/[lang]/`), and Pricing in each currency too. `proxy.ts` sends
+  someone signed in on to /today and picks the language (and Pricing's
+  currency); the address people see never changes. The articles
   (`app/articles/`, English) are written the first time they're asked for.
 - **Articles come from the API, never the database** (`lib/api.ts`), and
   every page that reads them says `revalidate = 60`, so a change shows

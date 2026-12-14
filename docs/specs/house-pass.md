@@ -58,6 +58,9 @@ link); give it with a Promotions gift named for their email.
   monthly report, the move-out record) and
   More help from Jonz (five times the Ask Jonz pool, changing the list with
   Jonz). A family's are Pocket money, Kid profiles, Proof and More help.
+- The site's Pricing page (jonz.app/pricing, `docs/specs/site.md`) says
+  the same groups, prices and lines for anyone without a house, in their
+  own money; it reads them from the same functions, so it can't drift.
 - Stripe's `house_pass` product carries the promise as its description
   (live and test), so Checkout shows it.
 

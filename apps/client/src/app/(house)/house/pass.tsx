@@ -1,4 +1,4 @@
-import { hasPass, LEGAL, PASS_TRIAL_DAYS, passDaysLeft, passWords, type Words, passFirstChargeNote, passLine, passOffers, passPurchaseRefusal, passSplitOffer, passSplitView, type PassPurchase } from '@app/core';
+import { hasPass, PASS_TRIAL_DAYS, passDaysLeft, passWords, passAskFreeLink, passFirstChargeNote, passLine, passOffers, passPurchaseRefusal, passSplitOffer, passSplitView, type PassPurchase } from '@app/core';
 import { useLocalSearchParams } from 'expo-router';
 import { CreditCardIcon } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
@@ -226,7 +226,7 @@ function PassReadOut({
         {askFree ? (
           <>
             <Meta testID="pass-hardship">{words('house.pass.hardship')}</Meta>
-            <TextLink href={askFreeLink(words)} label={words('house.pass.askFree')} muted testID="pass-ask-free" />
+            <TextLink href={passAskFreeLink(words)} label={words('house.pass.askFree')} muted testID="pass-ask-free" />
           </>
         ) : null}
         <TextLink href="/terms" label={words('house.pass.terms')} muted testID="pass-terms" />
@@ -234,9 +234,6 @@ function PassReadOut({
     </>
   );
 }
-
-/** An email to whoever runs Jonz, for a house that can't pay. */
-const askFreeLink = (words: Words) => `mailto:${LEGAL.email}?subject=${encodeURIComponent(words('house.pass.askFreeSubject'))}`;
 
 const styles = StyleSheet.create({
   // On the leading edge, where the sections' labels start.

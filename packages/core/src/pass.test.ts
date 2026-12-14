@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { CURRENCIES } from "./domain";
 import {
+  passAskFreeLink,
   hasPass,
   rulesAsStaked,
   PASS_LOOKUP_KEYS,
@@ -238,5 +239,12 @@ describe("rulesAsStaked", () => {
   it("keeps the rules with the Stake, and costs nothing without it", () => {
     expect(rulesAsStaked(rules, true)).toBe(rules);
     expect(rulesAsStaked(rules, false)).toEqual({ ...rules, stakeMinor: 0, lateForfeitMinor: 0, missedForfeitMinor: 0 });
+  });
+});
+
+describe("passAskFreeLink", () => {
+  it("emails whoever runs Jonz, the subject in the reader's language", () => {
+    expect(passAskFreeLink(wordsFor("en", "housemates"))).toBe("mailto:support@jonz.app?subject=Free%20House%20Pass");
+    expect(passAskFreeLink(wordsFor("fr", "housemates"))).toMatch(/^mailto:support@jonz\.app\?subject=/);
   });
 });

@@ -18,7 +18,7 @@ Night.
   `jonz-web` (the app, the default) and `jonz-site`. Which project serves an
   address is decided by `apps/client/microfrontends.json`, read from the
   app's live deployment, within the same request (no extra hop). The site
-  claims `/`, `/report`, the articles (`/articles` and everything under
+  claims `/`, `/report`, `/pricing`, the articles (`/articles` and everything under
   it), `sitemap.xml`, `robots.txt` and its own files under `/site-assets` (its
   Next.js files and `public/site-assets`); every other address is the
   app's, as before.
@@ -56,6 +56,35 @@ Running a house is free, and
 the foot. The words are in `locales/*/site.json` beside
 the app's, and the lines the app's front door already says are the app's
 own (`frontDoorWords`).
+
+## Pricing
+
+`/pricing` (in the bar and the foot) says what's free, what the House Pass
+adds and what it costs, in the browser's language as the front door is.
+Glyn's pick (14 December 2026): Free and House Pass as the app's own tick
+grid, beside the Pass's price.
+
+- **Every word and price is the app's.** The six groups are House's Free
+  and House Pass card's (`freeGroups`, `passWords().extras`), the prices
+  `passOffers` from `PASS_PRICES`, each person's part `passEach` (Split
+  the Pass), and the lines under them the Pass page's own; the page adds
+  only its title, its lead, the free month and two questions
+  (`site.pricing.*`). So the site can never say a price or a group the app
+  doesn't (`apps/site/lib/pricing.ts`).
+- **In the visitor's money.** The proxy serves `/pricing` in the currency a
+  house set up where the visit comes from would keep (Vercel's country,
+  `currencyForCountry`, pounds from anywhere else, as a new house), or the
+  one picked under the price (`/pricing?in=usd`). Each language in each
+  currency is written out ahead of time (`app/[lang]/pricing/[money]`); the
+  address stays `/pricing`.
+- **Housemates or a family**, by the front door's switch (the same key): a
+  family reads the Family Pass, its extras, and no split (the parents pay).
+- **Split it with the house**: how many live there, 2 to 6, as a radio
+  group with no script, and a road sign with that many people and each
+  one's part of a yearly Pass a month.
+- **Search reads the price** as the page says it: the House Pass as
+  schema.org structured data (a Product with its yearly and monthly
+  offers) in the page's currency.
 
 ## Settings
 

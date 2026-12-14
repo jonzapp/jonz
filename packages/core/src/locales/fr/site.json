@@ -2,6 +2,7 @@
   "site.nav.how": "Comment ça marche",
   "site.nav.tools": "Outils gratuits",
   "site.nav.articles": "Articles",
+  "site.nav.pricing": "Tarifs",
   "site.nav.menu": "Menu",
   "site.nav.home": "Jonz, la page d’accueil",
   "site.hero.headline": "{kind, select, family {Des tâches qui rapportent de l’argent de poche.} other {Qui fait quoi cette semaine.}}",
@@ -67,5 +68,16 @@
   "site.report.sending": "Envoi",
   "site.report.failed": "Ça n’est pas parti. Réessaie, ou écris à support@jonz.app.",
   "site.report.botCheck": "On n’a pas pu vérifier que tu es une personne. Réessaie.",
-  "site.report.shotTooBig": "Cette image est trop lourde. Essaie une plus petite."
+  "site.report.shotTooBig": "Cette image est trop lourde. Essaie une plus petite.",
+  "site.pricing.title": "Tarifs",
+  "site.pricing.lead": "{kind, select, family {Gérer une famille, c’est gratuit, pour toujours. Un seul Family Pass ajoute les extras pour tout le monde.} other {Gérer une maison, c’est gratuit, pour toujours. Un seul House Pass ajoute les extras pour toute la maison.}}",
+  "site.pricing.description": "Gérer une maison sur Jonz, c’est gratuit. Un seul House Pass ajoute les extras pour toute la maison : {yearly} par an ou {monthly} par mois, après un mois gratuit.",
+  "site.pricing.freeMonth": "{kind, select, family {Chaque nouvelle famille a le Family Pass gratuit pendant son premier mois. Rien à payer, et pas de carte.} other {Chaque nouvelle maison a le House Pass gratuit pendant son premier mois. Rien à payer, et pas de carte.}}",
+  "site.pricing.splitLead": "Qui achète le Pass peut en partager le coût avec la maison, et Jonz ajoute la part de chacun à ce qu’il doit chaque mois.",
+  "site.pricing.people": "Personnes dans la maison",
+  "site.pricing.eachMonth": "chacun par mois",
+  "site.pricing.questions": "Questions fréquentes",
+  "site.pricing.q.after": "Que se passe-t-il après le mois gratuit ?",
+  "site.pricing.a.after": "{kind, select, family {Tout ce qui est gratuit continue, pour toujours. Les extras s’arrêtent jusqu’à ce qu’un parent achète le Pass.} other {Tout ce qui est gratuit continue, pour toujours. Les extras s’arrêtent jusqu’à ce que quelqu’un achète le Pass.}}",
+  "site.pricing.q.stop": "Peut-on arrêter de payer ?"
 }

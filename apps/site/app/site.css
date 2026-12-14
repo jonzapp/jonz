@@ -494,3 +494,70 @@ figure:has(img[src*="/site-assets/phones/"]) figcaption{color:var(--canvas-muted
 .prose .sizepick ul{padding:0;list-style:none;flex-direction:row;flex-wrap:nowrap;gap:8px}
 .prose .sizepick li{margin:0;flex:1 1 0;display:flex}
 .prose .sizepick .pill{flex:1;justify-content:center;padding:3px 0 0;min-width:44px;height:48px;font-size:18px;font-weight:900;text-decoration:none}
+
+/* Pricing (docs/style/site.md, "Pricing"): the app's tick grid beside the House Pass, the split sign, the questions */
+.plans{padding-top:48px}
+.plansgrid{display:grid;gap:40px}
+.h3caps{font-weight:900;text-transform:uppercase;font-size:26px;line-height:28px;padding-top:4px;letter-spacing:.2px}
+.cardhead{display:flex;align-items:center;gap:12px}
+.passcard{background:var(--paper);box-shadow:inset 0 0 0 2px var(--text);border-radius:18px;padding:24px;display:flex;flex-direction:column;gap:16px}
+.passcard .btns .btn{flex:1 1 100%;max-width:none}
+.promise{font-weight:800;font-size:19px;line-height:26px}
+.price .big{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:10px;font-weight:900;font-size:48px;line-height:48px;letter-spacing:-1px;padding-top:6px}
+.price .big span{font-size:24px;line-height:28px;letter-spacing:0;font-weight:800}
+@media (max-width:399px){.passcard{padding:20px}.price .big{font-size:42px;line-height:44px;column-gap:8px}.price .big span{font-size:20px}}
+.price .alt{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.price .alt b{font-weight:800}
+.money{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.money>span{flex-basis:100%;font-size:15px;line-height:20px}
+.money a{display:inline-flex;align-items:center;height:44px;padding:3px 12px 0;border-radius:999px;font-weight:700;font-size:15px;box-shadow:inset 0 0 0 1.5px var(--line)}
+.money a.on{background:var(--canvas);color:var(--amber);box-shadow:none}
+.tickhead,.tickrows li{display:grid;grid-template-columns:minmax(0,1fr) 56px 56px}
+.tickhead{align-items:end;margin-bottom:12px}
+.tickhead h2{font-weight:900;text-transform:uppercase;font-size:15px;line-height:20px;letter-spacing:.3px;padding-top:2px}
+.tickhead span{text-align:center;font-weight:800;font-size:14px;line-height:18px;color:var(--muted)}
+.tickrows{--col:56px;list-style:none;margin:0;padding:0;border-radius:18px;overflow:hidden;background:linear-gradient(to left,var(--glow) var(--col),var(--band) var(--col))}
+.tickrows li{align-items:center;padding:16px 0 14px 16px}
+.tickrows li+li{border-top:1px solid var(--line)}
+.tickrows li>div{display:flex;flex-direction:column;gap:4px;padding-right:8px}
+.tickrows b{font-weight:800;font-size:18px;line-height:24px}
+.tickrows .muted{font-size:15px;line-height:22px}
+.tickrows .cell{display:grid;place-items:center}
+@media (min-width:900px){
+  .plans{padding-top:72px}
+  .passcard{padding:32px;position:sticky;top:24px}
+  .price .big{font-size:64px;line-height:62px}
+  .plansgrid{grid-template-columns:minmax(0,1fr) 420px;grid-template-areas:"ticks card";gap:56px;align-items:start}
+  .plansgrid .passcard{grid-area:card}
+  .plansgrid .ticks{grid-area:ticks}
+  .tickhead,.tickrows li{grid-template-columns:minmax(0,1fr) 88px 88px}
+  .tickrows{--col:88px}
+  .tickrows li{padding:22px 0 20px 28px}
+}
+.split .splitin{display:grid;gap:40px;align-items:center}
+.split .sizepick{border:0;margin:28px 0 0;max-width:420px}
+.split .sizepick legend{float:left;width:100%;padding:0;margin-bottom:8px}
+.split .sizepick .pills{flex-wrap:nowrap;gap:8px}
+.split .sizepick .pill{flex:1;justify-content:center;padding:3px 0 0;min-width:44px;height:48px;font-size:18px;font-weight:900;cursor:pointer}
+.split .sizepick .pill:has(input:checked){background:var(--amber);color:var(--on-amber);box-shadow:none}
+.split .sizepick .pill:has(input:focus-visible){outline:3px solid var(--amber);outline-offset:3px}
+.split .sizepick input{position:absolute;opacity:0;pointer-events:none}
+.splitsign{display:none}
+.split:has(.size-2 input:checked) .splitsign.size-2,.split:has(.size-3 input:checked) .splitsign.size-3,.split:has(.size-4 input:checked) .splitsign.size-4,.split:has(.size-5 input:checked) .splitsign.size-5,.split:has(.size-6 input:checked) .splitsign.size-6{display:block}
+.split .post{background:none;margin:0;padding:0}
+.split .postsign{width:400px}
+.split .pface{padding:18px 20px 14px;gap:18px}
+.split .pface .picto{width:110px;height:110px}
+.split .pwords{gap:6px;font-size:18px;line-height:20px}
+.split .pwords .each{font-size:48px;line-height:46px;letter-spacing:-1px}
+.split .pole{height:96px}
+@media (max-width:399px){.split .pface .picto{width:76px;height:76px}.split .pwords .each{font-size:36px;line-height:36px}}
+@media (min-width:900px){.split .splitin{grid-template-columns:minmax(0,1fr) 460px;gap:64px}}
+.qmain{display:grid;gap:40px}
+.qs dl{margin:24px 0 0}
+.qs dl>div{padding:20px 0;border-top:1px solid var(--line)}
+.qs dt{font-weight:800;font-size:20px;line-height:26px}
+.qs dd{margin:6px 0 0}
+.qaside{background:var(--band);align-self:start}
+.termslink{font-weight:700;text-decoration:underline;text-decoration-color:var(--amber);text-decoration-thickness:3px;text-underline-offset:4px;align-self:flex-start;padding:10px 0}
+@media (min-width:900px){.qmain{grid-template-columns:minmax(0,720px) 360px;justify-content:space-between;gap:64px}}
