@@ -80,7 +80,8 @@ load fast and can be written on the owner's admin pages without a release.
   same topic first), not found with good places to start (chosen on Site
   settings, else `START_ARTICLES`; never the most read), the RSS feed at `/articles/feed.xml`, and
   every article in `sitemap.xml` with its day. Each page is written again
-  at most once a minute (Next's revalidate), so a change shows within two.
+  at most once a minute (Next's revalidate), so a change shows within two;
+  the sitemap is drawn when asked and kept a minute (docs/specs/site.md).
 - **Written on the admin pages.** The owner's Site page lists every
   article, drafts too, and writes them: Write, Sharing and Settings, the
   real page beside the editor, publish or save a draft, take one off the

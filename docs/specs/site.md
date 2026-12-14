@@ -160,7 +160,12 @@ CI and staging it lets them through.
   address. The front door's link card is `pagePreview("/")`, as before.
 - `sitemap.xml` and `robots.txt` are the site's: the sitemap lists the
   app's public pages (`publicPages`, which the app's web build still writes
-  out for search engines) and every article with its day.
+  out for search engines) and every article with its day. The sitemap is
+  drawn when it's asked for (`force-dynamic`) and the edge keeps it a
+  minute (`s-maxage=60`), never written out at the build: Next counts
+  `/sitemap.xml` as a metadata route and Vercel served the built one as a
+  fixed file, revalidate or not, so a newly published article stayed out
+  of it until the next deploy (found 14 Dec 2026).
 
 ## Run by Claude, over MCP
 
