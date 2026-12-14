@@ -141,11 +141,6 @@ const HANDLERS: Handlers = {
     return listPages(await readGuide(callerOf(ctx).db, await readerLanguage(ctx)));
   },
 
-  async read_guide(ctx: HandlerContext) {
-    const { language } = ctx.input as { language?: string };
-    return readGuide(callerOf(ctx).db, language ?? (await readerLanguage(ctx)));
-  },
-
   async read_page(ctx: HandlerContext) {
     const { pageId, houseId: asked } = ctx.input as { pageId: PageId; houseId?: string };
     // Read as the person, so a house they're not in reads as nothing. With no

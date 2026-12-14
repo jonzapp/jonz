@@ -6,8 +6,8 @@ import { error, json, preflight } from "@/lib/respond";
 /**
  * GET /api/guide?lang=fr: the guide's published pages in a language,
  * English where one isn't written in it yet, first to last, their house
- * numbers still blocks: the site's open guide (apps/site) fills in a new
- * house's. Anyone may ask.
+ * numbers still blocks: the app's guide fills in the reader's house's, and
+ * the site's open guide (apps/site) a new house's. Anyone may ask.
  */
 export async function GET(request: Request) {
   const lang = new URL(request.url).searchParams.get("lang") ?? "en";

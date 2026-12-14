@@ -6,12 +6,12 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { visitorDb } from "@/lib/visitor-db";
 
 /**
- * The guide's pages, from the pages table (kind guide): what the app's
- * guide draws, Ask Jonz and an app connected over MCP read (read_page,
- * list_pages), the support agent and the owner's Ask Jonz read, and the
- * site draws as the open guide (GET /api/guide). Each reads the published
- * pages in the reader's language, English where one isn't written in it
- * yet, and fills in the house's numbers itself (core's guideWords).
+ * The guide's pages, from the pages table (kind guide). The app's guide and
+ * the site's open guide draw them (GET /api/guide); Ask Jonz, an app
+ * connected over MCP (read_page, list_pages), the support agent and the
+ * owner's Ask Jonz read them. Each reads the published pages in the
+ * reader's language, English where one isn't written in it yet, and fills
+ * in the house's numbers itself (core's guideWords).
  */
 
 const COLUMNS = "slug, language, title, meta, topic, position, shows_for, body";
@@ -29,7 +29,7 @@ export async function readGuide(db: SupabaseClient<Database>, language: string):
   return guideFromRows(read.data as GuideRow[], lang);
 }
 
-/** The guide as anyone reads it, signed in or not: the site's open guide. */
+/** The guide as anyone reads it, signed in or not: the app's guide and the site's open guide. */
 export function publishedGuide(language: string): Promise<GuidePage[]> {
   return readGuide(visitorDb(), language);
 }

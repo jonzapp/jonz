@@ -10,7 +10,7 @@
 
 import { randomBytes, randomUUID } from "node:crypto";
 
-import { PAGE_IDS, PRIVACY_POLICY, readingMarkdown, wordsFor } from "@app/core";
+import { PAGE_IDS, PRIVACY_POLICY, readingMarkdown } from "@app/core";
 import { connect, createExecutor, Problem, tokenVerifier, type Executor, type Sql } from "@app/server";
 import { SignJWT } from "jose";
 import postgres from "postgres";

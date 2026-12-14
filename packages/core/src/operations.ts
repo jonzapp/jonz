@@ -165,7 +165,6 @@ export const OPERATIONS = {
   file_upload: op({ about: "Get a link to upload a screenshot or your photo to", scope: "account", effect: "write", guard: ACCOUNT_WRITE, server: true, firstParty: true }),
   file_links: op({ about: "Links to look at photos and screenshots you may see", scope: "account", effect: "read", guard: ACCOUNT_READ, server: true, firstParty: true }),
   list_pages: op({ about: "Every page of Jonz you can read (each guide topic, Help, Privacy, Terms): its id, title and what it covers", scope: "account", effect: "read", guard: ACCOUNT_READ, server: true }),
-  read_guide: op({ about: "The guide as it's written, in a language (yours if you don't say; English where a page isn't written in it yet): each page's id, title, line, section, place, which houses list it, and its words in MDX with the house's numbers as blocks (Fact, When, Tour, Words). The app draws its guide from it; read_page reads one page with your house's numbers filled in", scope: "account", effect: "read", guard: ACCOUNT_READ, server: true }),
   read_page: op({ about: "One page of Jonz, in Markdown, in the language you read Jonz in: a guide topic with your house's own numbers (its points, hours, Stake and prices), or Help, Privacy or Terms. Read the topic before explaining anything about the app", scope: "account", effect: "read", guard: ACCOUNT_READ, server: true }),
   send_report: op({ about: "Report a problem", scope: "account", effect: "write", guard: ACCOUNT_WRITE, rpc: { name: "send_report" }, server: true, additive: true }),
   write_back: op({ about: "Write back on a problem you reported", scope: "account", effect: "write", guard: ACCOUNT_WRITE, rpc: { name: "write_back" }, server: true, additive: true }),
@@ -398,7 +397,7 @@ export const SYSTEM_ROUTES = {
   "GET /api/articles": "Anyone: the published articles, for the site (or those a search matches)",
   "GET /api/articles/[slug]": "Anyone: a published article, or where an old address moved to",
   "GET /api/articles/preview/[id]": "Anyone with its id: an article as the editor had it, kept an hour, for the site to draw",
-  "GET /api/guide": "Anyone: the guide's published pages in a language, for the site's open guide",
+  "GET /api/guide": "Anyone: the guide's published pages in a language, for the app's guide and the site's open guide",
   "GET /api/site": "Anyone: the site's settings and the pictures they name, for the site",
   "POST /api/site/report": "Anyone, past the bot check: a report from the site's /report page, into the Inbox",
 } as const;
@@ -470,7 +469,6 @@ export const TABLES = {
 } as const satisfies Record<string, TableAccess>;
 
 export type TableName = keyof typeof TABLES;
-
 
 const sqlText = (v: string) => `'${v.replaceAll("'", "''")}'`;
 
