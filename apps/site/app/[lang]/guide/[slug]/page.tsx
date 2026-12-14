@@ -1,4 +1,4 @@
-import { APP_NAME, openGuidePath, pagePreview, type SiteLanguage } from "@app/core";
+import { APP_NAME, guideSlug, HOW_TOPICS, openGuidePath, pagePreview, type SiteLanguage } from "@app/core";
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 
@@ -11,15 +11,13 @@ type Props = { params: Promise<{ lang: string; slug: string }> };
 
 export const viewport: Viewport = SITE_VIEWPORT;
 
-/** Each page is written out the first time it's asked for, then again at most once a minute, so a change shows soon after it's saved. */
+/** Each page is written out when the site is built, then again at most once a minute, so a change shows soon after it's saved. */
 export const revalidate = 60;
 
+/** Each of the guide's pages (a family's too, which the open guide doesn't list, so it's not found); any other address is not found either. */
 export function generateStaticParams() {
-  return [];
+  return HOW_TOPICS.map((topic) => ({ slug: guideSlug(topic) }));
 }
-
-/** Any address under /guide is asked about: one the guide doesn't list is not found. */
-export const dynamicParams = true;
 
 /** The guide in the visitor's language, and the page at this address, or not found. */
 async function findPage(params: Props["params"]) {

@@ -45,7 +45,8 @@ test("the public pages read without JavaScript, each its own page with its words
   const reader = await browser.newContext({ baseURL: CLIENT_URL, javaScriptEnabled: false });
   const page = await reader.newPage();
   const pages = publicPages(words);
-  for (const path of ["/", "/help", "/guide", "/guide/deal"]) {
+  // The open guide (/guide) is the site's: apps/site's tests read it.
+  for (const path of ["/", "/help"]) {
     const { title, markdown } = pages.find((p) => p.path === path)!;
     await page.goto(path);
     await expect(page).toHaveTitle(title);
@@ -53,8 +54,6 @@ test("the public pages read without JavaScript, each its own page with its words
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", publicUrl(path));
     await expect(page.getByRole("link", { name: words("door.guide.helpLabel") })).toHaveAttribute("href", "/guide");
   }
-  await page.goto("/guide/stake");
-  await expect(page.getByText(/stakes \$20 a month/)).toBeVisible();
   // The app's own pages say what they need, and stay out of search results.
   await page.goto("/today");
   expect(await page.locator("body").innerText()).toContain("Jonz needs JavaScript.");
@@ -64,10 +63,6 @@ test("the public pages read without JavaScript, each its own page with its words
 });
 
 test("with JavaScript the app draws a public page as ever, the written words never showing", async ({ page }) => {
-  await page.goto("/guide");
-  await expect(page.getByTestId("open-guide")).toBeVisible();
-  await expect(page.getByText(words("door.guide.openLead"))).toBeVisible();
-  await expect(page.locator("main.words")).toHaveCount(0);
   await page.goto("/");
   await expect(page.getByTestId("front-door")).toBeVisible();
   await expect(page.locator("main.words")).toHaveCount(0);

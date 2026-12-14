@@ -1,11 +1,13 @@
 import { ArticleResponse, ArticlesResponse, GuideResponse, NoticesResponse, SiteResponse, type ArticleMatch, type ArticleResponse as ArticleAnswer, type GuidePage, type Notice, type SiteLanguage } from "@app/core";
+import { PHASE_PRODUCTION_BUILD } from "next/constants";
 
 /**
  * The site reads the articles through Jonz's API, never the database
  * (docs/specs/site.md): GET /api/articles and /api/articles/[slug], public
  * reads that show only what's published, GET /api/guide for the open
- * guide, and GET /api/site for the site's settings. Each answer is kept for a minute (Next's data cache), so a
- * change on the admin pages shows within one or two.
+ * guide, and GET /api/site for the site's settings. Each answer is kept
+ * for a minute (Next's data cache), so a change on the admin pages shows
+ * within one or two.
  */
 
 /** How long the site keeps an answer before it asks again, in seconds. */
@@ -62,9 +64,21 @@ export async function readArticlePreview(id: string): Promise<ArticleAnswer> {
   return ArticleResponse.parse(await response.json());
 }
 
-/** The guide's published pages in a language (English where one isn't written in it yet), first to last. Throws when the API can't answer. */
-export async function readGuide(lang: SiteLanguage): Promise<GuidePage[]> {
-  return GuideResponse.parse(await read(`/api/guide?lang=${lang}`)).pages;
+/**
+ * The guide's published pages in a language (English where one isn't
+ * written in it yet), first to last. Throws when the API can't answer, so
+ * the page last written stays up, except while the site is being built: a
+ * merge builds the site and the API at once, and the API may not have the
+ * guide yet. Then it's none, and the guide's pages are written again within
+ * a minute of going live.
+ */
+export async function readGuide(lang: SiteLanguage, phase = process.env.NEXT_PHASE): Promise<GuidePage[]> {
+  try {
+    return GuideResponse.parse(await read(`/api/guide?lang=${lang}`)).pages;
+  } catch (error) {
+    if (phase === PHASE_PRODUCTION_BUILD) return [];
+    throw error;
+  }
 }
 
 /** No settings and no pictures: the site as the code has it. */
