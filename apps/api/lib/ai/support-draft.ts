@@ -27,7 +27,7 @@ export interface SupportReads {
   deletions(q: string): Promise<string>;
   /** The audit log, for what the owner has already done about them. */
   audit(q: string): Promise<string>;
-  page(page: PageId, family: boolean): string;
+  page(page: PageId, family: boolean): Promise<string>;
 }
 
 /** Fixed, so it caches: who the agent is, what it can read, and that the owner does every step. */

@@ -7,14 +7,13 @@ import { splitMarkdown } from "./chore-split-page";
 import { HOUSE_RULES_PATH, houseRulesMarkdown } from "./house-rules-maker";
 import { frontDoorWords } from "./family";
 import { DOOR } from "./front-door";
-import { guideSections, guideTopic, HOW_TOPICS, openGuidePath } from "./how-it-works";
+import { openGuidePath } from "./how-it-works";
 import { LEGAL } from "./legal";
 import { ARTICLES_PATH } from "./articles";
 import { READING_PAGES } from "./pages";
 import {
   APP_SHELL_FILE,
   appShellHtml,
-  isOpenGuideTopic,
   OPEN_GUIDE_FACTS,
   publicFile,
   publicPageHtml,
@@ -51,18 +50,8 @@ const TEMPLATE = `<!doctype html>
 </html>`;
 
 describe("the public pages", () => {
-  it("are the front door, Help, Privacy, Terms, the two free tools and the open guide, once each (the articles are the site's)", () => {
-    const topics = guideSections(false, words).flatMap((s) => s.topics);
-    expect(pages.map((p) => p.path)).toEqual([
-      "/",
-      "/help",
-      "/privacy",
-      "/terms",
-      CHORE_SPLIT_PATH,
-      HOUSE_RULES_PATH,
-      "/guide",
-      ...topics.map((t) => `/guide/${t}`),
-    ]);
+  it("are the front door, Help, Privacy, Terms and the two free tools, once each (the articles and the open guide are the site's)", () => {
+    expect(pages.map((p) => p.path)).toEqual(["/", "/help", "/privacy", "/terms", CHORE_SPLIT_PATH, HOUSE_RULES_PATH]);
     expect(new Set(pages.map((p) => p.path)).size).toBe(pages.length);
   });
 
@@ -73,7 +62,6 @@ describe("the public pages", () => {
       expect(p.markdown, p.path).toMatch(/^# \S/);
     }
     expect(page("/help").title).toBe(pageTitle(words("common.title.help")));
-    expect(page("/guide/deal").title).toBe(pageTitle(guideTopic("deal", words).title));
   });
 
   it("put the front door's own words on the front door, and its three ways in", () => {
@@ -110,35 +98,16 @@ describe("the public pages", () => {
     expect(rules.markdown).toBe(houseRulesMarkdown(words));
   });
 
-  it("list the open guide's topics by section, each linked to its page with what it covers", () => {
-    const list = page("/guide");
-    expect(list.description).toBe(words("door.guide.openLead"));
-    for (const { label, topics } of guideSections(false, words)) {
-      expect(list.markdown).toContain(`## ${label}`);
-      for (const t of topics) expect(list.markdown).toContain(`[${guideTopic(t, words).title}](/guide/${t}): ${guideTopic(t, words).meta}`);
-    }
-  });
-
-  it("tell each guide topic with a new house's numbers, in dollars", () => {
+  it("tell the open guide with a new house's numbers, in dollars", () => {
     expect(OPEN_GUIDE_FACTS).toMatchObject({ family: false, awayMakeup: 100, rules: { currency: "USD", stakeMinor: 2000 } });
-    expect(page("/guide/stake").markdown).toContain("$20");
-    expect(page("/guide/house_pass").markdown).toContain("$39.99");
   });
 });
 
 describe("the open guide's addresses", () => {
-  it("are /guide and /guide/<topic>", () => {
+  it("are /guide and /guide/<page>, a topic's address in the pages table's manner", () => {
     expect(openGuidePath()).toBe("/guide");
-    expect(openGuidePath("fair_shares")).toBe("/guide/fair_shares");
-  });
-
-  it("know which topics it has: a house of housemates', not a family's", () => {
-    expect(isOpenGuideTopic("deal", words)).toBe(true);
-    expect(isOpenGuideTopic("stake", words)).toBe(true);
-    expect(isOpenGuideTopic("family", words)).toBe(false);
-    expect(isOpenGuideTopic("", words)).toBe(false);
-    expect(isOpenGuideTopic("../help", words)).toBe(false);
-    expect(HOW_TOPICS.filter((t) => isOpenGuideTopic(t, words))).toHaveLength(HOW_TOPICS.length - 1);
+    expect(openGuidePath("fair_shares")).toBe("/guide/fair-shares");
+    expect(openGuidePath("deal")).toBe("/guide/deal");
   });
 
   it("are written to their own folder's index.html, the front door to index.html", () => {

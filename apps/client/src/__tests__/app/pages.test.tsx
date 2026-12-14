@@ -10,6 +10,7 @@ import Help from '@/app/help';
 import Privacy from '@/app/privacy';
 import Terms from '@/app/terms';
 import { reloadOntoNewBuild } from '@/api/new-build';
+import { goToSite } from '@/api/site-door';
 import { sendReport } from '@/api/reports';
 import { supabase } from '@/api/supabase';
 import { useMembership } from '@/hooks/use-membership';
@@ -23,6 +24,7 @@ jest.mock('@/api/auth', () => ({ signOut: jest.fn() }));
 jest.mock('@/api/supabase', () => ({ supabase: { auth: { getSession: jest.fn() } } }));
 jest.mock('@/api/reports', () => ({ ...jest.requireActual<typeof import('@/api/reports')>('@/api/reports'), sendReport: jest.fn() }));
 jest.mock('@/api/new-build', () => ({ ...jest.requireActual<typeof import('@/api/new-build')>('@/api/new-build'), reloadOntoNewBuild: jest.fn(() => false) }));
+jest.mock('@/api/site-door', () => ({ goToSite: jest.fn() }));
 jest.mock('expo-clipboard', () => ({ setStringAsync: jest.fn(async () => true) }));
 jest.mock('react-native/Libraries/Utilities/useWindowDimensions', () => ({ __esModule: true, default: jest.fn() }));
 
@@ -59,10 +61,10 @@ it('leads someone in a house into the guide, before the ways to ask', async () =
   expect(within(screen.getByTestId('help-guide')).getByRole('link', { name: new RegExp(words('door.guide.title')) })).toHaveProp('href', '/house/guide');
 });
 
-it('leads anyone else into the open guide, told with a new house’s numbers', async () => {
+it('leads anyone else into the open guide, the site’s, told with a new house’s numbers', async () => {
   await render(<Help />);
-  const row = within(screen.getByTestId('help-guide')).getByRole('link', { name: new RegExp(words('door.guide.title')) });
-  expect(row).toHaveProp('href', '/guide');
+  fireEvent.press(within(screen.getByTestId('help-guide')).getByRole('button', { name: new RegExp(words('door.guide.title')) }));
+  expect(goToSite).toHaveBeenCalledWith('/guide');
   expect(within(screen.getByTestId('help-guide')).getByText(words('door.guide.openMeta'))).toBeOnTheScreen();
 });
 

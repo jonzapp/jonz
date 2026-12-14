@@ -4,12 +4,16 @@ import { apiUrl } from "@/lib/api";
 import { articlesFeed, sitemapEntries } from "@/lib/feed";
 
 import { sampleArticles } from "./sample-articles";
+import { sampleGuide } from "./sample-guide";
 
 const ALL = sampleArticles();
 
 describe("the site's own files", () => {
-  it("lists the app's public pages, the articles and each article with the day it changed", () => {
-    const entries = sitemapEntries([{ ...ALL[0]!, updatedOn: "2026-12-20" }, ALL[1]!]);
+  it("lists the app's public pages, the open guide and its pages, the articles and each article with the day it changed", () => {
+    const entries = sitemapEntries([{ ...ALL[0]!, updatedOn: "2026-12-20" }, ALL[1]!], sampleGuide());
+    expect(entries).toContainEqual({ path: "/guide" });
+    expect(entries).toContainEqual({ path: "/guide/fair-shares" });
+    expect(entries).not.toContainEqual({ path: "/guide/family" });
     expect(entries[0]).toEqual({ path: "/" });
     expect(entries).toContainEqual({ path: "/articles" });
     expect(entries).toContainEqual({ path: "/help" });

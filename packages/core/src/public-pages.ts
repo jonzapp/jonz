@@ -8,9 +8,9 @@ import { splitMarkdown } from "./chore-split-page";
 import { DOOR } from "./front-door";
 import { frontDoorWords } from "./family";
 import { HOUSE_RULES_PATH, houseRulesMarkdown } from "./house-rules-maker";
-import { guideMarkdown, guideSections, guideTopic, howItWorks, OPEN_GUIDE_PATH, openGuidePath, type HowFacts, type HowTopic } from "./how-it-works";
+import { OPEN_GUIDE_PATH, type HowFacts } from "./how-it-works";
 import { LEGAL } from "./legal";
-import { listPages, newHouseFacts, READING_PAGES, readingMarkdown } from "./pages";
+import { newHouseFacts, READING_ABOUT, READING_PAGES, readingMarkdown } from "./pages";
 import { escapeHtml } from "./share";
 import type { Words } from "./words-for";
 
@@ -22,7 +22,7 @@ import type { Words } from "./words-for";
  * (apps/client/scripts/prerender.ts) writes each one as its own file, and
  * the site's sitemap.xml lists them (apps/site); the app takes over as soon
  * as it starts, so people with JavaScript see the app as ever. The articles
- * are the site's own pages (apps/site), not these.
+ * and the open guide are the site's own pages (apps/site), not these.
  *
  * A new public page is one entry in publicPages, beside its screen in the
  * app. Its words come from where the screen's do, so the two never disagree.
@@ -45,21 +45,11 @@ export interface SitemapEntry {
 }
 
 /**
- * The numbers the open guide uses: a new house's, as Start your house sets
- * it up (a $20 Stake, its usual hours), in dollars, as the House Pass is
- * priced. A house's own guide uses its own.
+ * The numbers the open guide uses (the site, jonz.app/guide): a new
+ * house's, as Start your house sets it up (a $20 Stake, its usual hours),
+ * in dollars, as the House Pass is priced. A house's own guide uses its own.
  */
 export const OPEN_GUIDE_FACTS: HowFacts = newHouseFacts("housemates", "America/New_York", "USD");
-
-/** The open guide's sections: a house of housemates', as the front door starts one. */
-export function openGuideSections(words: Words): { label: string; topics: HowTopic[] }[] {
-  return guideSections(OPEN_GUIDE_FACTS.family, words);
-}
-
-/** Whether the open guide has this topic. */
-export function isOpenGuideTopic(topic: string, words: Words): topic is HowTopic {
-  return openGuideSections(words).some((s) => (s.topics as string[]).includes(topic));
-}
 
 /** The front door: the headline, its three sentences and the ways in. */
 function frontDoor(words: Words): PublicPage {
@@ -77,45 +67,13 @@ function frontDoor(words: Words): PublicPage {
   };
 }
 
-/** The open guide's list: its lead, then each section's topics with what each covers. */
-function guideList(words: Words): PublicPage {
-  const sections = openGuideSections(words).map(
-    ({ label, topics }) =>
-      `## ${label}\n\n${topics
-        .map((topic) => {
-          const { title, meta } = guideTopic(topic, words);
-          return `- [${title}](${openGuidePath(topic)}): ${meta}`;
-        })
-        .join("\n")}`,
-  );
-  const title = words("door.guide.title");
-  return {
-    path: OPEN_GUIDE_PATH,
-    title: pageTitle(title),
-    description: words("door.guide.openLead"),
-    markdown: [`# ${title}`, words("door.guide.openLead"), ...sections].join("\n\n"),
-  };
-}
-
-/** One topic of the open guide, told with a new house's numbers. */
-function guidePage(topic: HowTopic, words: Words): PublicPage {
-  const { title, meta } = guideTopic(topic, words);
-  return {
-    path: openGuidePath(topic),
-    title: pageTitle(title),
-    description: meta,
-    markdown: `# ${title}\n\n${guideMarkdown(howItWorks(topic, OPEN_GUIDE_FACTS, words))}`,
-  };
-}
-
 /** Help, the Privacy Policy and the Terms, as their screens read. */
 function readingPages(words: Words): PublicPage[] {
-  const about = new Map(listPages(words).map((p) => [p.id, p.about]));
   const tabs = { help: "common.title.help", privacy: "common.title.privacy", terms: "common.title.terms" } as const;
   return (["help", "privacy", "terms"] as const).map((id) => ({
     path: LEGAL[`${id}Path`],
     title: pageTitle(words(tabs[id])),
-    description: about.get(id) ?? "",
+    description: READING_ABOUT[id],
     markdown: readingMarkdown(READING_PAGES[id]),
   }));
 }
@@ -142,15 +100,7 @@ function houseRules(words: Words): PublicPage {
 
 /** Every public page, the front door first. */
 export function publicPages(words: Words): PublicPage[] {
-  const topics = openGuideSections(words).flatMap((s) => s.topics);
-  return [
-    frontDoor(words),
-    ...readingPages(words),
-    choreSplit(words),
-    houseRules(words),
-    guideList(words),
-    ...topics.map((topic) => guidePage(topic, words)),
-  ];
+  return [frontDoor(words), ...readingPages(words), choreSplit(words), houseRules(words)];
 }
 
 /** A page's address in full: https://jonz.app/help, https://jonz.app/. */

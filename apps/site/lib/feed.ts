@@ -1,12 +1,23 @@
-import { APP_NAME, ARTICLES_PATH, articlePath, escapeHtml, PRICING_PATH, publicPages, publicUrl, wordsFor, type ArticleSummary, type SitemapEntry } from "@app/core";
+import { APP_NAME, ARTICLES_PATH, articlePath, escapeHtml, OPEN_GUIDE_PATH, PRICING_PATH, publicPages, publicUrl, wordsFor, type ArticleSummary, type GuidePage, type SitemapEntry } from "@app/core";
+
+import { openGuideSections } from "@/lib/guide";
 
 // What the site's own files say: sitemap.xml (every public page of the app,
-// the articles list and each article) and the articles' RSS feed.
+// the open guide's, the articles list and each article) and the articles'
+// RSS feed.
 
-/** sitemap.xml's pages: the app's public pages, Pricing, the articles list, and each article with the day it last changed. */
-export function sitemapEntries(articles: readonly ArticleSummary[]): SitemapEntry[] {
+/** sitemap.xml's pages: the app's public pages, Pricing, the open guide and each of its pages, the articles list, and each article with the day it last changed. */
+export function sitemapEntries(articles: readonly ArticleSummary[], guide: readonly GuidePage[]): SitemapEntry[] {
   const pages = publicPages(wordsFor("en", "housemates")).map((p) => ({ path: p.path }));
-  return [...pages, { path: PRICING_PATH }, { path: ARTICLES_PATH }, ...articles.map((a) => ({ path: articlePath(a.slug), lastmod: a.updatedOn ?? a.writtenOn }))];
+  const guidePages = openGuideSections(guide, "en").flatMap((s) => s.links.map((l) => ({ path: l.href })));
+  return [
+    ...pages,
+    { path: PRICING_PATH },
+    { path: OPEN_GUIDE_PATH },
+    ...guidePages,
+    { path: ARTICLES_PATH },
+    ...articles.map((a) => ({ path: articlePath(a.slug), lastmod: a.updatedOn ?? a.writtenOn })),
+  ];
 }
 
 /** A day (2026-12-12) as RSS writes it: Sat, 12 Dec 2026 00:00:00 GMT. */

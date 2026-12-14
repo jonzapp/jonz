@@ -117,7 +117,7 @@ describe("jonz.app's web build on Vercel", () => {
 
   it('opens any other path on the app, which draws its own not-found', () => {
     // Vercel serves a file before it tries a rewrite, so the front door
-    // (index.html) and each public page (help/index.html, guide/deal/index.html)
+    // (index.html) and each public page (help/index.html, tools/chore-split/index.html)
     // are their own files, with their words written in (scripts/prerender.ts).
     // Everything else is the app's own file, which search engines leave out.
     expect(config.rewrites.at(-1)).toEqual({ source: '/((?!_expo/|_vercel/).*)', destination: `/${APP_SHELL_FILE}` });

@@ -1,16 +1,15 @@
 import "server-only";
 
-import { articleFromRow, ArticlePage, articleSnippet, type ArticleMatch, type ArticleRow, type Database } from "@app/core";
-import { createClient } from "@supabase/supabase-js";
+import { articleFromRow, ArticlePage, articleSnippet, type ArticleMatch, type ArticleRow } from "@app/core";
 import { z } from "zod";
 
-import { visitorDbFromPool } from "@/lib/db/scope";
-import { env } from "@/lib/env";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { visitorDb } from "@/lib/visitor-db";
 
 /**
  * The site's articles, read as a visitor: the table's rules show anyone the
- * published ones and nothing else (supabase/migrations, "pages"). The
+ * published ones and nothing else (supabase/migrations, "pages"), and only
+ * the articles, in English (the guide's pages are lib/guide.ts). The
  * site (apps/site) reads them through GET /api/articles and
  * /api/articles/[slug], and the link cards' signs through /api/og/article.
  */
@@ -19,14 +18,6 @@ const COLUMNS = "slug, title, name, meta, about, topic, written_on, shows_update
 
 /** The longest search the list takes: more is cut, never refused. */
 const SEARCH_MAX = 80;
-
-function visitorDb() {
-  const services = () =>
-    createClient<Database>(env.supabaseUrl(), env.supabaseAnonKey(), {
-      auth: { persistSession: false, autoRefreshToken: false },
-    });
-  return visitorDbFromPool(services) ?? services();
-}
 
 type Row = ArticleRow & { body: string };
 
@@ -48,6 +39,8 @@ export async function publishedArticles(search: string | null): Promise<ArticleM
   const read = await visitorDb()
     .from("pages")
     .select(query ? `${COLUMNS}, body` : COLUMNS)
+    .eq("kind", "article")
+    .eq("language", "en")
     .order("written_on", { ascending: false })
     .order("title", { ascending: true });
   if (read.error) throw new Error(read.error.message);
@@ -64,11 +57,11 @@ export async function publishedArticles(search: string | null): Promise<ArticleM
 /** A published article at this address; or, for an address it had before, where it is now. */
 export async function publishedArticle(slug: string): Promise<{ article: ArticlePage | null; movedTo: string | null }> {
   const db = visitorDb();
-  const found = await db.from("pages").select(`${COLUMNS}, body`).eq("slug", slug).maybeSingle();
+  const found = await db.from("pages").select(`${COLUMNS}, body`).eq("kind", "article").eq("language", "en").eq("slug", slug).maybeSingle();
   if (found.error) throw new Error(found.error.message);
   const row = found.data as unknown as Row | null;
   if (row) return { article: { ...articleFromRow(row), body: row.body }, movedTo: null };
-  const moved = await db.from("pages").select("slug").contains("old_slugs", [slug]).limit(1).maybeSingle();
+  const moved = await db.from("pages").select("slug").eq("kind", "article").contains("old_slugs", [slug]).limit(1).maybeSingle();
   if (moved.error) throw new Error(moved.error.message);
   return { article: null, movedTo: moved.data?.slug ?? null };
 }

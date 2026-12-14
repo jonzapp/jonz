@@ -25,6 +25,7 @@ import {
 
 import { canAsk, type AgentAnswer } from "@/lib/ai/agent";
 import { askOwnerClaude, type OwnerReads, type OwnerWrites } from "@/lib/ai/owner-ask";
+import { PAGE_NOT_WRITTEN, readGuide } from "@/lib/guide";
 import type { Caller, Refusal } from "@/lib/moves/disputes";
 import { ownerArticle, ownerArticles, putDeleteArticle, putSaveArticle } from "@/lib/moves/owner-site";
 
@@ -178,9 +179,10 @@ const ownerPromotions = (at: OwnerReading): OwnerReads["promotions"] => async (q
   );
 };
 
-const ownerPage = (): OwnerReads["page"] => (page, family) => {
+const ownerPage = (db: Caller["db"]): OwnerReads["page"] => async (page, family) => {
   const kind = family ? "family" : "housemates";
-  return pageMarkdown(page, { words: wordsFor("en", kind), house: newHouseFacts(kind, OWNER_TZ, "GBP") });
+  const guide = await readGuide(db, "en");
+  return pageMarkdown(page, { words: wordsFor("en", kind), house: newHouseFacts(kind, OWNER_TZ, "GBP"), guide }) ?? PAGE_NOT_WRITTEN;
 };
 
 export function ownerReads(caller: Caller, now: Date): OwnerReads {
@@ -199,7 +201,7 @@ export function ownerReads(caller: Caller, now: Date): OwnerReads {
     promotions: ownerPromotions(at),
     articles: ownerArticles(at),
     article: ownerArticle(at),
-    page: ownerPage(),
+    page: ownerPage(db),
   };
 }
 

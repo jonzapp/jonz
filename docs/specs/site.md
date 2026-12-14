@@ -19,7 +19,7 @@ Night.
   address is decided by `apps/client/microfrontends.json`, read from the
   app's live deployment, within the same request (no extra hop). The site
   claims `/`, `/report`, `/pricing`, the articles (`/articles` and everything under
-  it), `sitemap.xml`, `robots.txt` and its own files under `/site-assets` (its
+  it), the open guide (`/guide` and its pages), `sitemap.xml`, `robots.txt` and its own files under `/site-assets` (its
   Next.js files and `public/site-assets`); every other address is the
   app's, as before.
   `apps/site/tests/unit/routing.test.ts` holds both lists.
@@ -34,6 +34,16 @@ Night.
   address. Each language's page is written out ahead of time
   (`app/[lang]`, English and French). The articles are English, whatever
   the browser's language (`app/articles`, a root layout of its own).
+- **The open guide.** `/guide` and `/guide/<page>` are the guide's pages
+  (the `pages` table, kind `guide`, `docs/specs/help-and-tours.md`) with a
+  new house's numbers, in the browser's language, French where a page is
+  written in it and English where not (`app/[lang]/guide`, read from
+  `GET /api/guide`). Signed in, the proxy sends them to their own house's
+  guide in the app (`/house/guide/<page>`, 307); an old address with an
+  underscore (`/guide/fair_shares`) moves to its own (308). A family's
+  page isn't on it (not found). The build writes each page out but never
+  fails for the guide: a merge builds the site and the API at once, so
+  with no answer yet the pages are written empty and again within a minute.
 - **Reading the articles.** The site never reads the database: it asks the
   API (`GET /api/articles`, `docs/specs/articles.md`), at api.jonz.app in
   production and api.staging.jonz.app on staging (`JONZ_API_URL` on a
@@ -160,7 +170,8 @@ CI and staging it lets them through.
   address. The front door's link card is `pagePreview("/")`, as before.
 - `sitemap.xml` and `robots.txt` are the site's: the sitemap lists the
   app's public pages (`publicPages`, which the app's web build still writes
-  out for search engines) and every article with its day. The sitemap is
+  out for search engines), the open guide's pages and every article with
+  its day. The sitemap is
   drawn when it's asked for (`force-dynamic`) and the edge keeps it a
   minute (`s-maxage=60`), never written out at the build: Next counts
   `/sitemap.xml` as a metadata route and Vercel served the built one as a

@@ -182,6 +182,12 @@ export const TOURS = {
 } as const satisfies Record<string, Tour>;
 
 export type TourId = keyof typeof TOURS;
+
+/** Whether a name is one of the tours. */
+export function isTourId(name: string): name is TourId {
+  return name in TOURS;
+}
+
 export const TOUR_IDS = Object.keys(TOURS) as TourId[];
 
 /** Whether a step's `when` holds for these facts. */

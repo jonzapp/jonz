@@ -1,77 +1,97 @@
-import { guideSections, guideTopic, wordsFor } from '@app/core';
-import { within } from '@testing-library/react-native';
-import { renderRouter, screen } from 'expo-router/testing-library';
-import { Text, useWindowDimensions } from 'react-native';
+import { guideFromRows, guideSections, wordsFor, type GuideRow } from '@app/core';
+import { screen, within } from 'expo-router/testing-library';
+import { useWindowDimensions } from 'react-native';
 
-import OpenGuideTopic from '@/app/guide/[topic]';
-import OpenGuide from '@/app/guide/index';
-import { useMembership } from '@/hooks/use-membership';
+import { loadHouse } from '@/api/board';
+import { readGuide } from '@/api/guide';
+import { catchUp } from '@/api/house';
+import GuideTopic from '@/app/(house)/house/guide/[topic]';
+import Guide from '@/app/(house)/house/guide/index';
+import { snapshot } from '@/testing/house';
+import { renderPages, untilRead } from '@/testing/pages';
 
 const words = wordsFor('en', 'housemates');
 
-jest.mock('@/hooks/use-membership', () => ({ useMembership: jest.fn() }));
+jest.mock('@/api/board', () => ({ loadHouse: jest.fn() }));
+jest.mock('@/api/house', () => ({ catchUp: jest.fn() }));
+jest.mock('@/api/guide', () => ({ readGuide: jest.fn() }));
+jest.mock('@/api/supabase', () => ({ supabase: {} }));
 jest.mock('react-native/Libraries/Utilities/useWindowDimensions', () => ({ __esModule: true, default: jest.fn() }));
+jest.mock('@/hooks/use-membership', () => ({
+  useMembership: () => ({ session: { user: { id: 'sam' } }, house: { id: 'h1', name: 'The Flat' }, refresh: jest.fn() }),
+}));
 
 const PHONE = { width: 390, height: 844, scale: 1, fontScale: 1 };
 const LAPTOP = { width: 1440, height: 900, scale: 1, fontScale: 1 };
 
-const ROUTES = {
-  'guide/index': OpenGuide,
-  'guide/[topic]': OpenGuideTopic,
-  'house/guide/index': () => <Text>The house’s guide</Text>,
-  'house/guide/[topic]': () => <Text>The house’s topic</Text>,
-};
+// The guide as the pages table might hold it: its words are the database's (apps/api/tests/db/guide.test.ts).
+const row = (slug: string, topic: string, position: number, more: Partial<GuideRow> = {}): GuideRow => ({
+  slug,
+  language: 'en',
+  title: `The ${slug} page`,
+  meta: `What ${slug} covers`,
+  topic,
+  position,
+  shows_for: 'everyone',
+  body: `About ${slug}.`,
+  ...more,
+});
+const PAGES = guideFromRows(
+  [
+    row('today', 'start', 1),
+    row('deal', 'how', 2),
+    row('stake', 'money', 3, { shows_for: 'housemates', body: 'Everyone stakes <Fact name="stake" /> a month.<When house="unstaked"> Not here.</When>' }),
+    row('family', 'family', 4, { shows_for: 'family' }),
+  ],
+  'en',
+);
 
-const signedOut = () => jest.mocked(useMembership).mockReturnValue({ session: null, house: null } as unknown as ReturnType<typeof useMembership>);
-const housed = () =>
-  jest.mocked(useMembership).mockReturnValue({ session: { user: { id: 'sam' } }, house: { id: 'h1' } } as unknown as ReturnType<typeof useMembership>);
+const ROUTES = { 'house/guide/index': Guide, 'house/guide/[topic]': GuideTopic };
+
+async function open(url: string) {
+  await renderPages(ROUTES, url);
+  await untilRead(words);
+}
 
 beforeEach(() => {
   (useWindowDimensions as jest.Mock).mockReturnValue(PHONE);
-  signedOut();
+  (loadHouse as jest.Mock).mockResolvedValue(snapshot());
+  (catchUp as jest.Mock).mockResolvedValue(false);
+  jest.mocked(readGuide).mockResolvedValue(PAGES);
 });
 
-describe('the open guide, jonz.app/guide', () => {
-  it('lists every topic a house of housemates has, by section, each opening its own page on a phone', async () => {
-    await renderRouter(ROUTES, { initialUrl: '/guide' });
-    expect(screen.getByRole('header', { name: words('door.guide.title') })).toBeOnTheScreen();
-    expect(screen.getByText(words('door.guide.openLead'))).toBeOnTheScreen();
-    for (const { label, topics } of guideSections(false, words)) {
+describe('a house’s guide, /house/guide', () => {
+  it('lists the pages this house has, as written, by section, each opening its own page on a phone', async () => {
+    await open('/house/guide');
+    expect(readGuide).toHaveBeenCalledWith('en');
+    expect(screen.getByText(words('door.guide.lead'))).toBeOnTheScreen();
+    for (const { label, pages } of guideSections(PAGES, false, words)) {
       expect(screen.getByRole('header', { name: label })).toBeOnTheScreen();
-      for (const topic of topics) expect(within(screen.getByTestId(`guide-${topic}`)).getByRole('link')).toHaveProp('href', `/guide/${topic}`);
+      for (const page of pages) {
+        expect(within(screen.getByTestId(`guide-${page.id}`)).getByRole('link')).toHaveProp('href', `/house/guide/${page.id}`);
+        expect(screen.getByText(page.meta)).toBeOnTheScreen();
+      }
     }
-    // Nothing to ask without a house.
-    expect(screen.queryByTestId('guide-ask')).toBeNull();
+    // A family's page isn't listed in a house of housemates.
+    expect(screen.queryByTestId('guide-family')).toBeNull();
   });
 
-  it('tells a topic with a new house’s numbers', async () => {
-    await renderRouter(ROUTES, { initialUrl: '/guide/stake' });
-    expect(screen.getByRole('header', { name: guideTopic('stake', words).title })).toBeOnTheScreen();
-    expect(screen.getByTestId('guide-words')).toHaveTextContent(/stakes \$20 a month/);
+  it('tells a page with the house’s own numbers', async () => {
+    await open('/house/guide/stake');
+    expect(screen.getByRole('header', { name: 'The stake page' })).toBeOnTheScreen();
+    expect(screen.getByTestId('guide-words')).toHaveTextContent('Everyone stakes £20 a month.');
   });
 
-  it('opens a topic beside the list on a laptop', async () => {
+  it('opens a page beside the list on a laptop', async () => {
     (useWindowDimensions as jest.Mock).mockReturnValue(LAPTOP);
-    await renderRouter(ROUTES, { initialUrl: '/guide/deal' });
-    expect(screen).toHavePathname('/guide');
-    expect(screen.getByTestId('guide-open')).toHaveTextContent(new RegExp(guideTopic('deal', words).title));
-  });
-
-  it('has no page for a topic it doesn’t have', async () => {
-    await renderRouter(ROUTES, { initialUrl: '/guide/family' });
-    expect(screen.getByRole('header', { name: words('door.notFound.title') })).toBeOnTheScreen();
-  });
-
-  it('sends someone in a house to their house’s own guide, with its numbers', async () => {
-    housed();
-    await renderRouter(ROUTES, { initialUrl: '/guide' });
+    await open('/house/guide/deal');
     expect(screen).toHavePathname('/house/guide');
-    expect(screen.getByText('The house’s guide')).toBeOnTheScreen();
+    expect(screen.getByTestId('guide-open')).toHaveTextContent(/The deal page/);
   });
 
-  it('and to the same topic in it', async () => {
-    housed();
-    await renderRouter(ROUTES, { initialUrl: '/guide/points' });
-    expect(screen).toHavePathname('/house/guide/points');
+  it('has no page for a topic that isn’t written', async () => {
+    jest.mocked(readGuide).mockResolvedValue(PAGES.filter((p) => p.id !== 'deal'));
+    await renderPages(ROUTES, '/house/guide/deal');
+    expect(await screen.findByRole('header', { name: words('door.notFound.title') })).toBeOnTheScreen();
   });
 });

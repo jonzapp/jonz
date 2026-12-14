@@ -36,6 +36,8 @@ export const LIMITS = {
 /** Files no size rule applies to: written by a tool, or a plain list of data. */
 export const EXEMPT = [
   /(^|\/)db-types\.ts$/,
+  // Each table's row as the database describes it (apps/api/tests/db/table-rows.test.ts writes it).
+  /^packages\/core\/src\/table-rows\.ts$/,
   /\/generated\//,
   // The registry's inputs and outputs, one entry per operation: a data list.
   /^packages\/core\/src\/operation-io\.ts$/,
