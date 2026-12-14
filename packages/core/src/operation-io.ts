@@ -8,6 +8,7 @@ import { APP_ACCESS } from "./app-access";
 import { CHAT_SAVED_TURNS, SavedTurn } from "./ask-chats";
 import { BEST_TIMES, CURRENCIES, DEAL_MODES, FOUND_BY, HOUSE_KINDS, LEDGER_LINE_KINDS } from "./domain";
 import { HouseSource } from "./house-source";
+import { INSTAGRAM_POST_STATES, InstagramDraft, InstagramSlide } from "./instagram";
 import { AskUsage } from "./ask-allowance";
 import { ChatRequest, ChatResponse } from "./house-draft";
 import { PAGE_IDS } from "./pages";
@@ -346,6 +347,32 @@ const pictureUse = z.union([
   z.object({ kind: z.literal("door"), slot: text }),
 ]);
 const pictureRow = T.site_pictures.omit({ createdBy: true }).extend({ uses: z.array(pictureUse) });
+const instagramFilter = { state: z.enum(INSTAGRAM_POST_STATES).nullable().optional() };
+const instagramRow = z.object({
+  id,
+  pageId: id,
+  pageTitle: text,
+  state: z.enum(INSTAGRAM_POST_STATES),
+  caption: text,
+  pictureCount: z.int(),
+  permalink: text.nullable(),
+  postedAt: at.nullable(),
+  updatedAt: at,
+});
+const instagramPost = z.object({
+  id,
+  pageId: id,
+  slides: z.array(InstagramSlide),
+  caption: text,
+  state: z.enum(INSTAGRAM_POST_STATES),
+  mediaId: text.nullable(),
+  permalink: text.nullable(),
+  failure: text.nullable(),
+  postedAt: at.nullable(),
+  createdBy: id.nullable(),
+  updatedAt: at,
+  page: z.object({ slug: text, title: text, state: z.enum(ARTICLE_STATES) }),
+});
 const SITE_PICTURE_TYPE = z.enum(["image/jpeg", "image/png", "image/webp"]);
 const PictureDraft = z.object({
   pictureId: id.nullable(),
@@ -899,6 +926,14 @@ export const OPERATION_IO = {
   save_site_picture: io(PictureDraft, z.object({ id, replaced: text.nullable() }), "POST /v1/admin/site/pictures", { args: { pictureId: "p_id" } }),
   delete_site_picture: io(z.object({ pictureId: id }), nothing, "DELETE /v1/admin/site/pictures/{pictureId}", { args: { pictureId: "p_id" } }),
   save_site_settings: io(z.object({ settings: SiteSettings }), nothing, "PATCH /v1/admin/site/settings"),
+  save_instagram_post: io(InstagramDraft, id, "POST /v1/admin/instagram/posts", { args: { postId: "p_id" } }),
+  delete_instagram_post: io(z.object({ postId: id }), nothing, "DELETE /v1/admin/instagram/posts/{postId}", { args: { postId: "p_id" } }),
+  post_to_instagram: io(
+    z.object({ postId: id }),
+    z.object({ state: z.enum(["posted", "failed"]), permalink: text.nullable(), failure: text.nullable() }),
+    "POST /v1/admin/instagram/posts/{postId}/post",
+    { args: { postId: "p_id" } },
+  ),
   owner_delete_now: io(z.object({ userId: id, reason: text.optional() }), nothing, "DELETE /v1/admin/people/{userId}"),
   owner_request_deletion: io(z.object({ email: z.email(), reason: text.optional() }), id, "POST /v1/admin/deletions"),
   owner_stop_deletion: io(z.object({ userId: id, reason: text.optional() }), nothing, "DELETE /v1/admin/deletions/{userId}"),
@@ -913,6 +948,8 @@ export const OPERATION_IO = {
   owner_pictures_page: io(z.object({ ...pictureFilter, ...pageInput }), pageOutput(pictureRow), "GET /v1/admin/site/pictures", { page: pageOf("updatedAt") }),
   owner_pictures_count: io(z.object(pictureFilter), count, "GET /v1/admin/site/pictures/count"),
   owner_site_settings: io(none, z.object({ settings: z.json(), updatedAt: text }).nullable(), "GET /v1/admin/site/settings"),
+  owner_instagram_posts_page: io(z.object({ ...instagramFilter, ...pageInput }), pageOutput(instagramRow), "GET /v1/admin/instagram/posts", { page: pageOf("updatedAt") }),
+  owner_instagram_post: io(z.object({ postId: id }), instagramPost.nullable(), "GET /v1/admin/instagram/posts/{postId}", { args: { postId: "p_id" } }),
   owner_audit_page: io(z.object({ ...auditFilter, ...pageInput }), pageOutput(auditEntry), "GET /v1/admin/audit", { page: pageOf("createdAt") }),
   owner_audit_count: io(z.object(auditFilter), count, "GET /v1/admin/audit/count"),
   owner_audit_entry: io(z.object({ entryId: z.int().min(1) }), auditEntry.nullable(), "GET /v1/admin/audit/{entryId}"),

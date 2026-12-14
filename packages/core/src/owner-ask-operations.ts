@@ -29,6 +29,9 @@ export const OWNER_ASK_NOT_MOVES = {
   save_site_picture: "A picture is kept, named and replaced where it's uploaded and seen, on the Pictures page.",
   delete_site_picture: "A picture is deleted where it's seen, on the Pictures page, once nothing uses it.",
   save_site_settings: "The site's settings are changed on their page, beside the front door as it looks.",
+  save_instagram_post: "The weekly Instagram post is drafted by Claude over MCP, and looked at in Claude before it goes out.",
+  delete_instagram_post: "The weekly Instagram post is drafted, and put aside, by Claude over MCP.",
+  post_to_instagram: "The weekly Instagram post goes out from Claude over MCP, once the owner has approved it with their code.",
 } as const satisfies Partial<Record<AppWrite, string>>;
 
 type OwnerCardOperation = Exclude<AppWrite, keyof typeof OWNER_ASK_NOT_MOVES>;

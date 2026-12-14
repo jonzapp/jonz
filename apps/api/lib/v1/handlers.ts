@@ -15,6 +15,7 @@ import { dealThisWeek } from "@/lib/moves/deal";
 import { castVote, raiseDispute, type Caller, type Refusal } from "@/lib/moves/disputes";
 import { chatTurn } from "@/lib/moves/draft";
 import { raiseFlag } from "@/lib/moves/flags";
+import { postToInstagram } from "@/lib/moves/instagram";
 import { deleteHouse } from "@/lib/moves/houses";
 import { addKid } from "@/lib/moves/kids";
 import { sendMessage } from "@/lib/moves/messages";
@@ -110,6 +111,10 @@ const HANDLERS: Handlers = {
   async delete_site_picture(ctx: HandlerContext) {
     await none(deletePicture(callerOf(ctx), id(ctx, "pictureId")));
     return null;
+  },
+
+  async post_to_instagram(ctx: HandlerContext) {
+    return done(postToInstagram(callerOf(ctx), { postId: id(ctx, "postId"), now: ctx.now }));
   },
 
   async file_links(ctx: HandlerContext) {

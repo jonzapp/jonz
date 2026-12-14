@@ -10,8 +10,8 @@ import type { AccountPermission, Permission } from "./permissions";
 //
 // - the database's callable functions are exactly the `rpc` entries here
 //   (apps/api/tests/db/operations.test.ts);
-// - every API route is a SYSTEM_ROUTES entry: people's operations are all
-//   on /v1 (apps/api/tests/unit/operations.test.ts);
+// - every API route is a SYSTEM_ROUTES entry (system-routes.ts): people's
+//   operations are all on /v1 (apps/api/tests/unit/operations.test.ts);
 // - every guarded operation refuses a signed-in stranger, and every app
 //   operation refuses a housemate, called against a real house.
 //
@@ -332,6 +332,9 @@ export const OPERATIONS = {
   save_site_picture: op({ about: "Keep an uploaded picture for the site, or change its name, what it shows, or its file (every page that shows it changes at once)", scope: "app", effect: "write", guard: perm("site:write"), rpc: { name: "save_site_picture" }, server: true, heldForApps: { unless: { key: "pictureId", is: null } } }),
   delete_site_picture: op({ about: "Delete one of the site's pictures that nothing uses", scope: "app", effect: "write", guard: perm("site:write"), rpc: { name: "delete_site_picture" }, server: true, destructive: true }),
   save_site_settings: op({ about: "Save the site's settings: the front door's words, pictures and articles, the articles list's line, topics and good places to start, and what search results say", scope: "app", effect: "write", guard: perm("site:write"), rpc: { name: "save_site_settings" }, destructive: true }),
+  save_instagram_post: op({ about: "Save a draft of Jonz's Instagram post made from one of the site's published articles, or change one that isn't out: what each of its pictures shows, and its caption. A changed post is a draft again", scope: "app", effect: "write", guard: perm("site:write"), rpc: { name: "save_instagram_post" } }),
+  delete_instagram_post: op({ about: "Delete an Instagram post that isn't out", scope: "app", effect: "write", guard: perm("site:write"), rpc: { name: "delete_instagram_post" }, destructive: true }),
+  post_to_instagram: op({ about: "Post a draft on Jonz's Instagram, for everyone who follows it: Jonz draws its pictures and sends them with the caption", scope: "app", effect: "write", guard: perm("site:write"), rpc: { name: "post_to_instagram" }, server: true, destructive: true }),
   owner_delete_now: op({ about: "Delete an account now", scope: "app", effect: "write", guard: perm("deletions:write"), rpc: { name: "owner_delete_now" }, destructive: true }),
   owner_request_deletion: op({ about: "Start deleting an account for someone who asked by email", scope: "app", effect: "write", guard: perm("deletions:write"), rpc: { name: "owner_request_deletion" }, destructive: true }),
   owner_stop_deletion: op({ about: "Stop an account being deleted", scope: "app", effect: "write", guard: perm("deletions:write"), rpc: { name: "owner_stop_deletion" }, heldForApps: {} }),
@@ -346,6 +349,8 @@ export const OPERATIONS = {
   owner_pictures_page: op({ about: "Every picture on the site, the last changed first, a page at a time, each with where it's used", scope: "app", effect: "read", guard: perm("admin:read"), rpc: { name: "owner_pictures_page" }, tables: ["site_pictures"] }),
   owner_pictures_count: op({ about: "How many pictures match", scope: "app", effect: "read", guard: perm("admin:read"), rpc: { name: "owner_pictures_count" }, tables: ["site_pictures"] }),
   owner_site_settings: op({ about: "The site's settings, as their page opens them", scope: "app", effect: "read", guard: perm("admin:read"), rpc: { name: "owner_site_settings" }, tables: ["site_settings"] }),
+  owner_instagram_posts_page: op({ about: "Jonz's Instagram posts, drafts too, the last changed first, a page at a time", scope: "app", effect: "read", guard: perm("admin:read"), rpc: { name: "owner_instagram_posts_page" } }),
+  owner_instagram_post: op({ about: "One Instagram post in full: what each picture shows, its caption, whether it's out, and the article it's made from", scope: "app", effect: "read", guard: perm("admin:read"), rpc: { name: "owner_instagram_post" } }),
   owner_audit_page: op({ about: "The audit log, a page at a time", scope: "app", effect: "read", guard: perm("admin:read"), rpc: { name: "owner_audit_page" }, tables: ["admin_audit"] }),
   owner_audit_count: op({ about: "About how many audit log entries match", scope: "app", effect: "read", guard: perm("admin:read"), rpc: { name: "owner_audit_count" }, tables: ["admin_audit"] }),
   owner_audit_entry: op({ about: "One audit log entry in full, with what it changed", scope: "app", effect: "read", guard: perm("admin:read"), rpc: { name: "owner_audit_entry" }, tables: ["admin_audit"] }),
@@ -374,32 +379,6 @@ export const CALLABLE_FUNCTIONS: readonly string[] = OPERATION_NAMES.flatMap((n)
   const o: Operation = OPERATIONS[n];
   return o.rpc && !o.rpc.server ? [o.rpc.name] : [];
 });
-
-/**
- * API routes that aren't one person's operation: each says what calls it
- * and how it proves who it is.
- */
-export const SYSTEM_ROUTES = {
-  "GET /api/[...path]": "Unknown API paths: a JSON 404",
-  "POST /api/[...path]": "Unknown API paths: a JSON 404",
-  "PUT /api/[...path]": "Unknown API paths: a JSON 404",
-  "PATCH /api/[...path]": "Unknown API paths: a JSON 404",
-  "DELETE /api/[...path]": "Unknown API paths: a JSON 404",
-  "GET /api/cron/tick": "Vercel Cron, with CRON_SECRET: closes weeks, deals, sends due pushes and emails",
-  "POST /api/cron/tick": "Vercel Cron, with CRON_SECRET: closes weeks, deals, sends due pushes and emails",
-  "POST /api/stripe/webhook": "Stripe, signed: House Pass payments",
-  "POST /api/email/inbound": "Resend, signed (Svix): replies to report emails",
-  "POST /api/push-actions": "A notification's button, with a one-use token in the push",
-  "GET /api/invites/[code]": "Anyone: the house an invite link is for, as its link preview names it",
-  "GET /api/notices": "Anyone: the notices that are on",
-  "GET /api/offer/[code]": "Anyone: what a promotion link offers",
-  "GET /api/share/[[...path]]": "Anyone: the link preview for an invite or an offer",
-  "GET /api/articles": "Anyone: the published articles, for the site (or those a search matches)",
-  "GET /api/articles/[slug]": "Anyone: a published article, or where an old address moved to",
-  "GET /api/articles/preview/[id]": "Anyone with its id: an article as the editor had it, kept an hour, for the site to draw",
-  "GET /api/site": "Anyone: the site's settings and the pictures they name, for the site",
-  "POST /api/site/report": "Anyone, past the bot check: a report from the site's /report page, into the Inbox",
-} as const;
 
 /** A table signed-in people reach directly, and what they may do to it. */
 export interface TableAccess {

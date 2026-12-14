@@ -19173,6 +19173,358 @@
       }
     },
     {
+      "name": "save_instagram_post",
+      "about": "Save a draft of Jonz's Instagram post made from one of the site's published articles, or change one that isn't out: what each of its pictures shows, and its caption. A changed post is a draft again",
+      "scope": "app",
+      "effect": "write",
+      "guard": {
+        "by": "permission",
+        "permission": "site:write"
+      },
+      "entitlement": null,
+      "entitlementWhen": null,
+      "destructive": false,
+      "heldForApps": null,
+      "method": "POST",
+      "path": "/v1/admin/instagram/posts",
+      "pathKeys": [],
+      "rpc": {
+        "name": "save_instagram_post",
+        "server": false,
+        "args": {
+          "postId": "p_id",
+          "pageId": "p_page",
+          "slides": "p_slides",
+          "caption": "p_caption"
+        }
+      },
+      "tables": [],
+      "page": null,
+      "input": {
+        "type": "object",
+        "properties": {
+          "postId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "pageId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "slides": {
+            "minItems": 2,
+            "maxItems": 10,
+            "type": "array",
+            "items": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "const": "cover"
+                    },
+                    "line": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 60
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "kind"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "const": "steps"
+                    },
+                    "kicker": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 40
+                    },
+                    "heading": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 48
+                    },
+                    "steps": {
+                      "minItems": 1,
+                      "maxItems": 4,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 110
+                      }
+                    },
+                    "foot": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 140
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "kicker",
+                    "heading",
+                    "steps"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "const": "diagram"
+                    },
+                    "kicker": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 40
+                    },
+                    "heading": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 48
+                    },
+                    "lead": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 140
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "diagram": {
+                      "type": "string",
+                      "enum": [
+                        "effort-scale",
+                        "turns-vs-points",
+                        "month-evens-out"
+                      ]
+                    },
+                    "size": {
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "minimum": 2,
+                          "maximum": 6
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "kicker",
+                    "heading",
+                    "diagram"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "const": "jonz"
+                    },
+                    "kicker": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 40
+                    },
+                    "heading": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 48
+                    },
+                    "lead": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 140
+                    },
+                    "phone": {
+                      "type": "string",
+                      "enum": [
+                        "today",
+                        "ask",
+                        "family"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "kicker",
+                    "heading",
+                    "lead",
+                    "phone"
+                  ]
+                }
+              ]
+            }
+          },
+          "caption": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2200
+          }
+        },
+        "required": [
+          "postId",
+          "pageId",
+          "slides",
+          "caption"
+        ]
+      },
+      "output": {
+        "type": "string",
+        "format": "uuid"
+      }
+    },
+    {
+      "name": "delete_instagram_post",
+      "about": "Delete an Instagram post that isn't out",
+      "scope": "app",
+      "effect": "write",
+      "guard": {
+        "by": "permission",
+        "permission": "site:write"
+      },
+      "entitlement": null,
+      "entitlementWhen": null,
+      "destructive": true,
+      "heldForApps": null,
+      "method": "DELETE",
+      "path": "/v1/admin/instagram/posts/{postId}",
+      "pathKeys": [
+        "postId"
+      ],
+      "rpc": {
+        "name": "delete_instagram_post",
+        "server": false,
+        "args": {
+          "postId": "p_id"
+        }
+      },
+      "tables": [],
+      "page": null,
+      "input": {
+        "type": "object",
+        "properties": {
+          "postId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "postId"
+        ]
+      },
+      "output": {
+        "type": "null"
+      }
+    },
+    {
+      "name": "post_to_instagram",
+      "about": "Post a draft on Jonz's Instagram, for everyone who follows it: Jonz draws its pictures and sends them with the caption",
+      "scope": "app",
+      "effect": "write",
+      "guard": {
+        "by": "permission",
+        "permission": "site:write"
+      },
+      "entitlement": null,
+      "entitlementWhen": null,
+      "destructive": true,
+      "heldForApps": null,
+      "method": "POST",
+      "path": "/v1/admin/instagram/posts/{postId}/post",
+      "pathKeys": [
+        "postId"
+      ],
+      "rpc": {
+        "name": "post_to_instagram",
+        "server": false,
+        "args": {
+          "postId": "p_id"
+        }
+      },
+      "tables": [],
+      "page": null,
+      "input": {
+        "type": "object",
+        "properties": {
+          "postId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "postId"
+        ]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "state": {
+            "type": "string",
+            "enum": [
+              "posted",
+              "failed"
+            ]
+          },
+          "permalink": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "failure": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "state",
+          "permalink",
+          "failure"
+        ]
+      }
+    },
+    {
       "name": "owner_delete_now",
       "about": "Delete an account now",
       "scope": "app",
@@ -20510,6 +20862,483 @@
             ]
           }
         }
+      }
+    },
+    {
+      "name": "owner_instagram_posts_page",
+      "about": "Jonz's Instagram posts, drafts too, the last changed first, a page at a time",
+      "scope": "app",
+      "effect": "read",
+      "guard": {
+        "by": "permission",
+        "permission": "admin:read"
+      },
+      "entitlement": null,
+      "entitlementWhen": null,
+      "destructive": false,
+      "heldForApps": null,
+      "method": "GET",
+      "path": "/v1/admin/instagram/posts",
+      "pathKeys": [],
+      "rpc": {
+        "name": "owner_instagram_posts_page",
+        "server": false,
+        "args": {
+          "state": "p_state"
+        }
+      },
+      "tables": [],
+      "page": {
+        "at": "updatedAt",
+        "id": "id",
+        "atArg": "p_cursor_at",
+        "idArg": "p_cursor_id"
+      },
+      "input": {
+        "type": "object",
+        "properties": {
+          "state": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "draft",
+                  "posted",
+                  "failed"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "startingAfter": {
+            "type": "string",
+            "maxLength": 200
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "pageId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "pageTitle": {
+                  "type": "string"
+                },
+                "state": {
+                  "type": "string",
+                  "enum": [
+                    "draft",
+                    "posted",
+                    "failed"
+                  ]
+                },
+                "caption": {
+                  "type": "string"
+                },
+                "pictureCount": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "permalink": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "postedAt": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "updatedAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                }
+              },
+              "required": [
+                "id",
+                "pageId",
+                "pageTitle",
+                "state",
+                "caption",
+                "pictureCount",
+                "permalink",
+                "postedAt",
+                "updatedAt"
+              ]
+            }
+          },
+          "hasMore": {
+            "type": "boolean"
+          },
+          "startingAfter": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "data",
+          "hasMore",
+          "startingAfter"
+        ]
+      }
+    },
+    {
+      "name": "owner_instagram_post",
+      "about": "One Instagram post in full: what each picture shows, its caption, whether it's out, and the article it's made from",
+      "scope": "app",
+      "effect": "read",
+      "guard": {
+        "by": "permission",
+        "permission": "admin:read"
+      },
+      "entitlement": null,
+      "entitlementWhen": null,
+      "destructive": false,
+      "heldForApps": null,
+      "method": "GET",
+      "path": "/v1/admin/instagram/posts/{postId}",
+      "pathKeys": [
+        "postId"
+      ],
+      "rpc": {
+        "name": "owner_instagram_post",
+        "server": false,
+        "args": {
+          "postId": "p_id"
+        }
+      },
+      "tables": [],
+      "page": null,
+      "input": {
+        "type": "object",
+        "properties": {
+          "postId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "postId"
+        ]
+      },
+      "output": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "pageId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "slides": {
+                "type": "array",
+                "items": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "const": "cover"
+                        },
+                        "line": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 60
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "kind"
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "const": "steps"
+                        },
+                        "kicker": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 40
+                        },
+                        "heading": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 48
+                        },
+                        "steps": {
+                          "minItems": 1,
+                          "maxItems": 4,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 110
+                          }
+                        },
+                        "foot": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 140
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "kicker",
+                        "heading",
+                        "steps"
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "const": "diagram"
+                        },
+                        "kicker": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 40
+                        },
+                        "heading": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 48
+                        },
+                        "lead": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 140
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "diagram": {
+                          "type": "string",
+                          "enum": [
+                            "effort-scale",
+                            "turns-vs-points",
+                            "month-evens-out"
+                          ]
+                        },
+                        "size": {
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": 2,
+                              "maximum": 6
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "kicker",
+                        "heading",
+                        "diagram"
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "const": "jonz"
+                        },
+                        "kicker": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 40
+                        },
+                        "heading": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 48
+                        },
+                        "lead": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 140
+                        },
+                        "phone": {
+                          "type": "string",
+                          "enum": [
+                            "today",
+                            "ask",
+                            "family"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "kicker",
+                        "heading",
+                        "lead",
+                        "phone"
+                      ]
+                    }
+                  ]
+                }
+              },
+              "caption": {
+                "type": "string"
+              },
+              "state": {
+                "type": "string",
+                "enum": [
+                  "draft",
+                  "posted",
+                  "failed"
+                ]
+              },
+              "mediaId": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "permalink": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "failure": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "postedAt": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "createdBy": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "updatedAt": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+              },
+              "page": {
+                "type": "object",
+                "properties": {
+                  "slug": {
+                    "type": "string"
+                  },
+                  "title": {
+                    "type": "string"
+                  },
+                  "state": {
+                    "type": "string",
+                    "enum": [
+                      "draft",
+                      "published",
+                      "archived"
+                    ]
+                  }
+                },
+                "required": [
+                  "slug",
+                  "title",
+                  "state"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "pageId",
+              "slides",
+              "caption",
+              "state",
+              "mediaId",
+              "permalink",
+              "failure",
+              "postedAt",
+              "createdBy",
+              "updatedAt",
+              "page"
+            ]
+          },
+          {
+            "type": "null"
+          }
+        ]
       }
     },
     {

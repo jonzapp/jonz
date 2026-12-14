@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { ARTICLE_DIAGRAMS, diagramSize, EFFORT_EXAMPLES, isArticleDiagram, monthByJohn, turnsVsPoints } from "./article-diagrams";
+import { ARTICLE_DIAGRAMS, diagramSize, EFFORT_EXAMPLES, fairShareShown, isArticleDiagram, monthByJohn, turnsVsPoints } from "./article-diagrams";
 import { CHART_SIZES } from "./chore-charts";
 
 describe("an article's diagrams", () => {
@@ -77,5 +77,14 @@ describe("a month by John", () => {
     const sam = people.find((p) => p.name === "Sam")!;
     expect(sam.weeks.map((w) => w.points)).toEqual([5, 4, 6, 4]);
     expect(fair).toBe(18);
+  });
+});
+
+describe("fairShareShown", () => {
+  it("shows the fair share to a tenth of a point", () => {
+    expect(fairShareShown(56 / 3)).toBe("18.7");
+    expect(fairShareShown(18)).toBe("18");
+    expect(fairShareShown(15.35)).toBe("15.4");
+    expect(fairShareShown(0)).toBe("0");
   });
 });

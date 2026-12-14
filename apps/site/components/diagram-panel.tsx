@@ -1,3 +1,4 @@
+import { fairShareShown } from "@app/core";
 import type { ReactNode } from "react";
 
 // The panel every article diagram sits in (docs/style/site.md, "Diagrams
@@ -7,8 +8,8 @@ import type { ReactNode } from "react";
 /** "1 point", "3 points". */
 export const pts = (n: number) => (n === 1 ? "1 point" : `${n} points`);
 
-/** The fair share to a tenth of a point: a house of 3 shares 56 points as 18.7 each. */
-export const share = (n: number) => String(Math.round(n * 10) / 10);
+/** The fair share to a tenth of a point (core's fairShareShown, as the Instagram pictures show it). */
+export const share = fairShareShown;
 
 export function Panel({ title, label, caption, children }: { title: string; label: string; caption: string; children: ReactNode }) {
   return (

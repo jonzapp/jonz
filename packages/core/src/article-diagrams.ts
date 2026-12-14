@@ -82,6 +82,9 @@ export interface TurnsRow {
   points: number;
 }
 
+/** The fair share as a diagram shows it, to a tenth of a point: a house of 3 shares 56 points as 18.7 each. */
+export const fairShareShown = (n: number): string => String(Math.round(n * 10) / 10);
+
 /** A house's month both ways: everyone's points, the fair share, how far apart each way leaves the most and the fewest, and the scale to draw it on. */
 export interface TurnsVsPoints {
   jobs: number;
