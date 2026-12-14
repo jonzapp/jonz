@@ -1,6 +1,6 @@
 import "server-only";
 
-import { bornYearOk, houseKind, languageOf, listPages, newHouseFacts, pageMarkdown, promotionProblems, rulesOf, type PageId, type AwayDraft, type ChatRequest, type CrewChangeRequest, type DeleteHouseRequest, type OwnerAskRequest, type OwnerMessageRequest, type PassCheckoutRequest, type PromotionRequest, type ReportFixRequest, type ReportMessageRequest, type ReportRequest, type RollCallRequest, type SwapAskRequest, wordsFor } from "@app/core";
+import { bornYearOk, houseKind, type ArticleDraft, languageOf, listPages, newHouseFacts, pageMarkdown, promotionProblems, rulesOf, type PageId, type AwayDraft, type ChatRequest, type CrewChangeRequest, type DeleteHouseRequest, type OwnerAskRequest, type OwnerMessageRequest, type PassCheckoutRequest, type PromotionRequest, type ReportFixRequest, type ReportMessageRequest, type ReportRequest, type RollCallRequest, type SwapAskRequest, wordsFor } from "@app/core";
 import { fromDatabase, Problem, type HandlerContext } from "@app/server";
 import type { Handlers } from "v1";
 
@@ -8,6 +8,7 @@ import { inOperation } from "@/lib/db/scope";
 import { ensureFresh } from "@/lib/engine/fresh";
 import { env } from "@/lib/env";
 import { seeLinks, uploadLink } from "@/lib/files";
+import { announce } from "@/lib/indexnow";
 import { houseUsage } from "@/lib/moves/ask-usage";
 import { bookAway } from "@/lib/moves/away";
 import { dealThisWeek } from "@/lib/moves/deal";
@@ -25,6 +26,7 @@ import { openBilling, startCheckout, type PassAnswer } from "@/lib/moves/pass";
 import { emailPromotion, makePromotion, retryPromotion, stopPromotion } from "@/lib/moves/promotions";
 import { fixReport, replyToReport, sendReport, writeBack } from "@/lib/moves/reports";
 import { resetHouse } from "@/lib/moves/resets";
+import { saveArticle } from "@/lib/moves/save-article";
 import { changeCrew } from "@/lib/moves/crew-change";
 import { rollCall } from "@/lib/moves/roll-call";
 import { supportDraft } from "@/lib/moves/support-draft";
@@ -89,6 +91,12 @@ const HANDLERS: Handlers = {
   async site_picture_upload(ctx: HandlerContext) {
     const { type } = ctx.input as { type: string };
     return uploadLink(ctx.token, ctx.claims.sub, filesSite(ctx), "picture", type);
+  },
+
+  async save_article(ctx: HandlerContext) {
+    const saved = await done(saveArticle(callerOf(ctx), ctx.input as ArticleDraft));
+    announce(saved.pages);
+    return saved.id;
   },
 
   async save_site_picture(ctx: HandlerContext) {
