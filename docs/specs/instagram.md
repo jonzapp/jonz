@@ -73,7 +73,9 @@ we already have).
    thread. It picks an article that hasn't been posted lately
    (`owner_instagram_posts_page`), writes the pictures and caption, saves the
    draft over the Jonz MCP (Admin pages for Claude on), draws the pictures
-   with the same code and shows them with the caption in the thread.
+   with the same code (`npm run instagram:pictures -w apps/api -- post.json
+   out/`, which needs no database or network) and shows them with the
+   caption in the thread.
 2. Glyn says what to change, or OK.
 3. Claude calls `post_to_instagram`; Jonz answers with the approval link;
    Glyn approves with his code; Claude calls it again and it goes out, and
