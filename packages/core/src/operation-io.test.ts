@@ -28,12 +28,12 @@ describe("every operation's contract", () => {
     }
     // Glyn's pick (13 December 2026): drafts and new pictures go through, going live waits.
     // An article already published waits even when it's saved as a draft: that takes it off the site.
-    expect(OPERATIONS.save_article).toMatchObject({ heldForApps: { unless: { key: "state", is: "draft", saved: { table: "articles", column: "state", id: "articleId" } } } });
+    expect(OPERATIONS.save_page).toMatchObject({ heldForApps: { unless: { key: "state", is: "draft", saved: { table: "pages", column: "state", id: "pageId" } } } });
     expect(OPERATIONS.site_picture_from_link).toMatchObject({ heldForApps: { unless: { key: "pictureId", is: null } } });
     expect(OPERATIONS.end_notice).toMatchObject({ heldForApps: {} });
     // "I should be the only one who has access to this": what settles something for someone waits too.
     for (const n of ["owner_set_report_state", "owner_same_as", "owner_stop_deletion", "owner_reset_ask_usage"] as const) expect(OPERATIONS[n], n).toMatchObject({ heldForApps: {} });
-    for (const n of ["save_site_settings", "save_notice", "delete_article", "delete_site_picture"] as const) expect((OPERATIONS[n] as Operation).destructive, n).toBe(true);
+    for (const n of ["save_site_settings", "save_notice", "delete_page", "delete_site_picture"] as const) expect((OPERATIONS[n] as Operation).destructive, n).toBe(true);
   });
 
   it("has one /v1 route each", () => {

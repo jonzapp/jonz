@@ -20,7 +20,9 @@ load fast and can be written on the owner's admin pages without a release.
 
 ## Inputs and outputs
 
-- **The table.** `articles` (migration `20270219090000_articles.sql`):
+- **The table.** `pages` (migration `20270219090000_articles.sql`, named
+  `pages` by `20270302090000_articles_become_pages.sql` so the guide can
+  live there too):
   `slug` (its address), `old_slugs` (addresses it had before, which
   redirect), `title`, `name` (the words on its sign, 28 letters at most),
   `meta` (its one line in the list, 37), `about` (search results and link
@@ -84,7 +86,7 @@ load fast and can be written on the owner's admin pages without a release.
   article, drafts too, and writes them: Write, Sharing and Settings, the
   real page beside the editor, publish or save a draft, take one off the
   site, delete one that isn't published (`docs/specs/owner-admin.md`,
-  "Site"). `save_article` and `delete_article` need `site:write`; an
+  "Site"). `save_page` and `delete_page` need `site:write`; an
   unsaved article is previewed at `/articles/preview/<id>` for an hour.
 - **Search engines told.** A save that changes what readers see (an
   article published, changed, moved, archived or put back to a draft)

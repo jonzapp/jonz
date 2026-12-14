@@ -5,11 +5,11 @@ import { wordsFor } from "./words-for";
 // The owner's Site page (docs/specs/owner-admin.md, "Site"): the list of
 // every article, drafts too, and the editor's fields, the checks they pass
 // before a save, and the page the preview draws from them. The database
-// checks the same again (save_article); these say it first, in a sentence.
+// checks the same again (save_page); these say it first, in a sentence.
 
 const EN = wordsFor("en", "housemates");
 
-/** An article as the admin list shows it (owner_articles_page). */
+/** An article as the admin list shows it (owner_pages_page). */
 export interface OwnerArticleRow {
   id: string;
   slug: string;
@@ -22,7 +22,7 @@ export interface OwnerArticleRow {
   updatedAt: string;
 }
 
-/** An article as the editor opens it (owner_article): every field, and the addresses it had before. */
+/** An article as the editor opens it (owner_page): every field, and the addresses it had before. */
 export interface OwnerArticle extends OwnerArticleRow {
   oldSlugs: string[];
   about: string;
@@ -56,8 +56,8 @@ const STATE_FACET: ListFacet = {
 /** The filters with the code's own topics, before the site's settings are read. */
 export const ARTICLE_FACETS: readonly ListFacet[] = articleFacets(ARTICLE_TOPICS.map((t) => ({ slug: t, name: topicLabel(t, EN) })));
 
-/** The editor's fields: everything save_article takes but the id. */
-export type ArticleFields = Omit<ArticleDraft, "articleId">;
+/** The editor's fields: everything save_page takes but the id. */
+export type ArticleFields = Omit<ArticleDraft, "pageId">;
 
 /** A new article: a draft on the first topic, written today, with nothing in it yet. */
 export function newArticleFields(today: string): ArticleFields {

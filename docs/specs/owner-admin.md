@@ -224,8 +224,8 @@ one goes up without a release (migration `20270220090000_article_admin.sql`,
   `article.delete` with the whole article).
 - **The page.** Site, the last page under Send. New article over the list;
   The site, with Site settings, Pictures and Open the articles
-  (jonz.app/articles as everyone sees it); then Every article as a busy list (`owner_articles_page` and
-  `owner_articles_count`): it finds a title, address, short name or line,
+  (jonz.app/articles as everyone sees it); then Every article as a busy list (`owner_pages_page` and
+  `owner_pages_count`): it finds a title, address, short name or line,
   with Topic (the site's topics, as Site settings names them) and State
   (Draft, Published, Archived), the last changed
   first. Laptop columns Title, Topic, State, Changed; on a phone, rows with
@@ -243,8 +243,8 @@ one goes up without a release (migration `20270220090000_article_admin.sql`,
     addresses), the topic, the day it was written, and Show it as updated.
 - **How it reads.** On a laptop the real site page sits beside the editor,
   remade a moment after typing stops; on a phone Preview opens it.
-  `save_article_preview` keeps the unsaved article for an hour
-  (`article_previews`, read only by the API as the server), and the site
+  `save_page_preview` keeps the unsaved article for an hour
+  (`page_previews`, read only by the API as the server), and the site
   shows it at `/articles/preview/<id>`, never indexed, framed only by Jonz
   itself, with a band saying it isn't published.
 - **Saving.** A draft: Publish and Save draft. Published: Publish changes,

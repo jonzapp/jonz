@@ -337,8 +337,8 @@ const savedChat = z.object({ id, title: text, turns: z.array(SavedTurn) });
 const turns = z.array(SavedTurn).max(CHAT_SAVED_TURNS);
 const noticeFilter = { q, kind: z.enum(NOTICE_KINDS).nullable().optional(), state: z.enum(["live", "scheduled", "ended"]).nullable().optional(), ...span };
 const articleFilter = { q, topic: text.max(40).nullable().optional(), state: z.enum(ARTICLE_STATES).nullable().optional() };
-const articleRow = T.articles.pick({ id: true, slug: true, title: true, name: true, meta: true, topic: true, state: true, writtenOn: true, updatedAt: true });
-const ownerArticle = T.articles.omit({ createdAt: true });
+const articleRow = T.pages.pick({ id: true, slug: true, title: true, name: true, meta: true, topic: true, state: true, writtenOn: true, updatedAt: true });
+const ownerArticle = T.pages.omit({ createdAt: true });
 const pictureFilter = { q, used: z.enum(["yes", "no"]).nullable().optional() };
 /** Where a picture shows: an article (with its address and state), or one of the front door's places. */
 const pictureUse = z.union([
@@ -882,9 +882,9 @@ export const OPERATION_IO = {
   retry_promotion: io(z.object({ promotionId: id }), z.object({ ok: z.literal(true), ready: bool }), "POST /v1/admin/promotions/{promotionId}/retry"),
   owner_stop_promotion: io(z.object({ promotionId: id }), MoveResponse, "POST /v1/admin/promotions/{promotionId}/stop", { args: { promotionId: "p_id" } }),
   owner_promotion_emails: io(z.object({ promotionId: id }), PromotionEmailed, "POST /v1/admin/promotions/{promotionId}/email", { args: { promotionId: "p_id" } }),
-  save_article: io(ArticleDraft, id, "POST /v1/admin/articles", { args: { articleId: "p_id" } }),
-  delete_article: io(z.object({ articleId: id }), nothing, "DELETE /v1/admin/articles/{articleId}", { args: { articleId: "p_id" } }),
-  save_article_preview: io(z.object({ article: ArticlePage }), id, "POST /v1/admin/articles/previews"),
+  save_page: io(ArticleDraft, id, "POST /v1/admin/pages", { args: { pageId: "p_id" } }),
+  delete_page: io(z.object({ pageId: id }), nothing, "DELETE /v1/admin/pages/{pageId}", { args: { pageId: "p_id" } }),
+  save_page_preview: io(z.object({ page: ArticlePage }), id, "POST /v1/admin/pages/previews"),
   site_picture_upload: io(z.object({ type: SITE_PICTURE_TYPE }), FileUpload, "POST /v1/admin/site/pictures/uploads"),
   site_picture_from_link: io(
     z.object({
@@ -907,9 +907,9 @@ export const OPERATION_IO = {
   owner_reset_house_data: io(z.object({ houseId: id, everything: bool.optional(), reason: text.optional() }), houseReset, "POST /v1/admin/houses/{houseId}/reset"),
   owner_notices_page: io(z.object({ ...noticeFilter, ...pageInput }), pageOutput(Notice), "GET /v1/admin/notices", { page: pageOf("startsAt") }),
   owner_notices_count: io(z.object(noticeFilter), count, "GET /v1/admin/notices/count"),
-  owner_articles_page: io(z.object({ ...articleFilter, ...pageInput }), pageOutput(articleRow), "GET /v1/admin/articles", { page: pageOf("updatedAt") }),
-  owner_articles_count: io(z.object(articleFilter), count, "GET /v1/admin/articles/count"),
-  owner_article: io(z.object({ articleId: id }), ownerArticle.nullable(), "GET /v1/admin/articles/{articleId}", { args: { articleId: "p_id" } }),
+  owner_pages_page: io(z.object({ ...articleFilter, ...pageInput }), pageOutput(articleRow), "GET /v1/admin/pages", { page: pageOf("updatedAt") }),
+  owner_pages_count: io(z.object(articleFilter), count, "GET /v1/admin/pages/count"),
+  owner_page: io(z.object({ pageId: id }), ownerArticle.nullable(), "GET /v1/admin/pages/{pageId}", { args: { pageId: "p_id" } }),
   owner_pictures_page: io(z.object({ ...pictureFilter, ...pageInput }), pageOutput(pictureRow), "GET /v1/admin/site/pictures", { page: pageOf("updatedAt") }),
   owner_pictures_count: io(z.object(pictureFilter), count, "GET /v1/admin/site/pictures/count"),
   owner_site_settings: io(none, z.object({ settings: z.json(), updatedAt: text }).nullable(), "GET /v1/admin/site/settings"),

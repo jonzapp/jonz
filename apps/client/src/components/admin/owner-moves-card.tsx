@@ -52,8 +52,8 @@ const ICON: Record<OwnerMoveKind, LucideIcon> = {
   promotion_stop: BanIcon,
   promotion_email: MailIcon,
   promotion_retry: RefreshCwIcon,
-  article_save: FilePenIcon,
-  article_delete: FileXIcon,
+  page_save: FilePenIcon,
+  page_delete: FileXIcon,
   deletion_now: Trash2Icon,
   deletion_stop: RotateCcwIcon,
   deletion_start: UserXIcon,
@@ -109,12 +109,12 @@ async function doOwnerMove(m: OwnerMove): Promise<void> {
     case 'promotion_retry':
       await retryPromotion(m.id);
       return;
-    case 'article_save': {
-      const { articleId, ...fields } = m.article;
-      await saveArticle(articleId, fields);
+    case 'page_save': {
+      const { pageId, ...fields } = m.article;
+      await saveArticle(pageId, fields);
       return;
     }
-    case 'article_delete':
+    case 'page_delete':
       return deleteArticle(m.id);
     case 'deletion_now':
       return deleteNow(m.userId, m.reason);

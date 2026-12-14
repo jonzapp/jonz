@@ -121,8 +121,8 @@ it("asks for the owner's code before approving an admin page change, and decline
   as({ user: { id: 'u1' } });
   const ARTICLE = {
     ...WAITING,
-    operation: 'save_article',
-    input: { articleId: null, slug: 'a-new-article', title: 'A new article', state: 'published' },
+    operation: 'save_page',
+    input: { pageId: null, slug: 'a-new-article', title: 'A new article', state: 'published' },
     house_id: null,
     house_name: null,
     app_name: 'Claude',

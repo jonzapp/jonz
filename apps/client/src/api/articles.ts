@@ -37,33 +37,33 @@ const PAGE = 50;
 
 /** A page of every article, drafts too, the last changed first. */
 export async function articlesPage(after: ArticleCursor | null, filter: ArticleFilter): Promise<{ items: OwnerArticleRow[]; more: boolean; next: ArticleCursor | null }> {
-  const page = await callV1('owner_articles_page', { ...filter, limit: PAGE, startingAfter: after ?? undefined });
+  const page = await callV1('owner_pages_page', { ...filter, limit: PAGE, startingAfter: after ?? undefined });
   return { items: page.data, more: page.hasMore, next: page.startingAfter };
 }
 
 /** How many articles match. */
 export function articlesCount(filter: ArticleFilter): Promise<number> {
-  return callV1('owner_articles_count', { ...filter });
+  return callV1('owner_pages_count', { ...filter });
 }
 
 /** One article whole, as the editor opens it; null when there's none with that id. */
 export function ownerArticle(id: string): Promise<OwnerArticle | null> {
-  return callV1('owner_article', { articleId: id });
+  return callV1('owner_page', { pageId: id });
 }
 
 /** Saves an article (a new one without an id); answers its id. */
 export function saveArticle(id: string | null, fields: ArticleFields): Promise<string> {
-  return callV1('save_article', { ...fields, articleId: id });
+  return callV1('save_page', { ...fields, pageId: id });
 }
 
 /** Deletes an article that isn't published. */
 export async function deleteArticle(id: string): Promise<void> {
-  await callV1('delete_article', { articleId: id });
+  await callV1('delete_page', { pageId: id });
 }
 
 /** Keeps the article as the editor has it for an hour, for the site to draw; answers where. */
 export async function previewArticle(article: ArticlePage): Promise<string> {
-  const id = await callV1('save_article_preview', { article });
+  const id = await callV1('save_page_preview', { page: article });
   return `/articles/preview/${id}`;
 }
 

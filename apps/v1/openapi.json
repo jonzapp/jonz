@@ -18762,12 +18762,12 @@
                             "properties": {
                               "kind": {
                                 "type": "string",
-                                "const": "article_save"
+                                "const": "page_save"
                               },
                               "article": {
                                 "type": "object",
                                 "properties": {
-                                  "articleId": {
+                                  "pageId": {
                                     "anyOf": [
                                       {
                                         "type": "string",
@@ -18838,7 +18838,7 @@
                                   }
                                 },
                                 "required": [
-                                  "articleId",
+                                  "pageId",
                                   "slug",
                                   "title",
                                   "name",
@@ -18864,7 +18864,7 @@
                             "properties": {
                               "kind": {
                                 "type": "string",
-                                "const": "article_delete"
+                                "const": "page_delete"
                               },
                               "id": {
                                 "type": "string",
@@ -20755,9 +20755,9 @@
         }
       }
     },
-    "/v1/admin/articles": {
+    "/v1/admin/pages": {
       "post": {
-        "operationId": "save_article",
+        "operationId": "save_page",
         "summary": "Save one of the site's articles, or start a new one: its words, address, topic and state. Publishing puts it on jonz.app for everyone",
         "tags": [
           "app"
@@ -20801,7 +20801,7 @@
               "schema": {
                 "type": "object",
                 "properties": {
-                  "articleId": {
+                  "pageId": {
                     "anyOf": [
                       {
                         "type": "string",
@@ -20872,7 +20872,7 @@
                   }
                 },
                 "required": [
-                  "articleId",
+                  "pageId",
                   "slug",
                   "title",
                   "name",
@@ -20891,7 +20891,7 @@
         }
       },
       "get": {
-        "operationId": "owner_articles_page",
+        "operationId": "owner_pages_page",
         "summary": "Every article on the site, drafts too, the last changed first, a page at a time",
         "tags": [
           "app"
@@ -21059,16 +21059,16 @@
         }
       }
     },
-    "/v1/admin/articles/{articleId}": {
+    "/v1/admin/pages/{pageId}": {
       "delete": {
-        "operationId": "delete_article",
+        "operationId": "delete_page",
         "summary": "Delete one of the site's articles that isn't published (archive it first)",
         "tags": [
           "app"
         ],
         "parameters": [
           {
-            "name": "articleId",
+            "name": "pageId",
             "in": "path",
             "required": true,
             "schema": {
@@ -21109,14 +21109,14 @@
         }
       },
       "get": {
-        "operationId": "owner_article",
+        "operationId": "owner_page",
         "summary": "One article as the editor opens it: its words in MDX, address, old addresses, topic and state",
         "tags": [
           "app"
         ],
         "parameters": [
           {
-            "name": "articleId",
+            "name": "pageId",
             "in": "path",
             "required": true,
             "schema": {
@@ -21226,9 +21226,9 @@
         }
       }
     },
-    "/v1/admin/articles/previews": {
+    "/v1/admin/pages/previews": {
       "post": {
-        "operationId": "save_article_preview",
+        "operationId": "save_page_preview",
         "summary": "Keep an article as the editor has it for an hour, for the site to draw at its own address",
         "tags": [
           "app"
@@ -21272,7 +21272,7 @@
               "schema": {
                 "type": "object",
                 "properties": {
-                  "article": {
+                  "page": {
                     "type": "object",
                     "properties": {
                       "slug": {
@@ -21326,7 +21326,7 @@
                   }
                 },
                 "required": [
-                  "article"
+                  "page"
                 ],
                 "additionalProperties": false
               }
@@ -22654,9 +22654,9 @@
         }
       }
     },
-    "/v1/admin/articles/count": {
+    "/v1/admin/pages/count": {
       "get": {
-        "operationId": "owner_articles_count",
+        "operationId": "owner_pages_count",
         "summary": "How many articles match",
         "tags": [
           "app"

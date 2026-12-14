@@ -410,7 +410,7 @@ describe("every operation /v1 serves", () => {
     owner_stop_promotion: "promotions:write",
     owner_promotion_emails: "promotions:write",
     owner_delete_house: "houses:write",
-    save_article: "site:write",
+    save_page: "site:write",
     site_picture_upload: "site:write",
     save_site_picture: "site:write",
     delete_site_picture: "site:write",

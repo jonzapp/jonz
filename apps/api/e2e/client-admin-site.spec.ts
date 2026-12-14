@@ -24,7 +24,7 @@ const SLUG = "how-to-share-a-fridge-with-housemates";
 
 const made: string[] = [];
 test.afterAll(async () => {
-  await admin().from("articles").delete().eq("slug", SLUG);
+  await admin().from("pages").delete().eq("slug", SLUG);
   await cleanUp(made);
 });
 
@@ -40,7 +40,7 @@ async function shoot(page: Page, name: string) {
 }
 
 async function stateOf(): Promise<string | undefined> {
-  const { data } = await admin().from("articles").select("state").eq("slug", SLUG).maybeSingle();
+  const { data } = await admin().from("pages").select("state").eq("slug", SLUG).maybeSingle();
   return data?.state;
 }
 
@@ -64,7 +64,7 @@ test("writes an article, publishes it, takes it off the site and deletes it", as
   await page.getByTestId("article-body").fill("Give each person a shelf, and keep one for what's shared.\n\n## Labels\n\nPut a name on what's yours, and a day on what's open.");
   if (wide) {
     // The site's page beside it, made a moment after the typing stops.
-    await expect.poll(async () => (await admin().from("article_previews").select("id").eq("created_by", owner.id)).data?.length ?? 0).toBeGreaterThan(0);
+    await expect.poll(async () => (await admin().from("page_previews").select("id").eq("created_by", owner.id)).data?.length ?? 0).toBeGreaterThan(0);
     if (process.env.SITE) {
       await expect(page.frameLocator('[data-testid="site-frame"] iframe').getByRole("heading", { name: TITLE })).toBeVisible();
     }

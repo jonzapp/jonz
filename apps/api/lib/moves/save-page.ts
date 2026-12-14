@@ -4,22 +4,22 @@ import { changedPages, type ArticleDraft, type ArticleWhere } from "@app/core";
 
 import type { Caller, Refusal } from "@/lib/moves/disputes";
 
-// Saving an article (save_article): the database function keeps it, and
+// Saving an article (save_page): the database function keeps it, and
 // says nothing of where it was; this says which of jonz.app's pages the
 // save changed, for search engines to be told (lib/indexnow.ts).
 
 /** Where the article is and whether it shows, before the save; null for a new one, or one the person can't see. */
-async function whereItWas(caller: Caller, articleId: string | null): Promise<ArticleWhere | null> {
-  if (!articleId) return null;
-  const { data } = await caller.db.from("articles").select("slug, state").eq("id", articleId).maybeSingle();
+async function whereItWas(caller: Caller, pageId: string | null): Promise<ArticleWhere | null> {
+  if (!pageId) return null;
+  const { data } = await caller.db.from("pages").select("slug, state").eq("id", pageId).maybeSingle();
   return (data as ArticleWhere | null) ?? null;
 }
 
 /** Keeps the article, and gives its id and the pages it changed for readers. */
-export async function saveArticle(caller: Caller, draft: ArticleDraft): Promise<{ refusal: Refusal } | { id: string; pages: string[] }> {
-  const before = await whereItWas(caller, draft.articleId);
-  const { data, error } = await caller.db.rpc("save_article", {
-    p_id: draft.articleId,
+export async function savePage(caller: Caller, draft: ArticleDraft): Promise<{ refusal: Refusal } | { id: string; pages: string[] }> {
+  const before = await whereItWas(caller, draft.pageId);
+  const { data, error } = await caller.db.rpc("save_page", {
+    p_id: draft.pageId,
     p_slug: draft.slug,
     p_title: draft.title,
     p_name: draft.name,

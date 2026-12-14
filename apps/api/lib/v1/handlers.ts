@@ -26,7 +26,7 @@ import { openBilling, startCheckout, type PassAnswer } from "@/lib/moves/pass";
 import { emailPromotion, makePromotion, retryPromotion, stopPromotion } from "@/lib/moves/promotions";
 import { fixReport, replyToReport, sendReport, writeBack } from "@/lib/moves/reports";
 import { resetHouse } from "@/lib/moves/resets";
-import { saveArticle } from "@/lib/moves/save-article";
+import { savePage } from "@/lib/moves/save-page";
 import { changeCrew } from "@/lib/moves/crew-change";
 import { rollCall } from "@/lib/moves/roll-call";
 import { supportDraft } from "@/lib/moves/support-draft";
@@ -93,8 +93,8 @@ const HANDLERS: Handlers = {
     return uploadLink(ctx.token, ctx.claims.sub, filesSite(ctx), "picture", type);
   },
 
-  async save_article(ctx: HandlerContext) {
-    const saved = await done(saveArticle(callerOf(ctx), ctx.input as ArticleDraft));
+  async save_page(ctx: HandlerContext) {
+    const saved = await done(savePage(callerOf(ctx), ctx.input as ArticleDraft));
     announce(saved.pages);
     return saved.id;
   },

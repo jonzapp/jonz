@@ -8,8 +8,8 @@ import type { Caller } from "@/lib/moves/disputes";
 
 // The owner's Ask Jonz on the site's articles (the admin pages' Site page):
 // reading them as the owner's session, and putting a save or a delete on the
-// card. The card does it through the editor's own calls (save_article,
-// delete_article) when the owner taps.
+// card. The card does it through the editor's own calls (save_page,
+// delete_page) when the owner taps.
 
 /** How many articles a search gives Claude. */
 const ROWS = 20;
@@ -19,7 +19,7 @@ const ARTICLE_CHARS = 40_000;
 /** The day a time falls on, in the owner's words. */
 const day = (iso: string) => iso.slice(0, 10);
 
-/** An article as the editor opens it (owner_article). */
+/** An article as the editor opens it (owner_page). */
 const OwnerArticle = z.object({
   id: z.uuid(),
   slug: z.string(),
@@ -44,7 +44,7 @@ interface Reading {
 
 /** Every article a search finds, drafts too, the last changed first. */
 export const ownerArticles = ({ db, fail }: Reading) => async (q: string): Promise<string> => {
-  const { data, error } = await db.rpc("owner_articles_page", { p_q: q, p_limit: ROWS + 1 });
+  const { data, error } = await db.rpc("owner_pages_page", { p_q: q, p_limit: ROWS + 1 });
   if (error) throw fail("articles", error);
   if (data.length === 0) return "No articles.";
   const lines = data
@@ -65,7 +65,7 @@ export const ownerArticle = ({ db, fail }: Reading) => async (id: string): Promi
 
 async function readArticle(db: Caller["db"], id: string): Promise<OwnerArticle | null | "failed"> {
   if (!z.uuid().safeParse(id.trim()).success) return null;
-  const { data, error } = await db.rpc("owner_article", { p_id: id.trim() });
+  const { data, error } = await db.rpc("owner_page", { p_id: id.trim() });
   if (error) return "failed";
   const parsed = OwnerArticle.safeParse(data);
   return parsed.success ? parsed.data : null;
@@ -80,7 +80,7 @@ const NOT_ONE = { ok: false, said: "No article has that id: articles gives it." 
 
 /** Whether another article has this address now, or had it before. */
 async function addressTaken(db: Caller["db"], slug: string, id: string | null): Promise<boolean> {
-  const { data, error } = await db.from("articles").select("id, slug, old_slugs");
+  const { data, error } = await db.from("pages").select("id, slug, old_slugs");
   if (error) throw new Error(`articles: ${error.message}`);
   return data.some((a) => a.id !== id && (a.slug === slug || a.old_slugs.includes(slug)));
 }
@@ -98,13 +98,13 @@ export const putSaveArticle = ({ db, add }: Writing) => async (a: ArticleInput):
   const problems = a.state === "published" ? articleProblems(a) : [];
   if (problems.length > 0) return { ok: false, said: `It can't be published like this: ${problems.join(" ")}` };
   const { title, name, meta, about, topic, body, state, writtenOn, showsUpdated } = a;
-  return add({ kind: "article_save", article: { articleId: id, slug, title, name, meta, about, topic, body, state, writtenOn, showsUpdated } });
+  return add({ kind: "page_save", article: { pageId: id, slug, title, name, meta, about, topic, body, state, writtenOn, showsUpdated } });
 };
 
 /** A delete on the card: only for an article that isn't published, as the page allows. */
 export const putDeleteArticle = ({ db, add }: Writing) => async (id: string): Promise<EditResult> => {
   const found = await readArticle(db, id);
   if (!found || found === "failed") return NOT_ONE;
-  if (found.state === "published") return { ok: false, said: "It's published: archive it first (save_article with state archived), then delete it." };
-  return add({ kind: "article_delete", id: found.id, title: found.title });
+  if (found.state === "published") return { ok: false, said: "It's published: archive it first (save_page with state archived), then delete it." };
+  return add({ kind: "page_delete", id: found.id, title: found.title });
 };

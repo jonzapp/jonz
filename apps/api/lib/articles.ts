@@ -10,7 +10,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 
 /**
  * The site's articles, read as a visitor: the table's rules show anyone the
- * published ones and nothing else (supabase/migrations, "articles"). The
+ * published ones and nothing else (supabase/migrations, "pages"). The
  * site (apps/site) reads them through GET /api/articles and
  * /api/articles/[slug], and the link cards' signs through /api/og/article.
  */
@@ -46,7 +46,7 @@ function matchRank(row: Row, query: string): number {
 export async function publishedArticles(search: string | null): Promise<ArticleMatch[]> {
   const query = (search ?? "").trim().toLowerCase().slice(0, SEARCH_MAX);
   const read = await visitorDb()
-    .from("articles")
+    .from("pages")
     .select(query ? `${COLUMNS}, body` : COLUMNS)
     .order("written_on", { ascending: false })
     .order("title", { ascending: true });
@@ -64,30 +64,30 @@ export async function publishedArticles(search: string | null): Promise<ArticleM
 /** A published article at this address; or, for an address it had before, where it is now. */
 export async function publishedArticle(slug: string): Promise<{ article: ArticlePage | null; movedTo: string | null }> {
   const db = visitorDb();
-  const found = await db.from("articles").select(`${COLUMNS}, body`).eq("slug", slug).maybeSingle();
+  const found = await db.from("pages").select(`${COLUMNS}, body`).eq("slug", slug).maybeSingle();
   if (found.error) throw new Error(found.error.message);
   const row = found.data as unknown as Row | null;
   if (row) return { article: { ...articleFromRow(row), body: row.body }, movedTo: null };
-  const moved = await db.from("articles").select("slug").contains("old_slugs", [slug]).limit(1).maybeSingle();
+  const moved = await db.from("pages").select("slug").contains("old_slugs", [slug]).limit(1).maybeSingle();
   if (moved.error) throw new Error(moved.error.message);
   return { article: null, movedTo: moved.data?.slug ?? null };
 }
 
 /**
  * An article as the editor had it, unsaved edits and all, kept an hour for
- * the site to draw at /articles/preview/<id> (save_article_preview); null
+ * the site to draw at /articles/preview/<id> (save_page_preview); null
  * once it's gone, or for an id that was never one. Read as the server: only
  * it reads the table, and only by an id nobody can guess.
  */
 export async function articlePreview(id: string, now: Date): Promise<ArticlePage | null> {
   if (!z.uuid().safeParse(id).success) return null;
   const found = await createAdminClient()
-    .from("article_previews")
-    .select("article")
+    .from("page_previews")
+    .select("page")
     .eq("id", id)
     .gt("expires_at", now.toISOString())
     .maybeSingle();
   if (found.error) throw new Error(found.error.message);
-  const kept = ArticlePage.safeParse((found.data as { article: unknown } | null)?.article);
+  const kept = ArticlePage.safeParse((found.data as { page: unknown } | null)?.page);
   return kept.success ? kept.data : null;
 }

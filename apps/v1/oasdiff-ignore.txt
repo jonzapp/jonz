@@ -137,3 +137,12 @@ GET /v1/houses/{houseId}/ledger added the new 'pass' enum value to the 'lines/it
 # 2026-12-13, standing rule (Glyn, 2026-11-11): the owner's Ask Jonz card gains the site's moves (save and delete an article), and a notice move says where it shows (site part 3).
 POST /v1/admin/ask added `subschema #5, subschema #12, subschema #13` to the `moves/items` response property `oneOf` list for the response status `201`
 POST /v1/admin/ask added 'subschema #5, subschema #12, subschema #13' to the 'moves/items' response property 'oneOf' list for the response status '201'
+# 2026-12-14, Glyn: articles become pages ("re-name the db models ... to make more general"), so the guide can be pages too. Only the owner's admin pages and the owner's own Claude call these; they move to /v1/admin/pages.
+GET /v1/admin/articles API path removed without deprecation
+POST /v1/admin/articles API path removed without deprecation
+GET /v1/admin/articles/count API path removed without deprecation
+POST /v1/admin/articles/previews API path removed without deprecation
+DELETE /v1/admin/articles/{articleId} API path removed without deprecation
+GET /v1/admin/articles/{articleId} API path removed without deprecation
+POST /v1/admin/ask added `subschema #12, subschema #13` to the `moves/items` response property `oneOf` list for the response status `201`
+POST /v1/admin/ask added 'subschema #12, subschema #13' to the 'moves/items' response property 'oneOf' list for the response status '201'
