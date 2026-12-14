@@ -375,6 +375,7 @@ describe("every operation /v1 serves", () => {
   // (Every other operation runs as the person, and the database checks it again.)
   const SERVER_RUN: Record<string, string> = {
     set_away: "account:write_own",
+    keep_apple_sign_in: "account:write_own",
     file_upload: "account:write_own",
     file_links: "account:read",
     send_report: "account:write_own",
