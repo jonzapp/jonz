@@ -92,7 +92,7 @@ export function pricingPage(lang: SiteLanguage, currency: Currency) {
     sides: { housemates: side(lang, "housemates", currency), family: side(lang, "family", currency) },
     currency: {
       label: words("house.rules.currency"),
-      choices: CURRENCIES.map((c) => ({ code: c, label: `${CURRENCY_SYMBOL[c]} ${c}`, href: `${PRICING_PATH}?in=${moneySlug(c)}`, on: c === currency })),
+      choices: CURRENCIES.map((c) => ({ code: c, label: `${CURRENCY_SYMBOL[c]} ${c}`, slug: moneySlug(c) })),
     },
     split: {
       title: words("house.pass.split.title"),
@@ -113,6 +113,12 @@ export function pricingPage(lang: SiteLanguage, currency: Currency) {
 
 export type PricingPage = ReturnType<typeof pricingPage>;
 export type PricingSide = PricingPage["sides"]["housemates"];
+export type PricingPages = Record<Currency, PricingPage>;
+
+/** The page in each currency, so the currency pills switch its prices in place. */
+export function pricingPages(lang: SiteLanguage): PricingPages {
+  return Object.fromEntries(CURRENCIES.map((c) => [c, pricingPage(lang, c)])) as PricingPages;
+}
 
 /** A price in minor units as structured data writes it: "39.99". */
 function decimal(minor: number): string {

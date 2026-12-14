@@ -71,10 +71,12 @@ distinct from the app", "look at Prefect and how their site differs").
 - **Pricing** (Glyn's pick, 14 Dec 2026): the title, its lead and the
   Housemates / Family switch in the ink top; then Free and House Pass as the
   app's own tick grid (each group once, a Free and a Pass column, the Pass
-  column in soft amber) beside the House Pass on a laptop, kept in view, and
-  above it on a phone: the J tile and its name, its promise, the yearly
-  price large with "a year" beside it, what it works out at, monthly under a
-  line, the free month, Start, and the currency as pills. Then Split it with
+  column in soft amber) beside the House Pass on a laptop (where it stays
+  put as the page scrolls) and above it on a phone: the J tile and its
+  name, its promise, the yearly price large with "a year" beside it, what
+  it works out at, monthly under a line, the free month, Start, and the
+  currency as pills that switch the prices in place, as the Housemates /
+  Family switch does (no new page, no jump to the top). Then Split it with
   the house on the pavement band: the sizes picked as the chore chart's are
   (pills on ink, the picked one amber) and a road sign on a post with that
   many people and each one's part. Last, the questions people ask, with

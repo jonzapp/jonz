@@ -510,8 +510,8 @@ figure:has(img[src*="/site-assets/phones/"]) figcaption{color:var(--canvas-muted
 .price .alt b{font-weight:800}
 .money{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .money>span{flex-basis:100%;font-size:15px;line-height:20px}
-.money a{display:inline-flex;align-items:center;height:44px;padding:3px 12px 0;border-radius:999px;font-weight:700;font-size:15px;box-shadow:inset 0 0 0 1.5px var(--line)}
-.money a.on{background:var(--canvas);color:var(--amber);box-shadow:none}
+.money button{display:inline-flex;align-items:center;height:44px;padding:3px 12px 0;border-radius:999px;font-weight:700;font-size:15px;box-shadow:inset 0 0 0 1.5px var(--line)}
+.money button.on{background:var(--canvas);color:var(--amber);box-shadow:none}
 .tickhead,.tickrows li{display:grid;grid-template-columns:minmax(0,1fr) 56px 56px}
 .tickhead{align-items:end;margin-bottom:12px}
 .tickhead h2{font-weight:900;text-transform:uppercase;font-size:15px;line-height:20px;letter-spacing:.3px;padding-top:2px}
@@ -525,7 +525,7 @@ figure:has(img[src*="/site-assets/phones/"]) figcaption{color:var(--canvas-muted
 .tickrows .cell{display:grid;place-items:center}
 @media (min-width:900px){
   .plans{padding-top:72px}
-  .passcard{padding:32px;position:sticky;top:24px}
+  .passcard{padding:32px}
   .price .big{font-size:64px;line-height:62px}
   .plansgrid{grid-template-columns:minmax(0,1fr) 420px;grid-template-areas:"ticks card";gap:56px;align-items:start}
   .plansgrid .passcard{grid-area:card}

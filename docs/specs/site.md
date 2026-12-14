@@ -74,9 +74,12 @@ grid, beside the Pass's price.
 - **In the visitor's money.** The proxy serves `/pricing` in the currency a
   house set up where the visit comes from would keep (Vercel's country,
   `currencyForCountry`, pounds from anywhere else, as a new house), or the
-  one picked under the price (`/pricing?in=usd`). Each language in each
+  one an address names (`/pricing?in=usd`). Each language in each
   currency is written out ahead of time (`app/[lang]/pricing/[money]`); the
-  address stays `/pricing`.
+  address stays `/pricing`. The currency pills under the price switch
+  every price on the page in place (each page carries all four), with no
+  new page and no jump to the top, and write the pick into the address
+  (`?in=usd`) so a copied link opens in it (`components/money.tsx`).
 - **Housemates or a family**, by the front door's switch (the same key): a
   family reads the Family Pass, its extras, and no split (the parents pay).
 - **Split it with the house**: how many live there, 2 to 6, as a radio

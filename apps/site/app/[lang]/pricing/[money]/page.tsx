@@ -9,7 +9,7 @@ import { Plans, Questions, Split } from "@/components/pricing";
 import { readArticlesOrNone, readSite } from "@/lib/api";
 import { siteFoot, siteNav, startWays } from "@/lib/front-door";
 import { SITE_VIEWPORT, siteHead } from "@/lib/head";
-import { moneyOfSlug, moneySlug, pricingData, pricingPage } from "@/lib/pricing";
+import { moneyOfSlug, moneySlug, pricingData, pricingPage, pricingPages } from "@/lib/pricing";
 
 type Props = { params: Promise<{ lang: string; money: string }> };
 
@@ -35,14 +35,15 @@ export const revalidate = 60;
  * jonz.app/pricing (docs/specs/site.md, "Pricing"): what's free, what the
  * House Pass adds and costs, and what it comes to each when the house
  * splits it, in the visitor's language and the money a house where they are
- * would keep, with the other currencies a tap away.
+ * would keep, with the other currencies a tap away (switched in place).
  */
 export default async function PricingPage({ params }: Props) {
   const { lang: language, money } = await params;
   const lang = language as SiteLanguage;
   const currency = moneyOfSlug(money);
   if (!currency) notFound();
-  const page = pricingPage(lang, currency);
+  const pages = pricingPages(lang);
+  const page = pages[currency];
   const ways = startWays(lang);
   const [all, { settings }] = await Promise.all([readArticlesOrNone(), readSite()]);
   return (
@@ -57,8 +58,8 @@ export default async function PricingPage({ params }: Props) {
         </div>
       </PageTop>
       <main>
-        <Plans page={page} start={<StartButton ways={ways} />} />
-        <Split page={page} />
+        <Plans pages={pages} first={currency} start={<StartButton ways={ways} />} />
+        <Split pages={pages} first={currency} />
         <Questions page={page} />
       </main>
       <Foot foot={siteFoot(lang, all, settings)} />
