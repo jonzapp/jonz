@@ -16421,12 +16421,12 @@
                   "properties": {
                     "kind": {
                       "type": "string",
-                      "const": "article_save"
+                      "const": "page_save"
                     },
                     "article": {
                       "type": "object",
                       "properties": {
-                        "articleId": {
+                        "pageId": {
                           "anyOf": [
                             {
                               "type": "string",
@@ -16496,7 +16496,7 @@
                         }
                       },
                       "required": [
-                        "articleId",
+                        "pageId",
                         "slug",
                         "title",
                         "name",
@@ -16520,7 +16520,7 @@
                   "properties": {
                     "kind": {
                       "type": "string",
-                      "const": "article_delete"
+                      "const": "page_delete"
                     },
                     "id": {
                       "type": "string",
@@ -18378,7 +18378,7 @@
       }
     },
     {
-      "name": "save_article",
+      "name": "save_page",
       "about": "Save one of the site's articles, or start a new one: its words, address, topic and state. Publishing puts it on jonz.app for everyone",
       "scope": "app",
       "effect": "write",
@@ -18394,20 +18394,20 @@
           "key": "state",
           "is": "draft",
           "saved": {
-            "table": "articles",
+            "table": "pages",
             "column": "state",
-            "id": "articleId"
+            "id": "pageId"
           }
         }
       },
       "method": "POST",
-      "path": "/v1/admin/articles",
+      "path": "/v1/admin/pages",
       "pathKeys": [],
       "rpc": {
-        "name": "save_article",
+        "name": "save_page",
         "server": false,
         "args": {
-          "articleId": "p_id",
+          "pageId": "p_id",
           "slug": "p_slug",
           "title": "p_title",
           "name": "p_name",
@@ -18425,7 +18425,7 @@
       "input": {
         "type": "object",
         "properties": {
-          "articleId": {
+          "pageId": {
             "anyOf": [
               {
                 "type": "string",
@@ -18495,7 +18495,7 @@
           }
         },
         "required": [
-          "articleId",
+          "pageId",
           "slug",
           "title",
           "name",
@@ -18514,7 +18514,7 @@
       }
     },
     {
-      "name": "delete_article",
+      "name": "delete_page",
       "about": "Delete one of the site's articles that isn't published (archive it first)",
       "scope": "app",
       "effect": "write",
@@ -18527,15 +18527,15 @@
       "destructive": true,
       "heldForApps": null,
       "method": "DELETE",
-      "path": "/v1/admin/articles/{articleId}",
+      "path": "/v1/admin/pages/{pageId}",
       "pathKeys": [
-        "articleId"
+        "pageId"
       ],
       "rpc": {
-        "name": "delete_article",
+        "name": "delete_page",
         "server": false,
         "args": {
-          "articleId": "p_id"
+          "pageId": "p_id"
         }
       },
       "tables": [],
@@ -18543,13 +18543,13 @@
       "input": {
         "type": "object",
         "properties": {
-          "articleId": {
+          "pageId": {
             "type": "string",
             "format": "uuid"
           }
         },
         "required": [
-          "articleId"
+          "pageId"
         ]
       },
       "output": {
@@ -18557,7 +18557,7 @@
       }
     },
     {
-      "name": "save_article_preview",
+      "name": "save_page_preview",
       "about": "Keep an article as the editor has it for an hour, for the site to draw at its own address",
       "scope": "app",
       "effect": "write",
@@ -18570,13 +18570,13 @@
       "destructive": false,
       "heldForApps": null,
       "method": "POST",
-      "path": "/v1/admin/articles/previews",
+      "path": "/v1/admin/pages/previews",
       "pathKeys": [],
       "rpc": {
-        "name": "save_article_preview",
+        "name": "save_page_preview",
         "server": false,
         "args": {
-          "article": "p_article"
+          "page": "p_page"
         }
       },
       "tables": [],
@@ -18584,7 +18584,7 @@
       "input": {
         "type": "object",
         "properties": {
-          "article": {
+          "page": {
             "type": "object",
             "properties": {
               "slug": {
@@ -18638,7 +18638,7 @@
           }
         },
         "required": [
-          "article"
+          "page"
         ]
       },
       "output": {
@@ -19841,7 +19841,7 @@
       }
     },
     {
-      "name": "owner_articles_page",
+      "name": "owner_pages_page",
       "about": "Every article on the site, drafts too, the last changed first, a page at a time",
       "scope": "app",
       "effect": "read",
@@ -19854,10 +19854,10 @@
       "destructive": false,
       "heldForApps": null,
       "method": "GET",
-      "path": "/v1/admin/articles",
+      "path": "/v1/admin/pages",
       "pathKeys": [],
       "rpc": {
-        "name": "owner_articles_page",
+        "name": "owner_pages_page",
         "server": false,
         "args": {
           "q": "p_q",
@@ -19866,7 +19866,7 @@
         }
       },
       "tables": [
-        "articles"
+        "pages"
       ],
       "page": {
         "at": "updatedAt",
@@ -19990,7 +19990,7 @@
       }
     },
     {
-      "name": "owner_articles_count",
+      "name": "owner_pages_count",
       "about": "How many articles match",
       "scope": "app",
       "effect": "read",
@@ -20003,10 +20003,10 @@
       "destructive": false,
       "heldForApps": null,
       "method": "GET",
-      "path": "/v1/admin/articles/count",
+      "path": "/v1/admin/pages/count",
       "pathKeys": [],
       "rpc": {
-        "name": "owner_articles_count",
+        "name": "owner_pages_count",
         "server": false,
         "args": {
           "q": "p_q",
@@ -20015,7 +20015,7 @@
         }
       },
       "tables": [
-        "articles"
+        "pages"
       ],
       "page": null,
       "input": {
@@ -20060,7 +20060,7 @@
       }
     },
     {
-      "name": "owner_article",
+      "name": "owner_page",
       "about": "One article as the editor opens it: its words in MDX, address, old addresses, topic and state",
       "scope": "app",
       "effect": "read",
@@ -20073,31 +20073,31 @@
       "destructive": false,
       "heldForApps": null,
       "method": "GET",
-      "path": "/v1/admin/articles/{articleId}",
+      "path": "/v1/admin/pages/{pageId}",
       "pathKeys": [
-        "articleId"
+        "pageId"
       ],
       "rpc": {
-        "name": "owner_article",
+        "name": "owner_page",
         "server": false,
         "args": {
-          "articleId": "p_id"
+          "pageId": "p_id"
         }
       },
       "tables": [
-        "articles"
+        "pages"
       ],
       "page": null,
       "input": {
         "type": "object",
         "properties": {
-          "articleId": {
+          "pageId": {
             "type": "string",
             "format": "uuid"
           }
         },
         "required": [
-          "articleId"
+          "pageId"
         ]
       },
       "output": {

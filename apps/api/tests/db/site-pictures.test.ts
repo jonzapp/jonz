@@ -39,7 +39,7 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
-  if (articles.length) await db.from("articles").delete().in("id", articles.splice(0));
+  if (articles.length) await db.from("pages").delete().in("id", articles.splice(0));
   if (pictures.length) await db.from("site_pictures").delete().in("id", pictures.splice(0));
   if (files.length) await db.storage.from(BUCKET).remove(files.splice(0));
   await db.from("site_settings").update({ settings: {} }).eq("id", true);
@@ -91,7 +91,7 @@ describe("the site's pictures", () => {
     const spare = await newPicture("spare");
     expectOk(await owner.db.rpc("save_site_settings", { p_settings: { doorPictures: { hero: used.id } } }));
     const slug = `test-${randomUUID().slice(0, 8)}`;
-    const article = await owner.db.rpc("save_article", {
+    const article = await owner.db.rpc("save_page", {
       p_id: null,
       p_slug: slug,
       p_title: "How do we share the hoovering?",

@@ -40,7 +40,7 @@ export const TABLE_ROWS = {
     permission: text,
     createdAt: at,
   }),
-  articles: z.object({
+  pages: z.object({
     id,
     slug: text,
     oldSlugs: z.array(text),

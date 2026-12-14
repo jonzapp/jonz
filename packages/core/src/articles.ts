@@ -5,7 +5,7 @@
  * (marketing plan B's guides and comparisons; the search and AI answers
  * strategy). English only, as the policies are.
  *
- * They live in the database (`articles`, docs/specs/articles.md), in MDX:
+ * They live in the database (`pages`, docs/specs/articles.md), in MDX:
  * Markdown, plus the site's blocks: <Fact name="stake" />, a number read
  * from the code (articleFacts), so an article never quotes an old price, and
  * <ChoreChart size="4" show="week" week="1" />, a chart worked out by the
@@ -105,15 +105,15 @@ const Slug = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/);
 /** A line that must say something, no longer than the database holds. */
 const Line = (most: number) => z.string().trim().min(1).max(most);
 
-/** The longest each part of an article may be, as the database holds it (supabase/migrations, "articles"). */
+/** The longest each part of an article may be, as the database holds it (supabase/migrations, "pages"). */
 export const ARTICLE_MOST = { slug: 80, title: 90, name: 28, meta: 37, about: 160, topic: 40, body: 100_000 } as const;
 
 /**
- * An article as the editor saves it (save_article): a new one without an
+ * An article as the editor saves it (save_page): a new one without an
  * id. A new address keeps the old one leading to it.
  */
 export const ArticleDraft = z.object({
-  articleId: z.uuid().nullable(),
+  pageId: z.uuid().nullable(),
   // /articles/preview/<id> is the editor's preview, so no article may be at /articles/preview.
   slug: Slug.max(ARTICLE_MOST.slug).refine((slug) => slug !== "preview", "That address is the editor's preview."),
   title: Line(ARTICLE_MOST.title),
@@ -128,7 +128,7 @@ export const ArticleDraft = z.object({
 });
 export type ArticleDraft = z.infer<typeof ArticleDraft>;
 
-/** A row of `articles`, as the API reads it. */
+/** An article's row of `pages`, as the API reads it. */
 export interface ArticleRow {
   slug: string;
   title: string;

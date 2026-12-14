@@ -26,7 +26,7 @@ const DB_URL = process.env.DB_URL ?? "postgresql://postgres:postgres@127.0.0.1:5
 const CLAUDE_BACK = "https://claude.ai/api/mcp/auth_callback";
 /** Each test app's callback, as it registered. */
 const backOf = new Map<string, string>();
-const OPS = ["owner_status", "owner_site_settings", "save_site_settings", "save_article", "set_app_owner", "set_app_access", "my_app_access", "api_approval", "answer_api_approval"] as const;
+const OPS = ["owner_status", "owner_site_settings", "save_site_settings", "save_page", "set_app_owner", "set_app_access", "my_app_access", "api_approval", "answer_api_approval"] as const;
 
 let admin: Sql;
 let pool: Sql;
@@ -44,7 +44,7 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await admin`delete from public.articles where slug like 'owner-app-%'`;
+  await admin`delete from public.pages where slug like 'owner-app-%'`;
   await admin`update public.site_settings set settings = '{}' where id`;
   await restoreApiRole(admin);
   await pool.end();
@@ -104,7 +104,7 @@ const asClaims = (claims: Record<string, unknown>, fn: (tx: postgres.Transaction
   });
 
 const draft = (state: "draft" | "published") => ({
-  articleId: null, slug: `owner-app-${randomUUID().slice(0, 8)}`, title: "A test article", name: "Test article", meta: "A test", about: "A test article.",
+  pageId: null, slug: `owner-app-${randomUUID().slice(0, 8)}`, title: "A test article", name: "Test article", meta: "A test", about: "A test article.",
   topic: "sharing", body: "Words.", state, writtenOn: null, showsUpdated: false,
 });
 
@@ -147,28 +147,28 @@ it("lets the owner, with their code, let one connected app use the admin pages, 
   await expect(execute("owner_site_settings", viaApp, {})).resolves.toMatchObject({ status: 200 });
 
   // A draft goes straight through, and the audit log names the app.
-  const saved = await execute("save_article", viaApp, draft("draft"));
+  const saved = await execute("save_page", viaApp, draft("draft"));
   expect(saved.status).toBe(201);
   const [made] = await admin<{ app_name: string | null }[]>`select app_name from public.admin_audit where target_id = ${saved.body as string} order by id desc limit 1`;
   expect(made.app_name).toBe(appName);
 
   // Going live waits for the owner's OK, which needs their code.
   const live = draft("published");
-  const held = await execute("save_article", viaApp, live).catch((e: { extra: { approvalUrl?: string } }) => e);
+  const held = await execute("save_page", viaApp, live).catch((e: { extra: { approvalUrl?: string } }) => e);
   const approvalUrl = (held as { extra: { approvalUrl?: string } }).extra.approvalUrl!;
   expect(approvalUrl).toMatch(/\/approve\/[0-9a-f-]{36}$/);
   const approvalId = approvalUrl.split("/").pop()!;
-  await expect(execute("api_approval", await inJonz(), { approvalId })).resolves.toMatchObject({ body: { operation: "save_article", needsOwnerCode: true, appName } });
+  await expect(execute("api_approval", await inJonz(), { approvalId })).resolves.toMatchObject({ body: { operation: "save_page", needsOwnerCode: true, appName } });
   await expect(asClaims({ sub: owner.userId, aal: "aal1" }, (tx) => tx`select public.answer_api_approval(${approvalId}::uuid, true)`)).rejects.toMatchObject({ code: "42501", message: "owner_code_needed" });
   await expect(execute("answer_api_approval", await inJonz(), { approvalId, approve: true })).resolves.toMatchObject({ status: 201 });
-  const published = await execute("save_article", viaApp, live);
+  const published = await execute("save_page", viaApp, live);
   expect(published.status).toBe(201);
   // Changing a draft is free; putting a published article back to draft takes it off the site, so that waits too.
-  const [first] = await admin<{ slug: string }[]>`select slug from public.articles where id = ${saved.body as string}::uuid`;
-  const firstAgain = { ...draft("draft"), articleId: saved.body as string, slug: first.slug, body: "New words." };
-  await expect(execute("save_article", viaApp, firstAgain)).resolves.toMatchObject({ status: 201 });
-  await expect(execute("save_article", viaApp, { ...live, articleId: published.body as string, state: "draft" })).rejects.toMatchObject({ code: "forbidden", extra: { approvalUrl: expect.any(String) } });
-  expect((await admin`select state from public.articles where id = ${published.body as string}::uuid`)[0].state).toBe("published");
+  const [first] = await admin<{ slug: string }[]>`select slug from public.pages where id = ${saved.body as string}::uuid`;
+  const firstAgain = { ...draft("draft"), pageId: saved.body as string, slug: first.slug, body: "New words." };
+  await expect(execute("save_page", viaApp, firstAgain)).resolves.toMatchObject({ status: 201 });
+  await expect(execute("save_page", viaApp, { ...live, pageId: published.body as string, state: "draft" })).rejects.toMatchObject({ code: "forbidden", extra: { approvalUrl: expect.any(String) } });
+  expect((await admin`select state from public.pages where id = ${published.body as string}::uuid`)[0].state).toBe("published");
   // The site's settings always wait.
   await expect(execute("save_site_settings", viaApp, { settings: {} })).rejects.toMatchObject({ code: "forbidden", extra: { approvalUrl: expect.any(String) } });
 

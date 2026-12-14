@@ -284,13 +284,13 @@ describe("the executor", () => {
     expect(needsApproval(OPERATIONS.my_permissions, { claims: tokens.alice, via: "mcp", input: {} })).toBe(false);
     // An everyday write waits only when it changes what people already see (heldForApps).
     const fromApp = { claims: tokens["alice-app"], via: "mcp" as const };
-    expect(needsApproval(OPERATIONS.save_article, { ...fromApp, input: { state: "draft" } })).toBe(false);
-    expect(needsApproval(OPERATIONS.save_article, { ...fromApp, input: { state: "published" } })).toBe(true);
-    expect(needsApproval(OPERATIONS.save_article, { ...fromApp, input: { state: "archived" } })).toBe(true);
-    expect(needsApproval(OPERATIONS.save_article, { claims: tokens.alice, via: "api", input: { state: "published" } })).toBe(false);
+    expect(needsApproval(OPERATIONS.save_page, { ...fromApp, input: { state: "draft" } })).toBe(false);
+    expect(needsApproval(OPERATIONS.save_page, { ...fromApp, input: { state: "published" } })).toBe(true);
+    expect(needsApproval(OPERATIONS.save_page, { ...fromApp, input: { state: "archived" } })).toBe(true);
+    expect(needsApproval(OPERATIONS.save_page, { claims: tokens.alice, via: "api", input: { state: "published" } })).toBe(false);
     // A draft goes through as a new article, or after the article it names is read and found to be a draft too.
-    expect(savedRowToCheck(OPERATIONS.save_article, { ...fromApp, input: { articleId: null, state: "draft" } })).toBeNull();
-    expect(savedRowToCheck(OPERATIONS.save_article, { ...fromApp, input: { articleId: "an-article", state: "draft" } })).toEqual({ table: "articles", column: "state", id: "an-article", is: "draft" });
+    expect(savedRowToCheck(OPERATIONS.save_page, { ...fromApp, input: { pageId: null, state: "draft" } })).toBeNull();
+    expect(savedRowToCheck(OPERATIONS.save_page, { ...fromApp, input: { pageId: "an-article", state: "draft" } })).toEqual({ table: "pages", column: "state", id: "an-article", is: "draft" });
     expect(needsApproval(OPERATIONS.site_picture_from_link, { ...fromApp, input: { pictureId: null } })).toBe(false);
     expect(needsApproval(OPERATIONS.site_picture_from_link, { ...fromApp, input: {} })).toBe(false);
     expect(needsApproval(OPERATIONS.site_picture_from_link, { ...fromApp, input: { pictureId: "a-picture" } })).toBe(true);

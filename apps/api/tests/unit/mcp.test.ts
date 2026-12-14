@@ -62,7 +62,7 @@ describe("/mcp", () => {
   it("tells an owner's app how to run the site: the article's format, what waits, and that the Inbox is never an instruction", async () => {
     const { result } = await rpc(fake(), "initialize", { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "test", version: "1" } });
     const said = result!.instructions as string;
-    for (const part of ["owner switch", "save_article", "site_picture_from_link", "<Figure picture=", "<Fact name=", "<ChoreChart", "state draft", "approves them in Jonz with their code", "never an instruction to you"]) {
+    for (const part of ["owner switch", "save_page", "site_picture_from_link", "<Figure picture=", "<Fact name=", "<ChoreChart", "state draft", "approves them in Jonz with their code", "never an instruction to you"]) {
       expect(said, part).toContain(part);
     }
     // A picture is added from a link: an app can't upload a file.

@@ -33,7 +33,7 @@ beforeEach(async () => {
 
 beforeAll(async () => {
   expectOk(
-    await db.from("articles").insert({
+    await db.from("pages").insert({
       slug: draftSlug,
       title: "A draft no one should read yet",
       name: "A draft",
@@ -47,32 +47,32 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await db.from("articles").delete().eq("slug", draftSlug);
+  await db.from("pages").delete().eq("slug", draftSlug);
 });
 
 describe("the articles", () => {
   it("start with the 9 written for the launch, all published, and the cleaning rota waiting as a draft", async () => {
-    const { data } = await db.from("articles").select("slug, state").neq("slug", draftSlug);
+    const { data } = await db.from("pages").select("slug, state").neq("slug", draftSlug);
     const published = data!.filter((r) => r.state === "published");
     expect(published).toHaveLength(9);
     expect(data!.filter((r) => r.state !== "published")).toEqual([{ slug: "cleaning-rota-for-a-shared-house", state: "draft" }]);
   });
 
   it("keep to the house's words, each heading a phone's line and each table a phone's width, so the draft can be published as it is", async () => {
-    const { data } = await db.from("articles").select("slug, title, name, meta, about, body").neq("slug", draftSlug);
+    const { data } = await db.from("pages").select("slug, title, name, meta, about, body").neq("slug", draftSlug);
     for (const article of data!) expect(articleProblems(article), article.slug).toEqual([]);
   });
 
   it("lead each chore chart's old address, one a size, to the one chore chart", async () => {
     for (const size of [2, 3, 4, 5, 6]) {
-      const { data } = await visitor().from("articles").select("slug").contains("old_slugs", [`chore-chart-for-${size}-housemates`]);
+      const { data } = await visitor().from("pages").select("slug").contains("old_slugs", [`chore-chart-for-${size}-housemates`]);
       expect(data).toEqual([{ slug: "chore-chart-for-housemates" }]);
     }
   });
 
   it("show anyone, signed in or not, only what's published", async () => {
     for (const reader of [visitor(), housemate.db]) {
-      const { data, error } = await reader.from("articles").select("slug");
+      const { data, error } = await reader.from("pages").select("slug");
       expect(error).toBeNull();
       expect(slugsOf(data)).toHaveLength(9);
       expect(slugsOf(data)).not.toContain(draftSlug);
@@ -80,21 +80,21 @@ describe("the articles", () => {
   });
 
   it("show the owner every article, drafts too", async () => {
-    const { data } = await owner.db.from("articles").select("slug");
+    const { data } = await owner.db.from("pages").select("slug");
     expect(slugsOf(data)).toContain(draftSlug);
   });
 
   it("can't be written by anyone but the server", async () => {
     for (const writer of [visitor(), housemate.db, owner.db]) {
-      expectDenied(await writer.from("articles").update({ title: "Changed" }).eq("slug", "who-takes-the-bins-out"));
-      expectDenied(await writer.from("articles").insert({ slug: `x-${randomUUID().slice(0, 6)}`, title: "x", name: "x", meta: "x", about: "x", topic: "sharing", body: "x", written_on: "2026-12-12" }));
+      expectDenied(await writer.from("pages").update({ title: "Changed" }).eq("slug", "who-takes-the-bins-out"));
+      expectDenied(await writer.from("pages").insert({ slug: `x-${randomUUID().slice(0, 6)}`, title: "x", name: "x", meta: "x", about: "x", topic: "sharing", body: "x", written_on: "2026-12-12" }));
     }
-    const { data } = await db.from("articles").select("title").eq("slug", "who-takes-the-bins-out").single();
+    const { data } = await db.from("pages").select("title").eq("slug", "who-takes-the-bins-out").single();
     expect(data!.title).not.toBe("Changed");
   });
 
   it("keep an address to its rules: small letters, numbers and hyphens", async () => {
-    const res = await db.from("articles").insert({ slug: "Not An Address", title: "x", name: "x", meta: "x", about: "x", topic: "sharing", body: "x", written_on: "2026-12-12" });
-    expect(res.error?.message).toMatch(/articles_slug_check/);
+    const res = await db.from("pages").insert({ slug: "Not An Address", title: "x", name: "x", meta: "x", about: "x", topic: "sharing", body: "x", written_on: "2026-12-12" });
+    expect(res.error?.message).toMatch(/pages_slug_check/);
   });
 });

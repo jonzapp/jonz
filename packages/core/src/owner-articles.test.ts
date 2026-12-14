@@ -55,7 +55,7 @@ describe("a new article", () => {
 });
 
 describe("an article opened in the editor", () => {
-  it("keeps every field save_article takes, and nothing else", () => {
+  it("keeps every field save_page takes, and nothing else", () => {
     const opened: OwnerArticle = { id: "a1", oldSlugs: ["old"], updatedAt: "2026-12-12T10:00:00Z", ...fields({ state: "published" }), writtenOn: "2026-12-12" };
     expect(fieldsOf(opened)).toEqual(fields({ state: "published" }));
   });
