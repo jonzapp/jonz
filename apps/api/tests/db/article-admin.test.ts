@@ -1,7 +1,9 @@
 import { randomUUID } from "node:crypto";
 
+import { articlePath, ARTICLES_PATH, publicUrl, type ArticleDraft } from "@app/core";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
+import { savePage } from "@/lib/moves/save-page";
 import { adminClient, signedInUser, visitor, type Actor } from "@/tests/support/clients";
 import { expectDenied, expectOk, expectRule } from "@/tests/support/expect";
 import { passSecondFactor } from "@/tests/support/mfa";
@@ -150,5 +152,56 @@ describe("previews for the site", () => {
     expectDenied(await owner.db.from("page_previews").select("id"));
     expectDenied(await visitor().from("page_previews").select("id"));
     await db.from("page_previews").delete().eq("id", kept.data!);
+  });
+});
+
+describe("telling search engines what a save changed", () => {
+  /** The draft as the editor sends it to save_page, with the address and state given. */
+  const editorDraft = (slug: string, more: Partial<ArticleDraft> = {}): ArticleDraft => ({
+    pageId: null,
+    slug,
+    title: "How do we share the hoovering?",
+    name: "Sharing the hoovering",
+    meta: "Who does it, and when",
+    about: "A plain answer for a shared house.",
+    topic: "sharing",
+    body: "## The short answer\n\nTake turns.",
+    state: "draft",
+    writtenOn: "2026-12-12",
+    showsUpdated: false,
+    ...more,
+  });
+  const page = (slug: string) => publicUrl(articlePath(slug));
+  const LIST = publicUrl(ARTICLES_PATH);
+
+  async function saved(draft: ArticleDraft) {
+    const answer = await savePage({ db: owner.db, userId: owner.userId }, draft);
+    if ("refusal" in answer) throw new Error(answer.refusal.message);
+    made.push(answer.id);
+    return answer;
+  }
+
+  it("names the article and the list once it shows, and its old address too when it moves", async () => {
+    const slug = `test-${randomUUID().slice(0, 8)}`;
+    const draft = await saved(editorDraft(slug));
+    expect(draft.pages).toEqual([]);
+    const live = await saved(editorDraft(slug, { pageId: draft.id, state: "published" }));
+    expect(live).toEqual({ id: draft.id, pages: [page(slug), LIST] });
+    const moved = await saved(editorDraft(`${slug}-moved`, { pageId: draft.id, state: "published" }));
+    expect(moved.pages).toEqual([page(`${slug}-moved`), page(slug), LIST]);
+  });
+
+  it("names it when it's taken off, and never again while it stays off", async () => {
+    const slug = `test-${randomUUID().slice(0, 8)}`;
+    const { id } = await saved(editorDraft(slug, { state: "published" }));
+    expect((await saved(editorDraft(slug, { pageId: id, state: "archived" }))).pages).toEqual([page(slug), LIST]);
+    expect((await saved(editorDraft(slug, { pageId: id, state: "draft" }))).pages).toEqual([]);
+  });
+
+  it("gives the database's refusal, and names nothing", async () => {
+    const slug = `test-${randomUUID().slice(0, 8)}`;
+    await saved(editorDraft(slug));
+    const answer = await savePage({ db: owner.db, userId: owner.userId }, editorDraft(slug, { state: "published" }));
+    expect(answer).toMatchObject({ refusal: { message: "article_slug_taken" } });
   });
 });

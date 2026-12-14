@@ -88,6 +88,15 @@ load fast and can be written on the owner's admin pages without a release.
   site, delete one that isn't published (`docs/specs/owner-admin.md`,
   "Site"). `save_page` and `delete_page` need `site:write`; an
   unsaved article is previewed at `/articles/preview/<id>` for an hour.
+- **Search engines told.** A save that changes what readers see (an
+  article published, changed, moved, archived or put back to a draft)
+  sends its address, its old one when it moved, and `/articles` to
+  IndexNow (`packages/core/src/indexnow.ts`, `apps/api/lib/indexnow.ts`),
+  which passes them to Bing and the other engines taking part, after the
+  answer has gone and from production only. The key is public by design:
+  `jonz.app/<key>.txt`, in the web build's public files. A draft that
+  never showed, and a body changed by a migration, tell nobody; those wait
+  for the sitemap (Glyn, 14 December 2026).
 - **Link cards.** `share.ts`: an article's own sign (its `name`, its `meta`
   on the plate) drawn by the API at `/api/og/article/<slug>?v=<its day>`;
   the list's and a topic's (`/api/og/articles?topic=&n=`).
@@ -141,6 +150,7 @@ Web only, on the site. The phone apps link to it.
 - [x] Each article reads on a 320 phone and beside its contents on a
       laptop, with its own link card.
 - [x] sitemap.xml lists the app's public pages and every article.
+- [x] Publishing or changing an article tells IndexNow (Bing) at once.
 - [x] The owner writes and publishes articles on the admin pages, and sees
       one as it will read before it's published.
 - [ ] Pictures in an article are uploaded on the admin pages (part 3).

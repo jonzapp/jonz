@@ -58,6 +58,7 @@ export * from "./house-source";
 export * from "./standings";
 export * from "./how-it-works";
 export * from "./inbound-email";
+export * from "./indexnow";
 export * from "./john-row";
 export * from "./kinds";
 export * from "./john-sheet";
