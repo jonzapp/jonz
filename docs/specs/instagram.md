@@ -43,7 +43,7 @@ we already have).
 - **Operations** (all `site:write` for writing, the owner's and not
   support's; `admin:read` for reading):
   - `save_instagram_post`: a new draft (postId null) or a change. Only from
-    a published article (`page_not_published`); a post that's out can't
+    a published article, not a guide page (`page_not_published`); a post that's out can't
     change (`instagram_post_out`); a changed post is a draft again.
   - `delete_instagram_post` (waits for the owner's code): a post that isn't
     out.

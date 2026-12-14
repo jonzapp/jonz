@@ -138,8 +138,9 @@ begin
   if not public.can_app('site:write') then
     raise exception 'owner_only' using errcode = '42501';
   end if;
-  -- Its link in bio sends people to the article, so the article must be out.
-  if not exists (select 1 from public.pages a where a.id = p_page and a.state = 'published') then
+  -- Its link in bio sends people to the article, so it must be one of the
+  -- site's articles (not a guide page), and out.
+  if not exists (select 1 from public.pages a where a.id = p_page and a.kind = 'article' and a.state = 'published') then
     raise exception 'page_not_published';
   end if;
 

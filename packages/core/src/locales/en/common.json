@@ -297,6 +297,7 @@
   "common.date.minutes": "{n} min",
   "common.date.hours": "{n}h",
   "common.date.days": "{n, plural, one {# day} other {# days}}",
+  "common.date.hoursCount": "{n, plural, one {# hour} other {# hours}}",
   "common.points": "{n, plural, one {# pt} other {# pts}}",
   "common.balance.level": "level",
   "common.status.upcoming": "Upcoming",

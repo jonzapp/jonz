@@ -448,7 +448,6 @@ export const TABLES = {
 
 export type TableName = keyof typeof TABLES;
 
-
 const sqlText = (v: string) => `'${v.replaceAll("'", "''")}'`;
 
 /**

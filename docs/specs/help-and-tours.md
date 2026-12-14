@@ -37,17 +37,32 @@ once, on Today; Not now puts it away for good.
 - Read the guide opens `/house/guide`: How Jonz works, grouped (Getting
   started, How it works, Money, and Your family in a family), each topic a
   page at `/house/guide/<topic>`.
-- A page's words are `howItWorks(topic, …)` from core's `how-it-works.ts`,
-  with the house's own Stake, hours and prices: the very words Ask Jonz
-  reads with its `how_it_works` tool, so reading and asking agree. Today,
-  Week and House are written from their tours' steps (House's with Track
-  record's and Setting up's under it), so the guide and the tour say the
-  same; a step's words read the same without the spot lit (no "from here").
-  Getting started has a page for each of the four tabs, Settings last.
+- The guide's pages are rows of the `pages` table (kind `guide`, migration
+  `20270303090000_guide_in_pages.sql`), one per page per language (English
+  and French): its title, its line, its section, its place in it, who sees
+  it (everyone, housemates or a family), and its words in MDX. A reader
+  gets their language's, English where a page isn't written in it yet
+  (`guideFromRows`). The app and the site read the published ones from
+  `GET /api/guide`; Ask Jonz, `read_page` over MCP, the owner's Ask Jonz and
+  the support agent read the same rows, so reading and asking agree.
+- The house's numbers are blocks in the words, filled in by core's
+  `pageForHouse` (`page-blocks.ts`): `<Fact name="stake" />` (the house's
+  Stake, hours, fees and prices), `<When house="staked|unstaked|family|housemates">`
+  and `<When away="full|half|none">` around what only some houses read,
+  `<Words id="…" />` for a line the app says elsewhere, and
+  `<Tour name="today" />` for a tour's steps (from the code, so the guide
+  and the tour say the same; a step's words read the same without the spot
+  lit, no "from here"). Family words (parents, kids) come from the house.
+- Getting started has a page for each of the four tabs, Settings last.
 - Every guide page ends with Ask Jonz about this (when you may ask), and
   Jonz can point to the Guide with a page chip.
-- Adding a topic: add it to `HOW_TOPICS`, `howItWorks`, its `door.guide.topic.<topic>` words and a
-  section in `GUIDE_SECTIONS`; the core tests check every topic is listed.
+- The 18 pages' ids (`HOW_TOPICS`) are fixed: the tours, Help, `read_page`
+  and the app's addresses name them. An address uses the id with dashes
+  (`fair_shares` is `/guide/fair-shares`, `guideSlug`). Adding a page: add
+  its id to `HOW_TOPICS` and its rows to a migration; the tests check every
+  page is published in English and French (`apps/api/tests/db/guide.test.ts`).
+- The open guide on the site (`/guide`) is the same pages with a new
+  house's numbers (`OPEN_GUIDE_FACTS`), `docs/specs/site.md`.
 
 ## Adding a tour
 

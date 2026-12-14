@@ -51,7 +51,6 @@ const HOUSEMATES_ONLY: Partial<Record<WordId, string>> = {
   "house.kindSwitch.done.kept": "Rules' switch between the two kinds names both on purpose",
   "house.kindSwitch.wall.kept": "Rules' switch between the two kinds names both on purpose",
   "house.kindSwitch.wall.housemates": "Rules' switch between the two kinds names both on purpose",
-  "door.guide.page.family.not": "the guide's family page as a housemates house reads it",
   "house.pass.free": "a family reads house.familyPass.free through passWords",
   "door.rules.intro": "the house rules maker is a public page for people about to share a place, named as they search for it",
   "door.rules.about": "the house rules maker is a public page for people about to share a place, named as they search for it",
@@ -95,6 +94,8 @@ const FILE_REASONS: Record<string, RegExp[]> = {
   "wall-sentence.ts": [/^house\.kindSwitch\./],
   // The switch between the two kinds names both.
   "wall.ts": [/the house housemates/i, /the house as housemates/i],
+  // A page's <When house="housemates"> names the kind of house it asks about; its own words say nothing.
+  "page-blocks.ts": [/house="?housemates/i, /"housemates"/, /<When house=/i, /staked, unstaked, family or housemates/i],
   // The style page's sample replies, about a sample house of housemates.
   "reply-samples.ts": [/./],
   // Ask Jonz's and the roles' own descriptions of paying the Stake, which a family hasn't got.

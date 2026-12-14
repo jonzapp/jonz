@@ -10,7 +10,7 @@
 
 import { randomBytes, randomUUID } from "node:crypto";
 
-import { PAGE_IDS, PRIVACY_POLICY, readingMarkdown, wordsFor } from "@app/core";
+import { PAGE_IDS, PRIVACY_POLICY, readingMarkdown } from "@app/core";
 import { connect, createExecutor, Problem, tokenVerifier, type Executor, type Sql } from "@app/server";
 import { SignJWT } from "jose";
 import postgres from "postgres";
@@ -112,7 +112,7 @@ describe("/v1 server operations", () => {
     await admin`update public.profiles set language = 'fr' where id = ${housemate}::uuid`;
     const fr = await run(housemate, "read_page", { pageId: "stake" });
     await admin`update public.profiles set language = null where id = ${housemate}::uuid`;
-    expect(fr.ok && (fr.body as unknown as { markdown: string }).markdown).toMatch(new RegExp(`^# ${wordsFor("fr", "housemates")("door.guide.topic.stake.title")}`));
+    expect(fr.ok && (fr.body as unknown as { markdown: string }).markdown).toMatch(/^# La Mise\n/);
     // A house that isn't theirs reads as nothing.
     const theirs = await run(stranger, "read_page", { pageId: "stake", houseId });
     expect(theirs.ok).toBe(false);

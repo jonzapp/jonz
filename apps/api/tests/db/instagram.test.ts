@@ -14,7 +14,7 @@ import { pretendInstagram } from "@/tests/support/instagram";
 import { passSecondFactor } from "@/tests/support/mfa";
 
 /**
- * Jonz's weekly Instagram post (supabase/migrations/20270303090000_instagram_posts.sql,
+ * Jonz's weekly Instagram post (supabase/migrations/20270304090000_instagram_posts.sql,
  * docs/specs/instagram.md): only the owner drafts, changes, deletes or
  * posts one, made from a published article, each in the audit log; support
  * only reads. Posting sends it to (a pretend) Instagram and keeps how it
@@ -109,8 +109,10 @@ describe("drafting a post", () => {
     expectDenied(await housemate.db.rpc("owner_instagram_post", { p_id: id }));
   });
 
-  it("refuses an article that isn't out, since the link in bio leads to it", async () => {
+  it("refuses an article that isn't out, or a guide page, since the link in bio leads to the article", async () => {
     expectRule(await owner.db.rpc("save_instagram_post", draft(await article("draft")) as never), "page_not_published");
+    const [guide] = await sql<{ id: string }[]>`select id from public.pages where kind = 'guide' and state = 'published' limit 1`;
+    expectRule(await owner.db.rpc("save_instagram_post", draft(guide.id) as never), "page_not_published");
   });
 
   it("makes a changed post a draft again, so it waits for the owner's OK again", async () => {

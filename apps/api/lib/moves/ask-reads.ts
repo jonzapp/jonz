@@ -25,6 +25,8 @@ import {
   type StakeView,
 } from "@app/core";
 
+import { PAGE_NOT_WRITTEN, readGuide } from "@/lib/guide";
+
 import type { Caller } from "./disputes";
 
 /**
@@ -48,8 +50,8 @@ export interface HouseReads {
   ledger(who: string | null, month: string | null): Promise<string>;
   /** Why the deal gave a John (this week or last, by name) to whom it did, and how it added up. */
   whyJohn(name: string, who: string | null): Promise<string>;
-  /** How part of the app works, with this house's numbers (core how-it-works.ts). */
-  page(page: PageId): string;
+  /** A page of the app: a guide page with this house's numbers (the pages table), or Help, Privacy or Terms. */
+  page(page: PageId): Promise<string>;
   /** The Wall's latest posts, with refs and who reacted how. */
   wall(): Promise<string>;
   /** Questioned ticks still open, with refs and the votes so far. */
@@ -445,10 +447,11 @@ const readWhyJohn = (at: Reading): HouseReads["whyJohn"] => async (name, who) =>
   return `No John called “${name}”${who ? ` for ${who}` : ""} this week or last. The week read lists what was dealt.`;
 };
 
-const readPage = (at: Reading): HouseReads["page"] => (page) => {
-  const { ctx } = at;
+const readPage = (at: Reading): HouseReads["page"] => async (page) => {
+  const { ctx, caller } = at;
   const house = { rules: ctx.rules, family: ctx.house.kind === "family", awayMakeup: ctx.house.awayMakeup };
-  return pageMarkdown(page, { words: wordsFor("en", houseKind(ctx.house.kind)), house });
+  const guide = await readGuide(caller.db, "en");
+  return pageMarkdown(page, { words: wordsFor("en", houseKind(ctx.house.kind)), house, guide }) ?? PAGE_NOT_WRITTEN;
 };
 
 export function houseReads(caller: Caller, houseId: string, ctx: ReadsContext): HouseReads {

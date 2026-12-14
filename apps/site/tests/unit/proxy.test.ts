@@ -57,3 +57,25 @@ describe("Pricing's proxy", () => {
     expect(signedIn.headers.get("x-middleware-rewrite")).toBe("https://jonz.app/en/pricing/gbp");
   });
 });
+
+describe("the open guide's proxy", () => {
+  const guide = (path: string, headers: Record<string, string> = {}) => proxy(new NextRequest(`https://jonz.app${path}`, { headers }));
+
+  it("serves the guide and each page in the browser's language", () => {
+    expect(guide("/guide", { "accept-language": "fr-FR" }).headers.get("x-middleware-rewrite")).toBe("https://jonz.app/fr/guide");
+    expect(guide("/guide/fair-shares").headers.get("x-middleware-rewrite")).toBe("https://jonz.app/en/guide/fair-shares");
+  });
+
+  it("sends someone signed in on this browser to their house's own guide, at the same page", () => {
+    const signedIn = { cookie: `${SIGNED_IN_COOKIE}=1` };
+    expect(guide("/guide", signedIn).headers.get("location")).toBe("https://jonz.app/house/guide");
+    expect(guide("/guide/fair-shares", signedIn).headers.get("location")).toBe("https://jonz.app/house/guide/fair_shares");
+    expect(guide("/guide/nothing", signedIn).headers.get("location")).toBe("https://jonz.app/house/guide");
+  });
+
+  it("moves a page's old address, as the app wrote it, to its new one for good", () => {
+    const old = guide("/guide/late_and_missed");
+    expect(old.status).toBe(308);
+    expect(old.headers.get("location")).toBe("https://jonz.app/guide/late-and-missed");
+  });
+});

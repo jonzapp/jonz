@@ -21,8 +21,10 @@ load fast and can be written on the owner's admin pages without a release.
 ## Inputs and outputs
 
 - **The table.** `pages` (migration `20270219090000_articles.sql`, named
-  `pages` by `20270302090000_articles_become_pages.sql` so the guide can
-  live there too):
+  `pages` by `20270302090000_articles_become_pages.sql`; the guide's pages
+  joined it in `20270303090000_guide_in_pages.sql`, as `kind` guide, and an
+  article is `kind` article, `language` en; the readers and the owner's
+  Site page here see only articles):
   `slug` (its address), `old_slugs` (addresses it had before, which
   redirect), `title`, `name` (the words on its sign, 28 letters at most),
   `meta` (its one line in the list, 37), `about` (search results and link

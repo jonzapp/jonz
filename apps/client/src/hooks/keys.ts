@@ -46,5 +46,8 @@ export const askChatsKey = (houseId: string) => [...houseKey(houseId), 'ask-chat
 /** The time zones a house can be set to: the same for everyone. */
 export const timeZonesKey = ['time-zones'] as const;
 
+/** The guide as it's written, in one language. */
+export const guideKey = (language: string) => ['guide', language] as const;
+
 /** A past month's picture for the group chat, under the house: a change to that month reads it again. */
 export const monthPictureKey = (houseId: string, month: string) => [...houseKey(houseId), 'month-picture', month] as const;

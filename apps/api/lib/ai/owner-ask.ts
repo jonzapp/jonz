@@ -59,7 +59,7 @@ export interface OwnerReads {
   articles(q: string): Promise<string>;
   /** One article whole: its fields and its words in MDX. */
   article(id: string): Promise<string>;
-  page(page: PageId, family: boolean): string;
+  page(page: PageId, family: boolean): Promise<string>;
 }
 
 /** Fixed, so it caches: who Jonz is here, what it can read, and how it puts moves on a card. */

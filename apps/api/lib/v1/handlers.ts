@@ -8,6 +8,7 @@ import { inOperation } from "@/lib/db/scope";
 import { ensureFresh } from "@/lib/engine/fresh";
 import { env } from "@/lib/env";
 import { seeLinks, uploadLink } from "@/lib/files";
+import { readGuide } from "@/lib/guide";
 import { announce } from "@/lib/indexnow";
 import { houseUsage } from "@/lib/moves/ask-usage";
 import { bookAway } from "@/lib/moves/away";
@@ -142,7 +143,7 @@ const HANDLERS: Handlers = {
   },
 
   async list_pages(ctx: HandlerContext) {
-    return listPages(wordsFor(await readerLanguage(ctx), "housemates"));
+    return listPages(await readGuide(callerOf(ctx).db, await readerLanguage(ctx)));
   },
 
   async read_page(ctx: HandlerContext) {
@@ -156,7 +157,10 @@ const HANDLERS: Handlers = {
     if (asked && !house) throw refusal({ code: "42501", message: "not_in_house" });
     const kind = houseKind(house?.kind ?? "housemates");
     const facts = house ? { rules: rulesOf(house), family: kind === "family", awayMakeup: house.away_makeup } : newHouseFacts(kind, "Europe/London", "GBP");
-    return { id: pageId, markdown: pageMarkdown(pageId, { words: wordsFor(await readerLanguage(ctx), kind), house: facts }) };
+    const language = await readerLanguage(ctx);
+    const markdown = pageMarkdown(pageId, { words: wordsFor(language, kind), house: facts, guide: await readGuide(callerOf(ctx).db, language) });
+    if (markdown === null) throw refusal({ message: "not_found" });
+    return { id: pageId, markdown };
   },
 
   async catch_up(ctx: HandlerContext) {

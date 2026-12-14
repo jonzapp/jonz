@@ -350,6 +350,10 @@ export const TABLE_ROWS = {
     showsUpdated: bool,
     createdAt: at,
     updatedAt: at,
+    kind: text,
+    language: text,
+    position: int,
+    showsFor: text,
   }),
   permissions: z.object({
     name: text,
