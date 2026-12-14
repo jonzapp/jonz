@@ -80,7 +80,7 @@ export function pageFacts({ rules, family, awayMakeup }: HowFacts, words: Words)
     passPerMonth: money(Math.round(prices.yearly / 12)),
     passMonthly: money(prices.monthly),
     passExtras: passWords(family ? "family" : "housemates", words)
-      .extras.map((e) => words("door.guide.page.pass.extra", { title: e.title, meta: e.meta }))
+      .extras.map((e) => words("door.guide.passExtra", { title: e.title, meta: e.meta }))
       .join(" "),
     trialDays: count(PASS_TRIAL_DAYS),
     onCallWeeks: count(ON_CALL_WEEKS),
@@ -158,7 +158,7 @@ function whens(body: string, facts: HowFacts): string {
 /** A tour's steps as the guide's lines: what each lit thing is, and what it's for. */
 function tourLines(name: string, words: Words): string {
   if (!isTourId(name)) return "";
-  return TOURS[name].steps.map((step) => plainLine(words("door.guide.page.tourStep", tourStepWords(name, step, words)))).join("\n");
+  return TOURS[name].steps.map((step) => plainLine(words("door.guide.tourStep", tourStepWords(name, step, words)))).join("\n");
 }
 
 /** Fills in the self-closing blocks: Fact, Tour, Words. */

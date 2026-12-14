@@ -10,6 +10,7 @@ import { BEST_TIMES, CURRENCIES, DEAL_MODES, FOUND_BY, HOUSE_KINDS, LEDGER_LINE_
 import { HouseSource } from "./house-source";
 import { AskUsage } from "./ask-allowance";
 import { ChatRequest, ChatResponse } from "./house-draft";
+import { GuidePage } from "./how-it-works";
 import { PAGE_IDS } from "./pages";
 import { AddKid, AddKidResponse } from "./kids";
 import { LANGUAGES } from "./locales";
@@ -539,6 +540,7 @@ export const OPERATION_IO = {
   delete_ask_chat: io(z.object({ chatId: id }), nothing, "DELETE /v1/me/ask-chats/{chatId}"),
   live_notices: io(none, z.array(Notice), "GET /v1/notices"),
   list_pages: io(none, z.array(z.object({ id: z.enum(PAGE_IDS), title: text, about: text, url: z.url() })), "GET /v1/pages"),
+  read_guide: io(z.object({ language: z.enum(LANGUAGES).optional() }), z.array(GuidePage), "GET /v1/guide"),
   read_page: io(
     // A guide topic uses houseId's numbers, or your own house's, or a new house's if you have none.
     z.object({ pageId: z.enum(PAGE_IDS), houseId: id.optional() }),

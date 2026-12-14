@@ -26,7 +26,7 @@ const ownerReadsStub: OwnerReads = {
   promotions: async () => "promotions",
   articles: async () => "articles",
   article: async () => "article",
-  page: () => "how",
+  page: async () => "how",
 };
 const OWNER_TOOLS = ["article", "articles", "audit", "deletions", "find_houses", "find_people", "house", "inbox", "messages", "notices", "promotions", "read_page"];
 /** A pretend now: nothing here depends on when it runs. */

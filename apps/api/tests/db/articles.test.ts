@@ -13,7 +13,8 @@ import { passSecondFactor } from "@/tests/support/mfa";
  * ones, the owner reads every one (for the admin pages), and nobody but the
  * server writes. The 13 written for the launch are in from the start, the
  * five chore charts one article since 13 December 2026 (so 9), and the
- * cleaning rota for UK readers waits as a draft for the owner.
+ * cleaning rota for UK readers waits as a draft for the owner. The guide's
+ * pages share the table (guide.test.ts).
  */
 
 const db = adminClient();
@@ -52,14 +53,14 @@ afterAll(async () => {
 
 describe("the articles", () => {
   it("start with the 9 written for the launch, all published, and the cleaning rota waiting as a draft", async () => {
-    const { data } = await db.from("pages").select("slug, state").neq("slug", draftSlug);
+    const { data } = await db.from("pages").select("slug, state").eq("kind", "article").neq("slug", draftSlug);
     const published = data!.filter((r) => r.state === "published");
     expect(published).toHaveLength(9);
     expect(data!.filter((r) => r.state !== "published")).toEqual([{ slug: "cleaning-rota-for-a-shared-house", state: "draft" }]);
   });
 
   it("keep to the house's words, each heading a phone's line and each table a phone's width, so the draft can be published as it is", async () => {
-    const { data } = await db.from("pages").select("slug, title, name, meta, about, body").neq("slug", draftSlug);
+    const { data } = await db.from("pages").select("slug, title, name, meta, about, body").eq("kind", "article").neq("slug", draftSlug);
     for (const article of data!) expect(articleProblems(article), article.slug).toEqual([]);
   });
 
@@ -72,7 +73,7 @@ describe("the articles", () => {
 
   it("show anyone, signed in or not, only what's published", async () => {
     for (const reader of [visitor(), housemate.db]) {
-      const { data, error } = await reader.from("pages").select("slug");
+      const { data, error } = await reader.from("pages").select("slug").eq("kind", "article");
       expect(error).toBeNull();
       expect(slugsOf(data)).toHaveLength(9);
       expect(slugsOf(data)).not.toContain(draftSlug);

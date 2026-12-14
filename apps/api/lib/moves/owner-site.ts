@@ -80,7 +80,7 @@ const NOT_ONE = { ok: false, said: "No article has that id: articles gives it." 
 
 /** Whether another article has this address now, or had it before. */
 async function addressTaken(db: Caller["db"], slug: string, id: string | null): Promise<boolean> {
-  const { data, error } = await db.from("pages").select("id, slug, old_slugs");
+  const { data, error } = await db.from("pages").select("id, slug, old_slugs").eq("kind", "article");
   if (error) throw new Error(`articles: ${error.message}`);
   return data.some((a) => a.id !== id && (a.slug === slug || a.old_slugs.includes(slug)));
 }

@@ -57,6 +57,7 @@ export * from "./house-rules-maker";
 export * from "./house-source";
 export * from "./standings";
 export * from "./how-it-works";
+export * from "./page-blocks";
 export * from "./inbound-email";
 export * from "./indexnow";
 export * from "./john-row";

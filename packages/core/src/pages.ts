@@ -1,5 +1,5 @@
 import { DEFAULT_RULES, type HouseKind } from "./domain";
-import { guideMarkdown, guideTopic, HOW_TOPICS, howItWorks, type HowFacts, type HowTopic } from "./how-it-works";
+import { guideWords, HOW_TOPICS, type GuidePage, type HowFacts, type HowTopic } from "./how-it-works";
 import { LEGAL, PRIVACY_POLICY, TERMS, type LegalPage } from "./legal";
 import { HELP_PAGE } from "./reports";
 import type { Words } from "./words-for";
@@ -26,14 +26,15 @@ export interface PageSummary {
   url: string;
 }
 
-/** What a page is written from: the reader's words, and the house whose numbers the guide uses. */
+/** What a page is written from: the reader's words, the house whose numbers the guide uses, and the guide as written (the pages table). */
 export interface PageFacts {
   words: Words;
   house: HowFacts;
+  guide: readonly GuidePage[];
 }
 
-/** A reading page's one line, in the guide's own manner (door.guide.topic.*.meta). */
-const READING_ABOUT: Record<ReadingPageId, string> = {
+/** A reading page's one line, in the guide's own manner (a guide page's line). */
+export const READING_ABOUT: Record<ReadingPageId, string> = {
   help: "Reaching Jonz, connecting an AI assistant, your account and your data",
   privacy: "What Jonz keeps, who sees it, who helps run Jonz, and deleting it",
   terms: "The rules for using Jonz and the House Pass",
@@ -55,19 +56,20 @@ export function readingMarkdown(page: LegalPage): string {
   return [`# ${page.title}`, `_${page.updated}_`, page.lead, ...sections].join("\n\n");
 }
 
-/** Every page, by what it's called and what it covers. */
-export function listPages(words: Words): PageSummary[] {
-  return PAGE_IDS.map((id) => {
-    if (isReadingPage(id)) return { id, title: READING_PAGES[id].title, about: READING_ABOUT[id], url: `${LEGAL.site}${READING_PATH[id]}` };
-    const { title, meta } = guideTopic(id, words);
-    return { id, title, about: meta, url: `${LEGAL.site}/house/guide/${id}` };
+/** Every page, by what it's called and what it covers: the guide's as written in the reader's language. */
+export function listPages(guide: readonly GuidePage[]): PageSummary[] {
+  return PAGE_IDS.flatMap((id): PageSummary[] => {
+    if (isReadingPage(id)) return [{ id, title: READING_PAGES[id].title, about: READING_ABOUT[id], url: `${LEGAL.site}${READING_PATH[id]}` }];
+    const page = guide.find((p) => p.id === id);
+    return page ? [{ id, title: page.title, about: page.meta, url: `${LEGAL.site}/house/guide/${id}` }] : [];
   });
 }
 
-/** One page as Markdown: a guide topic with the house's own numbers, or a reading page as it stands. */
-export function pageMarkdown(id: PageId, { words, house }: PageFacts): string {
+/** One page as Markdown: a guide topic with the house's own numbers, or a reading page as it stands. Null for a guide page that isn't written. */
+export function pageMarkdown(id: PageId, { words, house, guide }: PageFacts): string | null {
   if (isReadingPage(id)) return readingMarkdown(READING_PAGES[id]);
-  return `# ${guideTopic(id, words).title}\n\n${guideMarkdown(howItWorks(id, house, words))}`;
+  const page = guide.find((p) => p.id === id);
+  return page ? `# ${page.title}\n\n${guideWords(page, house, words)}` : null;
 }
 
 /** The numbers a guide page uses when there's no house to take them from: a new house's. */

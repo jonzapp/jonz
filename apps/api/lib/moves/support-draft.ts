@@ -4,6 +4,7 @@ import { newHouseFacts, pageMarkdown, SUPPORT_DRAFTS_PER_DAY, SupportDraft, tidy
 
 import { canAsk, type AgentAnswer } from "@/lib/ai/agent";
 import { askSupportClaude, type ReportForAgent, type SupportAnswer, type SupportReads } from "@/lib/ai/support-draft";
+import { PAGE_NOT_WRITTEN, readGuide } from "@/lib/guide";
 import type { Caller, Refusal } from "@/lib/moves/disputes";
 import { ownerReads } from "@/lib/moves/owner-ask";
 
@@ -123,8 +124,9 @@ function supportReads(caller: Caller, report: OpenedReport, now: Date): SupportR
     },
     deletions: (q) => owner.deletions(q),
     audit: (q) => owner.audit(q, null, null),
-    page(page, family) {
-      return pageMarkdown(page, { words, house: newHouseFacts(family ? "family" : "housemates", OWNER_TZ, "GBP") });
+    async page(page, family) {
+      const guide = await readGuide(db, "en");
+      return pageMarkdown(page, { words, house: newHouseFacts(family ? "family" : "housemates", OWNER_TZ, "GBP"), guide }) ?? PAGE_NOT_WRITTEN;
     },
   };
 }

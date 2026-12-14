@@ -21,7 +21,7 @@ const readsStub: SupportReads = {
   similar: async () => "similar",
   deletions: async () => "deletions",
   audit: async () => "audit",
-  page: () => "how",
+  page: async () => "how",
 };
 const SUPPORT_TOOLS = ["audit", "deletions", "read_page", "similar_reports", "their_house", "their_reports"];
 /** A pretend now: nothing here depends on when it runs. */

@@ -317,9 +317,13 @@ export type Database = {
           body: string
           created_at: string
           id: string
+          kind: string
+          language: string
           meta: string
           name: string
           old_slugs: string[]
+          position: number
+          shows_for: string
           shows_updated: boolean
           slug: string
           state: string
@@ -333,9 +337,13 @@ export type Database = {
           body: string
           created_at?: string
           id?: string
+          kind?: string
+          language?: string
           meta: string
           name: string
           old_slugs?: string[]
+          position?: number
+          shows_for?: string
           shows_updated?: boolean
           slug: string
           state?: string
@@ -349,9 +357,13 @@ export type Database = {
           body?: string
           created_at?: string
           id?: string
+          kind?: string
+          language?: string
           meta?: string
           name?: string
           old_slugs?: string[]
+          position?: number
+          shows_for?: string
           shows_updated?: boolean
           slug?: string
           state?: string
@@ -3346,9 +3358,13 @@ export type Database = {
           body: string
           created_at: string
           id: string
+          kind: string
+          language: string
           meta: string
           name: string
           old_slugs: string[]
+          position: number
+          shows_for: string
           shows_updated: boolean
           slug: string
           state: string
