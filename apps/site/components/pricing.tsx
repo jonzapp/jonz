@@ -1,20 +1,30 @@
+import { CURRENCIES, type Currency, type HouseKind } from "@app/core";
 import { CheckIcon, MinusIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
-import { SPLIT_FIRST, type PricingPage, type PricingSide } from "@/lib/pricing";
+import { SPLIT_FIRST, type PricingPage, type PricingPages, type PricingSide } from "@/lib/pricing";
 
 import { ForKind } from "./door-kind";
+import { ForMoney, MoneySwitch } from "./money";
 import { SignPictogram } from "./pictograms";
 import { Sign } from "./sign";
 
 // The pricing page's parts (docs/style/site.md, "Pricing"; Glyn's pick, 14
 // Dec 2026): Free and the House Pass as the app's tick grid beside the
 // Pass's price, splitting it with the house, and the questions people ask.
-// Every word and price is the app's own (lib/pricing.ts).
+// Every word and price is the app's own (lib/pricing.ts). The page comes in
+// every currency (PricingPages) so the pills switch the prices in place; the
+// visit opens in `first`, the one proxy.ts picked.
 
 /** Each side of the Housemates / Family switch, drawn by the same part. */
-function BothSides({ page, draw }: { page: PricingPage; draw: (side: PricingSide) => ReactNode }) {
-  return <ForKind housemates={draw(page.sides.housemates)} family={draw(page.sides.family)} />;
+function BothSides({ page, draw }: { page: PricingPage; draw: (side: PricingSide, kind: HouseKind) => ReactNode }) {
+  return <ForKind housemates={draw(page.sides.housemates, "housemates")} family={draw(page.sides.family, "family")} />;
+}
+
+/** What changes with the currency, drawn in each of the four, showing the one picked. */
+function InMoney({ pages, first, draw }: { pages: PricingPages; first: Currency; draw: (page: PricingPage) => ReactNode }) {
+  const by = Object.fromEntries(CURRENCIES.map((c) => [c, draw(pages[c])])) as Record<Currency, ReactNode>;
+  return <ForMoney first={first} by={by} />;
 }
 
 /** A tick or a dash, said aloud. */
@@ -22,22 +32,28 @@ function Mark({ on, side }: { on: boolean; side: PricingSide }) {
   return on ? <CheckIcon size={22} strokeWidth={2.75} aria-label={side.yes} /> : <MinusIcon size={22} className="muted" aria-label={side.no} />;
 }
 
-/** The currencies, each its own address; the one shown marked. */
-function Currencies({ page }: { page: PricingPage }) {
+/** The Pass's prices: the yearly one large with what it works out at, then monthly. */
+function Price({ side }: { side: PricingSide }) {
   return (
-    <nav className="money" aria-label={page.currency.label}>
-      <span className="muted">{page.currency.label}</span>
-      {page.currency.choices.map((c) => (
-        <a key={c.code} href={c.href} className={c.on ? "on" : ""} aria-current={c.on ? "true" : undefined}>
-          {c.label}
-        </a>
-      ))}
-    </nav>
+    <div className="price">
+      <p className="big">
+        {side.yearly.big.amount} <span>{side.yearly.big.unit}</span>
+      </p>
+      <p className="muted">{side.yearly.meta}</p>
+      <p className="alt">
+        <b>{side.monthly.price}</b>
+        <span className="muted">{side.monthly.meta}</span>
+      </p>
+    </div>
   );
 }
 
-/** The House Pass: its promise, the yearly price large with what it works out at, monthly, the free month, Start and the currency. */
-function PassCard({ side, page, start }: { side: PricingSide; page: PricingPage; start: ReactNode }) {
+type CardProps = { pages: PricingPages; first: Currency; kind: HouseKind; start: ReactNode };
+
+/** The House Pass: its promise, its prices in the money picked, the free month, Start and the currency pills. */
+function PassCard({ pages, first, kind, start }: CardProps) {
+  const page = pages[first];
+  const side = page.sides[kind];
   return (
     <div className="passcard">
       <div className="cardhead">
@@ -45,19 +61,10 @@ function PassCard({ side, page, start }: { side: PricingSide; page: PricingPage;
         <h2 className="h3caps">{side.name}</h2>
       </div>
       <p className="promise">{side.promise}</p>
-      <div className="price">
-        <p className="big">
-          {side.yearly.big.amount} <span>{side.yearly.big.unit}</span>
-        </p>
-        <p className="muted">{side.yearly.meta}</p>
-        <p className="alt">
-          <b>{side.monthly.price}</b>
-          <span className="muted">{side.monthly.meta}</span>
-        </p>
-      </div>
+      <InMoney pages={pages} first={first} draw={(p) => <Price side={p.sides[kind]} />} />
       <p>{side.freeMonth}</p>
       <div className="btns">{start}</div>
-      <Currencies page={page} />
+      <MoneySwitch label={page.currency.label} choices={page.currency.choices} first={first} />
     </div>
   );
 }
@@ -92,15 +99,15 @@ function TickGrid({ side }: { side: PricingSide }) {
 }
 
 /** The plans: the tick grid, with the House Pass beside it on a laptop (above it on a phone). */
-export function Plans({ page, start }: { page: PricingPage; start: ReactNode }) {
+export function Plans({ pages, first, start }: { pages: PricingPages; first: Currency; start: ReactNode }) {
   return (
     <section className="sec plans">
       <div className="wrap">
         <BothSides
-          page={page}
-          draw={(side) => (
+          page={pages[first]}
+          draw={(side, kind) => (
             <div className="plansgrid">
-              <PassCard side={side} page={page} start={start} />
+              <PassCard pages={pages} first={first} kind={kind} start={start} />
               <TickGrid side={side} />
             </div>
           )}
@@ -134,11 +141,12 @@ function SplitSign({ size, eachMonth }: { size: PricingPage["split"]["sizes"][nu
 /**
  * Splitting the Pass with the house (housemates only: in a family the
  * parents pay): pick how many live there, as the chore chart's sizes are
- * picked, and the sign shows each one's part. No script: the sizes are a
- * radio group, and the page's CSS shows the sign for the one picked.
+ * picked, and the sign shows each one's part in the money picked. The
+ * sizes need no script: they are a radio group, and the page's CSS shows
+ * the sign for the one picked.
  */
-export function Split({ page }: { page: PricingPage }) {
-  const { split } = page;
+export function Split({ pages, first }: { pages: PricingPages; first: Currency }) {
+  const { split } = pages[first];
   return (
     <ForKind
       family={null}
@@ -160,11 +168,17 @@ export function Split({ page }: { page: PricingPage }) {
                 </div>
               </fieldset>
             </div>
-            <div className="splitsigns">
-              {split.sizes.map((s) => (
-                <SplitSign key={s.n} size={s} eachMonth={split.eachMonth} />
-              ))}
-            </div>
+            <InMoney
+              pages={pages}
+              first={first}
+              draw={(p) => (
+                <div className="splitsigns">
+                  {p.split.sizes.map((s) => (
+                    <SplitSign key={s.n} size={s} eachMonth={p.split.eachMonth} />
+                  ))}
+                </div>
+              )}
+            />
           </div>
         </section>
       }

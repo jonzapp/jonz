@@ -1,7 +1,7 @@
-import { freeGroups, PASS_PRICES, passWords, PRICING_PATH, wordsFor } from "@app/core";
+import { freeGroups, PASS_PRICES, passWords, wordsFor } from "@app/core";
 import { describe, expect, it } from "vitest";
 
-import { moneyOfSlug, moneySlug, pricingData, pricingMoney, pricingPage } from "@/lib/pricing";
+import { moneyOfSlug, moneySlug, pricingData, pricingMoney, pricingPage, pricingPages } from "@/lib/pricing";
 
 describe("the pricing page's words", () => {
   const page = pricingPage("en", "USD");
@@ -40,13 +40,22 @@ describe("the pricing page's words", () => {
     expect(page.split.sizes[2].line).toContain("for the 4 of you");
   });
 
-  it("offers every currency, each its own address, the one shown marked", () => {
-    expect(page.currency.choices.map((c) => [c.label, c.href, c.on])).toEqual([
-      ["£ GBP", `${PRICING_PATH}?in=gbp`, false],
-      ["$ CAD", `${PRICING_PATH}?in=cad`, false],
-      ["$ USD", `${PRICING_PATH}?in=usd`, true],
-      ["€ EUR", `${PRICING_PATH}?in=eur`, false],
+  it("offers every currency, each with the name an address gives it (?in=usd)", () => {
+    expect(page.currency.choices.map((c) => [c.label, c.slug])).toEqual([
+      ["£ GBP", "gbp"],
+      ["$ CAD", "cad"],
+      ["$ USD", "usd"],
+      ["€ EUR", "eur"],
     ]);
+    expect(page.currency.choices.map((c) => moneyOfSlug(c.slug))).toEqual(page.currency.choices.map((c) => c.code));
+  });
+
+  it("comes in every currency at once, so the pills switch the prices in place", () => {
+    const pages = pricingPages("en");
+    expect(Object.keys(pages)).toEqual(["GBP", "CAD", "USD", "EUR"]);
+    expect(pages.USD).toEqual(page);
+    expect(pages.GBP.sides.housemates.yearly.big.amount).toBe("£29.99");
+    expect(pages.EUR.split.sizes[2].each).toBe("€0.83");
   });
 
   it("asks for a free Pass by email, as the Pass page does", () => {
