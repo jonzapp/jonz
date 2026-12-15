@@ -221,7 +221,9 @@ one goes up without a release (migration `20270220090000_article_admin.sql`,
 - **Who.** Writing, publishing and deleting need `site:write`, which
   only the `owner` role holds; `support` reads the list. Every save and
   delete is in the audit log (`article.save` without the words,
-  `article.delete` with the whole article).
+  `article.delete` with the whole article). `site:write` also covers
+  Jonz's weekly Instagram post made from an article
+  (`docs/specs/instagram.md`), drafted and posted over MCP for now.
 - **The page.** Site, the last page under Send. New article over the list;
   The site, with Site settings, Pictures and Open the articles
   (jonz.app/articles as everyone sees it); then Every article as a busy list (`owner_pages_page` and

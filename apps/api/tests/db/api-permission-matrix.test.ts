@@ -416,6 +416,7 @@ describe("every operation /v1 serves", () => {
     save_site_picture: "site:write",
     delete_site_picture: "site:write",
     site_picture_from_link: "site:write",
+    post_to_instagram: "site:write",
   };
 
   it("that runs as the server asks for exactly the permission written down for it here", () => {

@@ -3244,6 +3244,58 @@ export type Database = {
       apply_next_kind: { Args: { p_house: string; p_now: string }; Returns: boolean }
       delete_page: { Args: { p_id: string }; Returns: undefined }
       delete_site_picture: { Args: { p_id: string }; Returns: string }
+      delete_instagram_post: { Args: { p_id: string }; Returns: undefined }
+      instagram_post_sent: {
+        Args: {
+          p_failure: string | null
+          p_id: string
+          p_media_id: string | null
+          p_permalink: string | null
+        }
+        Returns: undefined
+      }
+      instagram_post_to_draw: { Args: { p_id: string }; Returns: Json }
+      instagram_token: {
+        Args: never
+        Returns: {
+          issued_at: string
+          token: string
+        }[]
+      }
+      keep_instagram_token: {
+        Args: { p_issued_at: string; p_token: string }
+        Returns: undefined
+      }
+      owner_instagram_post: { Args: { p_id: string }; Returns: Json }
+      owner_instagram_posts_page: {
+        Args: {
+          p_cursor_at?: string
+          p_cursor_id?: string
+          p_limit?: number
+          p_state?: string
+        }
+        Returns: {
+          caption: string
+          id: string
+          page_id: string
+          page_title: string
+          permalink: string
+          picture_count: number
+          posted_at: string
+          state: string
+          updated_at: string
+        }[]
+      }
+      post_to_instagram: { Args: { p_id: string }; Returns: Json }
+      save_instagram_post: {
+        Args: {
+          p_caption: string
+          p_id: string | null
+          p_page: string
+          p_slides: Json
+        }
+        Returns: string
+      }
       house_ledger: {
         Args: { p_from?: string; p_house: string; p_to?: string; p_user?: string }
         Returns: Json

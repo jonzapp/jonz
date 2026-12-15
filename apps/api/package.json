@@ -10,7 +10,8 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run --project unit --passWithNoTests",
     "test:db": "vitest run --project db",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "instagram:pictures": "tsx --conditions=react-server scripts/instagram-pictures.tsx"
   },
   "dependencies": {
     "@app/core": "*",
@@ -45,6 +46,7 @@
     "jose": "^6.2.16",
     "jsqr": "^1.4.0",
     "postgres": "^4.1.0",
+    "tsx": "^4.23.15",
     "typescript": "^5",
     "vitest": "^4.1.9"
   }

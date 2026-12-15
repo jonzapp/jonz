@@ -75,6 +75,13 @@ export const env = {
    */
   turnstileSecret: () => process.env.TURNSTILE_SECRET || null,
   /**
+   * Jonz's Instagram account's access token (Instagram API with Instagram
+   * Login, from the Meta app's dashboard), for post_to_instagram. The API
+   * renews it and keeps the renewed one (lib/instagram/token.ts); this is
+   * the first, and the one tried if a kept one stops working.
+   */
+  instagramToken: () => process.env.INSTAGRAM_TOKEN || null,
+  /**
    * Jonz's key for Sign in with Apple's REST API (lib/apple.ts), from
    * Apple's developer website: the team, the key's id, and the key file
    * (.p8) as text. Without all three, people still sign in with Apple

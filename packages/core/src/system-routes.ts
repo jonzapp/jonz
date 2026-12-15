@@ -28,4 +28,5 @@ export const SYSTEM_ROUTES = {
   "GET /api/guide": "Anyone: the guide's published pages in a language, for the app's guide and the site's open guide",
   "GET /api/site": "Anyone: the site's settings and the pictures they name, for the site",
   "POST /api/site/report": "Anyone, past the bot check: a report from the site's /report page, into the Inbox",
+  "GET /api/instagram/[postId]/[picture]": "Anyone with the post's id (Instagram, as it posts it): one of an Instagram post's pictures, as a JPEG",
 } as const;
