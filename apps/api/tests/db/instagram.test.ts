@@ -14,7 +14,7 @@ import { pretendInstagram } from "@/tests/support/instagram";
 import { passSecondFactor } from "@/tests/support/mfa";
 
 /**
- * Jonz's weekly Instagram post (supabase/migrations/20270304090000_instagram_posts.sql,
+ * Jonz's weekly Instagram post (supabase/migrations/20270305090000_instagram_posts.sql,
  * docs/specs/instagram.md): only the owner drafts, changes, deletes or
  * posts one, made from a published article, each in the audit log; support
  * only reads. Posting sends it to (a pretend) Instagram and keeps how it

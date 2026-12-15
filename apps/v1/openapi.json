@@ -1745,6 +1745,74 @@
         }
       }
     },
+    "/v1/me/apple-sign-in": {
+      "post": {
+        "operationId": "keep_apple_sign_in",
+        "summary": "Keep the token Apple gives Jonz when you sign in with Apple, so deleting your account can end Apple's link to it",
+        "tags": [
+          "account"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          },
+          {
+            "$ref": "#/components/parameters/JonzClient"
+          }
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-jonz-effect": "write",
+        "x-jonz-permission": "account:write_own",
+        "responses": {
+          "201": {
+            "description": "Done.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "null"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  },
+                  "client": {
+                    "type": "string",
+                    "enum": [
+                      "app",
+                      "web"
+                    ]
+                  }
+                },
+                "required": [
+                  "code",
+                  "client"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/me/files": {
       "post": {
         "operationId": "file_upload",

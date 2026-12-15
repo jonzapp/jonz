@@ -221,6 +221,44 @@ export type Database = {
           },
         ]
       }
+      apple_sign_ins: {
+        Row: {
+          apple_sub: string
+          client_id: string
+          created_at: string
+          id: string
+          refresh_token: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          apple_sub: string
+          client_id: string
+          created_at?: string
+          id?: string
+          refresh_token: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          apple_sub?: string
+          client_id?: string
+          created_at?: string
+          id?: string
+          refresh_token?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "apple_sign_ins_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       app_owners: {
         Row: {
           added_at: string

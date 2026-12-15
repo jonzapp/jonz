@@ -1,7 +1,5 @@
 {
-  "files": {
-    "scripts/provision/lib.mjs": 515
-  },
+  "files": {},
   "functions": {
     "packages/core/src/steady-run.ts#steadyRun": 238,
     "packages/core/src/steady.ts#steadyWeek": 360
@@ -11,9 +9,8 @@
   },
   "parameters": {
     "apps/api/app/files/[what]/[bucket]/[...path]/route.ts#storageUrl": 4,
-    "apps/api/lib/account/deletions.ts#finishDue": 5,
+    "apps/api/lib/account/deletions.ts#finishDue": 4,
     "apps/api/lib/account/deletions.ts#resumePasses": 4,
-    "apps/api/lib/account/deletions.ts#runDeletions": 4,
     "apps/api/lib/account/deletions.ts#sendLastLetter": 4,
     "apps/api/lib/account/deletions.ts#stopCarriedPass": 4,
     "apps/api/lib/account/deletions.ts#stopPasses": 4,

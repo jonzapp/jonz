@@ -5,7 +5,8 @@ question at the end. Written against `johns@e17afac` and
 `app-template@f08512d`.
 
 **Renamed 28 October 2026:** the app is now Jonz at jonz.app, with bundle ID
-and Android package `dev.glyn.jonz` and scheme `jonz` (`jonz://**`,
+and Android package `app.jonz` (`dev.glyn.jonz` until 14 December 2026,
+before any store saw it) and scheme `jonz` (`jonz://**`,
 `jonz://join/CODE`), and the Vercel projects are `jonz-web` and `jonz-api`.
 This plan keeps the names it was written with; read the new ones for them
 (DEPLOYMENT.md, "The move to jonz.app").

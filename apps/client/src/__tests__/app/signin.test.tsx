@@ -1,5 +1,6 @@
 import { signInReason, wordsFor } from '@app/core';
 import { act, fireEvent, renderRouter, screen } from 'expo-router/testing-library';
+import { Platform } from 'react-native';
 
 import { appleSignInAvailable, signInWithApple, signInWithGoogle } from '@/api/auth';
 import SignIn from '@/app/signin';
@@ -167,5 +168,46 @@ describe('sign-in on iOS', () => {
     });
     expect(apple).toHaveBeenCalledTimes(1);
     expect(screen.getByRole('alert')).toHaveTextContent(words('door.signIn.failed', { provider: 'Apple' }));
+  });
+});
+
+describe('sign-in on the web, once Apple is switched on', () => {
+  const os = Platform.OS;
+  beforeEach(() => {
+    Platform.OS = 'web';
+    available.mockResolvedValue(true);
+  });
+  afterEach(() => {
+    Platform.OS = os;
+  });
+
+  it("offers Apple first, as a button like Google's, with the same warning", async () => {
+    await open();
+    const appleButton = await screen.findByRole('button', { name: words('door.signIn.apple') });
+    const googleButton = screen.getByRole('button', { name: words('door.signIn.google') });
+    expect(appleButton).toBeOnTheScreen();
+    expect(screen.getAllByRole('button').indexOf(appleButton)).toBeLessThan(screen.getAllByRole('button').indexOf(googleButton));
+    expect(screen.getByText(words('door.signIn.eitherAccount'))).toBeOnTheScreen();
+  });
+
+  it('holds Google still while Apple signs in, and names Apple when it fails', async () => {
+    let fail!: (reason: Error) => void;
+    apple.mockReturnValue(new Promise((_, reject) => (fail = reject)));
+    await open();
+    await fireEvent.press(await screen.findByRole('button', { name: words('door.signIn.apple') }));
+    expect(apple).toHaveBeenCalledTimes(1);
+    expect(screen.getByTestId('apple-sign-in')).toBeBusy();
+    await fireEvent.press(screen.getByRole('button', { name: words('door.signIn.google') }));
+    expect(google).not.toHaveBeenCalled();
+    await act(async () => fail(new Error('popup_blocked_by_browser')));
+    expect(screen.getByRole('alert')).toHaveTextContent(words('door.signIn.failed', { provider: 'Apple' }));
+    expect(screen.getByRole('button', { name: words('door.signIn.apple') })).toBeEnabled();
+  });
+
+  it('shows no Apple while Apple is switched off', async () => {
+    available.mockResolvedValue(false);
+    await open();
+    expect(screen.getByRole('button', { name: words('door.signIn.google') })).toBeOnTheScreen();
+    expect(screen.queryByTestId('apple-sign-in')).toBeNull();
   });
 });

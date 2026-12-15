@@ -1,6 +1,6 @@
-// Every API route that isn't one person's operation (those are all on /v1,
-// in the registry, operations.ts). apps/api/tests/unit/operations.test.ts
-// keeps the API's route folders and this list the same.
+// The API's routes that aren't one person's operation (people's are all on
+// /v1, in OPERATIONS): apps/api/tests/unit/operations.test.ts holds the
+// routes on disk to this list.
 
 /**
  * API routes that aren't one person's operation: each says what calls it
@@ -16,6 +16,7 @@ export const SYSTEM_ROUTES = {
   "POST /api/cron/tick": "Vercel Cron, with CRON_SECRET: closes weeks, deals, sends due pushes and emails",
   "POST /api/stripe/webhook": "Stripe, signed: House Pass payments",
   "POST /api/email/inbound": "Resend, signed (Svix): replies to report emails",
+  "POST /api/apple/events": "Apple, signed: someone stopped using Sign in with Apple with Jonz, or deleted their Apple account",
   "POST /api/push-actions": "A notification's button, with a one-use token in the push",
   "GET /api/invites/[code]": "Anyone: the house an invite link is for, as its link preview names it",
   "GET /api/notices": "Anyone: the notices that are on",

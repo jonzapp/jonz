@@ -41,6 +41,13 @@ export const CONFIG = {
     iosClientId: null,
     androidClientIds: [],
   },
+  // Sign in with Apple (docs/specs/apple-sign-in.md): off until the Apple
+  // developer account has the App ID, the Services ID and the key, and the
+  // key is in jonz-api's environment (APPLE_*). On turns it on in Supabase,
+  // production and staging, and the website shows its Apple button by itself.
+  apple: {
+    enabled: false,
+  },
   // Staging (`node scripts/staging.mjs`, DEPLOYMENT.md "Staging"): a
   // persistent Supabase branch of the project above, built from the git
   // branch of the same name, which both Vercel projects deploy as a preview

@@ -1420,6 +1420,50 @@
       }
     },
     {
+      "name": "keep_apple_sign_in",
+      "about": "Keep the token Apple gives Jonz when you sign in with Apple, so deleting your account can end Apple's link to it",
+      "scope": "account",
+      "effect": "write",
+      "guard": {
+        "by": "permission",
+        "permission": "account:write_own"
+      },
+      "entitlement": null,
+      "entitlementWhen": null,
+      "destructive": false,
+      "heldForApps": null,
+      "method": "POST",
+      "path": "/v1/me/apple-sign-in",
+      "pathKeys": [],
+      "rpc": null,
+      "tables": [],
+      "page": null,
+      "input": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "client": {
+            "type": "string",
+            "enum": [
+              "app",
+              "web"
+            ]
+          }
+        },
+        "required": [
+          "code",
+          "client"
+        ]
+      },
+      "output": {
+        "type": "null"
+      }
+    },
+    {
       "name": "file_upload",
       "about": "Get a link to upload a screenshot or your photo to",
       "scope": "account",

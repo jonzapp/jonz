@@ -10,8 +10,8 @@ import type { AccountPermission, Permission } from "./permissions";
 //
 // - the database's callable functions are exactly the `rpc` entries here
 //   (apps/api/tests/db/operations.test.ts);
-// - every API route is a SYSTEM_ROUTES entry (system-routes.ts): people's
-//   operations are all on /v1 (apps/api/tests/unit/operations.test.ts);
+// - every API route is a SYSTEM_ROUTES entry (system-routes.ts): people's operations are all
+//   on /v1 (apps/api/tests/unit/operations.test.ts);
 // - every guarded operation refuses a signed-in stranger, and every app
 //   operation refuses a housemate, called against a real house.
 //
@@ -162,6 +162,7 @@ export const OPERATIONS = {
   request_account_deletion: op({ about: "Start deleting your account", scope: "account", effect: "write", guard: ACCOUNT_WRITE, rpc: { name: "request_account_deletion" }, destructive: true }),
   keep_account: op({ about: "Stop your account being deleted", scope: "account", effect: "write", guard: ACCOUNT_WRITE, rpc: { name: "keep_account" } }),
   my_reports: op({ about: "The problems you've reported, and their replies", scope: "account", effect: "read", guard: ACCOUNT_READ, rpc: { name: "my_reports" } }),
+  keep_apple_sign_in: op({ about: "Keep the token Apple gives Jonz when you sign in with Apple, so deleting your account can end Apple's link to it", scope: "account", effect: "write", guard: ACCOUNT_WRITE, server: true, firstParty: true }),
   file_upload: op({ about: "Get a link to upload a screenshot or your photo to", scope: "account", effect: "write", guard: ACCOUNT_WRITE, server: true, firstParty: true }),
   file_links: op({ about: "Links to look at photos and screenshots you may see", scope: "account", effect: "read", guard: ACCOUNT_READ, server: true, firstParty: true }),
   list_pages: op({ about: "Every page of Jonz you can read (each guide topic, Help, Privacy, Terms): its id, title and what it covers", scope: "account", effect: "read", guard: ACCOUNT_READ, server: true }),
