@@ -1,6 +1,9 @@
 import { freeGroups, PASS_PRICES, passWords, wordsFor } from "@app/core";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
+import { Split } from "@/components/pricing";
 import { moneyOfSlug, moneySlug, pricingData, pricingMoney, pricingPage, pricingPages } from "@/lib/pricing";
 
 describe("the pricing page's words", () => {
@@ -60,6 +63,26 @@ describe("the pricing page's words", () => {
 
   it("asks for a free Pass by email, as the Pass page does", () => {
     expect(page.fair.askFree.href).toBe("mailto:support@jonz.app?subject=Free%20House%20Pass");
+  });
+});
+
+describe("Split it with the house", () => {
+  // Glyn, 19 Dec 2026 ("This looks bad"): on an iPhone, "People in the
+  // house" sat on the ink box's top edge. Safari draws a fieldset's legend
+  // on its edge whatever the CSS says, so the sizes are named as the chore
+  // chart's are: a line inside the box, which names the radio group.
+  const html = renderToStaticMarkup(createElement(Split, { pages: pricingPages("en"), first: "GBP" }));
+
+  it("names the sizes with a line inside their ink box, never a legend on its edge", () => {
+    expect(html).not.toContain("<legend");
+    const label = html.match(/<span id="([^"]+)" class="small muted">People in the house<\/span>/);
+    expect(label).not.toBeNull();
+    expect(html).toContain(`class="sizepick canvas" role="radiogroup" aria-labelledby="${label?.[1]}"`);
+  });
+
+  it("still offers 2 to 6 as radios, 4 picked to start", () => {
+    expect(html.match(/type="radio" name="people"/g)).toHaveLength(5);
+    expect(html).toMatch(/checked="" value="4"/);
   });
 });
 
