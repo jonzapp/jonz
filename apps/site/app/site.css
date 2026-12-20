@@ -513,11 +513,11 @@ figure:has(img[src*="/site-assets/phones/"]) figcaption{color:var(--canvas-muted
 .money button{display:inline-flex;align-items:center;height:44px;padding:3px 12px 0;border-radius:999px;font-weight:700;font-size:15px;box-shadow:inset 0 0 0 1.5px var(--line)}
 .money button.on{background:var(--canvas);color:var(--amber);box-shadow:none}
 .tickhead,.tickrows li{display:grid;grid-template-columns:minmax(0,1fr) 56px 56px}
-.tickhead{align-items:end;margin-bottom:12px}
+.tickhead{align-items:last baseline;margin-bottom:12px}
 .tickhead h2{font-weight:900;text-transform:uppercase;font-size:15px;line-height:20px;letter-spacing:.3px;padding-top:2px}
 .tickhead span{text-align:center;font-weight:800;font-size:14px;line-height:18px;color:var(--muted)}
-.tickrows{--col:56px;list-style:none;margin:0;padding:0;border-radius:18px;overflow:hidden;background:linear-gradient(to left,var(--glow) var(--col),var(--band) var(--col))}
-.tickrows li{align-items:center;padding:16px 0 14px 16px}
+.tickrows{--col:56px;list-style:none;margin:0;padding:0;border-radius:18px;overflow:hidden;background:linear-gradient(to left,var(--glow) var(--col),var(--band) var(--col));display:flex;flex-direction:column}
+.tickrows li{flex:1 0 auto;align-items:center;padding:16px 0 14px 16px}
 .tickrows li+li{border-top:1px solid var(--line)}
 .tickrows li>div{display:flex;flex-direction:column;gap:4px;padding-right:8px}
 .tickrows b{font-weight:800;font-size:18px;line-height:24px}
@@ -527,13 +527,17 @@ figure:has(img[src*="/site-assets/phones/"]) figcaption{color:var(--canvas-muted
   .plans{padding-top:72px}
   .passcard{padding:32px}
   .price .big{font-size:64px;line-height:62px}
-  .plansgrid{grid-template-columns:minmax(0,1fr) 420px;grid-template-areas:"ticks card";gap:56px;align-items:start}
-  .plansgrid .passcard{grid-area:card}
-  .plansgrid .ticks{grid-area:ticks}
+  /* The House Pass shares the tick grid's top edge (layout.md: things side by side share a top edge): the grid's labels take a row of their own above both */
+  .plansgrid{grid-template-columns:minmax(0,1fr) 420px;grid-template-rows:auto auto;gap:12px 56px}
+  .plansgrid .ticks{grid-column:1;grid-row:1/3;display:grid;grid-template-rows:subgrid}
+  .plansgrid .tickhead{margin-bottom:0}
+  .plansgrid .passcard{grid-column:2;grid-row:2;align-self:start}
   .tickhead,.tickrows li{grid-template-columns:minmax(0,1fr) 88px 88px}
   .tickrows{--col:88px}
   .tickrows li{padding:22px 0 20px 28px}
 }
+/* From 1120 wide the grid and the card come out close in height, so they share the bottom edge too and the card spreads its room evenly; narrower, the grid's words wrap, it is far taller, and the card keeps its own height */
+@media (min-width:1120px){.plansgrid .passcard{align-self:stretch;justify-content:space-between}}
 .split .splitin{display:grid;gap:40px;align-items:center}
 .split .sizepick{margin:28px 0 0;max-width:420px}
 .split .sizepick .pills{flex-wrap:nowrap;gap:8px}
