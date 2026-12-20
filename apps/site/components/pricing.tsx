@@ -16,6 +16,9 @@ import { Sign } from "./sign";
 // every currency (PricingPages) so the pills switch the prices in place; the
 // visit opens in `first`, the one proxy.ts picked.
 
+/** The split's "People in the house" line, which names its sizes for a screen reader. */
+const SPLIT_PEOPLE = "split-people";
+
 /** Each side of the Housemates / Family switch, drawn by the same part. */
 function BothSides({ page, draw }: { page: PricingPage; draw: (side: PricingSide, kind: HouseKind) => ReactNode }) {
   return <ForKind housemates={draw(page.sides.housemates, "housemates")} family={draw(page.sides.family, "family")} />;
@@ -143,7 +146,9 @@ function SplitSign({ size, eachMonth }: { size: PricingPage["split"]["sizes"][nu
  * parents pay): pick how many live there, as the chore chart's sizes are
  * picked, and the sign shows each one's part in the money picked. The
  * sizes need no script: they are a radio group, and the page's CSS shows
- * the sign for the one picked.
+ * the sign for the one picked. The group is named by a line inside the ink
+ * box, as the chore chart's sizes are, never a fieldset's legend: Safari
+ * draws a legend on the box's top edge whatever the CSS says.
  */
 export function Split({ pages, first }: { pages: PricingPages; first: Currency }) {
   const { split } = pages[first];
@@ -156,8 +161,10 @@ export function Split({ pages, first }: { pages: PricingPages; first: Currency }
             <div className="splittext">
               <h2 className="h2">{split.title}</h2>
               <p className="sub muted">{split.lead}</p>
-              <fieldset className="sizepick canvas">
-                <legend className="small muted">{split.people}</legend>
+              <div className="sizepick canvas" role="radiogroup" aria-labelledby={SPLIT_PEOPLE}>
+                <span id={SPLIT_PEOPLE} className="small muted">
+                  {split.people}
+                </span>
                 <div className="pills">
                   {split.sizes.map((s) => (
                     <label key={s.n} className={`pill size-${s.n}`}>
@@ -166,7 +173,7 @@ export function Split({ pages, first }: { pages: PricingPages; first: Currency }
                     </label>
                   ))}
                 </div>
-              </fieldset>
+              </div>
             </div>
             <InMoney
               pages={pages}
