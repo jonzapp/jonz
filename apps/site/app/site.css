@@ -535,8 +535,7 @@ figure:has(img[src*="/site-assets/phones/"]) figcaption{color:var(--canvas-muted
   .tickrows li{padding:22px 0 20px 28px}
 }
 .split .splitin{display:grid;gap:40px;align-items:center}
-.split .sizepick{border:0;margin:28px 0 0;max-width:420px}
-.split .sizepick legend{float:left;width:100%;padding:0;margin-bottom:8px}
+.split .sizepick{margin:28px 0 0;max-width:420px}
 .split .sizepick .pills{flex-wrap:nowrap;gap:8px}
 .split .sizepick .pill{flex:1;justify-content:center;padding:3px 0 0;min-width:44px;height:48px;font-size:18px;font-weight:900;cursor:pointer}
 .split .sizepick .pill:has(input:checked){background:var(--amber);color:var(--on-amber);box-shadow:none}
