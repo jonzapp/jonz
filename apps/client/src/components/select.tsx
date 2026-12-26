@@ -251,7 +251,7 @@ function Choice<T extends string | number>({
         <Text numberOfLines={1} style={[type.body, { color: colors.foreground }, chosen && styles.bold]}>
           {option.label}
         </Text>
-        {option.meta ? <Meta numberOfLines={4}>{option.meta}</Meta> : null}
+        {option.meta ? <Meta numberOfLines={6}>{option.meta}</Meta> : null}
       </View>
       {chosen ? <CheckIcon size={20} color={colors.foreground} aria-hidden /> : <View style={styles.noTick} />}
     </Pressable>

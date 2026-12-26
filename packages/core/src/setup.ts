@@ -73,30 +73,38 @@ export function scheduleLine(
     .join(", ");
 }
 
+/** What the John list says about a John besides its own settings: the group that shares it, and how often it really comes round when that's slower than it's set (`realPaces`). */
+interface ListAbout {
+  group?: string | null;
+  pace?: number | null;
+}
+
 /**
  * A John's line on the John list: when it's due, then only what sets it
  * apart ("Sun 21:00", "Thu 07:00, every 2 weeks, photo, Upstairs bathroom",
  * "On call, within 12 hours"). Every week is the usual, so it goes unsaid.
+ * One the deal can't keep up with says how often it really comes round, in
+ * its schedule's place ("Sun 21:00, about every 2 weeks").
  */
 export function listLine(
   john: Pick<JohnDef, "everyWeeks" | "dueWeekday" | "dueTime" | "needsPhoto"> &
     Partial<Pick<JohnDef, "when" | "respondHours" | "everyMonths" | "weekOfMonth">>,
-  words: Words, groupName?: string | null,
+  words: Words, about: ListAbout = {},
 ): string {
-  const often = cadence(john, words);
-  const weekly = john.everyWeeks === 1 && !john.everyMonths;
+  const often = about.pace ? words('house.johns.pace', { weeks: about.pace }) : cadence(john, words);
+  const weekly = john.everyWeeks === 1 && !john.everyMonths && !about.pace;
   return [
     ...(john.when === "on_call"
       ? [words('house.johns.onCallWithin', { hours: john.respondHours ?? 12 })]
       : [dueLine(john, words), weekly ? null : often.charAt(0).toLowerCase() + often.slice(1)]),
     john.needsPhoto ? words('house.setup.photo') : null,
-    groupName || null,
+    about.group || null,
   ]
     .filter(Boolean)
     .join(", ");
 }
 
-/** A John's line on the John list's laptop table, a column each: when ("Sun 21:00", "On call"), how often ("Every 2 weeks", "Do it within 12 hours"), and what else sets it apart (photo, its group, how many do it). */
+/** A John's line on the John list's laptop table, a column each: when ("Sun 21:00", "On call"), how often ("Every 2 weeks", "About every 2 weeks" when it's really slower, "Do it within 12 hours"), and what else sets it apart (photo, its group, how many do it). */
 export interface ListCells {
   when: string;
   often: string;
@@ -107,7 +115,7 @@ export interface ListCells {
 export function listCells(
   john: Pick<JohnDef, "everyWeeks" | "dueWeekday" | "dueTime" | "needsPhoto"> &
     Partial<Pick<JohnDef, "when" | "respondHours" | "everyMonths" | "weekOfMonth" | "crewCount">>,
-  words: Words, groupName?: string | null,
+  words: Words, about: ListAbout = {},
 ): ListCells {
   const onCall = john.when === "on_call";
   const photo = words('house.setup.photo');
@@ -115,10 +123,12 @@ export function listCells(
     when: onCall ? words('house.johns.onCall') : dueLine(john, words),
     often: onCall
       ? `${words('house.johns.respond')} ${words('house.johns.respondHours', { hours: john.respondHours ?? 12 })}`
-      : cadence(john, words),
+      : about.pace
+        ? capitalise(words('house.johns.pace', { weeks: about.pace }))
+        : cadence(john, words),
     also: [
       john.needsPhoto ? photo.charAt(0).toUpperCase() + photo.slice(1) : null,
-      groupName || null,
+      about.group || null,
       (john.crewCount ?? 1) === 1 ? null : words('john.crew.choice', { crew: john.crewCount! }),
     ].filter((x): x is string => Boolean(x)),
   };

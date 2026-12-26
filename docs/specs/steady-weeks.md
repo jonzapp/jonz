@@ -17,11 +17,23 @@ built as one pull request with one migration).
   - **Classic**: each John has its own order of turns and goes round everyone
     the same way each time.
 - **Effort each week**: Light 2, Usual 4 or Busy 6 points each, or no limit
-  (the old deal). Each size says what it does to this house's own list
-  ("About two each. Weekly Johns come round every 1 to 2 weeks."), and the one that fits is
-  marked Suggested: the smallest at which every John still comes round within
-  three times its own schedule. A new house starts on Usual; a house that
-  already existed keeps no limit until an admin picks.
+  (the old deal). Each size says what it does to this house's own list: how
+  many Johns each, how many of the weekly ones keep their week, and how often
+  the rest come ("About two each. 4 of your 6 weekly Johns come round every
+  week, the rest about every 2 weeks."). The one that fits is marked
+  Suggested: the smallest that keeps at least three quarters of the list on
+  its own schedule, or Busy when none does. A list where a John would come
+  round more than three times less often than it's set to, even on Busy, is
+  called too long. A new house starts on Usual; a house that already existed
+  keeps no limit until an admin picks.
+- **The John list says how often a John really comes.** Once a house has had
+  a deal, a John its effort brings round less often than it's set to says so
+  on its row, in its schedule's place ("Thu 21:00, about every 2 weeks", or
+  "most weeks"), and the John it opens says why ("On your house's effort, it
+  comes round about every 2 weeks."). It's worked out as the sizes' words
+  are, by running the list forward half a year (`realPaces`). On-call Johns
+  and Johns that keep their day never wait, and one rarer than about every 5
+  weeks isn't judged: half a year holds too few of its turns.
 - **One a day.** Everyone home is owed one John of their own, even one bigger
   than their budget, and after that a John goes to someone only if it fits.
   Johns go to the nearest free day that suits the person, then the nearest

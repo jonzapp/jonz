@@ -120,6 +120,41 @@ it('groups the Johns by kind, each with when, what sets it apart and its points'
   expect(bar.getByRole('button', { name: words('house.johns.add') })).toBeOnTheScreen();
 });
 
+describe('a John the deal brings round less often than it is set to', () => {
+  // Eight weekly Johns of 3 points between two, on Usual: about one John each a week.
+  const LONG = Array.from({ length: 8 }, (_, i) => ({ ...NEW_JOHN, id: `j${i}`, name: `John ${i}`, points: 3, dueWeekday: 4 as const, dueTime: '21:00' }));
+  const KEPT = { ...NEW_JOHN, id: 'kept', name: 'Bins', points: 1, dueWeekday: 4 as const, dueTime: '07:00', keepsDay: true };
+
+  beforeEach(() => (loadJohnList as jest.Mock).mockResolvedValue({ kinds: KINDS, johns: [KEPT, ...LONG], groups: [] }));
+
+  it('says how often it really comes on its row, and why in the John', async () => {
+    await open();
+    const [kept, slow] = screen.getAllByTestId('john-def');
+    expect(kept).not.toHaveTextContent(/about every/);
+    expect(slow).toHaveTextContent(/Thu 21:00, about every \d weeks/);
+    await fireEvent.press(slow);
+    const form = within(screen.getByTestId('john-form'));
+    expect(form.getByTestId('pace-note')).toHaveTextContent(/^On your house’s effort, it comes round about every \d weeks\.$/);
+    // Keeping its day would bring it every week, so the line goes.
+    await fireEvent.press(form.getByTestId('john-keep-day'));
+    expect(form.queryByTestId('pace-note')).toBeNull();
+  });
+
+  it('says why to a housemate too', async () => {
+    await open('sam');
+    await fireEvent.press(screen.getAllByTestId('john-def')[1]);
+    expect(screen.getByTestId('pace-note')).toHaveTextContent(/it comes round about every \d weeks\./);
+  });
+
+  it('says only the schedule before the first deal', async () => {
+    const s = snapshot();
+    (loadHouse as jest.Mock).mockResolvedValue({ ...s, house: { ...s.house, everDealt: false } });
+    await open();
+    expect(screen.getAllByTestId('john-def')[1]).toHaveTextContent(/Thu 21:00/);
+    expect(screen.queryByText(/about every/)).toBeNull();
+  });
+});
+
 it('says which group shares a John', async () => {
   (loadJohnList as jest.Mock).mockResolvedValue({ kinds: KINDS, johns: [{ ...BATH, groupId: 'g1' }], groups: [UPSTAIRS] });
   await open();
