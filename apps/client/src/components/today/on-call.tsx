@@ -154,6 +154,7 @@ function WaitingRow({ item, scene, move }: { item: OnCallItem; scene: Scene; mov
       title={item.name}
       kind={kindOf(item)}
       meta={meta}
+      metaLines={3}
       trailing={
         <TextButton
           label={move.pending ? words('today.onCall.flagging') : label}

@@ -15,7 +15,10 @@ separate feature.
   12 by default) and **About how often** (1 to 7 times a week; 2 by default),
   which only weighs it in the deal.
 - Each deal puts one sharer **on call** for the week by fair shares, counting
-  the John as points × about how often. Nobody is handed an assignment for it
+  the John as points × about how often. It never waits for the house's effort
+  budget, so someone is on call every week, and never the same person twice
+  running while someone else who shares it is home (unless they'd rather do
+  it, or are well behind). See [steady-weeks.md](steady-weeks.md). Nobody is handed an assignment for it
   up front, and the stored shares leave it out.
 - **Today** has an **On call** section: each on-call John with who has it and
   how many times it's been flagged this week. Anyone taps **Needs doing** to
@@ -105,6 +108,8 @@ separate feature.
   with nobody to pass to): a run of let-offs doesn't make it count heavier.
 - An archived on-call John drops off Today and isn't dealt.
 - A house with no on-call Johns shows no On call section.
+- When everyone who shares an on-call John is away for the week, nobody is on
+  call for it and Today leaves it out.
 - Turning a John from on a day to on call takes effect at the next deal.
 
 ## Platforms

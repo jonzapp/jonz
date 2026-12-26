@@ -34,14 +34,14 @@ const range = (a: number, b: number) => Array.from({ length: Math.max(0, b - a +
 
 const CHECKS: Check[] = [
   { id: "home", short: "Right people", label: "Johns only go to people who live there, are home that week, and share the John" },
-  { id: "budget", short: "Budget", label: "Leaving out Johns that have to go out (keep their day, done together, coming back or handed on after a miss), nobody gets more than their target, apart from their first John (half the budget over is allowed: in Smart once a John has waited, in Classic for whoever's turn it is)", budgeted: true },
+  { id: "budget", short: "Budget", label: "Leaving out Johns that have to go out (keep their day, on call, done together, coming back or handed on after a miss), nobody gets more than their target, apart from their first John (half the budget over is allowed: in Smart once a John has waited, in Classic for whoever's turn it is)", budgeted: true },
   { id: "oneday", short: "One a day", label: "Nobody gets two Johns on one day while they have a free day, unless both keep that day" },
   { id: "day", short: "Keeps its day", label: "A John that keeps its day (or is done together) is on its own day, and on call is all week" },
   { id: "suits", short: "Days that suit", label: "A John goes on a day that suits the person whenever one of those days is free" },
   { id: "repeat", short: "Never twice running", label: "Nobody gets the same John twice running while someone else who shares it is home, unless they’d rather do it, it waited two weeks, came back after a miss, keeps its day, or they’re half the budget or more behind", smart: true, budgeted: true },
   { id: "back", short: "Comes back", label: "A missed John goes back to whoever missed it the next week, if they’re home. Missed again, it goes to someone else who shares it, if anyone else is home; missed after that, it waits for its usual turn" },
   { id: "together", short: "Done together", label: "A John done together has one place per person: everyone home for “everyone”, otherwise as many as it needs" },
-  { id: "oncall", short: "On call", label: "Only one person is on call for a John each week" },
+  { id: "oncall", short: "On call", label: "One person is on call for a John every week someone who shares it is home, whatever the budget, and only one" },
   { id: "waits", short: "No idle waits", label: "A John never waits two weeks running while someone who shares it is home with nothing that week (apart from a week off for someone well ahead)" },
   { id: "adds", short: "Adds up", label: "Points add up: every balance together, plus every missed point, less what level starts gave, is zero" },
   { id: "points", short: "Points from scratch", label: "Each balance moves by what that person did minus their share, worked out again from scratch: a miss counts for nobody, a cover counts for whoever covered, a swap moves the points, and someone away owes their part at the make-up rate" },
@@ -105,8 +105,9 @@ function checkBudget(pid: string, g: RunItem[], c: Seen) {
   const { mode, B } = c.wk;
   if (!B || !applies(CHECKS[1], mode, B)) return;
   const tgt = c.wk.target[pid];
-  const must = g.filter((it) => it.pinned || it.back || it.passed || it.together);
-  const rest = g.filter((it) => !(it.pinned || it.back || it.passed || it.together) && !it.swapped);
+  const goesOut = (it: RunItem) => it.pinned || it.onCall || it.back || it.passed || it.together;
+  const must = g.filter(goesOut);
+  const rest = g.filter((it) => !goesOut(it) && !it.swapped);
   const total = g.filter((it) => !it.swapped).reduce((s, it) => s + it.pts, 0);
   // Smart may go half the budget over once a John has waited; Classic for whoever's turn it is.
   const stretch = B / 2;
@@ -158,7 +159,7 @@ function repeatWait(it: RunItem, by: { pid: string; g: RunItem[] }, c: Seen): nu
   let dueW = prev + 1;
   for (let x = prev + 1; x <= w; x++) if (j.due.has(x)) { dueW = x; break; }
   // Allowed as someone"s only John when nothing else they share was left waiting.
-  const ownJohns = g.filter((x) => !x.pinned && !x.back);
+  const ownJohns = g.filter((x) => !x.pinned && !x.onCall && !x.back);
   const leftOver = wk.waiting.filter((n) => { const k = J[n]; return inGroup(k, pid, w) && lastWho[n] !== pid; });
   if (ownJohns.length === 1 && !leftOver.length) return null;
   // Allowed for someone more than half the budget behind going in: catching up comes first.
@@ -203,7 +204,7 @@ function missNo(m: { pid: string }, prev: { w: number; pid: string; n: number } 
   return prev.n === 2 && prev.pid !== m.pid ? 3 : 1;
 }
 
-// together and on call
+// together and on call: a place for each person, and someone on call every week, never waiting for the budget
 function checkTogether(c: Seen) {
   for (const [name, hs] of Object.entries(c.holders)) {
     const j = c.all.J[name];
@@ -211,6 +212,9 @@ function checkTogether(c: Seen) {
       const n = j.crew === 0 ? sharersHome(c, j).length : Math.min(j.crew!, sharersHome(c, j).length);
       if (new Set(hs).size !== hs.length || hs.length !== n) bad(c, "together", `${name} had ${hs.length} places, wanted ${n}`);
     } else if (hs.length > 1) bad(c, j.onCall ? "oncall" : "home", `${name} went to ${hs.length} people`);
+  }
+  for (const j of c.all.S.johns) {
+    if (j.onCall && j.due.has(c.wk.w) && sharersHome(c, j).length && !c.holders[j.name]) bad(c, "oncall", `nobody was on call for ${j.name}`);
   }
 }
 
@@ -272,7 +276,7 @@ function passedOver(it: RunItem, by: { pid: string; prev: { w: number } }, c: Se
   const { wk } = c;
   const { weeks, J } = c.all;
   const stayed = (id: string) => weeks.slice(by.prev.w - 1, wk.w).every((x) => x.present.includes(id));
-  const room = (id: string) => { const own = (wk.got[id] || []).filter((x) => !x.pinned); return !own.length || wk.dealt[id] + it.pts <= wk.target[id] + 1e-9; };
+  const room = (id: string) => { const own = (wk.got[id] || []).filter((x) => !x.pinned && !x.onCall); return !own.length || wk.dealt[id] + it.pts <= wk.target[id] + 1e-9; };
   return sharersHome(c, J[it.name]).find((id) => id !== by.pid && stayed(id) && !(wk.got[id] || []).some((x) => x.swapped) && room(id));
 }
 
@@ -396,9 +400,9 @@ function turnsOver({ S, J, weeks }: Watch) {
 function checkRound(all: Watch): Pick<CheckResult, "coverage" | "ratios"> {
   const { S, weeks } = all;
   const { set, came } = turnsOver(all);
-  // Johns that keep their day or are done together always go out, so only Johns that can wait are compared, each
-  // against the overall share scaled by how much of the house can do it (a group"s John has fewer hands).
-  const waitable = S.johns.filter((j) => !j.pinned && set[j.name] > 0);
+  // Johns that keep their day, are done together or are on call always go out, so only Johns that can wait are
+  // compared, each against the overall share scaled by how much of the house can do it (a group"s John has fewer hands).
+  const waitable = S.johns.filter((j) => !j.pinned && !j.onCall && set[j.name] > 0);
   const totalSet = waitable.reduce((s, j) => s + set[j.name], 0);
   const totalCame = waitable.reduce((s, j) => s + Math.min(came[j.name] || 0, set[j.name]), 0);
   const overall = totalSet ? totalCame / totalSet : 1;
