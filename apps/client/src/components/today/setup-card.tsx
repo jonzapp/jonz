@@ -3,16 +3,14 @@ import { SparklesIcon } from 'lucide-react-native';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { appleDevice } from '@/api/push';
 import { Card, CardRows } from '@/components/card';
 import { DealButton } from '@/components/house/deal-button';
 import { InviteSheet } from '@/components/house-page/invite-sheet';
-import { HomeScreenSheet } from '@/components/house/home-screen-steps';
 import { useReminderStep } from '@/components/house/reminder-offer';
 import { Row, RowIcon } from '@/components/row';
 import { Progress } from '@/components/progress';
 import { Lead, SectionLabel } from '@/components/text';
-import { TickBox } from '@/components/tick-box';
+import { ReminderStep, Step } from '@/components/today/setup-steps';
 import { useAskJonz } from '@/hooks/use-ask-jonz';
 import { useWords } from '@/hooks/use-words';
 import { HAIR, SPACE } from '@/theme';
@@ -20,16 +18,12 @@ import { HAIR, SPACE } from '@/theme';
 /** The steps to start a house: the Johns, the housemates, then the first deal; and reminders, where they can work. */
 const SETUP_STEPS = 3;
 
-/** A checklist step's tick box: ticked once it's done. A picture, not a control: the row is the way in. */
-function Step({ done }: { done: boolean }) {
-  const words = useWords();
-  return <TickBox state={done ? 'done' : 'open'} label={done ? words('today.nextUp.stateLabel.done') : words('today.nextUp.stateLabel.open')} />;
-}
-
 /**
  * An admin's Today before anything is dealt, in Next up's place: the steps
- * to start the house, with a bar of how many are done. While the list is empty, Describe your house (Claude
- * drafts the Johns from a sentence or two). Add the Johns (the John list), invite the housemates
+ * to start the house, with a bar of how many are done. Add the Johns (the
+ * John list; while it's empty, Or describe your house comes right under it,
+ * where Claude drafts them from a sentence or two: another way to do the
+ * same step, so it has no box and isn't counted), invite the housemates
  * (House's invite sheet), then "Deal week 1", across the card, which becomes
  * the screen's amber button once the first two have something. It's there
  * before then too, in outline: the server says what's missing (no Johns
@@ -72,16 +66,6 @@ export function SetupCard({
           <Progress value={done} max={all} amount={words('today.nextUp.stepsDone', { done, all })} spoken={words('today.nextUp.setUp', { house: houseName })} testID="setup-progress" />
         </View>
         <CardRows testID="setup-steps">
-          {steps.johnCount === 0 ? (
-            <Row
-              leading={<RowIcon icon={SparklesIcon} />}
-              title={words('today.nextUp.describe')}
-              meta={words('today.nextUp.describeMeta')}
-              {...ask}
-              chevron
-              testID="setup-describe"
-            />
-          ) : null}
           <Row
             leading={<Step done={steps.johns} />}
             title={words('today.nextUp.addJohns')}
@@ -90,6 +74,17 @@ export function SetupCard({
             chevron
             testID="setup-johns"
           />
+          {steps.johnCount === 0 ? (
+            <Row
+              leading={<RowIcon icon={SparklesIcon} />}
+              title={words('today.nextUp.orDescribe')}
+              titleLines={2}
+              meta={words('today.nextUp.describeMeta')}
+              {...ask}
+              chevron
+              testID="setup-describe"
+            />
+          ) : null}
           <Row
             leading={<Step done={steps.housemates} />}
             title={words('today.nextUp.invite')}
@@ -105,38 +100,6 @@ export function SetupCard({
         </View>
       </Card>
       <InviteSheet visible={inviting} onClose={() => setInviting(false)} code={joinCode} houseName={houseName} />
-    </>
-  );
-}
-
-/** Turn on reminders, as a setup step: ticked once they're on; a tap asks the browser, or in an iPhone's opens the home screen's steps. */
-function ReminderStep({ reminders }: { reminders: ReturnType<typeof useReminderStep> }) {
-  const words = useWords();
-  const { support, on, busy, problem, turnOn } = reminders;
-  const [showing, setShowing] = useState(false);
-  const homeScreen = support === 'homeScreen';
-  const meta = homeScreen
-    ? words('house.reminders.homeBody', { device: appleDevice() })
-    : support === 'unsupported'
-      ? words('house.reminders.unsupported')
-      : on
-        ? words('house.reminders.turnedOn')
-        : problem
-          ? words(problem === 'blocked' ? 'house.reminders.blocked' : 'house.reminders.failed')
-          : words('today.nextUp.remindersMeta');
-  const can = homeScreen || (support === 'ready' && on === false && !busy);
-  return (
-    <>
-      <Row
-        leading={<Step done={on === true} />}
-        title={words('today.nextUp.reminders')}
-        meta={meta}
-        metaLines={3}
-        onPress={can ? () => (homeScreen ? setShowing(true) : void turnOn()) : undefined}
-        chevron={can}
-        testID="setup-reminders"
-      />
-      {homeScreen ? <HomeScreenSheet visible={showing} onClose={() => setShowing(false)} /> : null}
     </>
   );
 }

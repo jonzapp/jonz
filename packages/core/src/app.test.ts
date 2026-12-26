@@ -18,6 +18,7 @@ const house = [
   words('door.join.livesHere', { people: 1 }),
   words('door.join.livesHere', { people: 4 }),
   words('door.join.join', { house: "Flat 3" }),
+  words('door.invite.shareMessage', { house: "Flat 3" }),
 ];
 const today = [
   ...(Object.keys(EN) as WordId[]).filter((id) => /^door\.invite\./.test(id) && !EN[id].includes("{")).map((id) => words(id)),
@@ -64,8 +65,8 @@ describe("door.signIn", () => {
 
 describe("door.join", () => {
   it("counts the house in words", () => {
-    expect(words('door.join.livesHere', { people: 1 })).toBe("1 person lives here. Join and you’re dealt Johns from next week.");
-    expect(words('door.join.livesHere', { people: 3 })).toBe("3 people live here. Join and you’re dealt Johns from next week.");
+    expect(words('door.join.livesHere', { people: 1 })).toBe("1 person lives here. Your first Johns come next week.");
+    expect(words('door.join.livesHere', { people: 3 })).toBe("3 people live here. Your first Johns come next week.");
     expect(words('door.join.alreadyIn', { house: "Flat 3" })).toBe("You’re already in Flat 3");
     expect(words('door.join.join', { house: "Flat 3" })).toBe("Join Flat 3");
   });

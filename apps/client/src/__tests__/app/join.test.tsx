@@ -50,6 +50,8 @@ it('opens on the invite when signed out: the house, how many live there and what
   expect(await screen.findByRole('header', { name: 'Flat 3' })).toBeOnTheScreen();
   expect(preview).toHaveBeenCalledWith('AB3DEF7H');
   expect(screen.getByText(words('door.join.invited'))).toBeOnTheScreen();
+  // What Jonz is and what a John is come first: whoever opens the link may never have heard of either.
+  expect(screen.getByText(words('door.join.what'))).toBeOnTheScreen();
   expect(screen.getByText(words('door.join.livesHere', { people: 3 }))).toBeOnTheScreen();
   expect(screen.getByText(words('door.join.nextSignIn'))).toBeOnTheScreen();
   // What it plays for, before anyone makes an account; the house's own read waits for sign-in.
@@ -104,6 +106,7 @@ it('names the house and how many live there, and joins it', async () => {
   await open();
   expect(await screen.findByRole('header', { name: 'Flat 3' })).toBeOnTheScreen();
   expect(screen.getByText(words('door.join.invited'))).toBeOnTheScreen();
+  expect(screen.getByText(words('door.join.what'))).toBeOnTheScreen();
   expect(screen.getByText(words('door.join.livesHere', { people: 3 }))).toBeOnTheScreen();
   // What it plays for, before anyone joins.
   expect(screen.getByTestId('join-stake')).toHaveTextContent(words('door.join.stake', { stake: '£20', late: '£1', missed: '£3' }));

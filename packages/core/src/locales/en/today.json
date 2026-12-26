@@ -138,5 +138,14 @@
   "today.weeks.earnSkip": "{weeks} weeks on time in a row earns a skip",
   "today.board.holdBack": "To leave the board, hold the back arrow for 2 seconds.",
   "today.nextUp.reminders": "Turn on reminders",
-  "today.nextUp.remindersMeta": "So this device tells you when one of your Johns is due"
+  "today.nextUp.remindersMeta": "So this device tells you when one of your Johns is due",
+  "today.nextUp.orDescribe": "Or describe your house",
+  "today.first.come": "Your first Johns come {day}",
+  "today.first.waiting": "Your first Johns come once {admin} deals them",
+  "today.first.waitingAdmin": "Your first Johns come once {kind, select, family {a parent} other {an admin}} deals them",
+  "today.first.left": "{left, plural, =0 {You’re all set until then.} =1 {One quick thing before then.} =2 {Two quick things before then.} other {Three quick things before then.}}",
+  "today.first.look": "Look round Jonz",
+  "today.first.lookMeta": "One minute",
+  "today.first.prefs": "Say what suits you",
+  "today.first.prefsMeta": "Your days, and Johns you’d rather do"
 }

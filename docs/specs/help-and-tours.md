@@ -9,7 +9,9 @@ the tours, the page you're on first ("This page"). Then the ways to report a
 problem or send an idea (the same ones as the You page's Help section, #87). A
 tour dims the page, lights one part of it at a time with an amber ring, and
 says what it is in a card beside it. Someone new is offered Today's tour
-once, on Today; Not now puts it away for good.
+once, on Today; Not now puts it away for good. Someone who joins a house
+after its week was dealt (or before its first deal) has the tour as the
+first step of Your first Johns instead.
 
 ## Inputs and outputs
 
@@ -31,6 +33,24 @@ once, on Today; Not now puts it away for good.
   and on a laptop the breakdown open beside them), and Setting up your
   house (for admins, across the John list, the rules, Week and Today).
   Help on Today, Week, Track record and House puts that page's tour first.
+
+## Your first Johns
+
+- In Next up's place on Today (`FirstJohnsCard`), only on your own Today,
+  never a kid's a parent has switched to: before the house's first deal for
+  everyone who doesn't deal, or in a week with nothing in it for someone who
+  has never had a John here (`firstJohns` in core's `first-johns.ts`, from
+  the Track record's rows, which reach back to the first week). A week off
+  for someone who has had Johns keeps the plain card. While the record is
+  read the card waits in outline; if it can't be read, the plain card shows.
+- It says the day the week turns over, or who deals, how many things are
+  left ("Three quick things before then.", then "You're all set until
+  then."), and each as a row: Look round Jonz plays Today's tour (ticked
+  once it's seen), Say what suits you opens Preferences (ticked once a day,
+  a time or a John is picked), Turn on reminders is the setup card's step
+  (`setup-steps.tsx`), left out where the browser can't have them.
+- The tour's offer and the reminders' offer don't show beside it. With the
+  first deal it's gone; an offer never answered can show then.
 
 ## The guide
 
@@ -103,3 +123,5 @@ once, on Today; Not now puts it away for good.
       and the card clear of it (`client-tours.spec.ts`).
 - [ ] Someone new sees the offer once; Show me, Not now and Skip all put it
       away for good, after a reload too.
+- [ ] Someone who joins after the deal sees when their first Johns come and
+      their steps, each ticking as it's done (`client-first-days.spec.ts`).

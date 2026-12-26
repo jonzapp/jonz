@@ -86,6 +86,7 @@ async function show() {
       'house/index': () => <Landed name="House" />,
       'house/away': () => <Landed name="Away" />,
       'you/index': () => <Landed name="You" />,
+      'you/prefs': () => <Landed name="Preferences" />,
       'you/moving': () => <Landed name="Moving" />,
       'house/johns': () => <Landed name="Johns" />,
     },
@@ -322,6 +323,48 @@ describe('what takes Next up’s place', () => {
     expect(await screen.findByTestId('on-call')).toBeOnTheScreen();
   });
 
+  describe('your first days', () => {
+    /** A week with nothing in it for Priya, and the house's record so far, with whoever had Johns in it. */
+    function joinedMidWeek(hadJohns: string) {
+      read.mockResolvedValue(snapshot({ assignments: [assignment({ user_id: 'sam' })] }));
+      (loadRecord as jest.Mock).mockResolvedValue({
+        weeks: [{ id: 'r0', starts_on: at(-48).slice(0, 10), starts_at: at(-48), ends_at: at(120) }],
+        shares: [],
+        johns: [{ id: 'j0', week_id: 'r0', user_id: hadJohns, name: 'Bins', points: 2, due_at: at(24), done_at: null, outcome: null, excused: false, covered_by: null }],
+        crew: [],
+        away: [],
+      });
+    }
+
+    it('say when your first Johns come, and what to do until then, if you joined after the deal', async () => {
+      (reminderSupport as jest.Mock).mockReturnValue('ready');
+      joinedMidWeek('sam');
+      const card = await open();
+      expect(within(card).getByText(/^Your first Johns come (Mon|Tue|Wed|Thu|Fri|Sat|Sun) \d{1,2} [A-Z][a-z]{2}$/)).toBeOnTheScreen();
+      expect(within(card).getByText(words('today.first.left', { left: 2 }))).toBeOnTheScreen();
+      expect(within(card).queryByText(words('today.nextUp.nothingYours'))).toBeNull();
+      // Reminders are a step here, so they aren't offered over it too.
+      expect(within(card).getByTestId('setup-reminders')).toBeOnTheScreen();
+      expect(screen.queryByTestId('reminder-offer')).toBeNull();
+      await fireEvent.press(within(card).getByRole('link', { name: new RegExp(words('today.first.prefs')) }));
+      expect(screen).toHavePathname('/you/prefs');
+    });
+
+    it("aren't a week off: someone who has had Johns keeps the plain card", async () => {
+      joinedMidWeek('priya');
+      const card = await open();
+      expect(within(card).getByText(words('today.nextUp.nothingYours'))).toBeOnTheScreen();
+      expect(screen.queryByTestId('first-steps')).toBeNull();
+    });
+
+    it('keep the plain card when the record cannot be read', async () => {
+      joinedMidWeek('sam');
+      (loadRecord as jest.Mock).mockRejectedValue(new Error('offline'));
+      const card = await open();
+      expect(within(card).getByText(words('today.nextUp.nothingYours'))).toBeOnTheScreen();
+    });
+  });
+
   it('says so when nothing on the list is yours this week', async () => {
     read.mockResolvedValue(snapshot({ assignments: [assignment({ user_id: 'sam' })] }));
     const card = await open();
@@ -474,8 +517,22 @@ describe('what takes Next up’s place', () => {
         ],
       });
       const card = await open();
-      expect(within(card).getByText(words('today.nextUp.waiting', { admin: 'Sam' }))).toBeOnTheScreen();
+      expect(within(card).getByText(words('today.first.waiting', { admin: 'Sam' }))).toBeOnTheScreen();
       expect(screen.queryByTestId('setup-steps')).toBeNull();
+      // And what's worth doing until then.
+      expect(within(card).getByTestId('first-prefs')).toBeOnTheScreen();
+    });
+
+    it("has Describe your house under Add your Johns, as another way to do that step, only while the list is empty", async () => {
+      (loadJohnList as jest.Mock).mockResolvedValue({ kinds: KINDS, johns: [], groups: [] });
+      read.mockResolvedValue({ ...first(), members: first().members.slice(0, 1) });
+      const card = await open();
+      const describeIt = await within(card).findByTestId('setup-describe');
+      expect(describeIt).toHaveTextContent(words('today.nextUp.orDescribe'), { exact: false });
+      // No box of its own: the boxes are the steps the bar counts, less the deal's button.
+      expect(within(describeIt).queryByLabelText(words('today.nextUp.stateLabel.open'))).toBeNull();
+      const rows = within(card).getAllByTestId(/^setup-(johns|describe|invite)$/).map((row) => row.props.testID);
+      expect(rows).toEqual(['setup-johns', 'setup-describe', 'setup-invite']);
     });
   });
 

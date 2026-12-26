@@ -40,7 +40,12 @@ export function newHouseWords(kind: HouseKind, words: Words) {
     : { title: words('common.title.newHouse'), heading: words('door.newHouse.heading'), intro: words('door.newHouse.intro'), submit: words('door.welcome.submit') };
 }
 
-/** A join link's line under the house's name. */
+/** What Jonz is and what a John is, first under the house's name on its invite: whoever opens it may never have heard of either. */
+export function joinWhat(kind: HouseKind, words: Words): string {
+  return kind === "family" ? words('house.family.what') : words('door.join.what');
+}
+
+/** Who lives there and when it starts for you, the invite's next line. */
 export function joinLine(kind: HouseKind, people: number, words: Words): string {
   return kind === "family" ? words('house.family.livesHere', { people }) : words('door.join.livesHere', { people });
 }

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { DEFAULT_RULES, houseKind } from "./domain";
-import { familyHides, frontDoorWords, joinLine, kindParam, newHouseWords, playsFor, roleCopy } from "./family";
+import { familyHides, frontDoorWords, joinLine, joinWhat, kindParam, newHouseWords, playsFor, roleCopy } from "./family";
 import { afterSignIn, DOOR, houseDefaults, signInLine } from "./front-door";
 import { CreateHouse } from "./schemas";
 import { rulesRows } from "./setup";
@@ -76,8 +76,18 @@ describe("the front door and Start a house, for a family", () => {
   });
 
   it("says a family on its join link", () => {
-    expect(joinLine("family", 4, words)).toBe("4 people are in this family. Join and you’re dealt Johns from next week.");
+    expect(joinLine("family", 4, words)).toBe("4 people are in this family. Your first Johns come next week.");
     expect(joinLine("housemates", 4, words)).toBe(words('door.join.livesHere', { people: 4 }));
+  });
+
+  it("says what Jonz is and what a John is, for whoever's never heard of either", () => {
+    expect(joinWhat("housemates", words)).toBe("Jonz deals this house’s chores out fairly each week. A chore is called a John.");
+    expect(joinWhat("family", words)).toBe("Jonz deals this family’s chores out fairly each week. A chore is called a John.");
+  });
+
+  it("invites with a sentence, in the house's own kind", () => {
+    expect(words('door.invite.shareMessage', { house: "Flat 3" })).toBe("Join Flat 3 on Jonz. It deals the house’s chores out fairly each week.");
+    expect(wordsFor("en", "family")('door.invite.shareMessage', { house: "The Shahs" })).toBe("Join The Shahs on Jonz. It deals the family’s chores out fairly each week.");
   });
 });
 

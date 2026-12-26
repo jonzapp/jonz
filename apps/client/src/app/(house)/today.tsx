@@ -1,4 +1,4 @@
-import { askWhosMovingIn, dayLabel, pictureMonth, kidMonthLine, localDate, movingLine, onCallItems, hasPass, rulesAsStaked, waitingPay, todayPage, type HouseRules, type PocketView, type StakeView, switchChoices } from '@app/core';
+import { askWhosMovingIn, dayLabel, firstJohns, pictureMonth, kidMonthLine, localDate, movingLine, onCallItems, hasPass, rulesAsStaked, waitingPay, todayPage, type HouseRules, type PocketView, type StakeView, switchChoices } from '@app/core';
 import { useState, type ReactNode } from 'react';
 
 import type { AwayView } from '@/api/away';
@@ -6,10 +6,11 @@ import type { JohnList } from '@/api/settings';
 import { Pair, useSideBySide } from '@/components/page-columns';
 import { PageTitle } from '@/components/page-title';
 import { Select } from '@/components/select';
-import { TodayOutline } from '@/components/page-outlines';
+import { CardOutline, TodayOutline } from '@/components/page-outlines';
 import { Columns, Screen, useColumns } from '@/components/screen';
 import { TitleBar, TopLine } from '@/components/title-bar';
 import { MoveInAsk } from '@/components/today/move-in-ask';
+import { FirstJohnsCard } from '@/components/today/first-johns-card';
 import { CouldCover, NeedsYou } from '@/components/today/needs-you';
 import { NeedsYourOk } from '@/components/today/needs-your-ok';
 import { NextUp } from '@/components/today/next-up';
@@ -140,7 +141,12 @@ function TodayView({
   const zone = useShownZone();
   const day = <TopLine>{dayLabel(now, zone, words)}</TopLine>;
 
-  const next = <NextSpot view={view} page={page} rules={rules} johns={list?.johns ?? null} />;
+  // The Track record's rows: Your weeks' read, last month's picture, and whether you've ever had a John.
+  const record = useRecord(house.id);
+  // Someone new, before their first Johns: only for yourself, never a kid you've switched to.
+  const { session } = useMembership();
+  const first = session?.user.id === userId ? firstJohns(page.state, { rows: record.data ?? null, reading: record.isLoading }, userId) : null;
+  const next = <NextSpot view={view} page={page} first={first} rules={rules} johns={list?.johns ?? null} />;
   // A John you'd rather not, and asks to swap made to you.
   const swap = (
     <>
@@ -190,8 +196,8 @@ function TodayView({
     </TourSpot>
   );
   // Someone new is offered a look round, once; it never starts by itself. Then, once, reminders, in the same
-  // place and never beside it, nor while a new house's setup has them as a step.
-  const offer = (
+  // place and never beside it, nor while a new house's setup or your first days have them as steps.
+  const offer = first ? null : (
     <>
       <TourOffer now={now} />
       <ReminderOffer userId={userId} now={now} setup={page.state.kind === 'setup'} />
@@ -200,9 +206,7 @@ function TodayView({
   const mover = members.find((m) => m.userId === userId)?.movingOutOn ?? null;
   const localToday = localDate(now, rules.timezone);
   const moving = movingLine(mover, localToday, house.name, words);
-  // In the month's first week, last month as a picture for the group chat (Glyn's pick, 13 Dec 2026). The Track
-  // record's rows are Your weeks' read too.
-  const record = useRecord(house.id);
+  // In the month's first week, last month as a picture for the group chat (Glyn's pick, 13 Dec 2026).
   const pictureOf = picturesHere && record.data ? pictureMonth({ weeks: record.data.weeks, now, zone: snapshot.rules.timezone }) : null;
   const ask = askWhosMovingIn({
     me: userId,
@@ -250,14 +254,34 @@ function TodayView({
 
 type Page = ReturnType<typeof todayPage>;
 
-/** Next up, or the way to set the house up before there's anything to deal. */
-function NextSpot({ view, page, rules, johns }: { view: HouseView; page: Page; rules: HouseRules; johns: JohnList['johns'] | null }) {
+/**
+ * Next up, or the way to set the house up before there's anything to deal,
+ * or, for someone new, their first days (`first`; an outline while it's
+ * read whether they are).
+ */
+function NextSpot({
+  view,
+  page,
+  first,
+  rules,
+  johns,
+}: {
+  view: HouseView;
+  page: Page;
+  first: ReturnType<typeof firstJohns>;
+  rules: HouseRules;
+  johns: JohnList['johns'] | null;
+}) {
   const { snapshot, board, me, now } = view;
   const { house, members } = snapshot;
   return (
     <TourSpot id="today.nextUp">
       {page.state.kind === 'setup' ? (
         <SetupCard houseId={house.id} houseName={house.name} joinCode={house.joinCode} johns={johns} memberCount={members.length} userId={me?.userId ?? ''} />
+      ) : first === 'reading' ? (
+        <CardOutline button={false} />
+      ) : first && me ? (
+        <FirstJohnsCard state={first} userId={me.userId} prefs={me.prefs} />
       ) : (
         <NextUp
           houseId={house.id}

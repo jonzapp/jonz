@@ -104,7 +104,7 @@ test("run a house from nothing on the phone", async ({ browser }) => {
   await benPage.goto(new URL(invite).pathname);
   await benPage.getByRole("button", { name: words('door.welcome.join') }).click();
   await expect(benPage).toHaveURL(/\/today$/);
-  await expect(benPage.getByText(words('today.nextUp.waiting', { admin: "Ava" }))).toBeVisible();
+  await expect(benPage.getByText(words('today.first.waiting', { admin: "Ava" }))).toBeVisible();
 
   // Today's setup card counts Ben in; House's Standings say, once, that
   // nothing's dealt yet. Ava hands out the week from the John list, by

@@ -1,4 +1,4 @@
-import { DOOR, joinLine, playsFor } from '@app/core';
+import { DOOR, joinLine, joinWhat, playsFor } from '@app/core';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 
@@ -20,8 +20,9 @@ import { useWords } from '@/hooks/use-words';
  * A join link: /join/CODE on the web, jonz://join/CODE on a phone, the same
  * path the web app's links use. Open to anyone, so the code survives signing
  * in. Signed out, it opens on the invite: the house's name on the taped sign,
- * how many live there and what it plays for (the stake and fines, so nobody
- * makes an account before they know it's a money game), with one button
+ * what Jonz is and what a John is, how many live there and when it starts for
+ * you, and what it plays for (the stake and fines, so nobody makes an account
+ * before they know it's a money game), with one button
  * that leads to signing in here, the house named there too. A link that
  * opens nothing says so before anyone signs in. Signed in: the same, and
  * "Join the house". A read that fails says so, with "Try again". (The parameter is `joinCode`, not `code`: the web's Google redirect
@@ -107,7 +108,8 @@ export default function Join() {
           />
         ) : (
           <Sign testID="invite-first">
-            <SignHeading above={words('door.join.invited')} title={preview.name} body={joinLine(preview.kind, preview.members, words)} />
+            <SignHeading above={words('door.join.invited')} title={preview.name} body={joinWhat(preview.kind, words)} />
+            <Body testID="join-lives">{joinLine(preview.kind, preview.members, words)}</Body>
             {preview.kind === 'family' || !preview.money ? null : <Body testID="join-stake">{playsFor(preview.money, words)}</Body>}
             <ButtonRow>
               <Button label={words('door.welcome.join')} onPress={() => setSigningIn(true)} testID="invite-join" />
@@ -139,7 +141,8 @@ export default function Join() {
         </Sign>
       ) : (
         <Sign>
-          <SignHeading above={words('door.join.invited')} title={invite.name} body={joinLine(invite.kind, invite.members, words)} />
+          <SignHeading above={words('door.join.invited')} title={invite.name} body={joinWhat(invite.kind, words)} />
+          <Body testID="join-lives">{joinLine(invite.kind, invite.members, words)}</Body>
           {invite.kind === 'family' ? null : <Body testID="join-stake">{playsFor(invite, words)}</Body>}
           {problem ? <Alert message={problem} /> : null}
           <Button
