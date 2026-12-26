@@ -26,15 +26,18 @@ const ROOT = join(HERE, "..", "..");
 
 /** [id, what it breaks, file in src/, [[the code, what it becomes], …]]. */
 const BREAKS = [
-  ["repeat-one-each", "One each ignores who did it last time", "steady.ts", [["const lastBy = (j: SteadyJohn, id: string) =>\n      j.lastBy", "const lastBy = (j: SteadyJohn, id: string) =>\n      false && j.lastBy"]]],
+  ["repeat-one-each", "One each ignores who did it last time", "steady.ts", [["const lastBy = (j: SteadyJohn, id: string) =>\n    j.lastBy", "const lastBy = (j: SteadyJohn, id: string) =>\n    false && j.lastBy"]]],
   ["repeat-rest", "The rest ignores who did it last time", "steady.ts", [["const freshTo = (r: Row) => !r.lastTime ||", "const freshTo = (r: Row) => true ||"]]],
   ["days-pile", "Two Johns on one day while a day is free", "steady-days.ts", [["const free = (d: number) => !taken.get(d);", "const free = (d: number) => true;"]]],
   ["days-suit", "“Days that suit me” ignored", "steady-days.ts", [["const suits = (d: number) => !m.suits.length || m.suits.includes(d);", "const suits = (d: number) => d > 0;"]]],
   ["keep-day", "“Keep its day” moved to the next day", "steady-days.ts", [["p.day = j.day;\n        taken.set", "p.day = (j.day % 7) + 1;\n        taken.set"]]],
   ["oncall-day", "On call given a day instead of all week", "steady-days.ts", [["if (j.onCall) p.day = 0;", "if (j.onCall) p.day = j.day;"]]],
+  ["oncall-waits", "On call waits for the budget like any other John", "steady.ts", [["pinnedOf(j) || (B > 0 && j.onCall)", "pinnedOf(j)"]]],
+  ["oncall-twice", "On call goes to the same person twice running", "steady.ts", [["(B ? pinnedOf(j) || !lastBy(j, r.pid) :", "(B ? true :"]]],
+  ["oncall-uses-one", "On call uses up your one John", "steady.ts", [["else if (!alwaysOut(j)) own.set", "else own.set"]]],
   ["rel-absolute", "Behind or ahead measured from 0, not the house average", "steady.ts", [["const r = m.balance - avg;", "const r = m.balance;"]]],
   ["no-nudge", "Targets not nudged for being behind or ahead", "steady.ts", [['const nudge = mode === "smart" && B ?', "const nudge = false ?"]]],
-  ["pinned-uses-one", "A John that keeps its day uses up your one John", "steady.ts", [["if (pinnedOf(j)) pinnedDays.get(pid)!.add(j.day);\n    else own.set", "if (pinnedOf(j)) pinnedDays.get(pid)!.add(j.day);\n    own.set"]]],
+  ["pinned-uses-one", "A John that keeps its day uses up your one John", "steady.ts", [["if (pinnedOf(j)) pinnedDays.get(pid)!.add(j.day);\n    else if (!alwaysOut(j)) own.set", "if (pinnedOf(j)) pinnedDays.get(pid)!.add(j.day);\n    if (pinnedOf(j) || !alwaysOut(j)) own.set"]]],
   ["no-comeback", "A missed John doesn’t come back to whoever missed it", "steady.ts", [["if (homeSet.has(owner) && j.sharers.includes(owner) && j.home.includes(owner)) {", "if (owner === null) {"]]],
   ["comeback-away", "A missed John comes back even while they’re away", "steady.ts", [["if (homeSet.has(owner) && j.sharers.includes(owner) && j.home.includes(owner)) {", "if (j.sharers.includes(owner)) {"]]],
   ["comeback-forever", "A missed John keeps coming back to whoever missed it", "repeat.ts", [['turn === "back" ? "on" : "back"', 'turn === "back" ? "back" : "back"']]],
@@ -74,7 +77,7 @@ const BREAKS = [
   ["swap-no-points", "A swap doesn’t move the points", "steady-run.ts", [["      dealt[a] += x.points - y.points;\n      dealt[b] += y.points - x.points;\n", ""]]],
   ["rather-do-repeat", "“Rather do” still blocked by never twice running", "steady.ts", [
     ["const freshTo = (r: Row) => !r.lastTime || r.pref > 0 ||", "const freshTo = (r: Row) => !r.lastTime ||"],
-    ["      !((byId.get(id)!.rather[j.johnId] ?? 0) > 0) &&\n", ""],
+    ["    !((byId.get(id)!.rather[j.johnId] ?? 0) > 0) &&\n", ""],
     ["r.lastTime && !togetherOf(j) && r.pref <= 0 ? REPEAT_COST", "r.lastTime && !togetherOf(j) ? REPEAT_COST"],
   ]],
   ["random-ties", "Ties broken at random", "steady.ts", [["const tie = (j: SteadyJohn, a: string, b: string) => stableHash(`${seed}:${j.johnId}:${a}`) - stableHash(`${seed}:${j.johnId}:${b}`);", "const tie = (j: SteadyJohn, a: string, b: string) => (j && a && b ? Math.random() - 0.5 : 0);"]]],

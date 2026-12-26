@@ -94,7 +94,7 @@
   "today.onCall.flaggedAgainInline": "open again after a miss",
   "today.onCall.flagged": "Flagged, with {name}",
   "today.onCall.flaggedYou": "Flagged, with you",
-  "today.onCall.times": "{n, plural, =0 {Not needed yet this week} =1 {Once this week} other {{n} times this week}}",
+  "today.onCall.times": "{n, plural, =0 {not needed yet} =1 {once this week} other {{n} times this week}}",
   "today.onCall.weekLine": "On call: {names}",
   "today.onCall.lastWeek": "From last week",
   "today.onCall.dealtAs": "{john} (on call)",

@@ -94,7 +94,7 @@
   "today.onCall.flaggedAgainInline": "rouvert après un oubli",
   "today.onCall.flagged": "Signalé, pour {name}",
   "today.onCall.flaggedYou": "Signalé, pour toi",
-  "today.onCall.times": "{n, plural, =0 {Pas encore nécessaire cette semaine} =1 {Une fois cette semaine} other {{n} fois cette semaine}}",
+  "today.onCall.times": "{n, plural, =0 {pas encore nécessaire} =1 {une fois cette semaine} other {{n} fois cette semaine}}",
   "today.onCall.weekLine": "De garde : {names}",
   "today.onCall.lastWeek": "De la semaine dernière",
   "today.onCall.dealtAs": "{john} (de garde)",

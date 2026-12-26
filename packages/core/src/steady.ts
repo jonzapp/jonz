@@ -14,16 +14,17 @@
  *
  * Shared by both modes:
  *   - Order. Missed Johns coming back or handed on go first, then Johns that
- *     keep their day or are done together, then Johns that have waited
+ *     keep their day or are done together and on call, then Johns that have waited
  *     FRONT_WEEKS (longest first), then the rest by how late they are for
  *     their own schedule: weeks since their last turn ÷ how often they come
  *     round. With no limit everything due goes out, so the rest go biggest
  *     first, as fairShares always has.
  *   - The budget. Everyone home is owed one John of their own, even one
  *     bigger than their budget. After that a John goes to someone only if it
- *     fits. Johns that keep their day, and Johns done together, always go out
- *     and count toward the budget, but don't use up anyone's one John; a
- *     missed John coming back, or handed on, does.
+ *     fits. Johns that keep their day, Johns done together and on call always
+ *     go out and count toward the budget, but don't use up anyone's one John;
+ *     a missed John coming back, or handed on, does. So someone is on call
+ *     for the bins every week, whatever the budget.
  *   - Missed. A missed John comes back once to whoever missed it. Missed
  *     again, it goes on to someone else home who shares it (`passed`), chosen
  *     as a John that has to go out is. With nobody else to take it, or missed
@@ -171,10 +172,12 @@ export function steadyWeek(input: SteadyInput): SteadyResult {
   }
 
   const due = active.filter((j) => j.due || j.waited > 0 || j.back || j.passed);
+  // On call never waits for the budget either, so the bins always have someone (with no limit nothing waits).
+  const alwaysOut = (j: SteadyJohn) => pinnedOf(j) || (B > 0 && j.onCall);
   const late = (j: SteadyJohn) => j.since / j.period;
   const front = (j: SteadyJohn) => (j.waited >= FRONT_WEEKS ? 1e3 + j.waited : 0);
   const rank = (j: SteadyJohn) =>
-    (j.back || j.passed ? 3e3 : pinnedOf(j) ? 2e3 : front(j)) + (B || mode === "classic" ? late(j) : j.points * 10 + late(j) / 100);
+    (j.back || j.passed ? 3e3 : alwaysOut(j) ? 2e3 : front(j)) + (B || mode === "classic" ? late(j) : j.points * 10 + late(j) / 100);
   const rk = new Map(due.map((j) => [j, rank(j)]));
   const ordered = [...due].sort(
     (a, b) => rk.get(b)! - rk.get(a)! || b.points - a.points || (a.johnId < b.johnId ? -1 : 1),
@@ -256,7 +259,7 @@ export function steadyWeek(input: SteadyInput): SteadyResult {
     poolDealt.set(`${poolKey(j)}|${pid}`, (poolDealt.get(`${poolKey(j)}|${pid}`) ?? 0) + j.points);
     count.set(pid, count.get(pid)! + 1);
     if (pinnedOf(j)) pinnedDays.get(pid)!.add(j.day);
-    else own.set(pid, own.get(pid)! + 1);
+    else if (!alwaysOut(j)) own.set(pid, own.get(pid)! + 1);
     const place = (placeNo.get(j) ?? 0) + 1;
     placeNo.set(j, place);
     places.push({
@@ -281,9 +284,15 @@ export function steadyWeek(input: SteadyInput): SteadyResult {
     nextWaited[j.johnId] = j.waited + 1;
   };
 
+  // Doing it last time only counts against someone if someone else home could do it, not if they'd rather do it,
+  // not for someone half the budget or more behind, and not once it has waited two weeks.
+  const lastBy = (j: SteadyJohn, id: string) =>
+    j.lastBy.includes(id) &&
+    !((byId.get(id)!.rather[j.johnId] ?? 0) > 0) &&
+    homeOf(j).length > 1 && rel.get(id)! > -B / 2 + EPS && j.waited < 2;
+
   // 1. Johns that have to go out: a missed John coming back to whoever missed it or handed on to someone else,
-  //    then Johns that keep their day or are done together. (On call can wait like any other: its flags then go to whoever at home has been
-  //    handed least that week, as open_flag does when whoever is on call is away.)
+  //    then Johns that keep their day or are done together, and on call.
   for (const j of ordered) {
     if (j.back) {
       const owner = j.back;
@@ -293,7 +302,7 @@ export function steadyWeek(input: SteadyInput): SteadyResult {
         continue;
       }
     }
-    if (!pinnedOf(j) && !j.passed) continue;
+    if (!alwaysOut(j) && !j.passed) continue;
     decided.add(j);
     const cands = takersOf(j);
     if (!cands.length) {
@@ -318,9 +327,9 @@ export function steadyWeek(input: SteadyInput): SteadyResult {
     } else {
       const rows = cands.map((id) => weigh(j, id));
       // It goes out whatever happens, so whoever has the most target left (with a budget) or is furthest behind
-      // (with no limit). Doing it last time costs 1.5, as today, unless they'd rather do it.
+      // (with no limit). Doing it last time costs 1.5, unless they'd rather do it; on call goes to someone else.
       if (B) rows.forEach((r) => (r.score += r.lastTime && !togetherOf(j) && r.pref <= 0 ? REPEAT_COST : 0));
-      let pool = rows.filter((r) => B || togetherOf(j) || r.roomy);
+      let pool = rows.filter((r) => (B ? pinnedOf(j) || !lastBy(j, r.pid) : togetherOf(j) || r.roomy));
       if (!pool.length) pool = rows;
       const sorted = best(j, pool);
       const by = smartBy(cands, sorted);
@@ -337,14 +346,6 @@ export function steadyWeek(input: SteadyInput): SteadyResult {
       .filter((id) => homeSet.has(id) && owed(id))
       .sort((a, b) => rel.get(a)! - rel.get(b)! || roomNow(b) - roomNow(a) || (a < b ? -1 : 1));
     const pool = ordered.filter((j) => !decided.has(j) && homeOf(j).some((id) => needers.includes(id))).slice(0, needers.length);
-    // Doing it last time only counts against someone if someone else home could do it, not if they'd rather do it,
-    // not for someone half the budget or more behind, and not once it has waited two weeks.
-    const lastBy = (j: SteadyJohn, id: string) =>
-      j.lastBy.includes(id) &&
-      !((byId.get(id)!.rather[j.johnId] ?? 0) > 0) &&
-      homeOf(j).length > 1 &&
-      rel.get(id)! > -B / 2 + EPS &&
-      j.waited < 2;
     const can = (j: SteadyJohn, id: string) => homeOf(j).includes(id) && !lastBy(j, id);
     // A John in a pool they're behind in counts as bigger for them, one they're ahead in as smaller.
     const size = (j: SteadyJohn, id: string) => j.points + (byId.get(id)!.rather[j.johnId] ?? 0) - lead(j, id);

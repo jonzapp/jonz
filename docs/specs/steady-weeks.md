@@ -28,6 +28,12 @@ built as one pull request with one migration).
   free day, and only then a day that already has one.
 - **Keep its day** (John editor): bins night stays on its night, and is
   always dealt whatever the budget. An on-call John has no day to keep.
+- **Always someone on call.** An on-call John never waits for the budget
+  either: one person has it every week, and the points it usually takes
+  count toward their budget, so they're handed less of the rest. It doesn't
+  use up the one John of their own that everyone is owed, and it goes to
+  someone else the week after, as other Johns do. Only when everyone who
+  shares it is away is nobody on call.
 - **Waiting their turn.** A John that doesn't fit waits for next week and
   goes ahead of the rest the week after. It merges with its next turn, so it
   never doubles up and is never skipped. Week lists them ("Nothing silently
@@ -62,10 +68,16 @@ The deal is `@app/core` `steady.ts`, pure and deterministic; its header has
 every rule. In short:
 
 - **Order.** Missed Johns coming back or handed on first, then Johns that
-  keep their day or are done together, then Johns that have waited two weeks, then the rest
-  by how late they are for their own schedule. Fair-shares balances (#24,
+  keep their day or are done together and on call, then Johns that have
+  waited two weeks, then the rest by how late they are for their own schedule. Fair-shares balances (#24,
   #26) still come from what is dealt, so a waiting John lowers everyone's
   share alike.
+- **On call never waits.** Until 26 December 2026 an on-call John waited for
+  the budget like any other, so in a busy week nobody was on call, and Today
+  hid the row with Needs doing: a full bin had no way in (the review by the
+  app's goals, 21 December 2026, improvement 1). Now it always goes out.
+  Run over half a year on Usual with two to five people, no other John comes
+  round more than about four days later for it.
 - **Missed.** A missed John comes back once to whoever missed it, in the
   first deal after the miss is final. Missed again, it goes on to someone
   else home who shares it (its "Why?" says who missed it twice). Missed

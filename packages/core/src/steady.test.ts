@@ -368,11 +368,21 @@ describe("steadyWeek", () => {
     expect(day("b").why.moved).toBe("away");
   });
 
-  test("on call is all week, and counts toward the budget", () => {
-    const r = steadyWeek(week({ members: [member("a")], johns: [john("dish", 2, 1, { onCall: true, sharers: ["a"], home: ["a"] }), john("k", 1, 2, { sharers: ["a"], home: ["a"] })] }));
-    expect(r.places.find((p) => p.johnId === "dish")!.day).toBe(0);
-    expect(r.places.find((p) => p.johnId === "k")).toBeUndefined();
-    expect(r.waiting).toEqual({ k: 1 });
+  test("on call never waits for the budget: it's all week, counts toward it, and doesn't use up anyone's one John", () => {
+    const mine = { sharers: ["a"], home: ["a"] };
+    const johns = [john("dish", 2, 1, { ...mine, onCall: true }), john("k", 1, 2, mine), john("h", 1, 3, mine)];
+    for (const mode of MODES) {
+      const r = steadyWeek(week({ mode, members: [member("a")], johns }));
+      expect(r.places.map((p) => [p.johnId, p.day]), mode).toEqual([["dish", 0], ["h", 3]]);
+      expect(r.waiting, mode).toEqual({ k: 1 });
+    }
+  });
+
+  test("on call goes to someone else the next week, unless they'd rather do it", () => {
+    const dish = john("dish", 2, 1, { onCall: true, lastBy: ["a"] });
+    const to = (rather: Record<string, number>) => steadyWeek(week({ members: [member("a", { balance: -0.5, rather }), member("b", { balance: 0.5 })], johns: [dish] })).places[0].userId;
+    expect(to({})).toBe("b");
+    expect(to({ dish: 1 })).toBe("a");
   });
 
   test("a missed John comes back to whoever missed it, ahead of everything, and says why", () => {
