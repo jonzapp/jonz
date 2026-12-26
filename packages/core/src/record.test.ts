@@ -5,7 +5,6 @@ import {
   keyMarks,
   keyWord,
   readSpan,
-  yourWeeks,
   recordBreakdown,
   signedPoints,
   spanWeeks,
@@ -20,6 +19,7 @@ import { creditedTo, excusedJohn, keptOfWeek } from "./deal";
 import { recentRecord } from "./recent-record";
 import { recordCounts } from "./word-keys";
 import { wordsFor } from "./words-for";
+import { yourWeeks } from "./your-weeks";
 
 const words = wordsFor("en", "housemates");
 
@@ -449,5 +449,31 @@ describe("yourWeeks", () => {
     expect(run(["done", "missed", "late", null])!.cheer).toBe("A few slipped lately. This week is a fresh start.");
     // Something late this week already shows, not as an outline.
     expect(run(["done", "late"])!.marks).toEqual(["clean", "late"]);
+  });
+
+  it("says the fresh start is made once this week's Johns are all done", () => {
+    const FRESH = "All done this week. That’s your fresh start.";
+    const w = run(["done", "missed", "late", "done"])!;
+    expect(w.cheer).toBe(FRESH);
+    // Only the words change: the week is an outline until it ends, and the percent counts as it did.
+    expect(w.marks).toEqual(["clean", "missed", "late", "open"]);
+    expect(w.onTimePct).toBe(50);
+    expect(run(["done", "late", "done"])!.cheer).toBe(FRESH);
+
+    const weeks = back(2);
+    const now = (...outcomes: (string | null)[]) =>
+      yourWeeks(
+        input([john(weeks[0], "sam", { outcome: "late" }), ...outcomes.map((outcome) => john(weeks[1], "sam", { outcome }))], { weeks, memberIds: ["sam"] }),
+        { userId: "sam", streak: 0, immunityTokenCount: 0 },
+        words,
+      )!.cheer;
+    // One still to do, or one late, and it isn't all done.
+    expect(now("done", null)).toBe("One week slipped. This week is a fresh start.");
+    expect(now("done", "late")).toBe("One week slipped. This week is a fresh start.");
+    // One someone else claimed asks nothing more of them, but on its own it's no fresh start.
+    expect(now("done", "claimed")).toBe(FRESH);
+    expect(now("claimed")).toBe("One week slipped. This week is a fresh start.");
+    // A good run keeps its own line.
+    expect(run(["done", "done", "done"], { streak: 2, immunityTokenCount: 0 })!.cheer).toBe("2 weeks on time so far. Good start.");
   });
 });

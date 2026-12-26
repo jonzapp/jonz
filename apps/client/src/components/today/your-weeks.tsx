@@ -16,7 +16,7 @@ import { INSET, ROW_GAP, SPACE, useTheme } from '@/theme';
 /** Your weeks, for Today: still reading, nothing to show (nothing dealt to you yet, or the read failed), or them. */
 export type YourWeeksRead = { reading: true } | { reading: false; weeks: Weeks | null };
 
-/** How someone's recent weeks went (record.ts yourWeeks), from the track record's rows. */
+/** How someone's recent weeks went (core's yourWeeks), from the track record's rows. */
 export function useYourWeeks(view: HouseView, userId: string): YourWeeksRead {
   const words = useWords();
   const rows = useRecord(view.snapshot.house.id);
@@ -32,7 +32,8 @@ export function useYourWeeks(view: HouseView, userId: string): YourWeeksRead {
  * going. Laid out as your row on the Track record is: a kind line and your
  * on-time figure, a bar a week (always YOUR_WEEKS across, the weeks still to
  * come in grey, this week an outline), then what your streak earns next.
- * Good weeks are cheered; a slip gets a fresh start, never a telling off.
+ * Good weeks are cheered; a slip gets a fresh start, never a telling off, and
+ * the line hears this week's Johns all done.
  * The whole of it opens the Track record, with you picked.
  */
 export function YourWeeks({ read, userId }: { read: YourWeeksRead; userId: string }) {
@@ -70,7 +71,7 @@ export function YourWeeks({ read, userId }: { read: YourWeeksRead; userId: strin
           testID="your-weeks-row"
         >
           <View style={styles.head}>
-            <RowTitle numberOfLines={2} style={styles.cheer}>
+            <RowTitle numberOfLines={4} style={styles.cheer}>
               {weeks.cheer}
             </RowTitle>
             {pct ? <Text style={[type.rowTitle, styles.pct]}>{pct}</Text> : null}
