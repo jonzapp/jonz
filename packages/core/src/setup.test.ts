@@ -89,14 +89,22 @@ describe("listLine", () => {
   });
 
   it("adds what sets it apart: how often, the photo, the group", () => {
-    expect(listLine(john({ everyWeeks: 2, dueWeekday: 4, dueTime: "07:00", needsPhoto: true }), words, "Upstairs bathroom")).toBe(
+    expect(listLine(john({ everyWeeks: 2, dueWeekday: 4, dueTime: "07:00", needsPhoto: true }), words, { group: "Upstairs bathroom" })).toBe(
       "Thu 07:00, every 2 weeks, photo, Upstairs bathroom",
     );
     expect(listLine(john({ everyMonths: 6, weekOfMonth: 5, dueWeekday: 7, dueTime: "10:00" }), words)).toBe("last Sun 10:00, twice a year");
   });
 
+  it("says how often it really comes round when the deal is slower than its schedule", () => {
+    const weekly = john({ everyWeeks: 1, dueWeekday: 4, dueTime: "21:00", needsPhoto: true });
+    expect(listLine(weekly, words, { pace: 2, group: "Upstairs" })).toBe("Thu 21:00, about every 2 weeks, photo, Upstairs");
+    expect(listLine(weekly, words, { pace: 1 })).toBe("Thu 21:00, most weeks, photo");
+    expect(listLine(john({ everyWeeks: 2, dueWeekday: 4, dueTime: "21:00" }), words, { pace: 3 })).toBe("Thu 21:00, about every 3 weeks");
+    expect(listLine(weekly, words, { pace: null })).toBe("Thu 21:00, photo");
+  });
+
   it("says an on-call John's window", () => {
-    expect(listLine(john({ when: "on_call", respondHours: 12, perWeek: 3 }), words, "Downstairs")).toBe("On call, within 12 hours, Downstairs");
+    expect(listLine(john({ when: "on_call", respondHours: 12, perWeek: 3 }), words, { group: "Downstairs" })).toBe("On call, within 12 hours, Downstairs");
     expect(listLine(john({ when: "on_call", respondHours: 1 }), words)).toBe("On call, within 1 hour");
   });
 });
@@ -104,11 +112,17 @@ describe("listLine", () => {
 describe("listCells", () => {
   it("splits a John's line into when, how often and what else", () => {
     expect(listCells(john({ everyWeeks: 1, dueWeekday: 7, dueTime: "21:00" }), words)).toEqual({ when: "Sun 21:00", often: "Every week", also: [] });
-    expect(listCells(john({ everyWeeks: 2, dueWeekday: 4, dueTime: "07:00", needsPhoto: true, crewCount: 2 }), words, "Upstairs")).toEqual({
+    expect(listCells(john({ everyWeeks: 2, dueWeekday: 4, dueTime: "07:00", needsPhoto: true, crewCount: 2 }), words, { group: "Upstairs" })).toEqual({
       when: "Thu 07:00",
       often: "Every 2 weeks",
       also: ["Photo", "Upstairs", "2 people"],
     });
+  });
+
+  it("says how often it really comes round in how often's column", () => {
+    const weekly = john({ everyWeeks: 1, dueWeekday: 7, dueTime: "21:00" });
+    expect(listCells(weekly, words, { pace: 2 }).often).toBe("About every 2 weeks");
+    expect(listCells(weekly, words, { pace: 1 }).often).toBe("Most weeks");
   });
 
   it("gives an on-call John its window for how often", () => {

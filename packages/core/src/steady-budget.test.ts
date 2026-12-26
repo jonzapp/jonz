@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { NEW_JOHN } from "./board";
-import { budgetChoices, comesRound, type BudgetJohn } from "./steady-budget";
+import { budgetChoices, comesRound, realPace, realPaces, type BudgetJohn } from "./steady-budget";
 import { wordsFor } from "./words-for";
 
 const words = wordsFor("en", "housemates");
@@ -46,6 +46,52 @@ describe("comesRound", () => {
   });
 });
 
+describe("realPace", () => {
+  it("says nothing of a John that keeps to its schedule, and whole weeks of one that doesn't", () => {
+    const weekly = john("mopping", 3);
+    expect(realPace(weekly, 1)).toBeNull();
+    // One missed turn in the run isn't a habit.
+    expect(realPace(weekly, 22 / 20)).toBeNull();
+    // Most weeks, but not every one.
+    expect(realPace(weekly, 22 / 17)).toBe(1);
+    expect(realPace(weekly, 1.8)).toBe(2);
+    // One that never came in the run: as long as the run says.
+    expect(realPace(weekly, Infinity)).toBe(22);
+  });
+
+  it("measures a John against its own schedule", () => {
+    const fridge = john("fridge", 3, { everyWeeks: 2 });
+    expect(realPace(fridge, 2)).toBeNull();
+    // Every 2 weeks and a bit still rounds to every 2 weeks.
+    expect(realPace(fridge, 2.4)).toBeNull();
+    expect(realPace(fridge, 3.1)).toBe(3);
+  });
+
+  it("doesn't judge on call, or a John too rare to have a pace in the run", () => {
+    expect(realPace(john("bins", 1, { when: "on_call" }), 3)).toBeNull();
+    expect(realPace(john("oven", 5, { everyMonths: 3, weekOfMonth: 1 }), 22)).toBeNull();
+    expect(realPace(john("new", 1), undefined)).toBeNull();
+  });
+});
+
+describe("realPaces", () => {
+  const house = { groups: {}, mode: "smart" as const, budget: 2 };
+
+  it("has the Johns the house's budget slows down, and not the ones that keep their day", () => {
+    const bins = john("bins", 1, { keepsDay: true, dueWeekday: 2 });
+    const paces = realPaces([...LIST, bins], TWO, house);
+    expect([...paces.keys()].sort()).toEqual(LIST.map((j) => j.id).sort());
+    expect(paces.get("mopping")).toBeGreaterThanOrEqual(2);
+    expect(realPaces(LIST, TWO, { ...house, budget: 6 }).size).toBe(0);
+  });
+
+  it("is empty with no limit, no people or no Johns", () => {
+    expect(realPaces(LIST, TWO, { ...house, budget: 0 }).size).toBe(0);
+    expect(realPaces(LIST, [], house).size).toBe(0);
+    expect(realPaces([], TWO, house).size).toBe(0);
+  });
+});
+
 describe("budgetChoices", () => {
   it("offers Light, Usual, Busy and no limit, each saying what it does to this list", () => {
     const { choices, need, tooLong } = budgetChoices(LIST, TWO, {}, "smart", words);
@@ -58,12 +104,23 @@ describe("budgetChoices", () => {
     expect(tooLong).toBe(false);
   });
 
-  it("suggests the smallest budget that keeps every John within three times its schedule", () => {
-    expect(budgetChoices(LIST, TWO, {}, "smart", words).choices.filter((c) => c.suggested).map((c) => c.budget)).toEqual([2]);
-    // Twice the list for the same two: Light would leave weekly Johns four weeks apart.
-    const long = [...LIST, ...LIST.map((j) => ({ ...j, id: `${j.id}-2` }))];
-    const { choices } = budgetChoices(long, TWO, {}, "smart", words);
-    expect(choices.find((c) => c.suggested)!.budget).toBeGreaterThan(2);
+  it("suggests the smallest budget that keeps most of the list on its own schedule", () => {
+    const picks = (johns: BudgetJohn[], people: string[]) => budgetChoices(johns, people, {}, "smart", words).choices.filter((c) => c.suggested).map((c) => c.budget);
+    // 9 points a week between two: Usual hands out 8 at most, so every John would wait now and then.
+    expect(picks(LIST, TWO)).toEqual([6]);
+    // The same list between five is one John each, whatever the budget.
+    expect(picks(LIST, ["ava", "ben", "cal", "dee", "eli"])).toEqual([2]);
+  });
+
+  it("says how many weekly Johns keep their week, and how often the rest come", () => {
+    const bins = john("bins", 1, { keepsDay: true, dueWeekday: 2 });
+    const fridge = john("fridge", 3, { everyWeeks: 2 });
+    const { choices } = budgetChoices([...LIST, bins, fridge], TWO, {}, "smart", words);
+    expect(choices[0].effect).toMatch(/1 of your 6 weekly Johns comes round every week, the rest (about every \d|every \d to \d) weeks\.$/);
+    // One left waiting is "the other", not "the rest".
+    expect(words('week.steady.weeklyKept', { kept: 5, n: 6, late: 1, pace: "about", lo: 2, hi: 2 })).toBe("5 of your 6 weekly Johns come round every week, the other about every 2 weeks.");
+    // Nothing kept, some waiting more often than others: a range.
+    expect(budgetChoices(LIST, TWO, {}, "smart", words).choices[1].effect).toBe(`${words('week.steady.johnsEach', { n: 2 })} Each comes round every 1 to 2 weeks.`);
   });
 
   it("says when even Busy can't keep up, and how much the list asks", () => {

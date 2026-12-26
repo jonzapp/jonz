@@ -46,7 +46,10 @@
   here?")
 - **A row says what sets its thing apart, not what is usual.** On the John
   list a row is when it's due, then only what is unusual (every 2 weeks, a
-  photo, its group, on call); the rest is in the John's own sheet. Each kind
+  photo, its group, on call); the rest is in the John's own sheet. One the
+  house's effort brings round less often than it's set to says how often it
+  really comes, in its schedule's place ("Thu 21:00, about every 2 weeks"),
+  and its sheet says why. (All five, in order, 26 Dec) Each kind
   is a section with its count on the right, and the page's sum and Add a
   John sit over the list on a phone as on a laptop. (John list A, 10 Nov)
 - **A house's kinds are its own,** named in its language, and an admin

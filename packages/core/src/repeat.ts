@@ -154,17 +154,21 @@ export function timesAYear(repeat: Pick<Repeat, "everyWeeks" | "everyMonths">): 
   return repeat.everyMonths !== null ? 12 / repeat.everyMonths : 365.25 / 7 / repeat.everyWeeks;
 }
 
+/** A period as a count of its largest whole unit: 2 weeks, 3 months, and 24 months as 2 years. */
+export function periodUnit(repeat: Pick<Repeat, "everyWeeks" | "everyMonths">): { unit: "weeks" | "months" | "years"; n: number } {
+  const { everyWeeks, everyMonths: m } = repeat;
+  if (m === null) return { unit: "weeks", n: everyWeeks };
+  return m % 12 === 0 ? { unit: "years", n: m / 12 } : { unit: "months", n: m };
+}
+
 /** The period as the sentence says it, after "Every": "week", "2 weeks", "month", "3 months", "year", "2 years". */
-export function periodWords(repeat: Pick<Repeat, "everyWeeks" | "everyMonths">): string {
-  const { everyWeeks: w, everyMonths: m } = repeat;
-  if (m === null) return w === 1 ? "week" : `${w} weeks`;
-  if (m % 12 === 0) return m === 12 ? "year" : `${m / 12} years`;
-  return m === 1 ? "month" : `${m} months`;
+export function periodWords(repeat: Pick<Repeat, "everyWeeks" | "everyMonths">, words: Words): string {
+  return words("house.repeat.period", periodUnit(repeat));
 }
 
 /** How often, on its own: "Every week", "Every 2 weeks", "Every month", "Every 3 months", "Twice a year", "Every year". */
 export function oftenWords(repeat: Pick<Repeat, "everyWeeks" | "everyMonths">, words: Words): string {
-  return repeat.everyMonths === 6 ? words('house.repeat.twiceAYear') : `Every ${periodWords(repeat)}`;
+  return repeat.everyMonths === 6 ? words('house.repeat.twiceAYear') : words('house.repeat.each', periodUnit(repeat));
 }
 
 /** Which of its weekday, in words: "first" … "fourth", "last". */

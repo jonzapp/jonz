@@ -10,6 +10,7 @@ import { Pair } from '@/components/page-columns';
 import { useFilled } from '@/components/screen';
 import { Section } from '@/components/section';
 import { DealFoot } from '@/components/setup/deal-foot';
+import { useRealPaces } from '@/hooks/use-budget';
 import { useHouse, type HouseView } from '@/hooks/use-house';
 import { useJohnList } from '@/hooks/use-john-list';
 import { useMembership } from '@/hooks/use-membership';
@@ -72,6 +73,7 @@ function JohnListPage({ houseId, userId, view, list }: { houseId: string; userId
     ) : null;
   // DealFoot shows nothing once something this week is ticked: then there's nothing to sit beside.
   const started = view.snapshot.house.everDealt;
+  const paces = useRealPaces(list, view.snapshot.members.map((m) => m.userId), view.snapshot.rules);
   const deal =
     isAdmin && list.johns.length > 0 && (!started || canRedeal(view.board)) ? (
       <DealFoot houseId={houseId} started={started} canRedeal={canRedeal(view.board)} ready={setupChecklist(list.johns, view.snapshot.members.length).ready} />
@@ -86,11 +88,13 @@ function JohnListPage({ houseId, userId, view, list }: { houseId: string; userId
         johns={list.johns}
         kinds={list.kinds}
         groups={list.groups}
+        // Nothing has come round before the first deal.
+        paces={started ? paces : undefined}
         editable={isAdmin}
         family={view.snapshot.house.kind === 'family'}
         whoAdds={johnsComing(view.snapshot.members, userId, words, words)}
         // Until the first deal, the deal at the foot is the page's one amber button.
-        quietAdd={!view.snapshot.house.everDealt}
+        quietAdd={!started}
       />
       {isAdmin ? (
         <Section label={words('house.kinds.title')} bare testID="johns-kinds">

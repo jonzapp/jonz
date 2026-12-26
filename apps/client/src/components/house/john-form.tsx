@@ -45,6 +45,7 @@ export function JohnForm({
   initial,
   kinds,
   groups,
+  pace = null,
   family = false,
   onDone,
 }: {
@@ -54,6 +55,8 @@ export function JohnForm({
   /** The house's own kinds of John, to pick from. */
   kinds: KindDef[];
   groups: GroupDef[];
+  /** How often it really comes round, in weeks, when the deal is slower than it's set to. */
+  pace?: number | null;
   family?: boolean;
   onDone: () => void;
 }) {
@@ -102,7 +105,7 @@ export function JohnForm({
       </Group>
       <WhatAndWho value={v} kinds={kinds} groups={groups} onChange={set} />
       <TimingSentence value={v} rules={rules} now={new Date()} onChange={set} onPick={setPicking} />
-      <HowItsDone value={v} onChange={set}>
+      <HowItsDone value={v} pace={sameTiming(v, initial) ? pace : null} onChange={set}>
         {family ? <KidFields kid={kid} rules={rules} /> : null}
       </HowItsDone>
       <View style={styles.actions}>
@@ -124,6 +127,9 @@ export function JohnForm({
     </View>
   );
 }
+
+/** Whether a John still comes round as often as it did when it was opened: then what the deal makes of that still holds. */
+const sameTiming = (a: Draft, b: Draft) => a.when === b.when && a.everyWeeks === b.everyWeeks && a.everyMonths === b.everyMonths;
 
 /** What kind of John it is (one of the house's own, or No kind) and who shares it, with a line on what sharing means. */
 function WhatAndWho({ value: v, kinds, groups, onChange: set }: { value: Draft; kinds: KindDef[]; groups: GroupDef[]; onChange: SetDraft }) {
@@ -184,9 +190,10 @@ function Effort({ points, onChange }: { points: number; onChange: (points: numbe
 /**
  * How much effort it is, how many do it, whether it keeps its day and
  * whether the tick needs a photo. `children` are a family's fields, after
- * the effort.
+ * the effort. Under them, `pace`: how often it really comes round, when the
+ * deal is slower than its schedule and it doesn't keep its day.
  */
-function HowItsDone({ value: v, onChange: set, children }: { value: Draft; onChange: SetDraft; children?: ReactNode }) {
+function HowItsDone({ value: v, pace, onChange: set, children }: { value: Draft; pace: number | null; onChange: SetDraft; children?: ReactNode }) {
   const words = useWords();
   // Done together: what its points add up to, and who shares them.
   const line = v.when === 'day' ? crewLine(v.crewCount, v.points, words) : null;
@@ -228,6 +235,11 @@ function HowItsDone({ value: v, onChange: set, children }: { value: Draft; onCha
       {together ? (
         <Meta style={styles.note} testID="crew-note">
           {together}
+        </Meta>
+      ) : null}
+      {pace && !v.keepsDay ? (
+        <Meta style={styles.note} testID="pace-note">
+          {words('house.johns.paceNote', { weeks: pace })}
         </Meta>
       ) : null}
     </View>

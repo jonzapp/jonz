@@ -55,7 +55,7 @@ beforeEach(() => {
   (loadHouse as jest.Mock).mockResolvedValue(snapshot());
   (catchUp as jest.Mock).mockResolvedValue(false);
   (updateHouse as jest.Mock).mockResolvedValue(undefined);
-  // About 9 points a week between two: Light fits.
+  // About 9 points a week between two: in Classic, Usual keeps every John on its schedule.
   (loadJohnList as jest.Mock).mockResolvedValue({
     kinds: KINDS,
     johns: [
@@ -220,10 +220,11 @@ describe('an admin', () => {
     await fireEvent.press(
       screen.getByRole('button', { name: `${words('week.steady.budget')}, ${words('week.steady.budgetName', { budget: 4 })}` }),
     );
-    // Light suits this list: one John each, each coming round every couple of weeks.
-    const light = await screen.findByRole('radio', {
-      name: new RegExp(`^Light, 2 points, ${words('week.steady.suggested')} About one John each\\.`),
-    });
+    // Usual is the smallest that brings every John round on its schedule; Light would leave them 2 weeks apart.
+    expect(
+      await screen.findByRole('radio', { name: `Usual, 4 points, ${words('week.steady.suggested')} About three each. Everything, every week.` }),
+    ).toBeChecked();
+    const light = screen.getByRole('radio', { name: 'Light, 2 points, About one John each. Each comes round every 2 weeks.' });
     expect(
       screen.getByRole('radio', { name: `${words('week.steady.budgetName', { budget: 0 })}, ${words('week.steady.noLimit')}` }),
     ).toBeOnTheScreen();

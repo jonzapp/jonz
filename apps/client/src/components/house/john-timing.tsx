@@ -1,4 +1,4 @@
-import { monthName, nextLine, nextStartsOn, periodWords, placeWord, previewLandings, startMonths, weekdayName, type HouseRules, type JohnDef } from '@app/core';
+import { monthName, nextLine, nextStartsOn, periodUnit, periodWords, placeWord, previewLandings, startMonths, weekdayName, type HouseRules, type JohnDef } from '@app/core';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Group, GroupItem } from '@/components/group';
@@ -52,8 +52,8 @@ export function TimingSentence({
         { word: 'within', label: words('house.johns.respondHours', { hours: value.respondHours }), what: words('house.repeat.within') },
       ]
     : [
-        words('house.repeat.every'),
-        { word: 'often', label: periodWords(value), what: words('house.repeat.often') },
+        words('house.repeat.every', { unit: periodUnit(value).unit }),
+        { word: 'often', label: periodWords(value, words), what: words('house.repeat.often') },
         ...(value.everyMonths !== null && value.weekOfMonth !== null
           ? [
               ...(value.everyMonths > 1

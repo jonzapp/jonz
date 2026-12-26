@@ -16,6 +16,7 @@ import {
   previewLandings,
   nextStartsOn,
   oftenWords,
+  periodUnit,
   periodWords,
   repeatColumns,
   startMonths,
@@ -178,14 +179,26 @@ describe("long Johns", () => {
 
 describe("words", () => {
   it("says the period the way people do", () => {
-    expect(periodWords({ everyWeeks: 1, everyMonths: null })).toBe("week");
-    expect(periodWords({ everyWeeks: 2, everyMonths: null })).toBe("2 weeks");
-    expect(periodWords({ everyWeeks: 1, everyMonths: 1 })).toBe("month");
-    expect(periodWords({ everyWeeks: 1, everyMonths: 3 })).toBe("3 months");
-    expect(periodWords({ everyWeeks: 1, everyMonths: 12 })).toBe("year");
-    expect(periodWords({ everyWeeks: 1, everyMonths: 24 })).toBe("2 years");
+    expect(periodWords({ everyWeeks: 1, everyMonths: null }, words)).toBe("week");
+    expect(periodWords({ everyWeeks: 2, everyMonths: null }, words)).toBe("2 weeks");
+    expect(periodWords({ everyWeeks: 1, everyMonths: 1 }, words)).toBe("month");
+    expect(periodWords({ everyWeeks: 1, everyMonths: 3 }, words)).toBe("3 months");
+    expect(periodWords({ everyWeeks: 1, everyMonths: 12 }, words)).toBe("year");
+    expect(periodWords({ everyWeeks: 1, everyMonths: 24 }, words)).toBe("2 years");
     expect(oftenWords({ everyWeeks: 1, everyMonths: 6 }, words)).toBe("Twice a year");
     expect(oftenWords({ everyWeeks: 1, everyMonths: 3 }, words)).toBe("Every 3 months");
+    expect(oftenWords({ everyWeeks: 1, everyMonths: null }, words)).toBe("Every week");
+    expect(oftenWords({ everyWeeks: 1, everyMonths: 24 }, words)).toBe("Every 2 years");
+  });
+
+  it("says it in French, with the article each unit takes", () => {
+    const fr = wordsFor("fr", "housemates");
+    expect(oftenWords({ everyWeeks: 1, everyMonths: null }, fr)).toBe("Chaque semaine");
+    expect(oftenWords({ everyWeeks: 2, everyMonths: null }, fr)).toBe("Toutes les 2 semaines");
+    expect(oftenWords({ everyWeeks: 1, everyMonths: 3 }, fr)).toBe("Tous les 3 mois");
+    const sentence = (repeat: Parameters<typeof periodUnit>[0]) => `${fr("house.repeat.every", { unit: periodUnit(repeat).unit })} ${periodWords(repeat, fr)}`;
+    expect(sentence({ everyWeeks: 1, everyMonths: null })).toBe("Toutes les semaines");
+    expect(sentence({ everyWeeks: 1, everyMonths: 24 })).toBe("Tous les 2 ans");
   });
 
   it("counts how many times a year it comes round", () => {

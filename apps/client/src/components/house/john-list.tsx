@@ -17,7 +17,7 @@ import { Section } from '@/components/section';
 import { Sheet } from '@/components/sheet';
 import { Meta } from '@/components/text';
 import { useAskJonz } from '@/hooks/use-ask-jonz';
-import { INSET, SECTION_GAP, SPACE } from '@/theme';
+import { INSET, LABEL_GAP, SECTION_GAP, SPACE } from '@/theme';
 import { TourSpot } from '@/components/tour/tour-spot';
 import { useWords } from '@/hooks/use-words';
 
@@ -36,6 +36,7 @@ export function JohnList({
   johns,
   kinds,
   groups,
+  paces,
   editable,
   whoAdds,
   quietAdd = false,
@@ -47,6 +48,8 @@ export function JohnList({
   /** The house's own kinds of John: the list's sections, in their order, and each John's lid colour. */
   kinds: KindDef[];
   groups: GroupDef[];
+  /** The Johns the deal brings round less often than they're set to, by id, with their real pace in weeks. */
+  paces?: ReadonlyMap<string, number>;
   editable: boolean;
   /** An empty list, to someone who can't add to it: who will ("Sam will add the Johns."). */
   whoAdds?: string;
@@ -59,6 +62,7 @@ export function JohnList({
   const [editing, setEditing] = useState<Draft | null>(null);
   const [reading, setReading] = useState<JohnDef | null>(null);
   const groupName = (id: string | null) => groups.find((g) => g.id === id)?.name ?? null;
+  const paceOf = (id?: string) => (id && paces?.get(id)) || null;
   // On a laptop a John opens in the panel beside the list, so the next one is a click away.
   const { panel } = useHouseWorkspace();
   const edit = (draft: Draft) => {
@@ -78,6 +82,7 @@ export function JohnList({
           initial={draft}
           kinds={kinds}
           groups={groups}
+          pace={paceOf(draft.id)}
           family={family}
           onDone={panel.close}
         />
@@ -90,7 +95,7 @@ export function JohnList({
       setReading(john);
       return;
     }
-    panel.open({ title: john.name, testID: 'john-facts', content: <JohnFacts john={john} group={groupName(john.groupId)} kind={kindName(john)} /> });
+    panel.open({ title: john.name, testID: 'john-facts', content: <JohnFacts john={john} group={groupName(john.groupId)} kind={kindName(john)} pace={paceOf(john.id)} /> });
   };
   // A new John starts in the first kind on the list.
   const first = kindsInOrder(kinds)[0];
@@ -109,7 +114,7 @@ export function JohnList({
             {johnsByKind(johns, kinds).map(({ kind, johns: mine }) => (
               <KindSection key={kind?.id ?? 'none'} kind={kind} count={mine.length} editable={editable}>
                 {mine.map((j) => (
-                  <ListedJohn key={j.id} john={j} lid={kind?.colour ?? 'other'} group={groupName(j.groupId)} rules={rules} family={family} editable={editable} onOpen={() => (editable ? edit(j) : read(j))} />
+                  <ListedJohn key={j.id} john={j} lid={kind?.colour ?? 'other'} group={groupName(j.groupId)} pace={paceOf(j.id)} rules={rules} family={family} editable={editable} onOpen={() => (editable ? edit(j) : read(j))} />
                 ))}
               </KindSection>
             ))}
@@ -132,13 +137,14 @@ export function JohnList({
             initial={editing}
             kinds={kinds}
             groups={groups}
+            pace={paceOf(editing.id)}
             family={family}
             onDone={() => setEditing(null)}
           />
         ) : null}
       </Sheet>
       <Sheet visible={reading !== null} title={reading?.name} flush onClose={() => setReading(null)} testID="john-facts">
-        {reading ? <JohnFacts john={reading} group={groupName(reading.groupId)} kind={kindName(reading)} /> : null}
+        {reading ? <JohnFacts john={reading} group={groupName(reading.groupId)} kind={kindName(reading)} pace={paceOf(reading.id)} /> : null}
       </Sheet>
     </>
   );
@@ -215,6 +221,7 @@ function ListedJohn({
   john: j,
   lid,
   group,
+  pace,
   rules,
   family,
   editable,
@@ -224,6 +231,8 @@ function ListedJohn({
   /** Its kind's colour. */
   lid: string;
   group: string | null;
+  /** How often it really comes round, in weeks, when that's less often than it's set to. */
+  pace: number | null;
   rules: HouseRules;
   family: boolean;
   editable: boolean;
@@ -235,13 +244,13 @@ function ListedJohn({
   const earns = family && j.payMinor ? words('house.pocket.earns', { money: pocketMoney(j.payMinor, rules.currency, words) }) : null;
   const aged = family && j.minAge ? words('people.kids.minAgeLine', { age: j.minAge }) : null;
   // Whether it keeps its day is in its own sheet, with the rest of its details.
-  const line = [listLine(j, words, group), j.crewCount === 1 ? null : words('john.crew.choice', { crew: j.crewCount }), earns, aged]
+  const line = [listLine(j, words, { group, pace }), j.crewCount === 1 ? null : words('john.crew.choice', { crew: j.crewCount }), earns, aged]
     .filter(Boolean)
     .join(', ');
   const points = pointsLabel(j.points, words);
   const spoken = `${editable ? words('house.johns.edit', { name: j.name }) : j.name}, ${line}, ${points}`;
   if (filled) {
-    const cells = listCells(j, words, group);
+    const cells = listCells(j, words, { group, pace });
     return (
       <JohnLine
         name={j.name}
@@ -250,7 +259,7 @@ function ListedJohn({
         often={cells.often}
         also={[...cells.also, ...[earns, aged].filter((x): x is string => x !== null)]}
         points={points}
-        weekly={j.when !== 'on_call' && j.everyWeeks === 1 && !j.everyMonths}
+        weekly={j.when !== 'on_call' && j.everyWeeks === 1 && !j.everyMonths && !pace}
         roomy={roomy}
         onPress={onOpen}
         accessibilityLabel={spoken}
@@ -279,20 +288,27 @@ function KindSection({ kind, count, editable, children }: { kind: KindDef | null
   return (
     <Section label={words('house.kinds.none')} right={String(count)} bare testID="kind-none">
       <Group dashed>{children}</Group>
-      <Meta style={styles.noKindNote}>{words(editable ? 'house.kinds.noneNoteEdit' : 'house.kinds.noneNote')}</Meta>
+      <Meta style={styles.note}>{words(editable ? 'house.kinds.noneNoteEdit' : 'house.kinds.noneNote')}</Meta>
     </Section>
   );
 }
 
-/** A John's details, to read: what an admin would edit, one row each. */
-function JohnFacts({ john, group, kind }: { john: JohnDef; group: string | null; kind: string }) {
+/** A John's details, to read: what an admin would edit, one row each, and under them its real pace when the deal is slower. */
+function JohnFacts({ john, group, kind, pace }: { john: JohnDef; group: string | null; kind: string; pace: number | null }) {
   const words = useWords();
   return (
-    <Group>
-      {johnFacts(john, { group, kind }, words).map((fact) => (
-        <Row key={fact.label} title={fact.label} trailing={fact.value} testID="john-fact" />
-      ))}
-    </Group>
+    <View style={styles.facts}>
+      <Group>
+        {johnFacts(john, { group, kind }, words).map((fact) => (
+          <Row key={fact.label} title={fact.label} trailing={fact.value} testID="john-fact" />
+        ))}
+      </Group>
+      {pace ? (
+        <Meta style={styles.note} testID="pace-note">
+          {words('house.johns.paceNote', { weeks: pace })}
+        </Meta>
+      ) : null}
+    </View>
   );
 }
 
@@ -301,8 +317,9 @@ const styles = StyleSheet.create({
   // Over the kinds on a phone: the list's sum, then Add a John across the column.
   top: { gap: SPACE.sm, paddingHorizontal: INSET },
   kinds: { gap: SECTION_GAP },
-  // Under No kind's outline, in from its edge like a row's words.
-  noKindNote: { paddingHorizontal: INSET },
+  // Under a group's outline, in from its edge like a row's words.
+  note: { paddingHorizontal: INSET },
+  facts: { gap: LABEL_GAP },
   // Above the kinds on a laptop: how much the list adds up to, and Add a John at the right.
   toolbar: { flexDirection: 'row', alignItems: 'center', gap: SPACE.lg, paddingLeft: INSET },
   toolbarWords: { flex: 1 },
