@@ -135,6 +135,7 @@
   "today.weeks.going": "{weeks, plural, one {On time last week. Keep it going.} other {# weeks on time in a row. Good going.}}",
   "today.weeks.slipped": "One week slipped. This week is a fresh start.",
   "today.weeks.slipping": "A few slipped lately. This week is a fresh start.",
+  "today.weeks.freshStart": "All done this week. That’s your fresh start.",
   "today.weeks.earnSkip": "{weeks} weeks on time in a row earns a skip",
   "today.board.holdBack": "To leave the board, hold the back arrow for 2 seconds.",
   "today.nextUp.reminders": "Turn on reminders",

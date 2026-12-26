@@ -1188,6 +1188,15 @@ describe('Your weeks', () => {
     expect(await screen.findByTestId('your-weeks-row')).toHaveTextContent(/A few slipped lately\. This week is a fresh start\..*Last 4 weeks, 4 weeks on time in a row earns a skip/);
   });
 
+  it("says the fresh start is made once this week's Johns are all done, with the bars and percent as they were", async () => {
+    read.mockResolvedValue(snapshot({ members: priyaWith({ streak: 0 }) }));
+    (loadRecord as jest.Mock).mockResolvedValue(weeksOf(['done', 'missed', 'late', 'done']));
+    await open();
+    const card = await screen.findByTestId('your-weeks-row');
+    expect(card).toHaveTextContent(/All done this week\. That’s your fresh start\..*50%.*Last 4 weeks/);
+    expect(within(card).getAllByTestId(/^bar-/, { includeHiddenElements: true }).slice(0, 4).map((b) => b.props.testID)).toEqual(['bar-clean', 'bar-missed', 'bar-late', 'bar-open']);
+  });
+
   it('shows nothing before anything is dealt to you, or when the record cannot be read', async () => {
     await open();
     await waitFor(() => expect(screen.queryByTestId('your-weeks-reading')).toBeNull());

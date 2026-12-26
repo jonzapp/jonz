@@ -103,6 +103,9 @@ kind of John. Calm by default, loud only for the moments that count.
 - A light game, never a telling off: good weeks are cheered plainly ("5
   weeks on time in a row. Good going."), and a slip is met with a fresh
   start ("This week is a fresh start."), never blame. (Your weeks, 14 Nov)
+  It hears you finish: once this week's Johns are all done, that line is
+  "All done this week. That's your fresh start." (All five, in order, 26
+  Dec)
 - Plain international English: "take turns", never "rota"; no
   British-only words like "fortnight" or "hoover" in new copy. (29 Oct)
   One exception, on the site only: an article written for UK readers may
