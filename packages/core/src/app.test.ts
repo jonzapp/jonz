@@ -236,9 +236,10 @@ describe("looks", () => {
   });
 });
 
-describe("REMINDERS_COPY", () => {
-  it("tells an iPhone to install first", () => {
-    expect(words('house.reminders.unsupported')).toMatch(/home screen/);
+describe("reminders in an iPhone's browser", () => {
+  it("says they come from the home screen, by the device's own name", () => {
+    expect(words('house.reminders.homeBody', { device: "iPhone" })).toMatch(/iPhone.*home screen/);
+    expect(words('house.reminders.homeBody', { device: "iPad" })).toMatch(/iPad.*home screen/);
   });
 });
 

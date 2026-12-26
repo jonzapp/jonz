@@ -15,7 +15,7 @@ import { CodeBoxes } from '@/components/code-boxes';
 import { Field } from '@/components/field';
 import { Reminders } from '@/components/house/reminders';
 import { HelpSection } from '@/components/house-page/help-section';
-import { MonthReportRow } from '@/components/house-page/month-report-row';
+import { EmailRows } from '@/components/house-page/email-rows';
 import { PendingMeta } from '@/components/house-page/setup-section';
 import { Row, RowIcon } from '@/components/row';
 import { Section } from '@/components/section';
@@ -91,7 +91,7 @@ export function YouSection({
               testID="to-reminders"
             />
           )}
-          <MonthReportRow userId={userId} view={view} />
+          <EmailRows userId={userId} view={view} />
           <Row
             leading={<RowIcon icon={SlidersHorizontalIcon} />}
             title={words('common.title.prefs')}

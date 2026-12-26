@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { fireEvent, render, screen, within } from '@testing-library/react-native';
 
 import { reminderSupport, remindersOn, turnRemindersOff, turnRemindersOn } from '@/api/push';
 
@@ -13,6 +13,7 @@ jest.mock('@/api/notification-prefs', () => ({
 }));
 
 jest.mock('@/api/push', () => ({
+  appleDevice: () => 'iPhone',
   reminderSupport: jest.fn(),
   remindersOn: jest.fn(),
   turnRemindersOn: jest.fn(),
@@ -44,7 +45,15 @@ it('heads itself, unless something round it already says Reminders', async () =>
   expect(await screen.findByRole('button', { name: words('house.reminders.on') })).toBeOnTheScreen();
 });
 
-it('says what an iPhone needs first, in a browser without notifications', async () => {
+it("gives the home screen's steps in an iPhone's browser", async () => {
+  support.mockReturnValue('homeScreen');
+  await render(<Reminders userId="ava" />);
+  expect(screen.getByText(words('house.reminders.homeBody', { device: 'iPhone' }))).toBeOnTheScreen();
+  expect(within(screen.getByTestId('home-screen-steps')).getByText(words('house.reminders.homeShare'))).toBeOnTheScreen();
+  expect(screen.queryByRole('button', { name: words('house.reminders.on') })).toBeNull();
+});
+
+it('says so in a browser without notifications', async () => {
   support.mockReturnValue('unsupported');
   await render(<Reminders userId="ava" />);
   expect(screen.getByText(words('house.reminders.unsupported'))).toBeOnTheScreen();

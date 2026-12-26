@@ -59,6 +59,35 @@ describe('reminderSupport', () => {
   it('is ready with a key, a service worker, the Push API and notifications', () => {
     expect(load().reminderSupport()).toBe('ready');
   });
+
+  describe("in an iPhone's or iPad's browser, which takes them only from the home screen", () => {
+    const agent = (os: string) => `Mozilla/5.0 (iPhone; CPU iPhone OS ${os} like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1`;
+    const IPAD = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15';
+    const browser = (value: object) => {
+      Object.defineProperty(globalThis, 'navigator', { value, configurable: true });
+      return load();
+    };
+
+    it('says so, and names the device', () => {
+      const iPhone = browser({ userAgent: agent('26_1'), maxTouchPoints: 5 });
+      expect(iPhone.reminderSupport()).toBe('homeScreen');
+      expect(iPhone.appleDevice()).toBe('iPhone');
+      // An iPad says it's a Mac, with a touchscreen.
+      const iPad = browser({ userAgent: IPAD, maxTouchPoints: 5 });
+      expect(iPad.reminderSupport()).toBe('homeScreen');
+      expect(iPad.appleDevice()).toBe('iPad');
+    });
+
+    it("doesn't before iOS 16.4, where even the home screen can't", () => {
+      expect(browser({ userAgent: agent('16_3'), maxTouchPoints: 5 }).reminderSupport()).toBe('unsupported');
+      expect(browser({ userAgent: agent('16_4'), maxTouchPoints: 5 }).reminderSupport()).toBe('homeScreen');
+    });
+
+    it("doesn't once Jonz is opened from there, nor on a Mac", () => {
+      expect(browser({ userAgent: agent('26_1'), maxTouchPoints: 5, standalone: true }).reminderSupport()).toBe('unsupported');
+      expect(browser({ userAgent: IPAD, maxTouchPoints: 0 }).reminderSupport()).toBe('unsupported');
+    });
+  });
 });
 
 describe('keyBytes', () => {

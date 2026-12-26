@@ -103,5 +103,10 @@
   "email.month.noPocket": "Pas d’argent de poche gagné.",
   "email.month.open": "Voir {month} dans Jonz",
   "email.month.why": "{kind, select, family {Ta famille a le Family Pass, qui envoie ceci en début de mois.} other {Ta maison a le House Pass, qui envoie ceci en début de mois.}}",
-  "email.month.stop": "Désactiver cet e-mail dans les Réglages"
+  "email.month.stop": "Désactiver cet e-mail dans les Réglages",
+  "email.week.subject": "Tes Johns de la semaine à {house}",
+  "email.week.headline": "Tes Johns de la semaine",
+  "email.week.lead": "{named, select, true {Salut {name}, tu} other {Tu}} {n, plural, =0 {es de garde} one {as # John} other {as # Johns}} cette semaine à {house}.",
+  "email.week.why": "Tu reçois ceci chaque {day} parce que les rappels sont désactivés sur tes appareils.",
+  "email.week.stop": "Arrêter cet e-mail"
 }

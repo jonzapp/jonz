@@ -36,7 +36,7 @@ jest.mock('@/api/stake', () => ({ loadStake: jest.fn(), confirmPayment: jest.fn(
 jest.mock('@/api/pocket', () => ({ loadPocket: jest.fn(), payPocketMoney: jest.fn() }));
 jest.mock('@/api/disputes', () => ({ castVote: jest.fn(), raiseDispute: jest.fn() }));
 jest.mock('@/api/flags', () => ({ raiseFlag: jest.fn() }));
-jest.mock('@/api/push', () => ({ reminderSupport: jest.fn(() => 'none'), remindersOn: jest.fn(async () => false), turnRemindersOn: jest.fn() }));
+jest.mock('@/api/push', () => ({ appleDevice: () => 'iPhone', reminderSupport: jest.fn(() => 'none'), remindersOn: jest.fn(async () => false), turnRemindersOn: jest.fn() }));
 jest.mock('@/api/johns', () => ({
   markDone: jest.fn(),
   undoDone: jest.fn(),
@@ -426,6 +426,15 @@ describe('what takes Next up’s place', () => {
       expect(turnRemindersOn).toHaveBeenCalledWith('priya');
       expect(await within(card).findByText(words('house.reminders.turnedOn'))).toBeOnTheScreen();
       expect(within(card).getByTestId('setup-progress')).toHaveTextContent(words('today.nextUp.stepsDone', { done: 2, all: 4 }));
+    });
+
+    it("opens the home screen's steps in an iPhone's browser", async () => {
+      (reminderSupport as jest.Mock).mockReturnValue('homeScreen');
+      read.mockResolvedValue({ ...first(), members: first().members.slice(0, 1) });
+      const card = await open();
+      await fireEvent.press(await within(card).findByTestId('setup-reminders'));
+      expect(within(await screen.findByTestId('home-screen-sheet')).getByText(words('house.reminders.homeAdd'))).toBeOnTheScreen();
+      expect(turnRemindersOn).not.toHaveBeenCalled();
     });
 
     it('says why when the browser says no', async () => {

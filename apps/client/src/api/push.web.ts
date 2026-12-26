@@ -1,4 +1,5 @@
 
+import type { ReminderSupport } from './push';
 import { callV1 } from './v1';
 
 // Reminders on this device, in a browser: a push subscription with the web's
@@ -9,12 +10,36 @@ import { callV1 } from './v1';
 const VAPID_PUBLIC_KEY = process.env.EXPO_PUBLIC_VAPID_PUBLIC_KEY ?? '';
 const WORKER = '/sw.js';
 
-/** Whether reminders can be offered: not without a key, and not in a browser that can't take them. */
-export function reminderSupport(): 'none' | 'unsupported' | 'ready' {
+/** The first iOS whose home screen apps take web pushes, as [major, minor]. */
+const HOME_SCREEN_PUSH = [16, 4] as const;
+
+/**
+ * Whether reminders can be offered: not without a key, and not in a browser
+ * that can't take them. An iPhone or iPad's browser can't itself, but the
+ * same page opened from its home screen can.
+ */
+export function reminderSupport(): ReminderSupport {
   if (!VAPID_PUBLIC_KEY) return 'none';
-  if (typeof navigator === 'undefined' || !('serviceWorker' in navigator)) return 'unsupported';
-  if (!('PushManager' in window) || !('Notification' in window)) return 'unsupported';
-  return 'ready';
+  if (typeof navigator === 'undefined') return 'unsupported';
+  if ('serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window) return 'ready';
+  return canGoOnHomeScreen() ? 'homeScreen' : 'unsupported';
+}
+
+/** Which Apple device this is, for the words of the home screen's steps: an iPad says it's a Mac with a touchscreen. */
+export function appleDevice(): 'iPhone' | 'iPad' {
+  return /iPhone|iPod/.test(navigator.userAgent ?? '') ? 'iPhone' : 'iPad';
+}
+
+/** An iPhone or iPad, on iOS 16.4 or later, showing Jonz in a browser rather than from its home screen. */
+function canGoOnHomeScreen(): boolean {
+  const agent = navigator.userAgent ?? '';
+  const apple = /iPhone|iPad|iPod/.test(agent) || (/Macintosh/.test(agent) && navigator.maxTouchPoints > 1);
+  if (!apple || (navigator as { standalone?: boolean }).standalone === true) return false;
+  // An iPad that says it's a Mac doesn't say its iOS: it's at least 13, and nearly always far newer.
+  const [, major, minor] = /OS (\d+)_(\d+)/.exec(agent.replace('Mac OS', '')) ?? [];
+  if (major === undefined) return true;
+  const [firstMajor, firstMinor] = HOME_SCREEN_PUSH;
+  return Number(major) > firstMajor || (Number(major) === firstMajor && Number(minor) >= firstMinor);
 }
 
 /** A VAPID key as the Push API wants it: URL-safe base64, unpadded, as bytes. */

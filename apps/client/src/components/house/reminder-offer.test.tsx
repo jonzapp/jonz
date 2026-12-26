@@ -1,5 +1,5 @@
 import { wordsFor } from '@app/core';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react-native';
 
 import { reminderSupport, remindersOn, turnRemindersOn } from '@/api/push';
 import { authStorage } from '@/api/storage';
@@ -11,7 +11,7 @@ import { ReminderOffer } from './reminder-offer';
 
 const words = wordsFor('en', 'housemates');
 
-jest.mock('@/api/push', () => ({ reminderSupport: jest.fn(), remindersOn: jest.fn(), turnRemindersOn: jest.fn() }));
+jest.mock('@/api/push', () => ({ appleDevice: () => 'iPhone', reminderSupport: jest.fn(), remindersOn: jest.fn(), turnRemindersOn: jest.fn() }));
 jest.mock('@/components/tour/tour-context', () => ({ useTour: jest.fn() }));
 jest.mock('@/hooks/use-membership', () => ({ useMembership: () => ({ session: { user: { id: 'ava', created_at: '2026-12-01T09:00:00Z' } } }) }));
 
@@ -75,6 +75,20 @@ describe("Today's offer of reminders", () => {
     await show();
     await waitFor(() => expect(remindersOn).toHaveBeenCalled());
     expect(screen.queryByTestId('reminder-offer')).toBeNull();
+  });
+
+  it("shows the home screen's steps in an iPhone's browser, and stays to be answered", async () => {
+    (reminderSupport as jest.Mock).mockReturnValue('homeScreen');
+    await show();
+    expect(await screen.findByTestId('reminder-offer')).toHaveTextContent(words('house.reminders.homeBody', { device: 'iPhone' }), { exact: false });
+    expect(screen.queryByTestId('reminder-offer-yes')).toBeNull();
+    await fireEvent.press(screen.getByTestId('reminder-offer-how'));
+    expect(within(screen.getByTestId('home-screen-sheet')).getByText(words('house.reminders.homeAdd'))).toBeOnTheScreen();
+    // Turn on is offered once Jonz opens from there, so seeing the steps isn't an answer.
+    expect(save).not.toHaveBeenCalled();
+    await fireEvent.press(screen.getByTestId('reminder-offer-no'));
+    expect(screen.queryByTestId('reminder-offer')).toBeNull();
+    expect(save).toHaveBeenCalledWith({ reminderOfferAnswered: true });
   });
 
   it("never sits beside the tour's offer, nor during a tour", async () => {

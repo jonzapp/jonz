@@ -310,6 +310,7 @@ export const TABLE_ROWS = {
     updatedAt: at,
     createdAt: at,
     wantsMonthReport: bool,
+    wantsWeekEmail: bool,
   }),
   on_call_picks: z.object({
     weekId: id,

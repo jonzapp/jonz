@@ -555,7 +555,7 @@ export const OPERATION_IO = {
   save_settings: io(z.object({ settings: AccountSettings }), nothing, "PATCH /v1/me/settings"),
   my_notifications: io(
     none,
-    T.notification_prefs.pick({ wantsReminders: true, wantsChecks: true, wantsFlags: true, wantsDeal: true, quietFrom: true, quietUntil: true, timezone: true, wantsMonthReport: true }).nullable(),
+    T.notification_prefs.pick({ wantsReminders: true, wantsChecks: true, wantsFlags: true, wantsDeal: true, quietFrom: true, quietUntil: true, timezone: true, wantsMonthReport: true, wantsWeekEmail: true }).nullable(),
     "GET /v1/me/notifications",
   ),
   save_notifications: io(NotificationPrefsDraft, nothing, "PATCH /v1/me/notifications"),
