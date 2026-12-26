@@ -103,5 +103,10 @@
   "email.month.noPocket": "No pocket money earned.",
   "email.month.open": "See {month} in Jonz",
   "email.month.why": "{kind, select, family {Your family has the Family Pass, which sends this early each month.} other {Your house has the House Pass, which sends this early each month.}}",
-  "email.month.stop": "Turn this email off in Settings"
+  "email.month.stop": "Turn this email off in Settings",
+  "email.week.subject": "Your Johns this week at {house}",
+  "email.week.headline": "Your Johns this week",
+  "email.week.lead": "{named, select, true {Hi {name}, you} other {You}}{n, plural, =0 {’re on call this week at {house}.} one { have # John this week at {house}.} other { have # Johns this week at {house}.}}",
+  "email.week.why": "You get this each {day} because reminders are off on your devices.",
+  "email.week.stop": "Stop this email"
 }

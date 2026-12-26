@@ -25,6 +25,8 @@ export interface NotificationPrefs {
   timezone: string | null;
   /** The monthly house report by email, while the house has the House Pass (docs/specs/month-report.md). */
   monthReport: boolean;
+  /** Your Johns by email each week, while reminders are off on every device (docs/specs/week-email.md). */
+  weekEmail: boolean;
 }
 
 export const DEFAULT_PREFS: NotificationPrefs = {
@@ -36,6 +38,7 @@ export const DEFAULT_PREFS: NotificationPrefs = {
   quietUntil: null,
   timezone: null,
   monthReport: true,
+  weekEmail: true,
 };
 
 /** A `notification_prefs` row as the app reads it, or the defaults when there's none. */
@@ -50,6 +53,8 @@ export function prefsOf(
     timezone: string | null;
     /** Left out by a read from before it (10 Dec 2026): yes. */
     wants_month_report?: boolean;
+    /** Left out by a read from before it (26 Dec 2026): yes. */
+    wants_week_email?: boolean;
   } | null | undefined,
 ): NotificationPrefs {
   if (!row) return DEFAULT_PREFS;
@@ -62,6 +67,7 @@ export function prefsOf(
     quietUntil: row.quiet_until,
     timezone: row.timezone,
     monthReport: row.wants_month_report ?? true,
+    weekEmail: row.wants_week_email ?? true,
   };
 }
 
@@ -117,6 +123,8 @@ export const NotificationPrefsDraft = z
     timezone: z.string().min(1).nullable(),
     /** Left out, it stays as it was. */
     wantsMonthReport: z.boolean().optional(),
+    /** Left out, it stays as it was. */
+    wantsWeekEmail: z.boolean().optional(),
   })
   .refine((p) => (p.quietFrom === null) === (p.quietUntil === null), {
     message: "Pick when quiet hours start and end.",

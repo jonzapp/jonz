@@ -168,17 +168,25 @@ you to tap the page: it shows, then gets out of the way. (Help and tours,
 *Backed by* Chameleon's tour data (tours you start finish twice as often;
 3 to 4 steps finish best), Adobe Spectrum's coach marks, NN/g on help.
 
-**Reminders are offered once on each device,** in the tour offer's place
-and shape and never beside it: "Get a reminder before a John is due?", with
-Turn on (outlined, so Today keeps its one amber button) and Not now. Either
-answer puts it away on that device for good. It shows only where reminders
-can work and are off, after the tour's offer, never during a tour, and not
+**Reminders are offered once,** in the tour offer's place and shape and
+never beside it: "Get a reminder before a John is due?", with Turn on
+(outlined, so Today keeps its one amber button) and Not now. Either answer
+puts it away for good, on every device. It shows only where reminders can
+work and are off, after the tour's offer, never during a tour, and not
 while a new house is being set up: there, Turn on reminders is a step of
 the setup card, ticked once they're on, saying why when the browser says
-no or can't (on an iPhone, add Jonz to the home screen first). (Screen
-review, reminders A, 5 Dec) *Backed by* NN/g on permission requests (ask
-in context, once, with the reason first) and the HIG's advice to ask for
-notifications when the value is clear.
+no or can't. An iPhone's browser takes them only from the home screen, so
+there the offer says so and has Show me how instead of Turn on: three steps
+in a sheet, which the setup card's step opens too and Settings' Reminders
+shows itself. Seeing the steps isn't an answer. (Screen review, reminders A,
+5 Dec; the review by the app's goals, 26 Dec) *Backed by* NN/g on
+permission requests (ask in context, once, with the reason first) and the
+HIG's advice to ask for notifications when the value is clear.
+
+**Nobody's week is dealt in silence:** with reminders off on every device,
+your Johns come by email each week instead, until you stop it from the
+email's foot or Settings (docs/specs/week-email.md). (The review by the
+app's goals, 26 Dec)
 
 ## Notices
 

@@ -50,7 +50,7 @@ Jonz.
 - Off: `notification_prefs.wants_month_report` (on unless you say no),
   saved by `save_notifications` (its optional `p_wants_month_report`) and
   read by `my_notifications`. Settings has a Monthly report row under
-  Reminders: a switch with the Pass, saved at once; without it, a lock and
+  Weekly email: a switch with the Pass, saved at once; without it, a lock and
   "Comes with the House Pass", opening the Pass page. A kid in a family has
   no row.
 

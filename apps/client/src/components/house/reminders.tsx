@@ -2,8 +2,9 @@ import { BellIcon, BellOffIcon } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { reminderSupport, remindersOn, turnRemindersOff, turnRemindersOn } from '@/api/push';
+import { appleDevice, reminderSupport, remindersOn, turnRemindersOff, turnRemindersOn } from '@/api/push';
 import { Alert } from '@/components/alert';
+import { HomeScreenSteps } from '@/components/house/home-screen-steps';
 import { NotificationSettings } from '@/components/house/notification-settings';
 import { Button } from '@/components/button';
 import { ButtonRow } from '@/components/button-row';
@@ -17,7 +18,8 @@ import { useWords } from '@/hooks/use-words';
  * (a phone, until native push; a build without the VAPID key). It heads
  * itself with a section label, unless `labelled` is false because something
  * round it already says Reminders (the You section's sheet, in its title).
- * Once they're on, what to send and quiet hours follow.
+ * Once they're on, what to send and quiet hours follow. In an iPhone's
+ * browser it's the steps to put Jonz on the home screen, where they work.
  */
 export function Reminders({ userId, labelled = true }: { userId: string; labelled?: boolean }) {
   const words = useWords();
@@ -73,7 +75,12 @@ export function Reminders({ userId, labelled = true }: { userId: string; labelle
   return (
     <View style={styles.stack} testID="reminders">
       {labelled ? <SectionLabel>{words('people.me.reminders')}</SectionLabel> : null}
-      {support === 'unsupported' ? (
+      {support === 'homeScreen' ? (
+        <>
+          <Meta>{words('house.reminders.homeBody', { device: appleDevice() })}</Meta>
+          <HomeScreenSteps />
+        </>
+      ) : support === 'unsupported' ? (
         <Meta>{words('house.reminders.unsupported')}</Meta>
       ) : on === null ? null : on ? (
         // Across the sheet, as every sheet's buttons are.

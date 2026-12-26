@@ -72,6 +72,7 @@ export * from "./mark";
 export * from "./money";
 export * from "./month-picture";
 export * from "./month-report";
+export * from "./week-email";
 export * from "./move-out";
 export * from "./moving";
 export * from "./notices";

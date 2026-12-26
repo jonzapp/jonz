@@ -80,11 +80,11 @@ beforeEach(async () => {
 
 afterEach(async () => {
   vi.unstubAllEnvs();
-  if (pages.length) {
-    await sql`delete from public.instagram_posts where page_id = any(${pages.splice(0)}::uuid[]) returning page_id`.then(async (rows) => {
-      const ids = [...new Set(rows.map((r) => r.page_id as string))];
-      if (ids.length) await sql`delete from public.pages where id = any(${ids}::uuid[])`;
-    });
+  // An article left without a post goes too, or the articles' own tests would count it.
+  const made = pages.splice(0);
+  if (made.length) {
+    await sql`delete from public.instagram_posts where page_id = any(${made}::uuid[])`;
+    await sql`delete from public.pages where id = any(${made}::uuid[])`;
   }
 });
 

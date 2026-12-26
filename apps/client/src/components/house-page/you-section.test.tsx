@@ -24,6 +24,7 @@ jest.mock('@/api/house', () => ({ catchUp: jest.fn() }));
 jest.mock('@/api/notification-prefs', () => ({ loadPrefs: jest.fn(), savePrefs: jest.fn() }));
 jest.mock('@/api/profile', () => ({ renameMe: jest.fn() }));
 jest.mock('@/api/push', () => ({
+  appleDevice: () => 'iPhone',
   reminderSupport: jest.fn(),
   remindersOn: jest.fn(),
   turnRemindersOn: jest.fn(),
@@ -251,8 +252,8 @@ describe('the monthly report', () => {
     const toggle = await within(row).findByRole('switch', { name: words('house.lower.monthReport') });
     expect(toggle).toBeChecked();
     await fireEvent.press(toggle);
-    expect(savePrefs).toHaveBeenCalledWith('priya', { ...DEFAULT_PREFS, monthReport: false });
     expect(toggle).not.toBeChecked();
+    await waitFor(() => expect(savePrefs).toHaveBeenCalledWith('priya', { ...DEFAULT_PREFS, monthReport: false }));
   });
 
   it("goes back, and says so, when the switch can't be saved", async () => {
@@ -274,7 +275,6 @@ describe('the monthly report', () => {
     const row = screen.getByTestId('month-report-locked');
     expect(row).toHaveTextContent(new RegExp(`${words('house.lower.monthReport')}.*${words('house.lower.monthReportLocked')}`));
     expect(screen.queryByRole('switch', { name: words('house.lower.monthReport') })).toBeNull();
-    expect(loadPrefs).not.toHaveBeenCalled();
   });
 
   it("is a parent's in a family, and a kid has no row", async () => {
@@ -285,5 +285,58 @@ describe('the monthly report', () => {
     (loadHouse as jest.Mock).mockResolvedValue(house({ kind: 'family' }, 'admin'));
     await open();
     expect(screen.getByTestId('month-report-row')).toHaveTextContent(/parents/);
+  });
+});
+
+describe('the weekly email', () => {
+  const base = snapshot();
+  const toggle = () => screen.findByRole('switch', { name: words('house.lower.weekEmail') });
+
+  /** You with toasts above it, opened at `at`. */
+  async function openAt(at: string) {
+    function Host() {
+      const { view } = useHouse('h1', 'priya');
+      return view ? <YouSection houseId="h1" userId="priya" view={view} /> : null;
+    }
+    await renderPages({ 'house/index': () => <ToastProvider><Host /></ToastProvider> }, at);
+    return toggle();
+  }
+
+  it('is on until you turn it off, and saves over your settings as they are now', async () => {
+    const email = await openAt('/house');
+    expect(email).toBeChecked();
+    // Quiet hours, changed in the reminders sheet since this page read them.
+    (loadPrefs as jest.Mock).mockResolvedValue({ ...DEFAULT_PREFS, quietFrom: 22, quietUntil: 7 });
+    await fireEvent.press(email);
+    expect(email).not.toBeChecked();
+    await waitFor(() => expect(savePrefs).toHaveBeenCalledWith('priya', { ...DEFAULT_PREFS, quietFrom: 22, quietUntil: 7, weekEmail: false }));
+  });
+
+  it('is free: the switch is there once the Pass has ended', async () => {
+    (loadHouse as jest.Mock).mockResolvedValue(snapshot({ house: { ...base.house, pass: { plan: 'trial', until: new Date(0), buyerId: null } } }));
+    expect(await openAt('/house')).toBeChecked();
+  });
+
+  it("turns off, once, from the email's own link, and says so", async () => {
+    const email = await openAt('/house?stop=week-email');
+    await waitFor(() => expect(email).not.toBeChecked());
+    expect(savePrefs).toHaveBeenCalledTimes(1);
+    expect(savePrefs).toHaveBeenCalledWith('priya', { ...DEFAULT_PREFS, weekEmail: false });
+    expect(await screen.findByText(words('house.lower.weekEmailStopped'))).toBeOnTheScreen();
+    // Turned on again there, it stays on.
+    await fireEvent.press(email);
+    await waitFor(() => expect(savePrefs).toHaveBeenLastCalledWith('priya', { ...DEFAULT_PREFS, weekEmail: true }));
+    expect(email).toBeChecked();
+  });
+
+  it("is there for a family's parents and kids alike: both are dealt Johns", async () => {
+    for (const role of ['admin', 'member'] as const) {
+      (loadHouse as jest.Mock).mockResolvedValue(
+        snapshot({ house: { ...base.house, kind: 'family' }, members: base.members.map((m) => (m.userId === 'priya' ? { ...m, role } : m)) }),
+      );
+      await openAt('/house');
+      expect(screen.getByTestId('week-email-row')).toBeOnTheScreen();
+      await screen.unmount();
+    }
   });
 });

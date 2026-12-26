@@ -14,6 +14,7 @@ import { sendMonthReports } from "@/lib/pass/report";
 import { passStripe } from "@/lib/pass/stripe";
 import { pushNotifier } from "@/lib/push";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { sendWeekEmails } from "@/lib/week-email";
 
 /**
  * The clock's endpoint. pg_cron calls it every ten minutes through pg_net
@@ -70,6 +71,13 @@ async function tick(request: Request) {
     for (const error of reports.errors) results.push({ houseId: "month_reports", error });
   } catch (e) {
     results.push({ houseId: "month_reports", error: e instanceof Error ? e.message : String(e) });
+  }
+  // The week just dealt, to everyone with reminders off, for up to 15 seconds (lib/week-email.ts).
+  try {
+    const weeks = await sendWeekEmails(db, now, { until: Date.now() + 15_000 });
+    for (const error of weeks.errors) results.push({ houseId: "week_emails", error });
+  } catch (e) {
+    results.push({ houseId: "week_emails", error: e instanceof Error ? e.message : String(e) });
   }
   const failed = results.filter((r) => r.error);
   return NextResponse.json(

@@ -3045,6 +3045,9 @@
               },
               "wantsMonthReport": {
                 "type": "boolean"
+              },
+              "wantsWeekEmail": {
+                "type": "boolean"
               }
             },
             "required": [
@@ -3055,7 +3058,8 @@
               "quietFrom",
               "quietUntil",
               "timezone",
-              "wantsMonthReport"
+              "wantsMonthReport",
+              "wantsWeekEmail"
             ]
           },
           {
@@ -3091,7 +3095,8 @@
           "quietFrom": "p_quiet_from",
           "quietUntil": "p_quiet_until",
           "timezone": "p_timezone",
-          "wantsMonthReport": "p_wants_month_report"
+          "wantsMonthReport": "p_wants_month_report",
+          "wantsWeekEmail": "p_wants_week_email"
         }
       },
       "tables": [
@@ -3149,6 +3154,9 @@
             ]
           },
           "wantsMonthReport": {
+            "type": "boolean"
+          },
+          "wantsWeekEmail": {
             "type": "boolean"
           }
         },

@@ -24,6 +24,7 @@ register(
 );
 const { accountDeletedEmail, EMAIL_ASSETS, noticeEmail } = await import("../packages/core/src/email.ts");
 const { monthReport, monthReportEmail } = await import("../packages/core/src/month-report.ts");
+const { weekEmail } = await import("../packages/core/src/week-email.ts");
 
 const OUT = "email-previews";
 const local = `file://${resolve("apps/client/public/email")}`;
@@ -103,6 +104,20 @@ function familyReport() {
 EMAILS["month-report"] = monthReportEmail(sampleReport(), { userId: "priya", name: "Priya" });
 EMAILS["month-report-fr"] = monthReportEmail(sampleReport(), { userId: "priya", name: "Priya", language: "fr" });
 EMAILS["month-report-family"] = monthReportEmail(familyReport(), { userId: "mum", name: "Mum" });
+
+/** Ben's Johns at Flat 3 for the week of Monday 28 December, and the bins he's on call for. */
+const BENS_WEEK = {
+  house: { name: "Flat 3", kind: "housemates" },
+  weekStarts: 1,
+  johns: [
+    { name: "Hob", dueAt: new Date("2026-12-29T21:00:00Z") },
+    { name: "Bathroom", dueAt: new Date("2027-01-02T18:00:00Z") },
+    { name: "Hoover the stairs", dueAt: new Date("2027-01-03T21:00:00Z") },
+  ],
+  onCall: ["Bins"],
+};
+EMAILS["week"] = weekEmail(BENS_WEEK, { name: "Ben", zone: "Europe/London" });
+EMAILS["week-fr"] = weekEmail(BENS_WEEK, { name: "Ben", language: "fr", zone: "Europe/London" });
 
 mkdirSync(OUT, { recursive: true });
 for (const [name, email] of Object.entries(EMAILS)) {

@@ -2,10 +2,11 @@ import { offersTour } from '@app/core';
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { reminderSupport, remindersOn, turnRemindersOn } from '@/api/push';
+import { appleDevice, reminderSupport, remindersOn, turnRemindersOn } from '@/api/push';
 import { Button } from '@/components/button';
 import { ButtonRow } from '@/components/button-row';
 import { Group } from '@/components/group';
+import { HomeScreenSheet } from '@/components/house/home-screen-steps';
 import { Body, RowTitle } from '@/components/text';
 import { useTour } from '@/components/tour/tour-context';
 import { changeSettings, useSettings, useSettingsCaughtUp } from '@/hooks/account-settings';
@@ -55,7 +56,9 @@ export function useReminderStep(userId: string) {
  * offer's place and shape and never beside it: Turn on asks the browser, Not
  * now puts it away for good. Outlined, so Next up keeps Today's one amber
  * button. Only where reminders can work and they're off, and not while a
- * new house's setup has them as a step.
+ * new house's setup has them as a step. In an iPhone's browser, where they
+ * work only from the home screen, Show me how opens the steps instead, and
+ * the offer stays to be answered: Turn on is there once Jonz opens from there.
  */
 export function ReminderOffer({ userId, now, setup = false }: { userId: string; now: Date; setup?: boolean }) {
   const words = useWords();
@@ -68,25 +71,32 @@ export function ReminderOffer({ userId, now, setup = false }: { userId: string; 
   const answered = settings.reminderOfferAnswered === true || !caughtUp;
   const signedUp = session?.user.created_at ? new Date(session.user.created_at) : null;
   const touring = tours != null && (tours.running || offersTour(tours.saved, signedUp, now));
-  if (answered || setup || touring || reminders.support !== 'ready' || reminders.on !== false) return null;
+  const [showing, setShowing] = useState(false);
+  const homeScreen = reminders.support === 'homeScreen';
+  if (answered || setup || touring || !(homeScreen || reminders.support === 'ready') || reminders.on !== false) return null;
   const done = () => changeSettings({ reminderOfferAnswered: true });
   return (
     <Group testID="reminder-offer">
       <View style={styles.offer}>
         <RowTitle>{words('house.reminders.offerTitle')}</RowTitle>
-        <Body>{words('house.reminders.offerBody')}</Body>
+        <Body>{homeScreen ? words('house.reminders.homeBody', { device: appleDevice() }) : words('house.reminders.offerBody')}</Body>
         <ButtonRow>
-          <Button
-            label={words('house.reminders.offerYes')}
-            variant="outline"
-            busy={reminders.busy}
-            busyLabel={words('common.busy.turningOn')}
-            onPress={() => void reminders.turnOn().then(done)}
-            testID="reminder-offer-yes"
-          />
+          {homeScreen ? (
+            <Button label={words('house.reminders.homeHow')} variant="outline" onPress={() => setShowing(true)} testID="reminder-offer-how" />
+          ) : (
+            <Button
+              label={words('house.reminders.offerYes')}
+              variant="outline"
+              busy={reminders.busy}
+              busyLabel={words('common.busy.turningOn')}
+              onPress={() => void reminders.turnOn().then(done)}
+              testID="reminder-offer-yes"
+            />
+          )}
           <Button label={words('house.reminders.offerNo')} variant="ghost" onPress={done} testID="reminder-offer-no" />
         </ButtonRow>
       </View>
+      {homeScreen ? <HomeScreenSheet visible={showing} onClose={() => setShowing(false)} /> : null}
     </Group>
   );
 }

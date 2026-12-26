@@ -3,9 +3,11 @@ import { SparklesIcon } from 'lucide-react-native';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { appleDevice } from '@/api/push';
 import { Card, CardRows } from '@/components/card';
 import { DealButton } from '@/components/house/deal-button';
 import { InviteSheet } from '@/components/house-page/invite-sheet';
+import { HomeScreenSheet } from '@/components/house/home-screen-steps';
 import { useReminderStep } from '@/components/house/reminder-offer';
 import { Row, RowIcon } from '@/components/row';
 import { Progress } from '@/components/progress';
@@ -107,29 +109,35 @@ export function SetupCard({
   );
 }
 
-/** Turn on reminders, as a setup step: ticked once they're on; a tap asks the browser. */
+/** Turn on reminders, as a setup step: ticked once they're on; a tap asks the browser, or in an iPhone's opens the home screen's steps. */
 function ReminderStep({ reminders }: { reminders: ReturnType<typeof useReminderStep> }) {
   const words = useWords();
   const { support, on, busy, problem, turnOn } = reminders;
-  const meta =
-    support === 'unsupported'
+  const [showing, setShowing] = useState(false);
+  const homeScreen = support === 'homeScreen';
+  const meta = homeScreen
+    ? words('house.reminders.homeBody', { device: appleDevice() })
+    : support === 'unsupported'
       ? words('house.reminders.unsupported')
       : on
         ? words('house.reminders.turnedOn')
         : problem
           ? words(problem === 'blocked' ? 'house.reminders.blocked' : 'house.reminders.failed')
           : words('today.nextUp.remindersMeta');
-  const can = support === 'ready' && on === false && !busy;
+  const can = homeScreen || (support === 'ready' && on === false && !busy);
   return (
-    <Row
-      leading={<Step done={on === true} />}
-      title={words('today.nextUp.reminders')}
-      meta={meta}
-      metaLines={3}
-      onPress={can ? () => void turnOn() : undefined}
-      chevron={can}
-      testID="setup-reminders"
-    />
+    <>
+      <Row
+        leading={<Step done={on === true} />}
+        title={words('today.nextUp.reminders')}
+        meta={meta}
+        metaLines={3}
+        onPress={can ? () => (homeScreen ? setShowing(true) : void turnOn()) : undefined}
+        chevron={can}
+        testID="setup-reminders"
+      />
+      {homeScreen ? <HomeScreenSheet visible={showing} onClose={() => setShowing(false)} /> : null}
+    </>
   );
 }
 

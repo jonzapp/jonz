@@ -1999,6 +1999,7 @@ export type Database = {
           wants_deal: boolean
           wants_flags: boolean
           wants_month_report: boolean
+          wants_week_email: boolean
           quiet_from: number | null
           quiet_until: number | null
           wants_reminders: boolean
@@ -2012,6 +2013,7 @@ export type Database = {
           wants_deal?: boolean
           wants_flags?: boolean
           wants_month_report?: boolean
+          wants_week_email?: boolean
           quiet_from?: number | null
           quiet_until?: number | null
           wants_reminders?: boolean
@@ -2025,6 +2027,7 @@ export type Database = {
           wants_deal?: boolean
           wants_flags?: boolean
           wants_month_report?: boolean
+          wants_week_email?: boolean
           quiet_from?: number | null
           quiet_until?: number | null
           wants_reminders?: boolean
@@ -3155,6 +3158,38 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "weeks"
             referencedColumns: ["id", "house_id"]
+          },
+        ]
+      }
+      week_emails: {
+        Row: {
+          created_at: string
+          house_id: string
+          id: string
+          reader_count: number
+          starts_on: string
+        }
+        Insert: {
+          created_at?: string
+          house_id: string
+          id?: string
+          reader_count: number
+          starts_on: string
+        }
+        Update: {
+          created_at?: string
+          house_id?: string
+          id?: string
+          reader_count?: number
+          starts_on?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "week_emails_house_id_fkey"
+            columns: ["house_id"]
+            isOneToOne: false
+            referencedRelation: "houses"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -4477,6 +4512,7 @@ export type Database = {
           p_wants_flags: boolean
           p_wants_month_report?: boolean
           p_wants_reminders: boolean
+          p_wants_week_email?: boolean
         }
         Returns: undefined
       }
@@ -4557,6 +4593,28 @@ export type Database = {
       user_can: {
         Args: { h: string; perm: string; who: string }
         Returns: boolean
+      }
+      week_email_readers: {
+        Args: { p_house: string }
+        Returns: {
+          email: string
+          language: string
+          name: string
+          timezone: string | null
+          user_id: string
+        }[]
+      }
+      weeks_to_email: {
+        Args: { p_now: string }
+        Returns: {
+          house_id: string
+          kind: string
+          name: string
+          starts_on: string
+          timezone: string
+          week_id: string
+          week_starts: number
+        }[]
       }
       write_crew: {
         Args: {
