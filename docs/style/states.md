@@ -162,7 +162,8 @@ A tour dims the page and lights one part at a time with an amber ring and a
 card beside it: a title, a sentence, and Skip, Back, Next (Done on the
 last). Five steps at most, each title 32 characters and each sentence 140.
 You start tours from Help; the only one offered is Today's, once, to
-someone new, as a card on Today (never a pop-up over it). A tour never asks
+someone new, as a card on Today (never a pop-up over it) or, before their
+first Johns, as a step of their first days (below). A tour never asks
 you to tap the page: it shows, then gets out of the way. (Help and tours,
 1 Nov)
 *Backed by* Chameleon's tour data (tours you start finish twice as often;
@@ -182,6 +183,24 @@ shows itself. Seeing the steps isn't an answer. (Screen review, reminders A,
 5 Dec; the review by the app's goals, 26 Dec) *Backed by* NN/g on
 permission requests (ask in context, once, with the reason first) and the
 HIG's advice to ask for notifications when the value is clear.
+
+**Someone new knows what this is and when it starts.** An invite opens with
+what Jonz does and what a John is, then who lives there and when your first
+Johns come, then the money. Shared, it's a sentence with the link, never a
+bare address. Until your first Johns, Today has a card in Next up's place
+(`FirstJohnsCard`): "Your first Johns come Mon 28 Dec" (or who deals them,
+before the house's first deal), how many quick things there are before then,
+and those as rows with a box, ticked once done: look round Jonz (Today's
+tour), say what suits you, turn on reminders (left out where the browser
+can't have them). The tour's and reminders' own offers wait while they're
+steps here. It goes with your first Johns; a week off later is the plain
+card. (The review by the app's goals, 26 Dec) *Backed by* NN/g on empty
+states (say what will be here and give a way on, not "nothing here").
+
+**A box is a step, and a step is counted.** Where a card counts its steps, a
+row that's another way to do one of them comes right under it, starts with
+"Or", and has its icon and no box: Add your Johns, then Or describe your
+house. (The review by the app's goals, 26 Dec)
 
 **Nobody's week is dealt in silence:** with reminders off on every device,
 your Johns come by email each week instead, until you stop it from the

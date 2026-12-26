@@ -95,10 +95,11 @@ test("a join link opens on the invite, signs you in on the spot, then joins", as
   const { ownerId, code } = await houseOf("Ben Owner", "Number 9");
   made.push(ownerId);
 
-  // Signed out, the link opens on the invite: the house, how many live there and what it plays for.
+  // Signed out, the link opens on the invite: the house, what Jonz is, how many live there and what it plays for.
   await page.goto(`/join/${code}`);
   const invite = page.getByTestId("invite-first");
   await expect(invite.getByRole("heading", { name: "Number 9" })).toBeVisible();
+  await expect(invite.getByText(words('door.join.what'))).toBeVisible();
   await expect(invite.getByText(words('door.join.livesHere', { people: 1 }))).toBeVisible();
   await expect(invite.getByTestId("join-stake")).toHaveText(
     playsFor({ currency: "GBP", stakeMinor: 2000, lateMinor: 100, missedMinor: 300 }, words),
@@ -122,6 +123,8 @@ test("a join link opens on the invite, signs you in on the spot, then joins", as
   await expect(joiner).toHaveURL(/\/today$/);
   await expect(joiner.getByRole("heading", { name: words('common.title.today') })).toBeVisible();
   expect((await catching).status()).toBe(201);
+  // Nothing is dealt yet: Today says who deals their first Johns.
+  await expect(joiner.getByTestId("next-up")).toContainText(words('today.first.waiting', { admin: "Ben" }));
   await expectHouseNamed(joiner, "Number 9");
 });
 

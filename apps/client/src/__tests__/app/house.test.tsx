@@ -353,7 +353,21 @@ describe('the Table', () => {
     expect(screen.getByTestId('invite-code')).toHaveTextContent('AB3DEF7H');
     expect(screen.getByTestId('invite-url')).toHaveTextContent(/\/join\/AB3DEF7H$/);
     await fireEvent.press(screen.getByTestId('share-invite'));
-    expect(share).toHaveBeenCalledWith(expect.objectContaining({ title: words('door.invite.shareTitle', { house: 'Flat 3' }) }));
+    // A sentence with the link beside it, once.
+    const said = words('door.invite.shareMessage', { house: 'Flat 3' });
+    const url = expect.stringMatching(/\/join\/AB3DEF7H$/);
+    expect(share).toHaveBeenCalledWith({ title: words('door.invite.shareTitle', { house: 'Flat 3' }), message: said, url });
+  });
+
+  it("puts the link in the sentence on Android, whose share sheet sends the message alone", async () => {
+    jest.replaceProperty(Platform, 'OS', 'android');
+    const share = jest.spyOn(Share, 'share').mockResolvedValue({ action: Share.sharedAction, activityType: undefined });
+    await open();
+    await fireEvent.press(screen.getByTestId('invite'));
+    await fireEvent.press(screen.getByTestId('share-invite'));
+    const [{ message }] = share.mock.calls[0] as [{ message: string }];
+    expect(message.startsWith(`${words('door.invite.shareMessage', { house: 'Flat 3' })} http`)).toBe(true);
+    expect(message.endsWith('/join/AB3DEF7H')).toBe(true);
   });
 
   it('leaves copying to the share sheet on a phone, which has no clipboard of its own here', async () => {

@@ -31,7 +31,7 @@ function Spread({ main, side, stacked = false }: { main: ReactNode; side: ReactN
 }
 
 /** A card in outline (Next up, a sign): a title, a sentence, and its button. */
-function CardOutline({ lines = 2, button = true }: { lines?: number; button?: boolean }) {
+export function CardOutline({ lines = 2, button = true }: { lines?: number; button?: boolean }) {
   return (
     <Group>
       <View style={{ padding: INSET, gap: SPACE.md }}>

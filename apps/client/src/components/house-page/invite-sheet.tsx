@@ -28,7 +28,8 @@ function webNavigator(): WebNavigator | undefined {
  * Inviting housemates, a brand moment, so it's signed like the join page
  * the link opens: the front door's tape across the top, the join code in
  * its big caps, spaced wide to read out across a room, the link under it, then the sheet's one amber
- * "Share invite" (the system share sheet, as the old invite card) and, on
+ * "Share invite" (the system share sheet: a sentence saying what Jonz is,
+ * with the link) and, on
  * the web, "Copy link". A phone has no clipboard module, and its share
  * sheet has a Copy of its own, so there it's Share invite alone; a browser
  * with no share sheet copies the link from Share invite instead. An admin
@@ -59,8 +60,12 @@ export function InviteSheet({
 
   async function share() {
     if (web && typeof web.share !== 'function') return copy();
+    // A sentence with the link, so the group chat gets what it is and not a bare address. Android's own share sheet
+    // sends the message alone, so there the link goes in it; everywhere else the link goes beside it, once.
+    const said = words('door.invite.shareMessage', { house: houseName });
+    const message = Platform.OS === 'android' ? `${said} ${url}` : said;
     try {
-      await Share.share({ title: words('door.invite.shareTitle', { house: houseName }), message: url, url });
+      await Share.share({ title: words('door.invite.shareTitle', { house: houseName }), message, url });
     } catch {
       // Cancelled: the link is on screen to copy.
     }

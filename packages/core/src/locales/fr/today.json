@@ -138,5 +138,14 @@
   "today.weeks.earnSkip": "{weeks} semaines à l’heure d’affilée rapportent un joker",
   "today.board.holdBack": "Pour quitter le tableau, garde le doigt sur la flèche retour 2 secondes.",
   "today.nextUp.reminders": "Activer les rappels",
-  "today.nextUp.remindersMeta": "Pour que cet appareil te prévienne quand un de tes Johns arrive"
+  "today.nextUp.remindersMeta": "Pour que cet appareil te prévienne quand un de tes Johns arrive",
+  "today.nextUp.orDescribe": "Ou décris ta maison",
+  "today.first.come": "Tes premiers Johns arrivent {day}",
+  "today.first.waiting": "Tes premiers Johns arrivent dès que {admin} les distribue",
+  "today.first.waitingAdmin": "Tes premiers Johns arrivent dès {kind, select, family {qu’un parent} other {qu’un admin}} les distribue",
+  "today.first.left": "{left, plural, =0 {Tout est prêt d’ici là.} =1 {Une petite chose à faire d’ici là.} =2 {Deux petites choses à faire d’ici là.} other {Trois petites choses à faire d’ici là.}}",
+  "today.first.look": "Fais le tour de Jonz",
+  "today.first.lookMeta": "Une minute",
+  "today.first.prefs": "Dis ce qui t’arrange",
+  "today.first.prefsMeta": "Tes jours, et les Johns que tu préfères faire"
 }
